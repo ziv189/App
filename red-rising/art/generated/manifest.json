@@ -1545,5 +1545,47 @@
   "try": 1,
   "job_id": "58a76195-841d-48ed-86a8-663f74f11e4f",
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222535_58a76195-841d-48ed-86a8-663f74f11e4f.png"
+ },
+ "PR-071": {
+  "title": "Overworld trees: pines",
+  "file": "props/PR-071.webp",
+  "try": 1,
+  "job_id": "fdada12a-b0fe-4cf3-b017-8e4c9186f0f2",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_224502_fdada12a-b0fe-4cf3-b017-8e4c9186f0f2.png"
+ },
+ "PR-072": {
+  "title": "Overworld trees: giant forest trees, olives and bushes",
+  "file": "props/PR-072.webp",
+  "try": 1,
+  "job_id": "183afdf9-3b60-44cf-b520-0559136fe107",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_224505_183afdf9-3b60-44cf-b520-0559136fe107.png"
+ },
+ "PR-073": {
+  "title": "Overworld rocks and boulders",
+  "file": "props/PR-073.webp",
+  "try": 1,
+  "job_id": "5c85d4c5-2abe-428d-be68-a5b40f012606",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_224501_5c85d4c5-2abe-428d-be68-a5b40f012606.png"
+ },
+ "PR-074": {
+  "title": "Overworld mountain peaks",
+  "file": "props/PR-074.webp",
+  "try": 1,
+  "job_id": "384fdf0b-719c-466e-bd00-79a1dca3542d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_224502_384fdf0b-719c-466e-bd00-79a1dca3542d.png"
+ },
+ "PR-075": {
+  "title": "Overworld ground plants and details",
+  "file": "props/PR-075.webp",
+  "try": 1,
+  "job_id": "7e9ac4fe-4fd4-413c-ad28-a5bbe7561a11",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_224502_7e9ac4fe-4fd4-413c-ad28-a5bbe7561a11.png"
+ },
+ "BL-041": {
+  "title": "Olympus, the floating mountain",
+  "file": "buildings/BL-041.webp",
+  "try": 1,
+  "job_id": "ad9d678b-9173-43b7-a05a-27ddd7f6d390",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_224503_ad9d678b-9173-43b7-a05a-27ddd7f6d390.png"
  }
 }

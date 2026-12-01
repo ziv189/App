@@ -1,0 +1,88 @@
+<title>Red Rising Valley</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600&display=swap">
+<style>
+/*CSS*/
+</style>
+
+<div id="app">
+  <canvas id="view" aria-label="The valley, seen from above"></canvas>
+
+  <div id="hud" class="ui" hidden>
+    <div class="hud-top">
+      <div class="zone"><img src="assets/mars.webp" alt=""><span id="zone">The Highlands of Mars</span></div>
+      <div class="hud-buttons">
+        <button id="btnAtlas" class="btn small" type="button">Atlas</button>
+        <button id="btnMap" class="btn small" type="button">Map</button>
+      </div>
+    </div>
+    <div id="toast" class="toast" aria-live="polite"></div>
+    <p id="help" class="help">Move with WASD or the arrow keys, or drag on the screen · E to look · Space to swing · M for the map</p>
+    <div class="hud-bottom">
+      <button id="btnLook" class="btn look" type="button" hidden>Look</button>
+      <button id="btnBlade" class="btn blade" type="button" aria-label="Swing the slingBlade">Swing</button>
+    </div>
+  </div>
+
+  <section id="title" class="screen ui">
+    <div class="title-art" aria-hidden="true"></div>
+    <div class="title-box">
+      <img id="logo" class="logo" src="assets/logo.webp" alt="Red Rising">
+      <p class="tagline">The Valley</p>
+      <p class="sub">Walk the Institute's war game: twelve castles, three rivers and a mountain that floats.</p>
+      <div class="title-buttons">
+        <button id="btnStart" class="btn primary" type="button" disabled>Loading…</button>
+        <button id="btnAtlas2" class="btn" type="button">Open the atlas</button>
+      </div>
+      <p class="fine">An unofficial fan project based on the novel by Pierce Brown. Not affiliated with the author or publisher.</p>
+    </div>
+  </section>
+
+  <section id="place" class="screen overlay ui" hidden aria-labelledby="placeName">
+    <div class="panel place-panel">
+      <header class="panel-head">
+        <div>
+          <h2 id="placeName"></h2>
+          <p id="placeBlurb" class="blurb"></p>
+        </div>
+        <button id="placeClose" class="btn small" type="button">Close</button>
+      </header>
+      <div id="reel" class="reel" tabindex="0"></div>
+      <footer class="reel-nav">
+        <button id="reelPrev" class="btn small" type="button">Previous</button>
+        <span id="reelCount" class="count"></span>
+        <button id="reelNext" class="btn small" type="button">Next</button>
+      </footer>
+    </div>
+  </section>
+
+  <section id="map" class="screen overlay ui" hidden aria-labelledby="mapTitle">
+    <div class="panel map-panel">
+      <header class="panel-head">
+        <div>
+          <h2 id="mapTitle">The valley</h2>
+          <p id="mapCount" class="blurb"></p>
+        </div>
+        <button id="mapClose" class="btn small" type="button">Close</button>
+      </header>
+      <div class="map-wrap"><canvas id="mapCanvas"></canvas></div>
+    </div>
+  </section>
+
+  <section id="atlas" class="screen overlay ui" hidden aria-labelledby="atlasTitle">
+    <div class="panel atlas-panel">
+      <header class="panel-head">
+        <div>
+          <h2 id="atlasTitle">Atlas</h2>
+          <p class="blurb">Every place painted so far, from the mines to the floating mountain.</p>
+        </div>
+        <button id="atlasClose" class="btn small" type="button">Close</button>
+      </header>
+      <div id="atlasList" class="atlas-list"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+/*JS*/
+</script>

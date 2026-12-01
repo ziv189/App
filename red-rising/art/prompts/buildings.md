@@ -1,6 +1,6 @@
 # Buildings (game assets)
 
-40 prompts. How to use them: [README.md](README.md).
+41 prompts. How to use them: [README.md](README.md).
 
 ### BL-001 · Darrow's family home (Lambda cliff dwelling)
 
@@ -794,6 +794,26 @@ One building, isolated and centered, seen from a high three-quarter overhead ang
 Building: A Gray checkpoint on a tunnel highway beneath the surface: a squat concrete guard booth with a flat roof, thick smudged windows and a dented steel door, beside a striped barrier arm across the lane. Two steel gate posts lined with rows of emitter studs stand on either side of the lane for the electric gate. A scanner panel on a short post faces the lane at a vehicle's height. Hazard stripes are painted on the booth's corners, two caged lamps hang over the door, and the concrete is stained and chipped.
 
 Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on edges, cracks and textures; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Colors: stained concrete gray, faded yellow and black, dull steel.
+
+Lighting: soft, even daylight from the upper left, the same for every game asset. No neon, no colored rim lights, no glow effects, no dramatic shadows.
+
+Only the art style: no spiders, spider webs, masks or superhero suits. No scenery, no text, no labels, no watermark. Not pixel art, not photorealistic.
+```
+
+### BL-041 · Olympus, the floating mountain
+
+**Model:** GPT Image 2.6 · **Aspect ratio:** 1:1 · **Background:** transparent · **Attach:** nothing
+
+*The whole floating mountain as one game sprite. Its underside is designed; the book doesn't describe it.*
+
+```text
+Building asset for a 2D top-down action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Transparent background.
+
+One building, isolated and centered, seen from a high three-quarter overhead angle tilted about 60 degrees, the same camera as the game: its roof, the tops of its walls and a little of its front, with a short shadow toward the bottom-right. Nothing else in the image.
+
+Building: A single mountain floating in the air, complete and whole: a broad, snow-covered summit with a white citadel of slim spires and gilded domes on top, small landing terraces on its flanks, and below it a jagged upside-down cone of dark bare rock tapering to a point, with a few loose stones drifting beneath. Thin wisps of cloud cling to its sides. It floats on nothing; there is no ground beneath it.
+
+Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on edges, cracks and textures; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Colors: white snow, white and gold citadel, dark gray rock.
 
 Lighting: soft, even daylight from the upper left, the same for every game asset. No neon, no colored rim lights, no glow effects, no dramatic shadows.
 

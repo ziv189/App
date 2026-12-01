@@ -1,0 +1,69 @@
+[
+  {
+    "id": "PR-071",
+    "title": "Overworld trees: pines",
+    "type": "prop_sheet",
+    "model": "Soul Cinema",
+    "aspect": "16:9",
+    "reference": "",
+    "notes": "Game sprites for the valley map. Designed to fit the world",
+    "subject": "Eight separate pine trees in a grid of four columns and two rows, each tree whole from its tip down to the base of its trunk, with wide empty space around it so that no two trees touch, seen from a high three-quarter overhead angle like trees in a top-down game. Top row: four tall dark green pines of different heights and fullness, with layered drooping branches and a short brown trunk. Bottom row: four pines of the same kind heavily loaded with white snow.",
+    "colors": "dark green needles, brown trunks, white snow"
+  },
+  {
+    "id": "PR-072",
+    "title": "Overworld trees: giant forest trees, olives and bushes",
+    "type": "prop_sheet",
+    "model": "Soul Cinema",
+    "aspect": "16:9",
+    "reference": "",
+    "notes": "Game sprites for the valley map. Designed to fit the world",
+    "subject": "Eight separate trees and bushes in a grid of four columns and two rows, each one whole from its top down to its roots, with wide empty space around it so that none touch, seen from a high three-quarter overhead angle like trees in a top-down game. Top row: four enormous ancient forest trees with thick twisted trunks, great spreading roots and wide dark canopies, two of them with autumn-orange leaves. Bottom row: two gnarled olive trees with silver-green leaves, one round leafy green bush and one thorny bramble thicket.",
+    "colors": "dark green and autumn-orange leaves, gray-brown bark, silver-green olive leaves"
+  },
+  {
+    "id": "PR-073",
+    "title": "Overworld rocks and boulders",
+    "type": "prop_sheet",
+    "model": "Soul Cinema",
+    "aspect": "16:9",
+    "reference": "",
+    "notes": "Game sprites for the valley map. Designed to fit the world",
+    "subject": "Ten separate rocks in a grid of five columns and two rows, each one whole, with wide empty space around it so that none touch, seen from a high three-quarter overhead angle like rocks in a top-down game. Top row: five gray granite boulders and small rock clusters of different shapes, some with patches of green moss. Bottom row: three gray boulders capped with white snow and two rust-red sandstone outcrops.",
+    "colors": "gray granite, green moss, white snow, rust-red sandstone"
+  },
+  {
+    "id": "PR-074",
+    "title": "Overworld mountain peaks",
+    "type": "prop_sheet",
+    "model": "Soul Cinema",
+    "aspect": "16:9",
+    "reference": "",
+    "notes": "Game sprites for the valley's mountain borders. Designed to fit the world",
+    "subject": "Six separate mountain peaks in a grid of three columns and two rows, each a single steep peak with a wide base, whole, with wide empty space around it so that none touch, seen from a high three-quarter overhead angle like mountains on a game map. Top row: three tall jagged gray peaks with deep cracks and white snow caps. Bottom row: two lower gray crags with a little snow, and one sheer rust-red canyon cliff streaked with green plants.",
+    "colors": "gray rock, white snow, rust-red cliff, green plants"
+  },
+  {
+    "id": "PR-075",
+    "title": "Overworld ground plants and details",
+    "type": "prop_sheet",
+    "model": "Soul Cinema",
+    "aspect": "16:9",
+    "reference": "",
+    "notes": "Game sprites for the valley map. Designed to fit the world",
+    "subject": "Twelve small ground details in a grid of four columns and three rows, each one whole, with wide empty space around it so that none touch, seen from a high three-quarter overhead angle like ground details in a top-down game. Row one: a tuft of tall green grass, a clump of purple heather, a patch of red and yellow wildflowers, a patch of white wildflowers. Row two: a stand of reeds with brown cattails, a fallen mossy log, a tree stump, a small dead leafless bush. Row three: a small snowdrift, a few scattered pebbles, a cluster of brown mushrooms, a ring of stones around a dead campfire.",
+    "colors": "green grass, purple heather, red, yellow and white flowers, brown wood, white snow"
+  },
+  {
+    "id": "BL-041",
+    "title": "Olympus, the floating mountain",
+    "type": "building",
+    "model": "GPT Image 2.6",
+    "aspect": "1:1",
+    "background": "transparent",
+    "reference": "",
+    "notes": "The whole floating mountain as one game sprite. Its underside is designed; the book doesn't describe it",
+    "subject": "A single mountain floating in the air, complete and whole: a broad, snow-covered summit with a white citadel of slim spires and gilded domes on top, small landing terraces on its flanks, and below it a jagged upside-down cone of dark bare rock tapering to a point, with a few loose stones drifting beneath. Thin wisps of cloud cling to its sides. It floats on nothing; there is no ground beneath it.",
+    "colors": "white snow, white and gold citadel, dark gray rock"
+  }
+]

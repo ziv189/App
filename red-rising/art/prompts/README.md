@@ -1,6 +1,6 @@
 # Art Prompt Library
 
-890 ready-to-paste Higgsfield prompts covering the whole game:
+896 ready-to-paste Higgsfield prompts covering the whole game:
 - characters, expressions and creatures
 - places, top-down game views, buildings, terrain tiles and maps
 - weapons, armor, gadgets, vehicles, props and inventory icons
@@ -48,14 +48,14 @@ Every prompt uses the approved house style from Darrow's sheet ([../README.md](.
 | [environments-1.md](environments-1.md) | Environments: Lykos, the Sons, the surface and the Institute halls | 60 | EN-001–EN-060 |
 | [environments-2.md](environments-2.md) | Environments: the Institute valley and Olympus | 80 | EN-061–EN-140 |
 | [topdown-mockups.md](topdown-mockups.md) | Top-down in-game mockups | 55 | TD-001–TD-055 |
-| [buildings.md](buildings.md) | Buildings (game assets) | 40 | BL-001–BL-040 |
+| [buildings.md](buildings.md) | Buildings (game assets) | 41 | BL-001–BL-041 |
 | [tiles.md](tiles.md) | Tilesets and terrain | 45 | TL-001–TL-045 |
 | [maps.md](maps.md) | Maps | 15 | MP-001–MP-015 |
 | [weapons.md](weapons.md) | Weapons | 35 | WP-001–WP-035 |
 | [armor-clothing.md](armor-clothing.md) | Armor and clothing | 22 | AR-001–AR-022 |
 | [gadgets.md](gadgets.md) | Gadgets and tech | 28 | GD-001–GD-028 |
 | [vehicles.md](vehicles.md) | Vehicles | 12 | VH-001–VH-012 |
-| [props.md](props.md) | Props | 70 | PR-001–PR-070 |
+| [props.md](props.md) | Props | 75 | PR-001–PR-075 |
 | [icons.md](icons.md) | Inventory icons | 24 | IC-001–IC-024 |
 | [cutscenes-1.md](cutscenes-1.md) | Cutscene panels: Prologue to Chapter 19 | 60 | CS-001–CS-060 |
 | [cutscenes-2.md](cutscenes-2.md) | Cutscene panels: Chapters 20 to 44 | 75 | CS-061–CS-135 |

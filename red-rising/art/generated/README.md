@@ -2,7 +2,7 @@
 
 211 images made in Higgsfield (Soul Cinema, 2k) from the prompt library, in the approved house style. These are web-size copies, at most 1920 px wide. The full-size originals are in the Higgsfield library, and [manifest.json](manifest.json) has every original link.
 
-**Credits:** 221 generations at 0.12 credits each = 26.52 of the 30-credit budget. That includes 10 tries that were rejected and made again.
+**Credits:** 227 generations at 0.12 credits each = 27.24 of the 30-credit budget. That includes 10 tries that were rejected and made again, and 6 sprite sheets made later for the game map.
 
 | Section | Images |
 |---|---|
@@ -877,6 +877,34 @@
 **FX-007 · Fire and smoke**
 
 ![FX-007](effects/FX-007.webp)
+
+## Overworld sprites
+
+Made for the game's map: trees, rocks, mountain peaks, ground plants and the floating mountain.
+
+**PR-071 · Overworld trees: pines**
+
+![PR-071](props/PR-071.webp)
+
+**PR-072 · Overworld trees: giant forest trees, olives and bushes**
+
+![PR-072](props/PR-072.webp)
+
+**PR-073 · Overworld rocks and boulders**
+
+![PR-073](props/PR-073.webp)
+
+**PR-074 · Overworld mountain peaks**
+
+![PR-074](props/PR-074.webp)
+
+**PR-075 · Overworld ground plants and details**
+
+![PR-075](props/PR-075.webp)
+
+**BL-041 · Olympus, the floating mountain**
+
+![BL-041](buildings/BL-041.webp)
 
 ## Rejected tries
 

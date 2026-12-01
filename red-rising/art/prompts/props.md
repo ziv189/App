@@ -1,6 +1,6 @@
 # Props
 
-70 prompts. How to use them: [README.md](README.md).
+75 prompts. How to use them: [README.md](README.md).
 
 ### PR-001 · Lykos mining gear: helium-3 and drill fingers
 
@@ -1256,6 +1256,96 @@ Prop sheet for a 2D action game: hand-drawn comic-book illustration with a light
 Six game-ready graves and memorials, in a grid of three columns and two rows, evenly spaced and separate, each seen from the game's high three-quarter overhead angle of about 60 degrees: a fresh mound of red soil at the foot of a tree, a single red haemanthus flower laid on it; a shallow grave in a tunnel's dirt floor with a burned-out flare stick beside it; a tall cairn heaped from river stones; a grave mound on a riverbank marked with a flat stone; a ring of white stones around a low mound in snow; and a small heap of stones with a wolf pelt laid across it.
 
 Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on edges, cracks and textures; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Natural colors: red soil, haemanthus red, stone gray, river green-gray, snow white, fur gray.
+
+Lighting: soft, even, neutral light from the front, like a real animation model sheet. No neon, no colored rim lights, no glow effects, no dramatic shadows.
+
+Only the art style: no spiders, spider webs, masks or superhero suits. No scenery, no text, no labels, no watermark. Not pixel art, not photorealistic.
+```
+
+### PR-071 · Overworld trees: pines
+
+**Model:** Soul Cinema · **Aspect ratio:** 16:9 · **Attach:** nothing
+
+*Game sprites for the valley map. Designed to fit the world.*
+
+```text
+Prop sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
+
+Eight separate pine trees in a grid of four columns and two rows, each tree whole from its tip down to the base of its trunk, with wide empty space around it so that no two trees touch, seen from a high three-quarter overhead angle like trees in a top-down game. Top row: four tall dark green pines of different heights and fullness, with layered drooping branches and a short brown trunk. Bottom row: four pines of the same kind heavily loaded with white snow.
+
+Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on edges, cracks and textures; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Natural colors: dark green needles, brown trunks, white snow.
+
+Lighting: soft, even, neutral light from the front, like a real animation model sheet. No neon, no colored rim lights, no glow effects, no dramatic shadows.
+
+Only the art style: no spiders, spider webs, masks or superhero suits. No scenery, no text, no labels, no watermark. Not pixel art, not photorealistic.
+```
+
+### PR-072 · Overworld trees: giant forest trees, olives and bushes
+
+**Model:** Soul Cinema · **Aspect ratio:** 16:9 · **Attach:** nothing
+
+*Game sprites for the valley map. Designed to fit the world.*
+
+```text
+Prop sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
+
+Eight separate trees and bushes in a grid of four columns and two rows, each one whole from its top down to its roots, with wide empty space around it so that none touch, seen from a high three-quarter overhead angle like trees in a top-down game. Top row: four enormous ancient forest trees with thick twisted trunks, great spreading roots and wide dark canopies, two of them with autumn-orange leaves. Bottom row: two gnarled olive trees with silver-green leaves, one round leafy green bush and one thorny bramble thicket.
+
+Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on edges, cracks and textures; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Natural colors: dark green and autumn-orange leaves, gray-brown bark, silver-green olive leaves.
+
+Lighting: soft, even, neutral light from the front, like a real animation model sheet. No neon, no colored rim lights, no glow effects, no dramatic shadows.
+
+Only the art style: no spiders, spider webs, masks or superhero suits. No scenery, no text, no labels, no watermark. Not pixel art, not photorealistic.
+```
+
+### PR-073 · Overworld rocks and boulders
+
+**Model:** Soul Cinema · **Aspect ratio:** 16:9 · **Attach:** nothing
+
+*Game sprites for the valley map. Designed to fit the world.*
+
+```text
+Prop sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
+
+Ten separate rocks in a grid of five columns and two rows, each one whole, with wide empty space around it so that none touch, seen from a high three-quarter overhead angle like rocks in a top-down game. Top row: five gray granite boulders and small rock clusters of different shapes, some with patches of green moss. Bottom row: three gray boulders capped with white snow and two rust-red sandstone outcrops.
+
+Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on edges, cracks and textures; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Natural colors: gray granite, green moss, white snow, rust-red sandstone.
+
+Lighting: soft, even, neutral light from the front, like a real animation model sheet. No neon, no colored rim lights, no glow effects, no dramatic shadows.
+
+Only the art style: no spiders, spider webs, masks or superhero suits. No scenery, no text, no labels, no watermark. Not pixel art, not photorealistic.
+```
+
+### PR-074 · Overworld mountain peaks
+
+**Model:** Soul Cinema · **Aspect ratio:** 16:9 · **Attach:** nothing
+
+*Game sprites for the valley's mountain borders. Designed to fit the world.*
+
+```text
+Prop sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
+
+Six separate mountain peaks in a grid of three columns and two rows, each a single steep peak with a wide base, whole, with wide empty space around it so that none touch, seen from a high three-quarter overhead angle like mountains on a game map. Top row: three tall jagged gray peaks with deep cracks and white snow caps. Bottom row: two lower gray crags with a little snow, and one sheer rust-red canyon cliff streaked with green plants.
+
+Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on edges, cracks and textures; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Natural colors: gray rock, white snow, rust-red cliff, green plants.
+
+Lighting: soft, even, neutral light from the front, like a real animation model sheet. No neon, no colored rim lights, no glow effects, no dramatic shadows.
+
+Only the art style: no spiders, spider webs, masks or superhero suits. No scenery, no text, no labels, no watermark. Not pixel art, not photorealistic.
+```
+
+### PR-075 · Overworld ground plants and details
+
+**Model:** Soul Cinema · **Aspect ratio:** 16:9 · **Attach:** nothing
+
+*Game sprites for the valley map. Designed to fit the world.*
+
+```text
+Prop sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
+
+Twelve small ground details in a grid of four columns and three rows, each one whole, with wide empty space around it so that none touch, seen from a high three-quarter overhead angle like ground details in a top-down game. Row one: a tuft of tall green grass, a clump of purple heather, a patch of red and yellow wildflowers, a patch of white wildflowers. Row two: a stand of reeds with brown cattails, a fallen mossy log, a tree stump, a small dead leafless bush. Row three: a small snowdrift, a few scattered pebbles, a cluster of brown mushrooms, a ring of stones around a dead campfire.
+
+Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on edges, cracks and textures; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Natural colors: green grass, purple heather, red, yellow and white flowers, brown wood, white snow.
 
 Lighting: soft, even, neutral light from the front, like a real animation model sheet. No neon, no colored rim lights, no glow effects, no dramatic shadows.
 
