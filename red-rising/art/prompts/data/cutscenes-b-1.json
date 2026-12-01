@@ -190,7 +190,7 @@
     "reference": "CH-063 (Roque), CH-001 (Darrow), CH-058 (Cassius)",
     "notes": "Titus's crimes at Ceres stay off-page; only the smoke and burned fields show, far away.",
     "framing": "close-up",
-    "subject": "On a grassy hillside at twilight, Darrow and Cassius lie side by side in the brush, seen in profile, staring out at a distant walled river fortress under a dark crown of smoke, its fields burning orange, its orchards cut to stumps, tiny figures in golden armor hovering above it with trays. Snow caps the mountains beyond. Cassius's face is hard with grief and suspicion; Darrow's is tight with guilt. In the foreground, closest to us, Roque, lean with a narrow face, high cheekbones and a long golden ponytail, does not look at the fire at all: his warm, sad eyes are fixed on Darrow's face.",
+    "subject": "On a grassy hillside at twilight, Darrow and Cassius lie side by side in the brush, seen in profile, staring out at a distant walled river fortress under a dark crown of smoke, its fields burning orange, its orchards cut to stumps, tiny figures in golden armor hovering above it with trays. Snow caps the mountains beyond. Cassius's face is hard with grief and suspicion; Darrow's is tight with guilt. In the foreground, closest to us, Roque, lean with a narrow face, high cheekbones and a long golden ponytail, has turned away from the fire: his warm, sad eyes are fixed on Darrow's face.",
     "colors": "burning orange, black smoke, twilight violet, golden hair, dry grass, snowy white",
     "light": "Twilight, with the orange light of the burning fields falling across the faces from the distance."
   },
@@ -205,7 +205,7 @@
     "framing": "wide",
     "subject": "Thick morning fog over the slanting dirt road below Castle Mars, its four spires barely visible above. The great gate stands open on rattling chains, and a line of slaves shuffles out: pale, hollow-cheeked young Golds in filthy black-and-gold fatigues, hair matted, mud caked over the sigils on their hands. Vixus, gaunt and hawk-faced with a large purple bruise on his neck, walks beside them holding a long stick. In the foreground, hidden among wet ferns at the roadside, Darrow in his dark gray wolf-pelt cloak and Cassius, golden-curled, lie flat and still, so close that a passing slave's boot almost brushes Darrow's hand. Cassius's jaw is clenched in silent anger.",
     "colors": "white fog, gray stone, mud brown, black and gold, wet green ferns, purple bruise",
-    "light": "Flat, diffused gray light of early morning fog, with no hard shadows."
+    "light": "Flat, diffused gray light of early morning fog, soft and shadowless."
   },
   {
     "id": "CS-077",
@@ -242,7 +242,7 @@
     "reference": "CH-079 (Mustang), CH-001 (Darrow), CH-058 (Cassius)",
     "notes": "",
     "framing": "medium",
-    "subject": "In a humid glen beside a dark, deep loch, a girl sits on a dappled mustang ten meters from two muddy boys. She is small and delicate, with a heart-shaped face, long golden braids, fox-bright eyes and three diagonal blue stripes painted across her face; cloth is sewn over the sigils on her sleeve and collar, a long covered pole is tied to her saddle, and her smile mocks them. On the shore, Cassius, golden-curled, one eye swollen shut, makes her a painful, flirtatious bow with a pitchfork in his hand. Darrow, golden-haired in his dark gray wolf-pelt cloak, mud to the knees and his curved blade at his side, does not bow; he is eyeing her horse.",
+    "subject": "In a humid glen beside a dark, deep loch, a girl sits on a dappled mustang ten meters from two muddy boys. She is small and delicate, with a heart-shaped face, long golden braids, fox-bright eyes and three diagonal blue stripes painted across her face; cloth is sewn over the sigils on her sleeve and collar, a long covered pole is tied to her saddle, and her smile mocks them. On the shore, Cassius, golden-curled, one eye swollen shut, makes her a painful, flirtatious bow with a pitchfork in his hand. Darrow, golden-haired in his dark gray wolf-pelt cloak, mud to the knees and his curved blade at his side, stands upright and unbowed, eyeing her horse.",
     "colors": "dark loch water, dappled gray horse, blue war paint, golden braids, mud brown, green glen",
     "light": "Hazy late-afternoon sun in the humid glen, with soft gold light on the water."
   },
@@ -361,7 +361,7 @@
     "framing": "wide establishing",
     "subject": "Misty morning on the cold cobbled square before the keep of Castle Mars. The whole House stands in a wide, silent ring, slaves included. In the center, Titus, a bound giant with massive shoulders and dirt-dark golden hair, kneels on the cobbles. Darrow stands over him, tall and golden-haired in his dark gray wolf-pelt cloak, his curved blade sheathed, one hand raised as he pronounces sentence. In the ring, gaunt Vixus with a fading bruise on his neck and short-haired Cassandra with bits of metal in her hair stare at the ground, while lean, buzz-cut Pollux stands beside Roque. High in the gray sky above, a few Proctors flicker on flying boots, watching.",
     "colors": "gray mist, wet cobbles, black and gold cloth, gray fur, dull gold",
-    "light": "Cold, flat gray morning light diffused through the mist, with no sun."
+    "light": "Cold, flat gray morning light diffused through the mist, the sun hidden."
   },
   {
     "id": "CS-089",

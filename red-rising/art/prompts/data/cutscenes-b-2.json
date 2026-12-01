@@ -34,7 +34,7 @@
     "reference": "CH-001 (Darrow), CH-058 (Cassius)",
     "notes": "",
     "framing": "wide",
-    "subject": "A wide, empty riverbank at night. Darrow lies curled small in the freezing mud beside the black, gurgling river, his arms wrapped around his belly, his dark gray wolf-pelt cloak half covered in snow. Far away along the bank, a lone rider, Cassius, disappears into the dark trees without looking back. Crows sit on a bare branch above. Two moons hang behind thin clouds, and snowflakes vanish into the black water.",
+    "subject": "A wide, empty riverbank at night. Darrow lies curled small in the freezing mud beside the black, gurgling river, his arms wrapped around his belly, his dark gray wolf-pelt cloak half covered in snow. Far away along the bank, a lone rider, Cassius, rides away into the dark trees with his back turned. Crows sit on a bare branch above. Two moons hang behind thin clouds, and snowflakes vanish into the black water.",
     "colors": "black water, white snow, dark mud, gray fur, cold blue night",
     "light": "Dim, cold moonlight through thin cloud, with everything in blue-black shadow."
   },
@@ -164,7 +164,7 @@
     "reference": "CH-088 (Novas), CH-010 (Darrow on the Apollo campaign), CH-080 (Mustang in winter), CH-082 (Pax at Ceres), CH-095 (Apollo students)",
     "notes": "",
     "framing": "wide",
-    "subject": "On a snowy riverbank at dusk, Novas sits a tall warhorse under a pennant bearing an archer: a hard, humorless young man with long unbraided hair, a weathered bronze face, a scar on his forehead and coal-dark eyes. A snowball has just burst against the side of his head, and he does not even blink. Below him, Darrow, his white wolf cloak dropped in the snow and his golden hair tied back with leather, leans on his sword like a cane and hunches as if cold and weak, one cheek red from a slap. Behind Darrow, Mustang stands on the shoulders of the kneeling, horned giant Pax, winding up another snowball, while a ragged army pelts each other with snow beside a captured harvest-goddess standard. Far behind Novas waits a line of thirty heavy cavalry.",
+    "subject": "On a snowy riverbank at dusk, Novas sits a tall warhorse under a pennant bearing an archer: a hard, humorless young man with long unbraided hair, a weathered bronze face, a scar on his forehead and coal-dark eyes. A snowball has just burst against the side of his head, and his face stays perfectly still. Below him, Darrow, his white wolf cloak dropped in the snow and his golden hair tied back with leather, leans on his sword like a cane and hunches as if cold and weak, one cheek red from a slap. Behind Darrow, Mustang stands on the shoulders of the kneeling, horned giant Pax, winding up another snowball, while a ragged army pelts each other with snow beside a captured harvest-goddess standard. Far behind Novas waits a line of thirty heavy cavalry.",
     "colors": "white snow, frozen river gray, bronze skin, white wolf fur, crimson armor, dusk pink",
     "light": "Low pink dusk light over the snow, with the frozen river catching the last of it."
   },
@@ -177,7 +177,7 @@
     "reference": "CH-080 (Mustang in winter), CH-010 (Darrow on the Apollo campaign)",
     "notes": "",
     "framing": "close-up",
-    "subject": "In a hollow dug under a snowdrift at night, lit by a tiny fire, Mustang and Darrow sit close together wrapped in furs. Darrow, his golden hair tied back with leather and soot on his face, stares into the fire as he finishes his confession, his hands open and empty in his lap. Mustang, small and wild-haired with her nose red from the cold, has turned to look at him, and her gold-flecked eyes have gone cold and hard, not at him but at what she has just understood. Walls of snow curve close around them.",
+    "subject": "In a hollow dug under a snowdrift at night, lit by a tiny fire, Mustang and Darrow sit close together wrapped in furs. Darrow, his golden hair tied back with leather and soot on his face, stares into the fire as he finishes his confession, his hands open and empty in his lap. Mustang, small and wild-haired with her nose red from the cold, has turned to look at him, and her gold-flecked eyes have gone cold and hard with a sudden, private understanding. Walls of snow curve close around them.",
     "colors": "fire orange, blue-white snow, gray and white furs, golden hair, gold-flecked eyes",
     "light": "Small, warm firelight from below on their faces inside a dark blue snow hollow."
   },
@@ -229,7 +229,7 @@
     "reference": "CH-010 (Darrow on the Apollo campaign), CH-082 (Pax at Ceres), CH-084 (Tactus), CH-087 (Nyla), CH-062 (Sevro, late), CH-100 (Proctor Apollo), CH-101 (Proctor Jupiter), CH-103 (Proctor Venus)",
     "notes": "",
     "framing": "low-angle wide",
-    "subject": "Sunrise over a tall, ornate white castle with six spiraling towers. On the high ramparts, Darrow, in a breastplate with no helmet, a soot-blackened face, a red sweatband and golden hair tied back with leather, hurls a long spear crackling with purple sparks up into the sky. Above, three Proctors in golden armor, curly-haired Apollo, the towering, lion-maned Jupiter and golden-eyed Venus, scatter as the spear punches through their shimmering shields. Along the walls and in the snowy plaza below, his army roars and flings swords, spears and shields upward in a rain of metal: the horned giant Pax, wiry Tactus with white horsehair braids, slight Nyla and tiny one-eyed Sevro among them.",
+    "subject": "Sunrise over a tall, ornate white castle with six spiraling towers. On the high ramparts, Darrow, bareheaded in a breastplate, with a soot-blackened face, a red sweatband and golden hair tied back with leather, hurls a long spear crackling with purple sparks up into the sky. Above, three Proctors in golden armor, curly-haired Apollo, the towering, lion-maned Jupiter and golden-eyed Venus, scatter as the spear punches through their shimmering shields. Along the walls and in the snowy plaza below, his army roars and flings swords, spears and shields upward in a rain of metal: the horned giant Pax, wiry Tactus with white horsehair braids, slight Nyla and tiny one-eyed Sevro among them.",
     "colors": "white towers, sunrise gold and pink, purple sparks, golden armor, steel gray, white snow",
     "light": "Low sunrise breaking over distant canyon cliffs lights the white towers and golden armor in warm gold."
   },
@@ -346,7 +346,7 @@
     "reference": "CH-100 (Proctor Apollo), CH-010 (Darrow on the Apollo campaign), CH-076 (the Howlers)",
     "notes": "Proctor Apollo's death is seen only from far off, as the content rules require.",
     "framing": "wide establishing",
-    "subject": "A violent storm over a high mountain pass at night, rain and snow blowing sideways and lightning splitting the sky between two rugged peaks. Far up in the storm, three hundred meters above the knee-deep snow, a tiny golden figure tumbles downward with loose limbs, while a second small figure in a white wolf cloak hangs in the air above it, not falling. Far below, the Howlers in black wolf cloaks stand on the snowy slope with their faces turned up into the storm.",
+    "subject": "A violent storm over a high mountain pass at night, rain and snow blowing sideways and lightning splitting the sky between two rugged peaks. Far up in the storm, three hundred meters above the knee-deep snow, a tiny golden figure tumbles downward with loose limbs, while a second small figure in a white wolf cloak hovers steady in the air above it. Far below, the Howlers in black wolf cloaks stand on the snowy slope with their faces turned up into the storm.",
     "colors": "storm black, lightning white, snow white, a tiny speck of gold, white fur, black fur",
     "light": "Darkness broken by one flash of white lightning that lights the falling snow and the two tiny figures."
   },
