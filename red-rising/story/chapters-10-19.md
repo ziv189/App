@@ -330,3 +330,296 @@
 - **Shuttle social scene:** warm Julian, hostile and funny Sevro, and the glove challenge. It plants the mystery of the Passage.
 - **Arrival set piece:** a night flight over Agea (gravMixer clubs, NoiseBubbles as audio zones), the green-walled canyon and the white Roman Institute. Then Augustus's speech in the marble square with the fleets drifting overhead, played with a "hold your rage" meter the player must keep below breaking point; in the book, Darrow bites his cheek until it bleeds.
 
+## Chapter 17: The Draft
+**Part:** Part II: Reborn (continued)
+**Where:** Inside the Institute. First an interview room, where an administrator questions Darrow, he plays an immersion test, and Proctors visit one at a time. Then a vast hall: rows of floatChairs face a wall of ivory gridwork, a 10×10 grid of boxes. Students are lifted into the boxes; Darrow's is in the middle row, about fifty feet up. Below, twelve groups of masked Drafters gather around tall golden House standards.
+**When:** Not stated, but after Augustus's welcome speech and before that evening's feast (Ch. 18). The interviews take hours; Darrow waits more than an hour for the last one.
+**Who:**
+- Darrow; a tedious Gold administrator (NEW).
+- Proctors (all NEW): the lion-maned Jupiter Proctor; a motherly woman with gentle golden eyes; the fidgety, baby-faced Mercury Proctor; the beautiful Apollo Proctor; and Fitchner of House Mars.
+- Masked Drafters (NEW); a giant, gene-altered boy who is picked first (NEW); a delicate girl with a mocking smile (NEW).
+- Darrow's backers from Mars: a tall woman with three golden braids (NEW) and Lorn au Arcos, the Rage Knight (NEW).
+- The ninety-nine other "prime crop" students.
+
+**What happens:**
+1. A tedious administrator notes that Darrow's fake parents both belonged to House Apollo and asks whether he wants to request Apollo too. (A Gold's loyalty runs to Color first, then family, then planet, then House. One or two families dominate most Houses; on Mars, the Augustus, Bellona and Arcos families sway all the rest.) Darrow says no.
+2. Asked how he did on the "slangSmarts" test (the extrapolation section), Darrow says his results speak for themselves. The administrator marks him down for dodging the question, so Darrow says, crudely, that he crushed it. The administrator smiles and agrees. He muses that Minerva might suit Darrow for brains, Pluto for deviousness, or Apollo for pride.
+3. Next comes an immersion game: reach a goblet on a hill. Obstacles keep appearing, and every setback is impossible to predict. An elf steals a key he has won. Darrow reaches the goblet only after killing an irritating wizard and using the wizard's wand to enslave the entire race of elves. He could have left the elves alone, but they annoyed him.
+4. Proctors interview him one at a time. Each is a Peerless Scarred chosen by the ArchGovernor to teach and represent one House's students. The first is a huge, scarred man with a lion's mane of hair and a lightning bolt on his collar (Jupiter). Next comes a motherly woman with gentle golden eyes. Then a restless, baby-faced man with winged feet on his collar (Mercury), fascinated by Darrow's hands, who plays a hand-slapping reflex game with him. He never lands a single slap and leaves clapping with glee.
+5. A beautiful man with coiled hair and a bow on his collar (Apollo), who purrs every word, asks how attractive Darrow thinks he is. He's displeased when Darrow rates himself too low. When Darrow says he wants to be the Imperator of a fleet, the Proctor calls that lofty, probably too lofty for a family like Darrow's, unless a better-born patron takes him on.
+6. After more than an hour alone, a sullen man arrives. He has an unfortunate hatchet-shaped face, the Scar, and a razor hilt at his hip, and he's chewing gum. His black-and-gold uniform barely hides a small paunch, and he smells faintly of metabolizers. A golden two-headed wolf sits on his collar and a strange hand symbol on his cuff. This is Fitchner. He says he always gets the mad dogs, the killers, and sniffs that Darrow smells of bull.
+7. Fitchner grumbles that House Mars always burns out: its students rule the Institute early on, until their fire fizzles. He slumps into a chair, watches Darrow for a while, then suddenly punches him in the face and warns that hitting back means being sent home. Darrow kicks him in the shin instead. Fitchner limps off laughing like a drunken Narol.
+8. Darrow isn't sent home. He's taken with a hundred others, the "prime crop," into the Draft hall and lifted into a box in the middle of the ivory grid. A girl's feet dangle from the box above his. Numbers and letters appear in front of his box: his profile says he's very rash, with unusually high intuition, loyalty and, above all, rage.
+9. Below, twelve groups float in floatChairs around golden standards: an archer, a lightning bolt, an owl, a two-headed wolf, an upside-down crown, a trident and more. Only the Proctors show their faces. The Drafters wear featureless golden ceremonial masks faintly shaped like their House animals. They're Praetors, Imperators, Tribunes, Adjudicators and Governors, choosing students to test and later apprentice. Darrow muses that one bomb could wipe out Mars's Gold elite, then blames the thought on his rashness.
+10. The Draft opens with House Jupiter taking a giant, gene-altered boy first, followed by more beautiful, powerful students. At the fifth pick, the Mercury Proctor floats up on golden boots with his Drafters and quizzes Darrow about his family. One Drafter fondly remembers a long-dead Andromedus relative, but over the Proctor's objections they choose a student whose family owns ninety mines and a stake in one of Mars's southern continents. The Proctor swears, flashes Darrow a smile, and hopes he'll still be free next round.
+11. A delicate girl with a mocking smile goes next. It's hard for Darrow to follow the other picks from his box.
+12. At the tenth pick, Fitchner floats up, and the Drafters argue. Darrow has two strong supporters. One is a woman as tall as Augustus, with three golden braids down to her spine. The other is old, broad and not tall, with thick, scarred, wrinkled hands wearing an Olympic Knight's signet ring. Darrow recognizes him even masked: Lorn au Arcos, the Rage Knight, the third-greatest man on Mars, who chose to guard the Society's Compact rather than reach for political power. When Lorn points at Darrow, Fitchner grins. Darrow is drafted tenth out of a thousand, into House Mars.
+
+**Lines to use in the game:**
+- “They give me the killers of our race, the ones full of piss and napalm and vinegar.” (Fitchner)
+- “If you punch me back, you will be sent home, Pixie.” (Fitchner, right after punching Darrow)
+- “I am chosen tenth. Tenth out of one thousand.” (Darrow, narrating)
+
+**Darrow at this point:** He is in House Mars as the tenth pick of a thousand. The Institute has measured him as rash, intuitive, loyal and full of rage, and the elf game showed a ruthless streak. He wants to be an Imperator, though the Apollo Proctor thinks his birth is too low without a patron. He doesn't know why Lorn au Arcos wanted him.
+
+**Game notes:**
+- **The goblet test:** the immersion test ("goblet on the hill") as a playable mini-RPG with the thieving elf, the wizard and the wand. In the book Darrow kills the wizard and enslaves the elves out of irritation; the game can show that outcome feeding his stat profile (rash, rage).
+- **Proctor interviews:** short character vignettes.
+  - Mercury: a hand-slap reflex mini-game.
+  - Apollo: a vanity question where the modest answer "loses."
+  - Fitchner: a punch QTE where the only safe response is kicking his shin; punching back means game over and being sent home.
+- **The Draft wall:** a big comic splash. The 10×10 ivory grid of students looms over masked Drafters drifting on floatChairs around golden standards. The stats projected in front of Darrow's box can introduce the game's character sheet: Rash, Intuition, Loyalty, Rage.
+- **House standards:** the archer, lightning bolt, owl, two-headed wolf, upside-down crown and trident as collectible codex banners. Only some are tied to House names in this section (see World rules and lore).
+- **Lorn's reveal:** a key character-intro panel showing his thick, scarred hands and Olympic Knight ring, with his face masked.
+
+## Chapter 18: Classmates
+**Part:** Part II: Reborn (continued)
+**Where:** The Institute dining hall: grand, with white marble floors and columns and a holographic sky of birds flying at sunset. Twelve tables each have one hundred place settings, with names floating in golden letters above the chairs. Then Darrow's dormitory room: a gold-trimmed window overlooking the valley, a bed heaped with silks, quilts and satins, a shower and holoexperience gear.
+**When:** The evening after the Draft, the night before the Passage.
+**Who:**
+- **The House Mars table:** Darrow; Antonia au Severus (now named in full); Cassius au Bellona; Priam (NEW); Arria (NEW); Quinn (NEW); Titus (NEW); Roque (NEW); Julian; Sevro.
+- **Cassius's nicknamed low picks (all NEW):** Screwface, Clown, Weed, Thistle and Pebble, plus a Bronze-looking boy who sits beside Pebble.
+- **Staff:** Director Clintus (NEW); a Pink masseur and three Pinks (extras).
+- **Mentioned:** Augustus, Matteo, Eo, Darrow's family.
+
+**What happens:**
+1. Darrow walks into the dining hall with a sinking stomach and finds luxury where he expected hardship. Let them try a year in a mine, he thinks.
+2. There are twelve tables of one hundred. Darrow's name hangs in gold just to the right of his table's head, the "firstDraft" seat of honor. One bar floats to the right of his name and a "-1" to the left. Whoever earns five bars first becomes Primus of the House, and each bar rewards an act of merit; his exam score earned his first.
+3. A familiar voice remarks sourly that a cutter is leading for Primus. It's the girl from the exam, Antonia au Severus. She has cruel good looks: high cheekbones, a smirk, scornful eyes and long, full hair as golden as Midas's touch, and she seems born to hate and be hated. Her -5 is the second-closest score to his at the table. Cassius (-6) sits diagonally across from Darrow, smiling broadly and running a hand through his curls.
+4. Directly across sits Priam, who also has a -1 and a bar. He sits straight as a blade, with a heavenly face, alert eyes and coiffed hair; he's as tall as Darrow and broader in the shoulders, like a living statue. He's a "Premier": he can't be drafted, so his parents chose his House. His scandalous mother, a bannerwoman sworn to the Bellona family, owns Mars's two moons.
+5. Cassius greets Darrow as if fate has reunited them and flirts outrageously with Antonia, claiming their fathers plotted to seat them side by side. She sneers, makes a rude finger gesture (the "crux"), and says she'd rather throw him out a window. Cassius gives a playful growl and blows her a kiss.
+6. Speaking in highLingo, Cassius tells Priam the two of them will have to go easy on the lesser students. Priam answers primly that everyone looks splendid. Cassius gives the low picks at the far end of the table nicknames: Screwface, Clown (puffy hair), Weed (skinny), Thistle (hooked nose) and tiny Pebble, who sits beside a Bronze-looking boy. Priam defends them as the group's backbone, the salt of the earth.
+7. Sevro sits at the very bottom of the table, making no friends. Cassius concedes that Priam might have outscored him, but notes that he has never heard of Darrow's parents, and asks how Darrow cheated. Antonia glances over from her chat with Arria, a small girl all curls and dimples.
+8. Darrow laughs it off in midLingo, which comes easier to him than prissy highLingo. Quality Control investigated him, he says, so cheating is impossible; and did Cassius cheat, given his own high score? Cassius claims he simply didn't try, spending his time on girls instead of studying, which implies he could have matched Darrow if he'd bothered.
+9. Darrow can't resist embarrassing him: he says he didn't study at all. The table goes cold. Cassius sours, Antonia smirks, Priam frowns. Darrow realizes his mistake. A fleet career probably needs the patronage of Cassius's father, since power lies in the fleet, the government or the army, and he hates government. Insults like this start duels. Cassius knows how to duel; Darrow doesn't.
+10. He repairs it. He was joking, he says; he must have studied himself half-blind, and they've ended up in the same place anyway, so all that studying was wasted. Priam nods approval. Cassius accepts the apology graciously, agreeing that it must have been a grind. Darrow notes that Golds may be proud, but none of them are stupid.
+11. Darrow works the table the way Matteo taught him:
+    - He flirts with Quinn and trades jokes with Cassius and Priam, who has probably never sworn in his life.
+    - Titus, a towering brute with a neck as thick as Darrow's thigh, taller than both Cassius and Darrow, with a giant's voice, squeezes his hand too hard on purpose. Darrow nearly breaks Titus's hand in return, though Titus's grip is strong too. Titus grins at being beaten, but something disdainful lingers in his voice.
+    - Roque, slight as a feather, looks and talks like a poet; his smiles are rare, slow and genuine.
+12. Julian calls out to Cassius, and Darrow finally puts it together: they're twins, though not identical, and Julian is the thinner, prettier one. Julian gravely announces that Darrow is not what he seems, and Darrow's finger drifts to his steak knife. Then comes the punchline: Darrow supports Yorkton, a fauxWar team that never wins. Darrow plays along, saying he always roots for the underdog.
+13. Julian is proud to know Darrow and wants his brother's approval. Cassius gives him a kind word, and Julian returns happily to his midDraft seat halfway down the table. Darrow didn't expect Cassius to be kind.
+14. Only Antonia openly dislikes Darrow. She laughs and flirts with Roque, then turns to ice the moment she feels Darrow watching her. The feeling is mutual.
+15. Director Clintus, a thin, plain woman with a cultured voice as frightening as an eagle's scream, gives a bored welcome that repeats Augustus's speech and tells them they are the top percentile of their Color. She announces that the Passage begins tomorrow and wishes them a good night's sleep. Darrow's unease stays with him.
+16. His dorm room is like something from a dream. A Pink masseur works on him for an hour, and when three more Pinks arrive to serve him, he sends them to Cassius's room. To cool off, he takes a cold shower and plays a holoexperience of a digger in the Corinth mining colony. That digger is worse than Darrow ever was, but the rattling, the heat, the dark and the vipers comfort him so much that he ties his old scarlet rag around his head.
+17. More food arrives; Augustus's talk of hardship was empty words. Darrow feels guilty going to sleep full while his family goes to bed hungry. He whispers Eo's name to open the locket and kisses the wedding band. For a moment he hates her for leaving him only grief and anger, before the love comes back. He whispers her name again, and the locket closes.
+
+**Lines to use in the game:**
+- “Darrow here is not what he seems.” (Julian, setting up his joke)
+- “A curse of birth, I suppose. I am a product of my upbringing. I cheer for the underdog.” (Darrow, "confessing" to being a Yorkton fan)
+- “The Passage will begin tomorrow. Until then, sleep well, students.” (Director Clintus)
+
+**Darrow at this point:** He sits at the head of the House Mars table with one merit bar. He's learning to read Gold social currents; he nearly started a duel but repaired it. He has a loose circle of acquaintances (Cassius, Priam, Titus, Roque, Quinn, Julian) and one open enemy, Antonia. He has kept a dinner knife. He's worried about the Passage, guilty about eating well while his family starves, and still deep in grief for Eo.
+
+**Game notes:**
+- **Dining hall social hub:** the player can talk to each classmate:
+  - a handshake contest with Titus;
+  - flirting with Quinn;
+  - banter with Cassius and Priam;
+  - an icy Antonia;
+  - Julian's prank;
+  - Sevro, alone at the bottom of the table.
+
+  The floating gold names with merit bars and scores make a natural ranking HUD (five bars makes Primus).
+- **Manners check:** the "I didn't study at all" line triggers a near-duel that the player must defuse with the self-mocking joke, a social puzzle where failure moves the story forward.
+- **Julian's fake accusation:** a spike of tension (Darrow's hand drifts to the steak knife) that resolves into a joke. Good comic timing for three panels.
+- **Dorm as rest and save room:** the Corinth mining holoexperience can be a nostalgia mini-game reusing the Lykos mining mechanics, and whispering to the locket opens and closes it (journal or save interaction).
+- **Character design batch:** the House Mars table gives a full cast lineup: Antonia, Cassius, Priam, Titus, Roque, Arria, Quinn, Julian, Sevro and the five nicknamed low picks.
+- **Steal a knife:** let the player pocket a dinner knife. In the book, Darrow has one hidden at his waist when the Crows come.
+
+## Chapter 19: The Passage
+**Part:** Part II: Reborn (continued)
+**Where:** Darrow's dorm room and a hallway at the Institute; then, with a hood over his head, an aircraft (it vibrates and smells of exhaust) that flies for one to two hours to an unknown place; he is dragged over stone. The chapter ends in a bare stone room lit by a single light, with a thick wooden door on squealing, rusted hinges and a dirty stone floor.
+**When:** About 1 A.M. the same night. Fitchner points out that this technically counts as "tomorrow." Then one to two hours in the air and a long wait with the hood on.
+**Who:** Darrow; four Crows (NEW), giant black-clad enforcers in skull masks; Julian au Bellona; Proctor Fitchner. Mentioned: Eo, Darrow's father, Cassius, Julian's parents (his father is an Imperator, his mother a Legate).
+**What happens:**
+1. Darrow wakes to fists pounding his full stomach and vomits, choking on it. A huge hand with extra fingers grabs his hair and hurls him into the wall. He reaches for his knifeRing, but he's already being dragged into the hallway, and even his new body can't recover from the blows.
+2. Four figures in black loom over him: Crows, the killers, in blank skull masks. Darrow is sure he's been discovered as a Red and that it's all over. He pulls the knife he took from dinner and is about to stab one in the groin when he sees gold bracelets on their wrists. The bracelets are a license that lets lower Colors strike a Gold, so this is a test, not an arrest. They beat him until he drops the knife.
+3. He reasons that they could have used stunners; the beating is deliberate, something most Golds have never felt. He curls up and takes it. Once he stops resisting, they consider the job done, and by then he's badly battered.
+4. Men nearly three meters tall drag him off and pull a bag over his head. They avoid technology on purpose, to scare him. The bag stinks of death and urine, and Darrow laughs, because it's like his old frysuit, until a fist to the chest stops him.
+5. The hood has a sound device that amplifies his own breathing and blocks everything else. More than a thousand students must be going through this, dozens at a time, but he hears none of them; he's meant to feel alone, and that his Color means nothing. He catches himself feeling offended that anyone would dare hit a Gold, then snorts at how well the trick works.
+6. He's thrown onto a vibrating floor that smells of exhaust and flown somewhere. The bag scrambles his sense of direction and height and seems to starve him of oxygen until he hyperventilates. Still, it's no worse than a frysuit.
+7. After an hour or two they land and drag him by the heels, his head bumping on stone. Much later the hood comes off in a bare stone room lit by a single light, and someone else is already there. The Crows strip him naked, rip off his Pegasus locket, and leave.
+8. Still wearing his red headband, Darrow jokes to Julian, who is also naked, about the cold. Darrow deliberately fakes a limp on his right leg, because he understands what's coming. Julian, kind as ever, asks whether he's all right, and Darrow lies that they hurt his leg. Julian gets up, pushing off with his left hand, his dominant one, tall and frail as bent hay, covering himself. Darrow took far more blows; his ribs may be cracked. Julian asks what this is, and Darrow says it's obviously the Passage. Julian protests that it was supposed to be tomorrow.
+9. The heavy door squeals open, and Fitchner wanders in blowing gum bubbles, slow-moving but with cat-sharp eyes. Julian accuses him of lying; Fitchner says lying takes too much effort. Julian threatens him with his father, his Legate mother and assault charges, and even complains about Darrow's leg. Fitchner points out that it's 1 A.M., which makes it tomorrow.
+10. Fitchner explains: there are two of them and only one place in the class. He tosses a golden ring onto the dirty floor, stamped with the wolf of Mars and the Institute's star shield. Only one of them walks out alive. He leaves, and the door slams. Julian flinches; Darrow doesn't.
+11. Darrow feels sick; he's the only one who understands. Julian starts to ask whether they're really expected to... and Darrow finishes it for him: kill each other. Fists clenched, Eo's wedding band tight on his finger, Darrow says he intends to wear the ring and asks Julian to let him have it. Darrow is bigger, though not quite as tall; Julian has no chance.
+12. Julian begs. He's a Bellona and can't go home without the ring, while Darrow could go home without shame. Darrow says neither of them is going home, because only one survives. Julian can't believe the school would do that and pleads with Darrow to go home instead. Cassius would be ashamed of him; every member of his family bears the Scar; his father is an Imperator, and what would his soldiers think? Darrow says his father would still love him, the way Darrow's own would. Julian takes a breath, draws himself up, and declares his full name and family.
+13. Darrow doesn't want to hurt Julian, but his people need this. Eo gave up her happiness and her life; he can give up what he wants, this gentle princeling, even his soul. He makes the first move as Julian says his name. The old Darrow was kind in Lykos, he thinks; he isn't anymore. He hates himself and realizes he's crying.
+14. Two people, a stone room and one scarce thing they both need: civilization falls away, but slowly. Darrow's first punch draws Julian's blood yet feels awkward, like acting. The stone is cold under their feet, and their breathing echoes. Darrow thinks the school wants Julian dead simply for scoring badly; it's a mismatch, and Darrow is natural selection's scythe. He has never killed anyone and has no weapon, and at first it feels like two naked kids slapping at each other. Julian even laughs.
+15. Julian's feet move as if he's remembering a dance, and he raises his elbows to eye level in an unfamiliar, elegant fighting style that unsettles Darrow. A tentative punch lands on Darrow's nose.
+16. Rage takes over: Darrow's face goes numb and his heart pounds in his throat.
+    - He breaks Julian's nose with a straight punch. Julian wails, lunges in and twists Darrow's arm until it pops.
+    - Darrow headbutts him on the bridge of the nose, grabs the back of his neck and headbutts him again and again until something cracks. Blood and spit soak Darrow's hair, and Julian's teeth cut his scalp.
+    - Darrow drops back like a dancer, pivots off his left foot, weaves in and drives his whole weight through his right fist into Julian's chest. His Helldiver knuckles shatter Julian's reinforced breastbone.
+17. There's a great wheezing gasp and a crackle like snapping twigs, and Julian falls backward. Dazed from the headbutts, seeing red and seeing double, crying, Darrow stumbles over to him. Julian twitches. When Darrow grabs his golden hair, he's already limp, like a soaked golden feather. Blood pulses from his nose. He's silent and still, and he no longer smiles.
+18. Muttering Eo's name, Darrow sinks down and cradles Julian's head. Julian's battered face now looks like a blood-red flower.
+
+**Lines to use in the game:**
+- “I could make it ambiguous, but you look like rustyheaded lads. Only one comes out alive.” (Fitchner, after tossing down the ring)
+- “I intend to wear that ring, Julian. Will you let me have it?” (Darrow)
+- “I am Julian au Bellona of the Family Bellona, my goodman.” (Julian, standing his ground)
+
+**Darrow at this point:**
+- **What he has done:** for the first time he has killed, or fatally wounded, someone with his bare hands: a kind boy he liked, and the twin of the classmate whose family's patronage he may need.
+- **His condition:** naked, beaten and concussed, possibly with cracked ribs, a popped arm and a cut scalp, and weeping.
+- **His belongings:** the Pegasus locket has been taken. He still has his scarlet headband and his wedding band. The ring lies on the floor; he hasn't taken it yet.
+- **What he now knows:** Mickey was right that the Institute is a culling ground. Students are paired, only one survives, and the ring is the prize.
+
+**Game notes:**
+- **Abduction sequence:** mostly a cutscene, with a choice to resist or endure. Resisting only drags out the beating; in the book, Darrow curls up and waits it out. The hooded flight works as an audio-led black screen: amplified breathing, muffled engines, disorientation.
+- **The stone-room fight:** deliberately uncomfortable and unskippable, against someone who isn't an enemy.
+  - The controls start sluggish and awkward, like acting.
+  - Julian's punch to the nose triggers a rage state in which Darrow's dance-trained moves take over: the straight punch, the headbutt chain, then the reverse-and-weave finisher.
+  - No victory fanfare and no loot pop-up.
+- **The fake limp:** a deception mechanic introduced here. Feigning injury lowers an opponent's guard.
+- **Items:**
+  - The golden ring stamped with the Mars wolf and the Institute's star shield becomes a key item; it is still lying on the floor when the chapter ends.
+  - The Pegasus locket is removed from the inventory.
+- **End-of-chapter splash panel:** Darrow cradling Julian, the blood-flower face echoing Eo's haemanthus flower. A natural act break.
+
+## Characters in this section
+
+### Main and recurring
+- **Darrow** (Red by birth, carved into a Gold; Helldiver of the Lambda clan in Lykos; cover identity Darrow au Andromedus; drafted into House Mars): the narrator, a young widowed miner recruited by the Sons of Ares to get inside the Gold ruling class.
+  - **Looks before the Carving (Ch. 10–11):** tall, but by surface standards pale, wiry, young and scarred. Whip scars on his back; burn scars on his hands, which Eo once bandaged.
+  - **His disguise:** a surface-Red street cleaner. Brightened Red Sigils, loose highRed work clothes, a pack of street-scrubbing gear, dyed hair and colored contact lenses.
+  - **After the Carving (Ch. 12 on):**
+    - *Sigils:* golden ones on the back of each hand, a circle in the center with wings sweeping back like curved scythes up both sides of the wrist.
+    - *Face and skin:* golden eyes that shine like metal ingots; golden hair; soft, rich, flawless skin with no scars or body hair; smooth, tanned, dexterous hands.
+    - *Teeth:* straight donor teeth, larger than he expected and slippery like cold tile; yellowish until Matteo has them whitened.
+    - *Body:* bones six times denser than normal; thick, corded muscle, broad rounded shoulders, visible forearm tendons, and a torso hard as armor but still lean.
+    - *Scar:* a millimeter-deep scratch on the cornea of his new left eye, from when his body rejected the eyes.
+    - *Height:* about as tall as Priam and Cassius, shorter than Titus, and a little shorter but bulkier than Julian.
+  - **Carries or wears:** his old scarlet headband (his mining "rag"); Eo's wedding band (on a cord around his neck, in a pocket or on his finger at different points); Eo's red haemanthus flower, later a single petal sealed in the Pegasus locket; Dancer's L-shaped knifeRing.
+  - **Voice and manner:** trained into a Gold accent (softened r's, drawn-out l's) but slips into mine slang. Blunt, proud and easily provoked, yet a superb mimic and a gifted dancer. He blushes at nudity, which a real Gold wouldn't.
+  - **Institute profile:** rash, with unusually high intuition, loyalty and rage. Missed one question on the exam.
+  - **Status at end of section:** alive, naked and battered in the Passage's stone room, possibly with cracked ribs, a popped arm, a cut scalp and a concussion. He has just killed or fatally wounded Julian. His Pegasus locket has been taken. In House Mars he is the firstDraft (tenth pick overall), with one merit bar and a "-1" score.
+- **Dancer** (Red; Sons of Ares leader and Darrow's handler; former Helldiver from the mine of Oikos): runs Darrow's transformation and trains his thinking. He insists he isn't Ares, but Darrow doesn't believe him.
+  - **Looks:** 41 years old. Drags a bad leg and has a bad arm and hand (he claps with his "good hand"). Covered in old pitviper-bite scars. Smokes burners, whose smell reminds Darrow of home.
+  - **Carries:** a gun under his jacket with the helmet of Ares etched on the grip; a flask in his boot; a ring with a hooked blade that flicks out, later reshaped and given to Darrow.
+  - **Manner:** calm, wry and persuasive, capable of a very cold stare. Once the best dancer in Oikos.
+  - **Status at end of section:** alive in the penthouse. He has said goodbye to Darrow and, with Harmony, will take Evey in. Darrow's mentor and a father figure to him.
+- **Harmony** (Red; Sons of Ares operative): a fierce, bitter fighter who rebuilds Darrow's body in training and finds the "donors" for the Carving.
+  - **Looks:** half her face is scarred; the other half is cold and unscarred, and only that eye can still cry. Quick, graceful and nimble-fingered, hardened by the mines, but small and slight next to the remade Darrow.
+  - **Carries:** a bomb strapped to her belly under her vest, with a blinking detonator.
+  - **Manner:** impatient, sarcastic and condescending (she calls people "darling"), seething with anger. She has clearly lost someone, and she seems to be Dancer's partner.
+  - **Status at end of section:** alive, with Dancer; taking Evey in. Darrow feels an unspoken kinship with her.
+- **Mickey the Carver** (Violet; black-market body sculptor and club owner in Yorkton's Bazaar): the man who carves Darrow into a Gold.
+  - **Looks:**
+    - Thin and sharp as a scalpel, with narrow shoulders.
+    - A crooked grin; a narrow face without a single visible pore; violet eyes.
+    - Oily black hair hanging down one side of his head.
+    - A constantly shifting violet tattoo of an amethyst mask wreathed in smoke around his left eye (the Violet Sigil), and more violet symbols on his hands.
+    - Twelve long, thin, very fast fingers that feel like spider legs.
+    - He smells of burners and the minty leaves he smokes, and late in Darrow's stay he grows sallow, with dark rings under his eyes.
+  - **Voice and habits:** purring and theatrical ("my darling," "little bird," "Oho!"); always fiddling with an electronic puzzle cube.
+  - **Background:** grew up drugged in the Grove, a circus-like culture of nightly festivals.
+  - **Status at end of section:** alive at his club and frightened of Darrow, who has promised to come back for his hands if he mistreats Evey. He knows Darrow's real identity. Darrow both pities and loathes him.
+- **Evey** (Pink; one of Mickey's Carved girls): a silent winged girl who nurses Darrow.
+  - **Looks:** young, about Eo's age; emerald eyes; white eagle wings growing from her back, tied back with a red ribbon while she works; willowy arms; a soft, sad, still face. She almost never speaks and avoids eye contact.
+  - **Status at end of section:** alive. Harmony says she will come to live with her and Dancer, away from Mickey. She secretly slipped a feather into Darrow's pocket (Mickey pulled it back out).
+- **Matteo** (Pink; former pleasure slave, now a Sons of Ares ally and Darrow's etiquette tutor): teaches manners, accent, dining, dance forms and riding.
+  - **Looks:** tall and wispy, with long limbs, narrow hips, small hands and a lean, beautiful face. Slight and fragile (a light punch dislocates his shoulder) and light enough for Darrow to pick up. Graceful and courtly, always gloved; he sniffs at the smallest speck of dirt and has a small voice.
+  - **Manner:** prim and sharp-tongued; he calls Darrow "goodman" and slaps him with a glove. The only person faster than Darrow. He hints that he knows the Society's torture firsthand.
+  - **Status at end of section:** alive. He parted from Darrow at the penthouse after giving him the Pegasus locket with Eo's petal inside. An ally, though not quite Dancer's friend.
+- **Cassius au Bellona** (Gold; House Mars; son of Imperator Tiberius au Bellona; Julian's twin): a charming, arrogant classmate.
+  - **Looks:** like a hero out of Greek poetry, oozing breeding and arrogance. A wide, brilliant white smile; smooth, lustrous skin; golden curls (Darrow jokes they look curling-iron perfect); lively, dancing eyes; a strong grip. Tall, though Titus is taller. Gold wing Sigils.
+  - **Manner:** a musical, bright voice; flirtatious, teasing and quick-talking. Antonia calls him "Cassi."
+  - **Score:** -6.
+  - **Status at end of section:** alive at the Institute, presumably facing his own Passage. Cautiously friendly with Darrow after nearly being insulted. He doesn't know Darrow has just killed his twin.
+- **Julian au Bellona** (Gold; House Mars, midDraft seat; Cassius's twin): a sweet, earnest boy Darrow befriends on the shuttle.
+  - **Looks:** slender, thinner and prettier than Cassius (they're not identical twins); an open gaze and a constant pretty smile, the kind of boy still delighted by butterflies. Pretty golden hair that he brushes out of his eyes; tall (a little taller than Darrow) but frail, like bent hay; left-handed. His breastbone has been surgically reinforced.
+  - **Manner:** formal; he greets people by gripping their forearm and issues challenges by throwing a white glove. He fights in an unfamiliar, dance-like style. A fan of the Nortown fauxWar team.
+  - **Background:** a low test score. His mother is a Legate and his father an Imperator; everyone in his family bears the Scar.
+  - **Status at end of section:** dead or dying at Darrow's hands in the Passage room, his chest crushed, limp and motionless, though blood is still pulsing from his nose. The text stops just short of saying he's dead.
+- **Sevro** (Gold, though so drab he looks khaki, like a Bronze; House Mars, lowest seat): a foul-mouthed, impish loner.
+  - **Looks:** small and scrawny, with a dull khaki tone even to his teeth; thin lips; a cruel, hawk-like face; a sneering, vulgar voice. Darrow thinks he'd pass for a Red from the mines, like an ugly, tiny, irritable version of Loran, a young member of Darrow's clan.
+  - **Status at end of section:** alive, presumably facing his own Passage. He has some inside knowledge of the Passage. His agreed duel with Julian can now never happen. Darrow likes him.
+- **Antonia au Severus** (Gold; House Mars): a cold, cutting rival.
+  - **Looks:** cruelly beautiful and sharp as a golden blade; high cheekbones, a smirk, scornful eyes, and long, full, bright golden hair. Cassius calls her lovely outside and rotten inside.
+  - **Manner:** calls Darrow "Cutter"; makes the obscene "crux" finger gesture.
+  - **Score:** -5.
+  - **Status at end of section:** alive at the Institute and openly hostile to Darrow.
+- **Priam** (Gold; a "Premier," placed in House Mars by his parents): a polished, polite model student.
+  - **Looks:** sits straight as a blade; a heavenly, flawless face; alert eyes; coiffed hair; as tall as Darrow and broader in the shoulders, like a living statue.
+  - **Manner:** speaks prim highLingo and has probably never sworn.
+  - **Score:** -1 and one merit bar.
+  - **Family:** his scandalous mother, a bannerwoman sworn to the Bellonas, owns Mars's two moons.
+  - **Status at end of section:** alive; the table's peacemaker.
+- **Titus** (Gold; House Mars): a huge, aggressive classmate. **Looks:** a towering brute, taller than Cassius and Darrow, with a neck as thick as Darrow's thigh, a crushing grip and a giant's voice with a disdainful edge. **Status at end of section:** alive. He tested Darrow's grip and grinned at losing, but something about him feels off.
+- **Roque** (Gold; House Mars): a gentle, poetic classmate. **Looks:** slight and light as a feather; looks and speaks like a poet; his smiles are rare, slow and genuine. **Status at end of section:** alive; Antonia flirts with him.
+- **Quinn** (Gold; House Mars): a girl Darrow flirts with at dinner. No physical description given. **Status:** alive.
+- **Arria** (Gold; House Mars): a small girl, all curly hair and dimples, who chats with Antonia. **Status:** alive.
+- **Fitchner** (Gold, Peerless Scarred; Proctor of House Mars): a gruff, lazy-seeming but sharp-eyed teacher who helps draft Darrow and sets up his Passage.
+  - **Looks:** sullen, with an unfortunate hatchet-shaped face; bears the Scar and wears a razor hilt at his hip. Always chewing gum and blowing bubbles. His black-and-gold uniform barely hides a small paunch, and he smells faintly of metabolizers. A golden two-headed wolf on his collar and a strange hand symbol on his cuff. Moves sluggishly but has cat-sharp eyes.
+  - **Manner:** crude and blunt; he sniffs at people and laughs like a drunken Narol.
+  - **Status at end of section:** alive. He set Darrow and Julian against each other for the House Mars ring.
+- **Lorn au Arcos** (Gold; Olympic Knight called the Rage Knight; of the Arcos family, one of Mars's three leading families; a House Mars Drafter): a legendary warrior who backs Darrow in the Draft.
+  - **Looks:** old, broad and not tall, with thick, scarred, wrinkled hands wearing an Olympic Knight's signet ring. Masked throughout the Draft.
+  - **Status at end of section:** alive; one of Darrow's two champions in the Draft. His reasons are unknown.
+- **ArchGovernor Nero au Augustus** (Gold; ArchGovernor of Mars; Peerless Scarred): ruler of Mars and the man responsible for Eo's death. He gives the Institute's welcome speech.
+  - **Looks:** tall, with gleaming golden eyes and a long scar on his right cheek (the Scar of a Peer). His silky voice is amplified unnaturally loud. In Darrow's memory he is serene, patiently condescending and smirking.
+  - **Appearance at the Institute:** flies in on gravBoots, flanked by Obsidian guards and Gold advisers. He commands the Fifth Fleet directly and grants Scars with his sword.
+  - **Status at end of section:** alive at the Institute's gates. Darrow's chief enemy, hated even more after the speech mocking Eo.
+- **The golden-haired rider** (Gold; unnamed): the girl who mocks Darrow at the Ishtar stables and later turns up in the test-center locker room.
+  - **Looks:** long hair more golden than a sunset; rides a huge black stallion; a heart-shaped face, full lips, laughing eyes and a lean, muscled back. She arches an eyebrow and blushes.
+  - **Clue:** she whistles the song Eo died singing.
+  - **Status at end of section:** alive; whereabouts unknown. The text never says whether she entered the Institute.
+
+### Institute staff, Proctors and Draft figures
+- **Director Clintus** (Gold; head of the Institute): a thin, plain woman whose only commanding feature is her cultured, chilling voice, like an eagle's scream. Bored and indifferent. Alive.
+- **The Gold administrator** (Gold): a tedious official who runs Darrow's intake interview and the immersion test, and marks him down for evasive answers. Alive.
+- **Jupiter Proctor** (Gold, Peerless Scarred): huge and scarred, with a lion's mane of hair and a lightning bolt on his collar. Alive.
+- **The motherly Proctor** (Gold; House not stated): a woman with gentle golden eyes. Alive.
+- **Mercury Proctor** (Gold, Peerless Scarred): quick-witted, fidgety and baby-faced, with winged feet on his collar. He flies on golden boots, loves Darrow's hands, plays the hand-slap game, and argues for drafting Darrow but is overruled. Alive and friendly.
+- **Apollo Proctor** (Gold, Peerless Scarred): a beautiful, vain man with coiled hair and a bow on his collar who purrs every word. Alive.
+- **The Drafters** (Gold elites: Praetors, Imperators, Tribunes, Adjudicators, Governors): they sit masked in featureless golden masks faintly shaped like their House animals.
+- **The braided Drafter** (Gold; House Mars Drafter; unnamed): a woman as tall as Augustus, with three golden braids hanging to her spine. She argues for Darrow. Alive.
+- **The giant first pick** (Gold): an enormous, gene-altered ("genAlt") boy taken first by House Jupiter.
+- **The mocking girl** (Gold): a delicate girl with a mocking smile, taken sixth.
+- **Mercury's fifth pick** (Gold): from a family that owns ninety mines and a stake in one of Mars's southern continents; chosen over Darrow.
+- **Bondilus cu Tancrus** (Copper; bureaucrat on the Institute's Board of Quality Control): wears a Copper suit and bows formally. Deferential but impatient, with a practiced bureaucratic smile and a droning voice. Runs the lie-detector interview. Alive.
+- **The White Academians** (White; three of them): white Sigils on their hands; one wears pupil-reading lie-detector glasses.
+- **The Crows** (Passage enforcers; Color not stated, though their size suggests Obsidian): four men in black, nearly three meters tall and enormously strong, at least one with extra fingers. They wear blank skull masks and gold bracelets that license them to strike Golds.
+
+### Minor classmates
+- **Screwface, Clown, Weed, Thistle and Pebble** (Gold; low picks in House Mars): Cassius's mocking nicknames. Screwface for his face, Clown for absurdly puffy hair, Weed for being skinny, Thistle for a hooked nose, Pebble for being tiny. Pebble sits next to a "Bronze-looking" boy (possibly Sevro; unclear). All alive.
+- **The other shuttle student** (Gold): compares low test scores with Julian. No description.
+
+### Test day, the city and the club
+- **The tapping girl** (Gold applicant): a jittery, mousy girl who keeps tapping her stylus on a jade bracelet. She runs out crying after Darrow steals the stylus.
+- **The Penny Proctor** (Copper exam proctor): reviews the camera footage and smiles at Darrow's theft.
+- **The Copper testers** (Board of Quality Control): watch the physical tests through nanoCams.
+- **The nose-clamp worker** (called a Brown, then a Red): pale, blank-eyed and clumsy, with no fight left in him.
+- **Brown attendants and a Green technician** at the test center; the technician cranks up the ball machine.
+- **The penthouse staff** (Browns and a Pink): four servants in Pegasus livery, staged for the QC visit; a Pink woman massages Darrow's shoulders.
+- **The valet**: escorts Darrow to the Institute.
+- **Modjob** (Brown; doorman at Mickey's club): huge, bigger than Dancer, with a metal artificial nose that sniffs like a dog's. A gun at his belt, a blade hidden at his wrist. Rough slang; stammers when scared.
+- **The ruby-eyed thug** (presumably Brown; he has brown eyes): tiny ruby "jewelry processors" set on his eyeballs that flicker in the light. Quick with a flick-knife.
+- **Other club thugs**: armed with guns; they back off when Harmony shows her bomb.
+- **The Green hawkers**: two small men with quick green eyes, bald heads studded with metal spikes, and tattoos of moving digital code.
+- **Street extras**: a Copper woman with her own HC lane; a very old Gold flying overhead; Pink brothel workers in windows wearing price tags; a girl with a sweet, husky voice.
+- **The Carved dancers**: women dancing inside glass columns. One swims with webbed toes; one dances naked in harmless blue and orange flames and may have wings.
+- **Mickey's Pink girls**: nurses and masseuses during Darrow's recovery.
+- **The Ishtar riders**: three Golds with Pink and Brown servants.
+- **The Institute Pinks**: a masseur and three more Pinks sent to serve Darrow in his dorm; he sends the three to Cassius.
+
+### Mentioned only
+- **Eo** (Red; Darrow's hanged wife; the Golds call her "Persephone"): her dream drives Darrow, and Augustus mocks her in his speech.
+- **Lana** (Red; Uncle Narol's daughter): sold herself at fifteen to buy medicine for her husband. Dead.
+- **Uncle Narol** (Red): Darrow's hard-drinking uncle, who taught him to dance and to be a man. He once drugged Darrow and let him cut Eo's body down.
+- **Dale** (Red): Darrow's father, hanged at 25.
+- **Darrow's mother**: made pitviper blood soup.
+- **Loran, Barlow, Kieran, Leanna, Dain** (Reds of Darrow's clan in Lykos): the people Darrow considers as Lambda's next Helldiver. Kieran has children; Leanna has fire but can't dig because she's a woman; Dain is Eo's brother, wild and not bright.
+- **Ares**: the unseen leader of the Sons of Ares.
+- **Octavia au Lune** (Gold; Sovereign Consul, ruling from Luna): bears the same cheek scar as Augustus.
+- **The Ash Lord**: Octavia's enforcer, who burned the world of Rhea to ash.
+- **Tiberius au Bellona** (Gold; called both Praetor and Imperator of the Sixth Fleet): father of Cassius and Julian, and Augustus's great rival.
+- **Julian's mother** (Gold): a Legate.
+- **Linus and Lexus au Andromedus** (Gold, House Apollo; invented): Darrow's fake parents, said to have recently died.
+- **Navia** (Carved girl): Mickey gave her hollow bones, but she still couldn't fly.
+- **Podginus**: the MineMagistrate from earlier chapters.
+- **Dago**: someone from Lykos, remembered for his burner.
+- **Alcibiades**: the ancient Athenian general Augustus cites.
+
