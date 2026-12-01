@@ -700,3 +700,264 @@
 - **Other Institutes:** Venus, Earth's Eastern and Western Hemispheres, Luna, the Gas Giant moons, Europa, the Greek and Trojan asteroid clusters, Mercury, Callisto, Enceladus with Ceres, and Hildas.
 - **Yorkton and Nortown:** home cities of rival fauxWar teams.
 
+## Items, tech, weapons and creatures
+
+### Weapons
+- **Razor (polyenne sword):** the Gold blade, used for dueling and in battle.
+  - **How it works:** limp and flexible as hair until a nerve impulse from its owner makes it harder than diamond, so it can switch between whip and sword. It's the only weapon that can cut through a pulseShield.
+  - **Who may carry one:** only Golds. Any other Color caught with one is put to death.
+  - **In use:** Gold children learn its movements through the Polemides war dance. In the battle holo, golden-armored Golds fight in pairs, razors flashing.
+- **pulseShield:** a personal force shield that only a razor can cut. No further detail here.
+- **Scorcher:** the standard handgun. Dancer's has the helmet of Ares etched on its grip, and the club thugs carry them.
+- **Shiv and flick-knife:** street blades. The doorman hides one at his wrist; the ruby-eyed thug flicks one open.
+- **slingBlade:** a mining blade. Lana's husband used a smuggled one to kill the Gamma.
+- **Harmony's bomb:** strapped to her belly under her vest, with a blinking handheld detonator. Mickey sneers that it's crude work.
+- **knifeRing:** a ring that springs a small hooked blade at a twitch of the finger. Dancer cuts Darrow's finger with it, then reshapes it into an L and gives it to him. Golds will read the L as the Spartans' shield chevron, for Lacedaemon; it really stands for Lykos and Lambda.
+- **Dinner knife:** a steak knife Darrow keeps from the feast and pulls on the Crows.
+- **Stunners and thumpers:** mentioned only. The Crows deliberately skip stunners, and Darrow has no thumper in the Passage.
+- **Augustus's sword:** the blade that cuts the Scar of a Peer.
+- **The fleets:**
+  - **Ships:** battlecruisers and torchShips are named; the hulls are durosteel and nanometal.
+  - **The Armada of Mars:** the Sixth Fleet (commanded by Bellona) and the smaller Fifth (commanded by Augustus).
+  - **At night:** from the ground they look like silver specks drifting across the sky, yet together they weigh a billion tons and could wreck Mars or destroy a moon.
+
+### Key items and keepsakes
+- **The Gold Sigils:** two golden hand marks, smuggled in a cheap box and implanted on the backs of Darrow's hands. Each is a circle in the center, with wings sweeping back like curved scythes up the sides of the wrist.
+- **The Pegasus locket:** a golden necklace shaped like the Andromedus family Sigil, a Pegasus. Whisper "Eo" and it unfolds like a haemanthus bud, revealing one of Eo's petals; whisper her name again and it closes. The Crows take it in Ch. 19.
+- **Eo's haemanthus flower:** the red flower Darrow carries everywhere, until Matteo takes it and leaves him one petal.
+- **Eo's wedding band:** worn on a cord around his neck, carried in his pocket or worn on his finger, depending on the scene.
+- **Scarlet headband (his "rag"):** Darrow's old mining sweatband from Lykos. He trains in it and is still wearing it in the Passage.
+- **Evey's feather:** a white wing feather she slips into his pocket. Mickey plucks it out and toys with it.
+- **The helmet of Ares glyph:** the Sons' symbol, etched on Dancer's gun grip. Criminals panic when they see it.
+- **Mickey's puzzle cube:** an electronic puzzle whose faces keep changing. It's solved by matching electronic frequencies, then through levels of math and pattern riddles, and then it reshapes into a ring with more puzzles.
+- **The antique zither:** a stringed instrument with a real wooden soundboard instead of plastic. Darrow plays Lykos songs on it.
+- **Dancer's flask:** kept in his boot.
+- **Stylus and jade bracelet:** the tapping girl's. Darrow steals the stylus.
+- **The House Mars ring:** a golden ring stamped with the wolf of Mars and the Institute's star-shaped shield. Each pair of students in the Passage gets one, and the survivor wears it.
+
+### Carving and body tech
+- **Subdermal datachip:** a stolen chip implanted in Darrow's frontal lobe to certify him as Gold. Real Golds also carry markings inside their skulls.
+- **vibroScalpel, clamps and bonepeeler:** surgical tools for opening limbs and shaving away old bone. New bone is painted on in layers of Mickey's improved bone formula.
+- **Skin cultures:** Darrow's own skin, grown in tubes, irradiated and sown onto raw flesh as a smooth base layer.
+- **The healing tube:** a tube bed where blue light sweeps over the body to set the new calcium.
+- **The forceGenerator:** fitted into the sleeping tube to simulate heavier gravity.
+- **Donor eyes and golden hair:** golden eyes from a donor, connected to Darrow's optic nerve; his hair follicles are pulled out and replaced with golden strands.
+- **Replacement teeth:** straight teeth from a lab or a corpse.
+- **Ion germ-killer:** a buzzing sterilizer beside the bed.
+- **Drugs and diet:** synthetic protein, creatine and growth hormone; painkillers to wean off; drugs that speed up muscle repair.
+- **HC immersion mask:** full-immersion entertainment, used to distract him from the pain.
+- **Enhancer tonic and speed-listening:** loads books, law and history into the brain overnight. Side effect: "brain shock," spasms near strong electromagnetic signals. It only speeds short-term processing; it doesn't make anyone permanently smarter.
+- **Matteo's grooming kit:** hair-removal cream, melatonin shots, skin toner and teeth whitening.
+- **Carved bodies:** people re-sculpted by Violet Carvers, with wings, webbed toes, fireproof skin, extra fingers (Mickey has twelve), or hollow bones (Navia). Mickey also offers claws, tails and horns.
+
+### Training tech
+- **The concentraction machine:** a silver, armor-like full-body rig slung between two wires and lined with dry gel.
+  - **How it trains:** it resists even the tiniest movement, so muscle tears and rebuilds stronger. Resistance can be cranked up at will.
+  - **Movement and VR:** it pivots freely, so the wearer can flip, and a faceplate shows VR landscapes.
+  - **Racing:** there are two machines, so Darrow and Harmony can race each other.
+- **HighGrav training:** a weight room and a sleeping area under heavy gravity, so that normal Mars gravity feels light.
+- **The human-shaped punching bag:** in the end, Darrow punches straight through it.
+
+### City and everyday tech
+- **HC:** the Society's broadcast network of channels, ads, fashion and sports. It streams along the avenues, projects ads onto the pavement, runs personal Copper lanes, and goes silent near Golds.
+- **Datapad:**
+  - **Display:** projects a screen onto the inside of the left forearm.
+  - **Sharing:** tapping two datapads together swaps contact details and files.
+  - **Remote control:** officials can "slave" one, taking it over remotely.
+  - **Other uses:** it opens windows.
+- **gravLift:** an elevator.
+- **gravBoots and coaches:** personal flight. Golds use them freely; licensed lower Colors get shoddy boots, and Mickey can't afford a license.
+- **The red stripe, moving walkways and public transit:** foot traffic sorted by Color.
+- **Glowing orbs:** the streetlights.
+- **Electronic ribbons:** Green ribbons mark tech shops; Pink ribbons mark brothels.
+- **Live price tags:** dangling tags whose prices shift with demand.
+- **growFlesh machines:** robots covered in lab-grown flesh, sold as cheap companionship.
+- **Modjob nose:** a metal artificial nose that sniffs like a dog's.
+- **Jewelry processors:** ruby implants set on the eyeballs that flicker in the light.
+- **Moving tattoos:** shifting digital code on the Greens; the always-changing Violet Sigil.
+- **Glass dance columns and the liquid table:** fixtures of Mickey's club.
+- **Holomirror:** shows a 3D projection of your own head as you talk.
+- **Holopictures:** framed holograms, like the staged photos of the fake family.
+- **Towncraft:** a small aircraft that buzzes like a dragonfly and docks at a window.
+- **Shuttles and drop pads:** one shuttle has a glass floor; the Institute has a landing pad.
+- **Duroglass:** strong transparent material used for windows and floors.
+- **gravMixers, condensed-air dance floors, NoiseBubbles and gravfloors:** Agea's nightlife tech.
+- **Holosky:** the projected sky in the dining hall.
+- **Holoexperience:** an immersive recording, such as a Corinth digger's shift.
+- **floatChairs:** hovering seats in the Draft hall.
+- **Metabolizers:** a weight-control aid; Fitchner smells of them.
+
+### Testing and Institute tech
+- **Jammer and nanoCameras:** in the exam room, to block cheating and record everyone.
+- **Cheating methods** the Board asks about:
+  - **networkWidget:** a link that pulls in outside information.
+  - **"Slaving" a widget:** syncing to someone else's device.
+  - **Nervenucleic:** a brain-boosting drug.
+- **Test chamber:** a sealed white room where testers control oxygen, temperature, gravity and motion.
+- **Biometric suit:** measures oxygen flow, heart rate, muscle fiber and bone strength.
+- **Ball cannon:** a circular machine that fires balls faster and faster.
+- **Lie detection:** a finger sensor plus a White's pupil-reading glasses, along with a blood sample and a brain scan.
+- **Immersion test:** a short fantasy quest with a goblet on a hill, a thieving elf, a wizard and a wand.
+- **The Draft wall:** a 10×10 ivory grid with each student's stats projected in front of their box.
+- **House standards and ceremonial masks:** House emblems on tall golden poles; featureless gold masks faintly shaped like the House animals.
+- **Floating names and merit bars:** golden lettering over each seat, plus bars earned for merit.
+- **The Crows' gear:**
+  - black clothing and blank skull masks;
+  - gold bracelets that license them to hit Golds;
+  - a hood that amplifies your own breathing, blocks other sound, disorients you and may cut your oxygen.
+
+### Creatures
+- **Pitvipers:** mine snakes that burrow into a person's gut to lay eggs. Their venom stays in the blood (sucking it out is a myth) and can make the heart grow larger. Babies carry less venom but use all of it in one bite. Reds cook them into blood soup.
+- **Horses:** huge, stamping, snorting animals with big yellow teeth. A massive black stallion (the golden-haired girl rides it) and a large pony (Darrow's).
+- **Panthers:** in the VR Earth jungle.
+- **Borealis sea life:** strange marine creatures in Mars's great northern basin.
+- **Unicorns:** mentioned as birthday gifts Gold girls ask for, which suggests engineered animals exist.
+- **Carved people:** see Carved bodies above.
+- **Immersion-test creatures:** a thieving race of elves and an annoying wizard.
+- **Creatures from Mickey's drug visions:** the faerie kings of Jupiter and the deep mermaids of Europa.
+- **The electronic dragon:** the animated sign on Mickey's door.
+
+## World rules and lore
+
+### The Colors (as this section presents them)
+- **Gold (Aureate):** the rulers. Every other Color exists to prop them up.
+  - **Peerless Scarred:** the elite who have earned the cheek scar.
+  - **Bronzes:** faded Golds of the same class, looked down on for weaker looks, bloodlines and ability.
+  - **Pixies:** pleasure-chasing Golds with no self-control, who enjoy power without earning it.
+  - **Iron Golds:** the hard ancestors who conquered everything.
+- **Obsidian:** giant elite soldiers, as numerous as the stars. They live and train at Mars's stormy, icy poles, guard Augustus, and would hand a traitor to the Whites.
+- **Gray:** soldiers who patrol the cities and keep order (probably the "Tinpots").
+- **White:** judges, philosophers and academics (the Academians). They interrogate and torture prisoners in dark cells. They wear white Sigils on their hands, and they're rare.
+- **Copper:** bureaucrats and administrators: Quality Control officials, exam proctors, testers. They can go slumming in Red districts, and some are licensed for gravBoots.
+- **Silver:** money, accounting and logistics.
+- **Yellow:** medicine and science.
+- **Green:** technology: hawkers with code tattoos, the technician at the test center.
+- **Blue:** starship navigators.
+- **Pink:** pleasure and household service. They are bred for beauty and made fragile. Brothels are marked with Pink ribbon, and Pinks serve as masseurs and servants in Gold homes.
+- **Brown:** servants and laborers: doormen, attendants, household staff.
+- **Violet:** artists and creators, as rare as Whites. Carvers like Mickey are Violets.
+- **Red:** manual labor.
+  - **LowReds:** a billion of them live and work under Mars, believing they're pioneers preparing the planet for humanity.
+  - **HighReds:** live on the surface, know the truth, clean the streets, and are paid just enough to stay dependent.
+
+### Sigils and marks
+- Each Color's Sigil is fixed to the bones in the back of the hands. Darrow's Red Sigils had to be cut out and replaced. Highly skilled Carving can swap them, but it's extremely risky.
+- **Gold:** a golden circle with swept-back wings up the wrist.
+- **Violet:** an always-shifting tattoo on the face (a smoky amethyst mask around the eye), plus symbols on the hands.
+- **White:** a white Sigil on the hands.
+- **Family Sigils:** each Gold family has its own emblem (the Andromedus emblem is a Pegasus) and its own servant livery.
+- **Built-in proof of caste:** real Golds carry markings inside their skulls and datachips in their frontal lobes. Tracking devices and the Board of Quality Control enforce all this.
+- **The Scar of a Peer:** a long scar down the right cheek, cut by the ArchGovernor's sword when a Gold earns Peerless status. Augustus has one, and so does Sovereign Octavia au Lune.
+
+### Surface rules and control
+- **Who walks where:** Reds walk a narrow, motionless red stripe, while Coppers get wider lanes with personal HC. Every HC goes silent near a Gold.
+- **Who flies:** Golds fly by gravBoots or coach. Licensed Coppers, Obsidians, Grays and Silvers may own cheap boots; a license costs too much for someone like Mickey.
+- **Where you may go:** high-Color districts require badges of warrant. A higher Color can visit a lower district, but never the reverse.
+- **Weapons:** only Golds may carry razors; any other Color caught with one dies.
+- **Violence:** a lower Color may not strike a Gold unless sanctioned, as the Crows are by their gold bracelets.
+- **Keeping the masses quiet:** surface Reds and other low Colors get a little money, treats, handouts on the seventh day of every Earth month, entertainment, and goods that give an illusion of freedom. Golds treat violence as sport and manipulation as art.
+- **Turning people against each other:** the system deliberately sets Colors and clans against one another. Lana's story is the example: one packet of medicine led to a killing between Red clans.
+- **Lying to lowReds:** they are told they're pioneers. Mickey argues the lie keeps them happier.
+- **The Society's own defense (via Mickey):** people were always enslaved anyway; freedom only enslaves them to lust and greed; the hierarchy prevents famine, genocide and great wars; and Golds fight by rules, behaving "nobly" when the great houses quarrel.
+
+### Power and titles
+- **Sovereign Consul Octavia au Lune** rules the whole Society from Luna, with Imperators and Praetors beneath her. Her enforcer is the Ash Lord, who burned Rhea to cinders. She also commands the twelve Olympic Knights (Lorn au Arcos, the Rage Knight, is one; he guards the Society's Compact) and legions of Peerless Scarred.
+- **Military ranks:** an Imperator commands a fleet; a Praetor commands squadrons within it.
+- **Other offices:** Legate, Politico, Quaestor, Tribune, Adjudicator, Governor, ArchGovernor and MineMagistrate are named, though most aren't explained.
+- **How Mars is run:** a thousand cities, each with a Governor, and each city the hub of a hundred mining colonies run by MineMagistrates. The ArchGovernor rules from his citadel in Agea.
+- **Gold loyalty, in order:** Color, family, planet, House. Families are the true powers, with their own armies and fleets that contribute to the Sovereign's forces. Other Golds from your own planet are competition.
+- **The great Mars families:** Augustus, Bellona and Arcos influence all the rest. Augustus and Bellona hate each other and assassinate each other's people, and the ships of the Martian fleets mostly belong to families loyal to one side or the other. Priam's mother, a bannerwoman sworn to the Bellonas, owns Mars's two moons.
+- **How Golds rise:** patronage. The Institute works as a long audition for a powerful sponsor and an apprenticeship (apprentice to a Praetor, and you might be a Praetor within ten years).
+
+### Gold history and ideology
+- **The iron Golds:** bred through generations of eugenics ("forced Darwinism"), they stood on their battlecruisers and destroyed Earth's armies and republic fleets in the Conquering. Mickey says they were monsters.
+- **The founding story (Augustus's version):** the Golds' "Savagery" began when Luna rebelled against Earth's tyranny and threw off "Demokracy" and the Noble Lie, the belief that all people are equal brothers. In his telling, the lazy masses rode the wagon while whipping the great who pulled it.
+- **The three stages:** every civilization moves through Savagery, Ascendance and Decadence. The Society is in Ascendance now, and Decadence (the Pixies) is the slow cancer to fear.
+- **Augustus's examples:** Persia, Rome, Athens falling to Sparta, and the Athenians turning on their best general, Alcibiades, out of jealousy. People are unequal by nature: a Red can no more command a starship than a Green can serve as a doctor.
+- **On martyrs:** they're like bees, whose only power comes in dying. Augustus uses Eo ("Persephone") as his example.
+- **The Board of Quality Control** sneers that no Carver can ever match the true Golden ideal.
+
+### Mars
+- **Terraformed, but sparse:** green grows mostly in the valleys and around the equator.
+- **Water:** lakes fill the craters, the vast freshwater Borealis basin covers the north, and machines melt underground glaciers to grow inland seas.
+- **Climate:** dust devils on the plains, storms and ice at the poles, temperate elsewhere.
+- **Gravity:** given as 0.3 of Earth's. A Red diet is short on calcium, so Red bones are weak.
+- **The capital:** Agea, in the Valles Marineris.
+- **Size:** a thousand cities.
+
+### The Carving
+- **Odds:** at least ninety-seven earlier attempts failed; those subjects died or begged to die.
+- **What it requires:**
+  - matching DNA to the Sigils;
+  - brain surgery and a stolen Gold datachip;
+  - rewiring synapses;
+  - bonding new tissue;
+  - beating tracking devices and Quality Control checks.
+- **The body work:** new skin; bones six times denser than natural Earth bone (Gold standard is five times); retuned tendons and denser muscle; new teeth, eyes and hair.
+- **Training the new brain:** marble sorting and word puzzles to build synapses, then speed-learning (all Golds go through this as children), which causes "brain shock" near strong electromagnetic signals.
+- **What you can't change:** you can't carve someone smarter, or so Mickey says.
+- **Darrow's advantage:** his enlarged, venom-strengthened heart.
+
+### Gold manners (Matteo's lessons)
+- **Control above all:**
+  - eat slowly;
+  - never leave the table to relieve yourself;
+  - leave about a fifth of a dish to show it didn't conquer you;
+  - indulge your vices, but never let them rule you.
+- **Formal feasts:** seven courses (appetizer, soup, fish, meat, salad, dessert, drinks) and utensil rules. For example, the fish fork is only for fish served with bones.
+- **Speech:**
+  - **Swearing:** "gory" or "gorydamn" instead of "bloody" or "bloodydamn," and "slag" instead of "squab."
+  - **Approval:** "prime" instead of "righto."
+  - **Accent:** soften every r as if an h came before it, and stretch out the l's.
+  - **Registers:** highLingo is formal and prissy; midLingo is everyday Gold speech.
+- **Honor:** personal, family and planetary. Golds duel with razors at the smallest provocation, a challenge is made by throwing a white glove, and once blood is spilled they never forgive.
+- **Servants over machines:** a Gold never uses a machine for a job a person could do; there's no power in that.
+- **Nudity:** Golds don't care about it. Modesty marks you as an outsider.
+- **Greetings:** semiformal handshakes are dominance contests; Julian greets people by gripping their forearm.
+- **Dance:** there are five formal Gold dances, which lean more on a partner than Red dances. The Polemides ("child of war") is the children's war dance, done with a baton held like a razor, and it closely resembles the outlawed Red Reaping Dance.
+- **Riding:** expected of a gentleman.
+
+### The Institute
+- **Where:** there's an Institute on Mars and on many other worlds; the Mars Institute is cut into the walls of the Valles Marineris. More than a thousand Gold students arrive each year.
+- **Admission:**
+  - **The exam:** "extrapolational" (slangSmarts) questions, hundreds of them, taken under a jammer and cameras.
+  - **The physical tests:** extreme limits on breath, cold, heat, gravity, motion, reflexes and more.
+  - **Score review:** any score far above the norm is investigated by the Board of Quality Control, with a lie detector, a blood sample and a brain scan.
+- **Graduates come out as one of three kinds:**
+  - **Peerless Scarred:** can rise anywhere.
+  - **Graduates:** can rise, but less far, and must still earn their scars.
+  - **The Shamed:** exiled to harsh colonies like Pluto to oversee early terraforming.
+- **Intake:** a Gold administrator asks for a House preference (based on family), then come an immersion game and interviews with Proctors.
+- **The Houses:** twelve, each named for a Roman god and loosely based on personality.
+  - **House Jupiter:** a lightning bolt.
+  - **House Mercury:** winged feet.
+  - **House Apollo:** a bow; known for pride.
+  - **House Minerva:** brains.
+  - **House Pluto:** deviousness.
+  - **House Mars:** a golden two-headed wolf. Fitchner calls them "mad dogs" who rule early and then burn out.
+  - **Other standards seen at the Draft** (not tied to names here): an archer, an owl, an upside-down crown and a trident.
+  - **Outside school**, the SchoolHouses act as networking clubs that place good students with powerful families.
+- **Proctors:** Peerless Scarred chosen by the ArchGovernor to teach and represent a House.
+- **The Draft:**
+  - **The prime crop:** the top hundred students are displayed on the ivory grid with their stat profiles.
+  - **The Drafters:** masked high Golds (Praetors, Imperators, Tribunes, Adjudicators, Governors), seated by House.
+  - **The picking:** the Houses pick in order, and a student's family history can sway a pick.
+  - **Premiers:** students whose parents choose their House; they can't be drafted.
+- **At the table:**
+  - **Seating:** by draft rank (firstDraft at the head, the highDrafts near the top, midDrafts halfway down, the lowest at the far end).
+  - **Display:** names float in gold beside merit bars.
+  - **Primus:** the first student to earn five bars becomes leader of the House, and each bar rewards an act of merit.
+  - **The "-N" numbers:** each name also shows a number such as -1 or -6. It's never explained, but it appears to count the exam questions missed.
+- **The Passage:**
+  - **What:** the secret final test.
+  - **When:** it was announced for "tomorrow" but starts at 1 A.M. that same night.
+  - **How:** Crows with gold bracelets beat each student, hood them, fly them to a remote place and leave them naked in pairs with one golden ring. Only one of each pair is meant to come out alive.
+  - **Darrow's reading:** the school wants the low scorers culled.
+
+### Red culture and the Sons of Ares
+- **Festivals:** Octobernacht (with its stories of demons), Dancetide, and Laureltide, when the year's winning clan is announced (always Gamma).
+- **Food:** pitviper blood soup with flaxbread and okrablossom.
+- **Trade:** the mines barter goods, swill, burners and services; there's no money.
+- **Mine rules:** women aren't allowed to dig. The best dancers are always Helldivers. The Reaping Dance is outlawed. Lykos has no antivenom, though Oikos traded Gamma for some.
+- **The Sons of Ares:** they call themselves nation-breakers, not terrorists. They won't start an open revolt yet, because it would be crushed, and their goal is to rot the Society from within. Ares's greatest aim is to plant a Red among the Peerless Scarred. Their symbol is the helmet of Ares. Inside the Sons, Harmony fights out of hatred while Dancer fights for Eo's dream, and Matteo has doubts.
+
