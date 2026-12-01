@@ -298,14 +298,14 @@
   },
   {
     "id": "GD-028",
-    "title": "Proctor's field kit (Fitchner's)",
+    "title": "Proctor gadgets: analyzerMod and ring-feed datapad",
     "type": "prop_sheet",
     "model": "Soul Cinema",
     "aspect": "16:9",
     "reference": "",
-    "notes": "The leg medcase, antibiotic injectors, analyzerMod and metabolizers are from the book; their looks are designed to fit",
-    "subject": "Five items in a row at the same scale: a leg-mounted medcase of black leather with gold fittings, strapped around a plain gray wooden display thigh; the same medcase open, holding a row of slim gold injectors of antibiotics; one injector on its own; an analyzerMod, a palm-sized gold-and-black reader with a round lens that reads a person's weight from a distance; and a small tin of metabolizer chews beside a crumpled bubblegum wrapper.",
-    "colors": "black leather, gold, clear glass, gray, bubblegum pink"
+    "notes": "The analyzerMod, the ring-feed datapad and Fitchner's metabolizers are from the book; their looks are designed to fit",
+    "subject": "Five items in a row at the same scale: an analyzerMod from the front, a palm-sized reader of gold and black with a round lens and a small curved readout of bars; the same analyzerMod from the side, sending a thin cone of fine scanning lines from its lens; a Proctor's datapad, a gold band worn on a plain gray wooden display forearm, projecting a grid of nine small pale blue views, the live feeds from students' rings; a close-up of that grid; and Fitchner's small battered tin of metabolizer chews, lid open, beside a crumpled bubblegum wrapper.",
+    "colors": "gold, black, pale blue, gray, tin silver, bubblegum pink"
   },
   {
     "id": "VH-001",
@@ -424,9 +424,9 @@
     "model": "Soul Cinema",
     "aspect": "16:9",
     "reference": "",
-    "notes": "The book gives Proctor-gifted catapults firing flaming missiles and pitch jars; the design is designed to fit",
-    "subject": "The same siege catapult shown four times at the same scale: cocked from the side, mid-throw from the side, from above, and a close-up of its ammunition. It is one of the catapults the Proctors give the army besieging Castle Mars: a heavy throwing machine as big as a small house, with a timber frame bound in polished durosteel bands, four iron-rimmed wheels, a long throwing arm with a leather sling, and a winch with gold fittings that marks it as Olympus work. Its ammunition is round clay pitch jars stoppered with rags, and stones wrapped in pitch-soaked cloth burning with bright orange flames.",
-    "colors": "timber brown, polished durosteel, iron, gold, clay red, pitch black, orange flame"
+    "notes": "The book gives Proctor-gifted catapults firing flaming missiles and pitch jars; the design matches the props sheet PR-039",
+    "subject": "The same siege catapult shown four times at the same scale: cocked from the side, mid-throw from the side, from above, and a close-up of its ammunition. It is one of the catapults the Proctors give the army besieging Castle Mars: a heavy throwing machine as big as a small house, on a wheeled frame of dark timber with gold-capped fittings that mark it as Olympus work, with a long throwing arm, a leather sling and a geared winch. Its ammunition is round clay pitch jars sealed with wax, each with a rag stuffed in its neck, and stones wrapped in pitch-soaked cloth burning with bright orange flames.",
+    "colors": "dark timber, gold, iron, clay red, wax yellow, pitch black, orange flame"
   },
   {
     "id": "VH-012",
