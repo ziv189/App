@@ -140,7 +140,7 @@ The Phobos Tower run (Ch 21) unlocks the map. From here on the valley is open, b
 
 ## Darrow's look over the game
 
-Use these as separate character sheets. The book describes each look; see [characters.md](characters.md).
+**Chosen design:** the approved turnaround in [../art/README.md](../art/README.md) is Darrow's look as a Gold. It keeps the gray wolf cloak and brown tunic even where the book says otherwise. The table below is the book's version, for reference when designing his other outfits; see [characters.md](characters.md).
 
 | When | Look | Hair |
 |---|---|---|
