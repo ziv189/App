@@ -77,7 +77,10 @@ Mentioned:
     - Lea follows Roque everywhere.
 25. Late that night Darrow searches for the rooms where the students died. The stairs are gone, as if the castle swallowed them. He sleeps in a long dormitory of thin mattresses while wolves howl in the highland mist.
 
-**Key line:** "Win. Bear the guilt. Reign."
+**Lines to use in the game:**
+- Darrow, narrating (over Julian's body): "When I look up, he is still dead."
+- Darrow, narrating (the Golds' lesson): "Win. Bear the guilt. Reign."
+- Cassius (pushing everyone to confess their kills): "Come now. Families should not keep secrets."
 **Darrow at this point:**
 - **Goal:** survive undiscovered and become Primus, as a step toward the power Eo's dream needs.
 - **Feelings:** shattered by guilt over Julian, homesick and lonely, terrified of Cassius learning the truth, and unsettled that he's starting to understand why Golds rule.
@@ -171,7 +174,10 @@ That night: dinner in the castle.
     - Fitchner mockingly praises "Reaper" for angling for Primus, and the room bristles.
     - He pulls Mars's standard out of a long box: protect it, protect the castle, conquer everyone else.
 
-**Key line:** "So the point, you silly little children, is not to kill, but to conquer."
+**Lines to use in the game:**
+- Fitchner (the moment Darrow becomes "Reaper"): "And Darrow, put down that gory scythe. You look like a grain reaper."
+- Fitchner (the Institute's real rule): "So the point, you silly little children, is not to kill, but to conquer."
+- Fitchner (presenting the standard): "Protect this. Protect your castle. And conquer all the others."
 **Darrow at this point:**
 - **Goal:** win the valley war and become Primus.
 - **Feelings:** still hollow, though the fight jolts him alive; he finds the Proctors insane and his rulers ridiculous.
