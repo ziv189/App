@@ -404,7 +404,7 @@
     "aspect": "1:1",
     "reference": "BL-012 (Castle Mars)",
     "notes": "Attach the approved Castle Mars so the stone matches",
-    "subject": "Sixteen castle wall pieces of weathered gray stone, matching Castle Mars, in a 4 by 4 grid. Row one: a straight wall with battlements and a walkway on top, running across, running down, ending, and with a parapet post. Row two: two outer corners and two inner corners. Row three: a gate with closed iron-banded double doors, the same gate open, a small postern door, and a turreted gatehouse front. Row four: a round tower, a square tower, a tower hung with a black banner bearing a gold wolf, and a broken section of wall.",
+    "subject": "Sixteen castle wall pieces of weathered gray stone, matching Castle Mars, in a 4 by 4 grid. Row one: a straight wall with battlements and a walkway on top, running across, running down, ending, and with a parapet post. Row two: two outer corners and two inner corners. Row three: a gate with closed iron-banded double doors, the same gate open, a small postern door, and a turreted gatehouse front. Row four: a round tower, a square tower, a tower hung with a black banner bearing a gold howling wolf, and a broken section of wall.",
     "colors": "weathered gray stone, dark timber, black and gold"
   },
   {
@@ -415,8 +415,8 @@
     "aspect": "1:1",
     "reference": "BL-013 (Minerva's sandstone fortress)",
     "notes": "A second wall set; it also suits Ceres's honey-colored walls",
-    "subject": "Sixteen castle wall pieces of warm, clean sandstone, matching Minerva's fortress, in a 4 by 4 grid. Row one: a straight wall with a parapet walk and square crenellations, running across, running down, ending, and opening into a row of columns. Row two: two outer corners and two inner corners. Row three: a heavy main gate of bronze-banded timber closed and open, a small hidden back gate, and a gate with a sentry post above it. Row four: a square flat-roofed tower, a tower with a sky-blue owl banner, an inner wall of sandstone columns, and a fire-blackened broken section.",
-    "colors": "warm sandstone, bronze, sky blue, golden yellow, soot black"
+    "subject": "Sixteen castle wall pieces of warm, clean sandstone, matching Minerva's fortress, in a 4 by 4 grid. Row one: a straight wall with a parapet walk and square crenellations, running across, running down, ending, and opening into a row of columns. Row two: two outer corners and two inner corners. Row three: a heavy main gate of bronze-banded timber closed and open, a small hidden back gate, and a gate with a sentry post above it. Row four: a square flat-roofed tower, a tower hung with a deep blue banner bearing a golden owl, an inner wall of sandstone columns, and a fire-blackened broken section.",
+    "colors": "warm sandstone, bronze, deep blue, gold, soot black"
   },
   {
     "id": "TL-039",
@@ -437,8 +437,8 @@
     "aspect": "1:1",
     "reference": "BL-017 (Jupiter's castle)",
     "notes": "A fourth wall set; it also suits Pluto's and Vulcan's mountain strongholds",
-    "subject": "Sixteen castle wall pieces of dark gray mountain stone, heavy and grim, matching Jupiter's castle, in a 4 by 4 grid. Row one: a thick straight wall with square battlements, running across, running down, ending, and bowing outward in a curve. Row two: two outer corners and two inner corners. Row three: a main gate of iron-studded timber closed and open, a narrow postern gate, and a wall with a wooden siege ramp leaning on it. Row four: an angular tower, a short spire, a wall built into a cliff face, and a breached section with fallen stones.",
-    "colors": "dark gray stone, black-gray rock, iron-studded timber, deep purple"
+    "subject": "Sixteen castle wall pieces of dark gray mountain stone, heavy and grim, matching Jupiter's castle, in a 4 by 4 grid. Row one: a thick straight wall with square battlements, running across, running down, ending, and bowing outward in a curve. Row two: two outer corners and two inner corners. Row three: a main gate of iron-studded timber closed and open, a narrow postern gate, and a wall with a wooden siege ramp leaning on it. Row four: an angular tower, a short spire flying a storm-blue banner with a gold eagle gripping a lightning bolt, a wall built into a cliff face, and a breached section with fallen stones.",
+    "colors": "dark gray stone, black-gray rock, iron-studded timber, storm blue, gold"
   },
   {
     "id": "TL-041",
@@ -503,7 +503,7 @@
     "aspect": "1:1",
     "reference": "",
     "notes": "Follows the valley map in world.md; the game adds the names",
-    "subject": "A game world map of the whole Institute valley seen from straight above, north at the top. Green-stained canyon walls line the left and right edges, and dwarf mountains and snowy pine woods cross the top. Misty highlands in the north center hold Castle Mars on its crag, with a slim watchtower to its southwest and two rivers wrapping around it. A great river runs down the middle, under a floating mountain crowned by a white citadel. Snowy mountains on the left hold, from north to south, a cave stronghold, a forge castle, a castle in a pass, a river fortress and a burnt castle. A sandstone fortress sits in olive hills on the upper right, and a dark forest with a tree fortress fills the lower right. A walled fortress stands beside the great river. Marshes, a six-towered white castle, two more castles and the sea fill the bottom.",
+    "subject": "A game world map of the whole Institute valley seen from straight above, north at the top. Green-stained canyon walls line the left and right edges, and dwarf mountains and snowy pine woods cross the top. Misty highlands in the north center hold Castle Mars on its crag, with a square watchtower to its southwest and two rivers wrapping around it. A great river runs down the middle, under a floating mountain crowned by a white citadel. Snowy mountains on the left hold, from north to south, a cave stronghold, a forge castle, a castle in a pass, a river fortress and a burnt castle. A sandstone fortress sits in olive hills on the upper right, and a dark forest with a tree fortress fills the lower right. A walled fortress stands beside the great river. Marshes, a six-towered white castle, two more castles and the sea fill the bottom.",
     "colors": "highland green and purple, river blue, snow white, dark forest green, sandstone tan, canyon rust"
   },
   {
@@ -514,7 +514,7 @@
     "aspect": "16:9",
     "reference": "MP-001 (Institute valley world map)",
     "notes": "When the game begins, Mars's and Ceres's banners appear and the others wait in the key",
-    "subject": "The same valley carved as the living stone relief map on the wall of Castle Mars's great hall, seen straight on and filling the frame, north at the top. Mountains, crags and canyon walls rise in raised gray stone, the rivers are grooves inlaid with polished blue-gray stone, forests are rows of tiny carved trees, and each castle is a tiny stone model. Over Castle Mars a small black and gold cloth banner ripples on a pin, and over the walled fortress on the southern plain flies a small green and gold one. Thin carved wisps of fog drift over the far edges. A plain stone border frames it, and on the right a narrow carved panel forms the map's key, holding twelve small blank cloth banners in two columns, each a different color.",
+    "subject": "The same valley carved as the living stone relief map on the wall of Castle Mars's great hall, seen straight on and filling the frame, north at the top. Mountains, crags and canyon walls rise in raised gray stone, the rivers are grooves inlaid with polished blue-gray stone, forests are rows of tiny carved trees, and each castle is a tiny stone model. Over Castle Mars a small black and gold cloth banner ripples on a pin, and over the walled fortress on the southern plain flies a small green and gold one with a harvest goddess. Thin carved wisps of fog drift over the far edges. A plain stone border frames it, and on the right a narrow carved panel forms the map's key, holding twelve small blank cloth banners in two columns, each a different color.",
     "colors": "gray stone, polished blue-gray, black and gold, green and gold, mixed banner colors"
   },
   {
@@ -536,7 +536,7 @@
     "aspect": "16:9",
     "reference": "MP-001 (Institute valley world map)",
     "notes": "Built from the book's directions as world.md settles them",
-    "subject": "A game map of House Mars's highland territory seen from straight above, north at the top. Castle Mars stands on its cliff-sided crag in the center of a bowl-shaped glen, half grass and half fir woods, ringed by bigger hills. One river curves past the castle's west and south sides and is crossed by a single stone bridge near the bottom left; another runs down the east side, and the two join at the left. A slim watchtower stands on a rocky summit in the bottom left corner, and a massive square tower crowns dwarf mountains on the left edge, just beyond where the rivers meet. A leaning tower stands over a ravine in the north, and a small stone fort guards a pass on the right. Misty gulches, lochs and mossy hills fill the rest, and a dirt road winds up to the castle's west gate.",
+    "subject": "A game map of House Mars's highland territory seen from straight above, north at the top. Castle Mars stands on its cliff-sided crag in the center of a bowl-shaped glen, half grass and half fir woods, ringed by bigger hills. One river curves past the castle's west and south sides and is crossed by a single stone bridge near the bottom left; another runs down the east side, and the two join at the left. A tall square watchtower stands on a rocky summit in the bottom left corner, and a massive round tower crowns dwarf mountains on the left edge, just beyond where the rivers meet. A leaning tower stands over a ravine in the north, and a small stone fort guards a pass on the right. Misty gulches, lochs and mossy hills fill the rest, and a dirt road winds up to the castle's west gate.",
     "colors": "moss green, heather purple, gray stone, river blue, fir green"
   },
   {
@@ -635,7 +635,7 @@
     "aspect": "1:1",
     "reference": "BL-016 (Castle Apollo)",
     "notes": "The book names the rooms; their layout is designed",
-    "subject": "A floor plan of Castle Apollo, seen from straight above with north at the top, drawn like a game level map with thick dark walls, flat floor colors and simple furniture shapes. At the center is a round cobbled plaza, and around it stand six round spiral towers, each with a grand doorway onto the plaza; the tallest is at the north. High ramparts with a walkway circle everything. The gatehouse sits in the south wall with stables beside it, and makeshift wooden sheep and cow pens fill the far north side. One tower holds a war room with a white table and a fireplace, and another sits over a row of small dungeon cells. Two wide latrine chutes run from the towers out through the east wall.",
+    "subject": "A floor plan of Castle Apollo, seen from straight above with north at the top, drawn like a game level map with thick dark walls, flat floor colors and simple furniture shapes. At the center is a round cobbled plaza, and around it stand six round spiral towers, each with a grand doorway onto the plaza; the tallest is at the north. High ramparts with a walkway circle everything. The gatehouse sits in the south wall, with stables and horse lines just outside it, and makeshift wooden sheep and cow pens fill the north side of the plaza. One tower holds a war room with a white table and a fireplace, and another sits over a row of small dungeon cells. Three wide latrine chutes run from the towers out through the east wall.",
     "colors": "white stone, gold, cobble gray, wood brown, dark wall lines"
   },
   {
@@ -647,7 +647,7 @@
     "background": "transparent",
     "reference": "",
     "notes": "Transparent so the markers sit on any map",
-    "subject": "A sheet of sixteen minimap markers for the valley map on a transparent background, in a grid of four columns and four rows, each centered in its own square and drawn as one bold, simple symbol on a small round parchment-colored token with a dark rim: a castle with a pennant, a slim watchtower, a broken tower, a cave mouth, a stone bridge, a camp tent, a supply chest, a campfire, a horse's head, a floating mountain with a white spire, a wolf's head, a curved sickle blade, a House standard on a pole, crossed swords, a gold arrowhead for the player, and a paw print.",
+    "subject": "A sheet of sixteen minimap markers for the valley map on a transparent background, in a grid of four columns and four rows, each centered in its own square and drawn as one bold, simple symbol on a small round parchment-colored token with a dark rim: a castle with a pennant, a square watchtower, a broken tower, a cave mouth, a stone bridge, a camp tent, a supply chest, a campfire, a horse's head, a floating mountain with a white spire, a wolf's head, a curved sickle blade, a House standard on a pole, crossed swords, a gold arrowhead for the player, and a paw print.",
     "colors": "parchment tan, charcoal brown, gold, wolf gray, fire orange"
   },
   {
