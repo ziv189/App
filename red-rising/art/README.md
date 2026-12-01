@@ -2,6 +2,8 @@
 
 Approved designs for the game, with the exact prompts that made them, so new images can match. The art is made in Higgsfield from these prompts.
 
+**The full prompt library is in [prompts/README.md](prompts/README.md): 890 ready-to-paste prompts for the whole game, all in this house style.**
+
 ## Darrow (Gold): master turnaround
 
 ![Darrow, Gold turnaround](darrow-gold-turnaround.webp)
