@@ -1,0 +1,332 @@
+{
+ "EN-007": {
+  "job_id": "88d73b81-cd80-4a08-92ca-2420f783dd3b",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220957_88d73b81-cd80-4a08-92ca-2420f783dd3b.png",
+  "status": "kept",
+  "title": "Lykos: Lambda's township",
+  "file": "environments/EN-007.webp"
+ },
+ "EN-021": {
+  "job_id": "57973dbc-91bc-4bb4-bd4c-ae882e20d8b0",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221000_57973dbc-91bc-4bb4-bd4c-ae882e20d8b0.png",
+  "status": "kept",
+  "title": "Lykos: the hidden garden at night",
+  "file": "environments/EN-021.webp"
+ },
+ "EN-031": {
+  "job_id": "cddbda00-39cf-47cd-9fab-db7d34995d4e",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220959_cddbda00-39cf-47cd-9fab-db7d34995d4e.png",
+  "status": "kept",
+  "title": "The Sons: first sight of the domed city",
+  "file": "environments/EN-031.webp"
+ },
+ "EN-053": {
+  "job_id": "3f6b5bde-18d5-4800-a9dd-fde83cdb93e7",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220958_3f6b5bde-18d5-4800-a9dd-fde83cdb93e7.png",
+  "status": "kept",
+  "title": "The Institute: the white columns by day",
+  "file": "environments/EN-053.webp"
+ },
+ "EN-061": {
+  "job_id": "3262f3fb-d5e7-402d-939e-fcb7aeff4587",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221001_3262f3fb-d5e7-402d-939e-fcb7aeff4587.png",
+  "status": "kept",
+  "title": "The valley from Phobos Tower",
+  "file": "environments/EN-061.webp"
+ },
+ "EN-062": {
+  "job_id": "6e918999-2613-4ad8-99f2-069ccbbcefd8",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221000_6e918999-2613-4ad8-99f2-069ccbbcefd8.png",
+  "status": "kept",
+  "title": "Castle Mars by day",
+  "file": "environments/EN-062.webp"
+ },
+ "EN-068": {
+  "job_id": "73dedc2c-fabc-4ff2-8020-5f2835bd8e30",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220957_73dedc2c-fabc-4ff2-8020-5f2835bd8e30.png",
+  "status": "kept",
+  "title": "The great hall and the Primus stone",
+  "file": "environments/EN-068.webp"
+ },
+ "EN-123": {
+  "job_id": "a7ca63d4-7bec-424b-b913-0b8940f807de",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220959_a7ca63d4-7bec-424b-b913-0b8940f807de.png",
+  "status": "kept",
+  "title": "Olympus by day",
+  "file": "environments/EN-123.webp"
+ },
+ "TD-021x": {
+  "job_id": "717ae6e4-b2bf-4d7f-b10a-5ef4457cc44f",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220958_717ae6e4-b2bf-4d7f-b10a-5ef4457cc44f.png",
+  "status": "rejected (came out as a character sheet)",
+  "title": "Castle Mars courtyard"
+ },
+ "BL-012": {
+  "job_id": "7ed1809b-f7ce-4edc-a6c7-4b78faad09bc",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221000_7ed1809b-f7ce-4edc-a6c7-4b78faad09bc.png",
+  "status": "kept",
+  "title": "Castle Mars",
+  "file": "buildings/BL-012.webp"
+ },
+ "UI-002": {
+  "job_id": "5ffe52bc-9ca8-4374-92a7-ee1364eaa429",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220958_5ffe52bc-9ca8-4374-92a7-ee1364eaa429.png",
+  "status": "kept",
+  "title": "Main menu background",
+  "file": "ui/UI-002.webp"
+ },
+ "AN-006x": {
+  "job_id": "95e69542-7160-4faf-b9fe-f231b9d52615",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221001_95e69542-7160-4faf-b9fe-f231b9d52615.png",
+  "status": "rejected (came out as a character sheet)",
+  "title": "Gold Darrow: slingBlade attack facing right"
+ },
+ "EN-001": {
+  "job_id": "cbcc1b62-9956-425e-9139-c16bf041b8ce",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221408_cbcc1b62-9956-425e-9139-c16bf041b8ce.png",
+  "status": "kept",
+  "title": "Prologue: the marble hall",
+  "file": "environments/EN-001.webp"
+ },
+ "EN-002": {
+  "job_id": "e63cda87-3862-40dc-ba4d-e0950f508f18",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221406_e63cda87-3862-40dc-ba4d-e0950f508f18.png",
+  "status": "kept",
+  "title": "Lykos: the Helldiver's shaft",
+  "file": "environments/EN-002.webp"
+ },
+ "EN-003": {
+  "job_id": "905d120a-4e46-41e6-aef7-d2341c08f352",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221408_905d120a-4e46-41e6-aef7-d2341c08f352.png",
+  "status": "kept",
+  "title": "Lykos: the cutting face",
+  "file": "environments/EN-003.webp"
+ },
+ "EN-004": {
+  "job_id": "67ee152d-edb5-4382-9012-dd0907769daa",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221405_67ee152d-edb5-4382-9012-dd0907769daa.png",
+  "status": "kept",
+  "title": "Lykos: the K-strip and the gravLift",
+  "file": "environments/EN-004.webp"
+ },
+ "EN-005": {
+  "job_id": "955ccc78-92af-4bc6-adce-0f9860b15bd2",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221407_955ccc78-92af-4bc6-adce-0f9860b15bd2.png",
+  "status": "kept",
+  "title": "Lykos: the staging depot and horizonTram",
+  "file": "environments/EN-005.webp"
+ },
+ "EN-009": {
+  "job_id": "2cf74ce1-1c5f-4f62-8d0b-6a37eff99a2c",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221407_2cf74ce1-1c5f-4f62-8d0b-6a37eff99a2c.png",
+  "status": "kept",
+  "title": "Lykos: Darrow's family home",
+  "file": "environments/EN-009.webp"
+ },
+ "EN-012": {
+  "job_id": "6ed26ca6-cfb8-4a64-8c12-fa0061db05e9",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221406_6ed26ca6-cfb8-4a64-8c12-fa0061db05e9.png",
+  "status": "kept",
+  "title": "Lykos: the Common",
+  "file": "environments/EN-012.webp"
+ },
+ "EN-013": {
+  "job_id": "4b6785f6-0414-46ee-9453-fc409f2ff41a",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221406_4b6785f6-0414-46ee-9453-fc409f2ff41a.png",
+  "status": "kept",
+  "title": "Lykos: the Common on Laureltide",
+  "file": "environments/EN-013.webp"
+ },
+ "EN-014": {
+  "job_id": "192d99b9-961c-40e1-a257-2264dd07dc7f",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221405_192d99b9-961c-40e1-a257-2264dd07dc7f.png",
+  "status": "kept",
+  "title": "Lykos: the gallows plaza",
+  "file": "environments/EN-014.webp"
+ },
+ "EN-015": {
+  "job_id": "5b766fd0-abd7-42a4-b4e0-7c64e7d2c0e4",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221406_5b766fd0-abd7-42a4-b4e0-7c64e7d2c0e4.png",
+  "status": "kept",
+  "title": "Lykos: the Soggy Drop",
+  "file": "environments/EN-015.webp"
+ },
+ "EN-016": {
+  "job_id": "cce15a73-bfee-4e9d-adab-64415b243e0d",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221407_cce15a73-bfee-4e9d-adab-64415b243e0d.png",
+  "status": "kept",
+  "title": "Lykos: the Pot",
+  "file": "environments/EN-016.webp"
+ },
+ "EN-018": {
+  "job_id": "fd772beb-bead-4c06-88b4-a70ec7d634f8",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221407_fd772beb-bead-4c06-88b4-a70ec7d634f8.png",
+  "status": "kept",
+  "title": "Lykos: the silk works",
+  "file": "environments/EN-018.webp"
+ },
+ "EN-022": {
+  "job_id": "df12a6ee-d7a7-44e7-9d0e-ee7ac23ba6c2",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221413_df12a6ee-d7a7-44e7-9d0e-ee7ac23ba6c2.png",
+  "status": "kept",
+  "title": "Lykos: the hidden garden at sunrise",
+  "file": "environments/EN-022.webp"
+ },
+ "EN-023": {
+  "job_id": "cdf4095d-8c85-4e18-bb0a-1d2cfb4731c2",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221413_cdf4095d-8c85-4e18-bb0a-1d2cfb4731c2.png",
+  "status": "kept",
+  "title": "Lykos: the old mines",
+  "file": "environments/EN-023.webp"
+ },
+ "EN-025": {
+  "job_id": "569816dd-4f87-470b-aa82-9057eca8118d",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221413_569816dd-4f87-470b-aa82-9057eca8118d.png",
+  "status": "kept",
+  "title": "The Sons: the tunnel highway and checkpoint",
+  "file": "environments/EN-025.webp"
+ },
+ "EN-026": {
+  "job_id": "cca469ef-0402-49af-8217-23b30f96d204",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221416_cca469ef-0402-49af-8217-23b30f96d204.png",
+  "status": "kept",
+  "title": "The Sons: the warehouse lane",
+  "file": "environments/EN-026.webp"
+ },
+ "EN-030": {
+  "job_id": "96f52f3d-1f16-4bb5-89b4-d7c2b69db029",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221416_96f52f3d-1f16-4bb5-89b4-d7c2b69db029.png",
+  "status": "kept",
+  "title": "The Sons: the surface room",
+  "file": "environments/EN-030.webp"
+ },
+ "EN-032": {
+  "job_id": "056c4ce3-82eb-4c8c-89f3-6f934c74adfb",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221416_056c4ce3-82eb-4c8c-89f3-6f934c74adfb.png",
+  "status": "kept",
+  "title": "Yorkton: the high-tech sector at night",
+  "file": "environments/EN-032.webp"
+ },
+ "EN-033": {
+  "job_id": "562a75c4-463b-4dbc-af59-3ad2dbe68735",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221415_562a75c4-463b-4dbc-af59-3ad2dbe68735.png",
+  "status": "rejected (Spider-Man figures leaked into the street crowd)",
+  "title": "Yorkton: the red stripe"
+ },
+ "EN-034": {
+  "job_id": "503a60e2-542c-4615-97ed-c3007d8a4813",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221414_503a60e2-542c-4615-97ed-c3007d8a4813.png",
+  "status": "kept",
+  "title": "Yorkton: the lowColor district",
+  "file": "environments/EN-034.webp"
+ },
+ "EN-035": {
+  "job_id": "39d8fb2c-a14b-4acf-9a08-0c4961fb339d",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221417_39d8fb2c-a14b-4acf-9a08-0c4961fb339d.png",
+  "status": "kept",
+  "title": "Yorkton: the Bazaar",
+  "file": "environments/EN-035.webp"
+ },
+ "EN-037": {
+  "job_id": "e77243ca-7084-414d-af69-40765878e7ef",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221414_e77243ca-7084-414d-af69-40765878e7ef.png",
+  "status": "kept",
+  "title": "Yorkton: the dragon door of Mickey's club",
+  "file": "environments/EN-037.webp"
+ },
+ "EN-038": {
+  "job_id": "d24ca00d-714f-4dd5-82e4-98ac5d60b4c0",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221413_d24ca00d-714f-4dd5-82e4-98ac5d60b4c0.png",
+  "status": "kept",
+  "title": "Yorkton: inside Mickey's club",
+  "file": "environments/EN-038.webp"
+ },
+ "EN-039": {
+  "job_id": "fb3987f2-14eb-4b08-aa91-796f47409956",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221413_fb3987f2-14eb-4b08-aa91-796f47409956.png",
+  "status": "kept",
+  "title": "The Carving: Mickey's surgery room",
+  "file": "environments/EN-039.webp"
+ },
+ "EN-040": {
+  "job_id": "0799920d-8788-4c5d-ac1d-856cfbb21844",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221423_0799920d-8788-4c5d-ac1d-856cfbb21844.png",
+  "status": "kept",
+  "title": "The Carving: the gym under the club",
+  "file": "environments/EN-040.webp"
+ },
+ "EN-041": {
+  "job_id": "1c1bef2f-67c0-4bc8-b60d-6acf2bc59fb1",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221425_1c1bef2f-67c0-4bc8-b60d-6acf2bc59fb1.png",
+  "status": "kept",
+  "title": "The Carving: VR Mars, the ravine",
+  "file": "environments/EN-041.webp"
+ },
+ "EN-044": {
+  "job_id": "964327d3-8945-4bf1-9faa-56a7bc4d9750",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221422_964327d3-8945-4bf1-9faa-56a7bc4d9750.png",
+  "status": "rejected (a Spider-Man figure leaked into the room)",
+  "title": "The Carving: the penthouse"
+ },
+ "EN-046": {
+  "job_id": "5c586cd3-6589-4f73-b069-f11692ef8c28",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_5c586cd3-6589-4f73-b069-f11692ef8c28.png",
+  "status": "kept",
+  "title": "Before the Institute: the stables of Ishtar",
+  "file": "environments/EN-046.webp"
+ },
+ "EN-048": {
+  "job_id": "1c08b8e2-4e6f-4d1f-b994-10496ae30afb",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221422_1c08b8e2-4e6f-4d1f-b994-10496ae30afb.png",
+  "status": "rejected (came out as a blank white cylinder)",
+  "title": "Before the Institute: the physical-test chamber"
+ },
+ "EN-051": {
+  "job_id": "d18c5cc1-1eb0-46fa-b93f-8bd04d6f6604",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_d18c5cc1-1eb0-46fa-b93f-8bd04d6f6604.png",
+  "status": "rejected (came out as an abstract mirrored skyline)",
+  "title": "The Institute: Agea at night from the air"
+ },
+ "EN-052": {
+  "job_id": "984bf418-8ed3-4dd4-95a3-a6a747eb9261",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_984bf418-8ed3-4dd4-95a3-a6a747eb9261.png",
+  "status": "kept",
+  "title": "The Institute: the Valles Marineris approach",
+  "file": "environments/EN-052.webp"
+ },
+ "EN-054": {
+  "job_id": "50e33409-015d-4384-ac36-c872dd5637af",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_50e33409-015d-4384-ac36-c872dd5637af.png",
+  "status": "kept",
+  "title": "The Institute: the marble square under the fleets",
+  "file": "environments/EN-054.webp"
+ },
+ "EN-056": {
+  "job_id": "e68e803f-134f-4f0c-9e29-307dd1a48885",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_e68e803f-134f-4f0c-9e29-307dd1a48885.png",
+  "status": "kept",
+  "title": "The Institute: the Draft hall",
+  "file": "environments/EN-056.webp"
+ },
+ "EN-057": {
+  "job_id": "5b152459-3ec9-4a0b-ad5a-a8280541894e",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_5b152459-3ec9-4a0b-ad5a-a8280541894e.png",
+  "status": "kept",
+  "title": "The Institute: the dining hall",
+  "file": "environments/EN-057.webp"
+ },
+ "EN-058": {
+  "job_id": "3a88c2b8-0cb4-4531-953d-09fb1714ff58",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221425_3a88c2b8-0cb4-4531-953d-09fb1714ff58.png",
+  "status": "kept",
+  "title": "The Institute: Darrow's dorm room",
+  "file": "environments/EN-058.webp"
+ },
+ "EN-059": {
+  "job_id": "0404c603-81b7-43d8-a68c-704db52d238c",
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221423_0404c603-81b7-43d8-a68c-704db52d238c.png",
+  "status": "kept",
+  "title": "The Passage: the stone cell",
+  "file": "environments/EN-059.webp"
+ }
+}
