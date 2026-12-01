@@ -961,3 +961,168 @@
 - **Mine rules:** women aren't allowed to dig. The best dancers are always Helldivers. The Reaping Dance is outlawed. Lykos has no antivenom, though Oikos traded Gamma for some.
 - **The Sons of Ares:** they call themselves nation-breakers, not terrorists. They won't start an open revolt yet, because it would be crushed, and their goal is to rot the Society from within. Ares's greatest aim is to plant a Red among the Peerless Scarred. Their symbol is the helmet of Ares. Inside the Sons, Harmony fights out of hatred while Dancer fights for Eo's dream, and Matteo has doubts.
 
+## Terms and slang
+- **Academians:** Whites who serve on the Institute's testing boards.
+- **Airchair:** the floating seat used in the physical tests.
+- **ArchGovernor:** the ruler of a whole planet (on Mars, Augustus), above the city Governors.
+- **Armada of Mars:** the Fifth and Sixth Fleets together.
+- **Aureate:** a formal word for Gold, and for the Gold "genus."
+- **Badges of warrant:** passes required to enter high-Color districts.
+- **Bannerwoman:** a sworn noble vassal of a great family (Priam's mother, sworn to the Bellonas).
+- **Bloodchess, Gravcross, fauxWar:** Gold games and sports. FauxWar has city teams, such as the Yorkton Supernova and Nortown.
+- **Bloody, bloodydamn, bloodyhell:** Red curses (Golds say gory or gorydamn instead).
+- **Brain shock:** spasms near strong electromagnetic signals, a side effect of speed-learning.
+- **Bronze (Bronzie, Bronzey):** a faded, lesser Gold, looked down on.
+- **Burner:** something smoked, like a cigarette.
+- **Carver, the Carving, the Carved:** a Violet body sculptor; the surgical remaking of a person; people remade this way.
+- **Coaches:** flying vehicles used by Golds.
+- **Crows:** the black-clad, skull-masked giants who seize and beat students for the Passage. Darrow calls them the killers.
+- **Crux:** an obscene finger gesture.
+- **Cutter:** a ruthless cutthroat. Antonia means it as an insult, but most Golds would take it as praise.
+- **Dancetide, Laureltide, Octobernacht:** Red festivals. At Laureltide the year's winning clan is named (always Gamma). Octobernacht is tied to stories of demons.
+- **Demokracy:** the Golds' sneering name for Earth's old democratic order.
+- **The Draft, Drafters:** the ceremony where Houses pick students; the masked high Golds who do the picking.
+- **drillBoy:** a young Red mining apprentice. A brand-new one is easy prey.
+- **Drones:** Harmony's word for low Colors kept dependent on Gold handouts.
+- **Extrapolational thinking:** reasoning through sudden paradigm shifts and trick questions. The admissions test checks it in the "slangSmarts" section.
+- **Farplanet hayseed:** a rural nobody from the outer worlds (Cassius's description of Darrow's background).
+- **firstDraft, highDrafts, midDraft:** seat ranks at a House table, by draft order.
+- **Frysuit:** Darrow's old heat-protection mining suit.
+- **genAlt:** genetically altered.
+- **Gob:** mine slang for mouth (Matteo bans it).
+- **Goldbrow:** Darrow's contemptuous slang for Golds.
+- **Goodman:** a polite Gold form of address.
+- **Gory, gorydamn, gorywell:** Gold curses that replace bloody and bloodydamn.
+- **Graduates:** the middle tier of Institute graduates.
+- **gravBoots, gravLift, gravMixer, gravfloor, highGrav:** gravity tech: flying boots, an elevator, a nightclub gravity effect, a gravity-free dance floor, and heavy-gravity training.
+- **HC:** the Society's holographic broadcast network.
+- **Helldiver:** the lead driller of a Red clan, the most dangerous job in the mine.
+- **highColor, lowColor:** the upper and lower castes.
+- **highLingo, midLingo:** formal, prissy upper-class Gold speech; ordinary Gold speech.
+- **highRed, lowRed:** surface Reds who know the truth and get paid; underground Reds who believe they're pioneers.
+- **Imperator, Praetor:** fleet commander; squadron commander.
+- **Legate, Politico, Quaestor, Tribune, Adjudicator:** Gold offices named but not explained here.
+- **Governor, MineMagistrate, Sovereign Consul:** a city's ruler; a mine's day-to-day ruler; the ruler of the whole Society.
+- **Iron Golds:** the hard, original conquerors that modern Golds are told to live up to.
+- **knifeRing:** a ring with a hidden, flick-out hooked blade.
+- **Modjob:** a body modification (the doorman's metal nose). Darrow also uses it as the doorman's name.
+- **Noble Lie:** the idea that all people are equal brothers, which the Golds reject.
+- **NoiseBubble:** a sound barrier enclosing one block of the city.
+- **offColor:** unusual or inappropriate for one's Color (used of Darrow's name).
+- **Olympic Knights:** the Sovereign's twelve champion knights.
+- **Passage:** the Institute's secret final test.
+- **Peerless Scarred, Scar of a Peer:** the elite Gold graduates, marked by a long cheek scar cut by the ArchGovernor's sword.
+- **Penny, pennyhead:** insults for Coppers.
+- **Pixie:** a soft, pleasure-chasing Gold with no self-control. Also used as a general insult.
+- **Plush life:** a soft, comfortable life.
+- **Polemides:** "child of war," the Gold children's war dance.
+- **Premier:** a student whose House is chosen by their parents, so they can't be drafted.
+- **Prime:** Gold slang for "good," "right" or "OK" (replacing the Red "righto"). Also "prime crop" (the top hundred students) and "prime stock" (top-quality Gold).
+- **Primus:** the student leader of a House, the first to earn five merit bars.
+- **Proctor:** a Peerless Scarred teacher assigned to a House.
+- **Raggedshit:** badly beaten.
+- **Razor:** the Gold polyenne blade.
+- **Reaping Dance:** an outlawed Red dance that resembles the Polemides.
+- **Righto:** Red for "OK."
+- **Rustyheaded:** Fitchner's insult, roughly "dim-witted"; ironic, given Darrow is secretly a Red.
+- **Ruster:** a slur for a Red.
+- **Shamed:** the lowest tier of graduates, exiled to harsh frontier colonies.
+- **Slag:** a Gold swear word ("slag that," "go slag yourself") that replaces the Red "squab."
+- **slangSmarts test:** the extrapolation part of the admissions exam.
+- **Sons of Ares, the Cause:** the Red rebel network and its goal.
+- **Squab, squabbed:** a Red curse word; as "squabbed," it means ruined or screwed.
+- **Tinpots:** street-patrol soldiers (Grays, by context).
+- **Trimalchian feast:** an extravagant multi-course Gold banquet.
+- **What's what:** Mickey's phrase for "what's going on."
+- **Whitecowls:** someone famously modest, perhaps a religious order. Cassius jokes about them, but the text doesn't explain.
+
+## Threads that pay off later
+- **Julian and Cassius:** Darrow has just killed Cassius's beloved twin. Cassius was kind to Julian, and his father is the Imperator whose patronage Darrow may need. The fallout is still to come.
+- **Bellona against Augustus:** the two great Mars families hate and assassinate each other, and the fleets are split between them. Darrow wants a fleet.
+- **Lorn au Arcos and the braided woman:** why did the Rage Knight and the tall, braided Gold fight to draft Darrow? Arcos is one of Mars's three leading families.
+- **The golden-haired rider:** she mocked Darrow at Ishtar, then whistled Eo's death song in the locker room and blushed. Who is she, and how does she know that tune? She's still unnamed.
+- **Sevro:** he has inside knowledge of the Passage, a khaki look and a Red-like attitude. His duel with Julian can never happen now, and his test score is unknown.
+- **Weak students got in:** Darrow worries about why such low scorers were admitted. The Passage shows one use for them.
+- **Augustus:**
+  - Darrow's rage at him, and the promise that he'll one day hand out Scars with his sword.
+  - He turned Eo's death into a lesson. His line about martyrs being like bees sits against Darrow's choice to be "Eo's dream" rather than a martyr.
+  - Darrow notes it was chance that brought Augustus to Lykos.
+- **"A good man who will have to do bad things":** Dancer's description is tested at once by Julian's killing. Darrow's own question (why does a good man want to do bad things?) hangs over the story.
+- **Is Dancer Ares?** He keeps denying it; Darrow doesn't believe him.
+- **Cracks among the Sons:**
+  - Matteo doubted Darrow was really born Red.
+  - Harmony fights out of hatred, Dancer for Eo's dream.
+  - Harmony has lost someone.
+  - Matteo seems to know Gold torture firsthand.
+- **Mickey:**
+  - He knows Darrow's real identity, a security risk.
+  - He dreamed of "a man from hell," a lover of fire, and he now fears Darrow.
+  - Darrow promised to come back for his hands if he mistreats Evey; Harmony is taking Evey away.
+- **Wings and flight:** the Gold Sigils, Evey's wings, Navia's hollow bones and the Pegasus locket. Mickey says Darrow will be the one who flies.
+- **Weak spots in the disguise:**
+  - **Physical:** brain shock near strong electromagnetic signals; Gold tracking devices and datachips; the scratch on his new left eye; and red blood (Dancer's reminder).
+  - **Social:** his odd name; Eo's wedding band; an imperfect accent; mine slang; blushing at nudity.
+- **Darrow's heart:** enlarged by pitviper venom. Mickey warns he'll run until his heart bursts.
+- **Darrow's hands:** his signature weapon. They win grip contests with Cassius and Titus, and the final punch shatters Julian's breastbone.
+- **The war dance connection:** the outlawed Reaping Dance mirrors the Gold war dance, so Narol's dancing lessons gave Darrow a fighting foundation.
+- **Keepsakes:**
+  - The Crows took the Pegasus locket with Eo's petal.
+  - The Mars ring is lying on the floor.
+  - His headband and wedding band survived.
+  - The L-shaped knifeRing isn't mentioned again after he's dragged off.
+- **Darrow's profile:** rash, intuitive, loyal and full of rage. In the elf test he enslaved a whole race out of irritation, which shows a cruel streak.
+- **Antonia:** an open enemy who calls him "Cutter."
+- **Titus:** strong, disdainful, and somehow off.
+- **Priam's mother:** owns Mars's two moons and is a scandalous Bellona bannerwoman.
+- **Fleet ambitions:** Darrow told the Apollo Proctor he wants to be an Imperator, and Matteo dreams of him apprenticing to a Praetor.
+- **Lambda's new Helldiver:** probably Eo's brother Dain, who Darrow fears will die fast.
+- **The race for Primus:** Darrow leads with one bar (five makes Primus). Julian expected Cassius to become Primus.
+- **The wider Society:** the Olympic Knights, the Ash Lord and Octavia au Lune are the bigger enemies beyond Mars.
+- **"Red is rising":** Darrow's first open declaration, to Mickey, echoing the book's title.
+- **The mouse and the lion:** Mickey's line about not making a mouse into a lion flips when Mickey becomes the cornered mouse.
+- **Flowers:** Eo's haemanthus becomes the petal in the locket, and the section ends with Julian's ruined face looking like a bloody flower.
+
+## Timeline and source-text notes
+
+### Timeline of this section
+- **Ch. 10–11, night one:** the walk through Yorkton; Mickey agrees to the job (the price is left to discuss).
+- **Ch. 12, months at Mickey's:**
+  - a two-week coma after the brain surgery;
+  - weeks unconscious after the final body surgery;
+  - weeks of therapy;
+  - two weeks, then another month, of training with Harmony;
+  - he leaves two months after the last surgery.
+- **Ch. 13–14, days after leaving Mickey's:** the admissions test is three months away; the hackers take two weeks to change his name.
+- **Ch. 15:** test day, about three months after training began.
+- **Ch. 16:**
+  - the Board of Quality Control visits about two months after the test;
+  - its results take four weeks;
+  - the exam score arrives two months after the test;
+  - then departure and arrival at the Institute at night.
+- **Ch. 17–18:** the Draft and the feast, apparently the next day.
+- **Ch. 19:** the Passage begins at 1 A.M. that night.
+
+### Source-text issues (in this extracted text)
+- **Home city:** Chapter 10 places the penthouse in Yorkton (its gravLift opens onto Yorkton's streets, the stables are near Yorkton, and Darrow's cover is a Yorkton fan). But Chapter 15 says the shuttle went "from Yorkton back home to Towton." Towton is either a second city or a typo.
+- **The nose-clamp worker:** in Chapter 15 he's introduced as a Brown, then called "the Red."
+- **The wedding band** moves around: around his neck (Ch. 16), on his hand according to Matteo (Ch. 16), taken out of his pocket (Ch. 18), and tight on his finger (Ch. 19).
+- **Matteo's size:** he's called a "tall wisp," yet he has small hands, is scrawny, and is easily lifted by Darrow.
+- **The score numbers:** Darrow -1, Priam -1, Antonia -5 and Cassius -6 are never explained. They seem to count missed exam questions, since Darrow missed exactly one.
+- **Mars gravity** is given as 0.3 of Earth's (the real figure is about 0.38).
+- **Quality Control timing:** the visit asks about the test "two months prior." Results promised in two weeks arrive after four, and the score arrives two months after the test.
+- **Student numbers:** "over a thousand" in the square and "tenth out of one thousand" in the Draft, but twelve tables of one hundred makes 1,200 seats.
+- **Tiberius au Bellona** is called both Praetor and Imperator of the Sixth Fleet.
+- **"House Bellona"** (Priam's mother) means a family, while the Institute's Houses are Roman gods. Easy to confuse.
+- **The Crows' Color** is never stated. They're nearly three meters tall with extra fingers, so probably Obsidian, but unconfirmed.
+- **Julian's death** is never stated outright. He is limp and motionless, but blood is still pulsing from his nose.
+- **Pebble's neighbor:** Pebble sits "next to the Bronzie-looking fellow." It's unclear whether that's Sevro or another student.
+- **Earlier events referenced but not shown here:** the scythe card Darrow ate when he met Dancer, Eo's story of Andromeda, the outlawed Reaping Dance, Narol drugging Darrow, Podginus, Dago's burner.
+- **Darrow's age** isn't stated anywhere in this section.
+- **Typos and garbles:**
+  - **Misspellings:** "beauracracy," "mischeviously," "slient," "briliant," "accomodate," "miscroscopic," "habbit," "flightplath," "Enceledas" (Enceladus) and "Lacadaemonia" (Lacedaemonia).
+  - **Wrong words:** "sown" (maybe "sewn"), "peaks out" (peeks), "teams with" (teems), "in contagious" (is contagious), "its so large" (it's), "It's maker" (its) and "In they end."
+  - **Garbled phrases:** "made made," "to make to an iron Gold," and "Matteo is tall wisp of a Pink" (missing "a").
+  - **Missing periods:** "always shifting Other violet symbols," "muscle tissue Mercifully," and "goodman The wedding band."
+  - **Doubled periods:** "purpose.." and "hills.."
+  - **Quote marks:** a stray opening quote in Ch. 10 ("this mission. “Worse") and a missing closing quote in Ch. 13 (after "as well as the cursing.").
+  - **Tense slip:** "I said" in the middle of present-tense narration (Ch. 16).
