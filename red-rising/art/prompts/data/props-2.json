@@ -7,7 +7,7 @@
     "aspect": "4:3",
     "reference": "",
     "notes": "Attach the matching sheets from weapons.md once they are made.",
-    "subject": "Twelve inventory icons of early weapons, in a grid of four columns and three rows, each centered in its own square: the mining slingBlade, a hinged half-moon blade as long as a leg; Narol's plain metal training rod; a Polemides training baton; a Gray thumper, a black stun baton with twin metal prongs; a plain gray scorcher handgun; Dancer's scorcher with a spiked helmet etched on its grip; a coiled synthleather lash; a shiv with a taped grip; an open flick-knife; a pair of slim boot knives; the knifeRing, a dark steel ring with a hooked blade sliding out along its top; and a steak knife kept from a feast.",
+    "subject": "Twelve inventory icons of early weapons, in a grid of four columns and three rows, each centered in its own square: the mining slingBlade, a hinged half-moon blade as long as a leg; Narol's plain metal training rod; a Polemides training baton; a Gray thumper, a black stun baton with twin metal prongs; a plain gray scorcher handgun; Dancer's scorcher with a spiked helmet etched on its grip; a coiled synthleather lash; a shiv with a taped grip; an open flick-knife; a pair of slim boot knives; the knifeRing, a heavy dull silver ring with a thin hooked blade sliding out along its top; and a steak knife kept from a feast.",
     "colors": "dull steel, black, gunmetal gray, worn leather brown, silver"
   },
   {
@@ -84,7 +84,7 @@
     "aspect": "1:1",
     "reference": "PR-022 (Pegasus locket), PR-010 (haemanthus), PR-005 (zithers and flask), PR-018 (carveshop gifts)",
     "notes": "Attach the prop sheets so the keepsakes match their large versions.",
-    "subject": "Sixteen inventory icons of keepsakes, in a grid of four columns and four rows, each centered in its own square: the Pegasus locket closed, a golden winged horse; the locket open like a flower bud with a red petal inside; the scarlet headband; Eo's wedding band woven from rust-red hair; Darrow's band of hair and silk on a leather cord; a blood-red haemanthus flower; the inner half of a split haemanthus; a single dried red petal; Evey's long white feather; the antique wooden zither; Darrow's father's dented metal zither; Narol's leather-wrapped flask; Mickey's puzzle cube; the black lacquered knifeRing box; a child's drawing of a spiral galaxy; and a cream card printed with a black reaper's scythe.",
+    "subject": "Sixteen inventory icons of keepsakes, in a grid of four columns and four rows, each centered in its own square: the Pegasus locket closed, a golden winged horse; the locket open like a flower bud with a red petal inside; the scarlet headband; Eo's wedding band woven from rust-red hair; Darrow's band of hair and silk on a frayed cord; a blood-red haemanthus flower; the inner half of a split haemanthus; a single dried red petal; Evey's long white feather; the antique wooden zither; Darrow's father's dented metal zither; Narol's leather-wrapped flask; Mickey's puzzle cube; the black lacquered knifeRing box; a child's drawing of a spiral galaxy; and a cream card printed with a black reaper's scythe.",
     "colors": "polished gold, blood red, scarlet, rust red, white, warm wood, dull steel, black lacquer"
   },
   {
@@ -194,8 +194,8 @@
     "aspect": "1:1",
     "reference": "PR-041 (bag of rings)",
     "notes": "House ring emblems match the standards, simplified to one shape each.",
-    "subject": "Sixteen inventory icons of rings, in a grid of four columns and four rows, each centered in its own square. Thirteen are thick gold House rings with flat faces: Mars, a howling wolf over a small star-shaped shield; Minerva, an owl; Jupiter, a lightning bolt; Juno, a peacock; Neptune, a trident; Venus, a dove; Vulcan, an anvil; Mercury, a winged sandal; Apollo, a bow; Diana, a crescent moon; Ceres, a wheat sheaf; Pluto, a cypress whose roots run down the band; and Bacchus, a bunch of grapes. The last three are Eo's thin ring woven from rust-red hair, Darrow's band of hair and silk on a cord, and the knifeRing, a dark steel ring with its blade folded flat.",
-    "colors": "polished gold, rust red, dark steel, worn leather"
+    "subject": "Sixteen inventory icons of rings, in a grid of four columns and four rows, each centered in its own square. Thirteen are thick gold House rings with flat faces: Mars, a howling wolf, with the Institute's star-shaped shield on the side of the band; Minerva, an owl; Jupiter, a lightning bolt; Juno, a peacock feather; Neptune, a trident; Venus, a dove; Vulcan, an anvil; Mercury, a winged sandal; Apollo, a bow; Diana, a crescent moon; Ceres, the harvest goddess's head crowned with wheat; Pluto, a cypress whose roots run down the band; and Bacchus, a bunch of grapes. The last three are Eo's thin ring woven from rust-red hair, Darrow's band of hair and silk on a cord, and the knifeRing, a heavy dull silver ring with its top bent into a sharp right angle.",
+    "colors": "polished gold, rust red, dull silver, worn cord brown"
   },
   {
     "id": "IC-019",

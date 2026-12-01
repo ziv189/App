@@ -1,16 +1,16 @@
 [
   {
     "id": "CS-061",
-    "title": "Ch 20 · He is still dead",
+    "title": "Ch 20 · Keep swimming",
     "type": "panel",
     "model": "Nano Banana Pro",
     "aspect": "16:9",
-    "reference": "CH-001 (Darrow), CH-060 (Julian)",
-    "notes": "Darrow is unclothed here in the book, so he stays framed from the shoulders up and half in shadow.",
-    "framing": "extreme close-up",
-    "subject": "In a cold, bare stone room under the castle, Darrow's hand gently closes the eyes of Julian, a slender, pretty young man with golden hair who lies still on the stone floor, his face turned up and peaceful. The golden winged-circle sigil on the back of Darrow's hand is smudged with dark red. Above him, Darrow is seen only from the shoulders up and half in shadow: messy golden hair, sharp handsome features, bright golden eyes red from weeping, tears running down his face. A plain golden ring with a small howling wolf rests in his other palm.",
-    "colors": "cold gray stone, golden hair, pale skin, a dark red smudge, deep black shadow",
-    "light": "A single faint, cold light falls from a high doorway onto the two faces and leaves the rest of the room in deep shadow."
+    "reference": "CH-001 (Darrow), CH-063 (Roque)",
+    "notes": "CS-060 already shows Darrow's grief over Julian, so Chapter 20 opens on Roque's comfort instead.",
+    "framing": "close-up",
+    "subject": "In a cramped stone storage room lit by one torch, Darrow sits slumped against shelves of folded black-and-gold clothes, newly dressed in his dark gray wolf-pelt cloak and battered rust-brown tunic, his short, messy golden hair still wet, tears on his sharp, handsome face, his head bowed. Kneeling in front of him, Roque, lean as a stalk of summer wheat, with a narrow face, high cheekbones, warm golden eyes and a long golden ponytail, holds both of Darrow's hands in his thin fingers and waits patiently for him to look up. Roque's own eyes are red from crying.",
+    "colors": "dim gray stone, torch orange, black and gold cloth, gray fur, rust brown, golden hair",
+    "light": "A single torch by the doorway throws warm, low light across their joined hands and leaves the shelves in shadow."
   },
   {
     "id": "CS-062",
@@ -437,7 +437,7 @@
     "reference": "CH-008 (Darrow, war look), CH-081 (Pax), CH-079 (Mustang), CH-058 (Cassius), CH-102 (Proctor Mercury), CH-108 (Proctor Neptune)",
     "notes": "The dead horses in the mud are only still shapes in the distance.",
     "framing": "wide",
-    "subject": "On a patch of burned, smoking grass before a sandstone fortress, a ring of fighters surrounds two duelists. Darrow wears black war gear under his dark gray wolf-pelt cloak: black durosteel vambraces and a light cuirass, wild golden hair tied back, black and red streaks across his face, a stunpike in his red-painted hand and his curved slingBlade in his black-painted one. Facing him, Pax towers over seven feet tall in tight armor, pounding an axe on a round shield painted with a snake-haired Medusa face. Mustang, small with golden braids, sits her horse at the ring's edge; Cassius gleams in polished armor. Behind them, still horse carcasses lie in the mud. High overhead, a floating banquet table descends with Proctors in golden headpieces: baby-faced Mercury spilling wine and Neptune in a trident headdress, shouting.",
+    "subject": "On a patch of burned, smoking grass before a sandstone fortress, a ring of fighters surrounds two duelists. Darrow is all in black war gear: black durosteel vambraces and a light black cuirass, wild golden hair tied back, black and red streaks across his face, a stunpike in his red-painted hand and his curved slingBlade in his black-painted one. Facing him, Pax towers over seven feet tall in tight armor, pounding an axe on a round shield painted with a snake-haired Medusa face. Mustang, small with golden braids, sits her horse at the ring's edge; Cassius gleams in polished armor. Behind them, still horse carcasses lie in the mud. High overhead, a floating banquet table descends with Proctors in golden headpieces: baby-faced Mercury spilling wine and Neptune in a trident headdress, shouting.",
     "colors": "black ash, gray smoke, sandstone, black durosteel, red and black paint, gold, mud brown",
     "light": "Muted autumn daylight under a gray sky after a week of rain, with drifting smoke softening everything."
   },
