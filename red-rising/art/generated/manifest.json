@@ -1,332 +1,1549 @@
 {
- "EN-007": {
-  "job_id": "88d73b81-cd80-4a08-92ca-2420f783dd3b",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220957_88d73b81-cd80-4a08-92ca-2420f783dd3b.png",
-  "status": "kept",
-  "title": "Lykos: Lambda's township",
-  "file": "environments/EN-007.webp"
+ "AN-001": {
+  "title": "Gold Darrow: idle",
+  "file": "animation/AN-001.webp",
+  "try": 1,
+  "job_id": "678f0060-ea19-44d5-9b01-da741458990c",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222608_678f0060-ea19-44d5-9b01-da741458990c.png"
  },
- "EN-021": {
-  "job_id": "57973dbc-91bc-4bb4-bd4c-ae882e20d8b0",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221000_57973dbc-91bc-4bb4-bd4c-ae882e20d8b0.png",
-  "status": "kept",
-  "title": "Lykos: the hidden garden at night",
-  "file": "environments/EN-021.webp"
+ "AN-002": {
+  "title": "Gold Darrow: walking toward the camera",
+  "file": "animation/AN-002.webp",
+  "try": 1,
+  "job_id": "2ca077d2-8c15-4ad5-a7b6-49322f8ef15f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222607_2ca077d2-8c15-4ad5-a7b6-49322f8ef15f.png"
  },
- "EN-031": {
-  "job_id": "cddbda00-39cf-47cd-9fab-db7d34995d4e",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220959_cddbda00-39cf-47cd-9fab-db7d34995d4e.png",
-  "status": "kept",
-  "title": "The Sons: first sight of the domed city",
-  "file": "environments/EN-031.webp"
+ "AN-003": {
+  "title": "Gold Darrow: walking away from the camera",
+  "file": "animation/AN-003.webp",
+  "try": 1,
+  "job_id": "f25e7979-379a-4904-8a67-064978b1ed79",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222607_f25e7979-379a-4904-8a67-064978b1ed79.png"
  },
- "EN-053": {
-  "job_id": "3f6b5bde-18d5-4800-a9dd-fde83cdb93e7",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220958_3f6b5bde-18d5-4800-a9dd-fde83cdb93e7.png",
-  "status": "kept",
-  "title": "The Institute: the white columns by day",
-  "file": "environments/EN-053.webp"
+ "AN-004": {
+  "title": "Gold Darrow: walking facing right",
+  "file": "animation/AN-004.webp",
+  "try": 1,
+  "job_id": "ae901e82-5e07-413b-bd2d-538c6e25f436",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222605_ae901e82-5e07-413b-bd2d-538c6e25f436.png"
  },
- "EN-061": {
-  "job_id": "3262f3fb-d5e7-402d-939e-fcb7aeff4587",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221001_3262f3fb-d5e7-402d-939e-fcb7aeff4587.png",
-  "status": "kept",
-  "title": "The valley from Phobos Tower",
-  "file": "environments/EN-061.webp"
+ "AN-005": {
+  "title": "Gold Darrow: running facing right",
+  "file": "animation/AN-005.webp",
+  "try": 1,
+  "job_id": "441addd7-84f4-4455-b7b1-70049e05b674",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222617_441addd7-84f4-4455-b7b1-70049e05b674.png"
  },
- "EN-062": {
-  "job_id": "6e918999-2613-4ad8-99f2-069ccbbcefd8",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221000_6e918999-2613-4ad8-99f2-069ccbbcefd8.png",
-  "status": "kept",
-  "title": "Castle Mars by day",
-  "file": "environments/EN-062.webp"
+ "AN-006": {
+  "title": "Gold Darrow: slingBlade attack facing right",
+  "file": "animation/AN-006.webp",
+  "try": 2,
+  "job_id": "8a3bd860-e1ae-4a30-a1f3-07e9705c061a",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222616_8a3bd860-e1ae-4a30-a1f3-07e9705c061a.png",
+  "rejected_tries": [
+   {
+    "job_id": "95e69542-7160-4faf-b9fe-f231b9d52615",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221001_95e69542-7160-4faf-b9fe-f231b9d52615.png",
+    "reason": "came out as a character sheet because Darrow's sheet was attached"
+   }
+  ]
  },
- "EN-068": {
-  "job_id": "73dedc2c-fabc-4ff2-8020-5f2835bd8e30",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220957_73dedc2c-fabc-4ff2-8020-5f2835bd8e30.png",
-  "status": "kept",
-  "title": "The great hall and the Primus stone",
-  "file": "environments/EN-068.webp"
+ "AN-007": {
+  "title": "Gold Darrow: slingBlade attack toward the camera",
+  "file": "animation/AN-007.webp",
+  "try": 1,
+  "job_id": "1bd34bdf-0df7-4c93-9d1d-0a754a6f5e8c",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222617_1bd34bdf-0df7-4c93-9d1d-0a754a6f5e8c.png"
  },
- "EN-123": {
-  "job_id": "a7ca63d4-7bec-424b-b913-0b8940f807de",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220959_a7ca63d4-7bec-424b-b913-0b8940f807de.png",
-  "status": "kept",
-  "title": "Olympus by day",
-  "file": "environments/EN-123.webp"
+ "AN-008": {
+  "title": "Gold Darrow: dodge roll",
+  "file": "animation/AN-008.webp",
+  "try": 1,
+  "job_id": "aa2788e0-e3a8-404c-8a3b-b5843060eb5e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222618_aa2788e0-e3a8-404c-8a3b-b5843060eb5e.png"
  },
- "TD-021x": {
-  "job_id": "717ae6e4-b2bf-4d7f-b10a-5ef4457cc44f",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220958_717ae6e4-b2bf-4d7f-b10a-5ef4457cc44f.png",
-  "status": "rejected (came out as a character sheet)",
-  "title": "Castle Mars courtyard"
+ "AN-009": {
+  "title": "Red Darrow: walking toward the camera",
+  "file": "animation/AN-009.webp",
+  "try": 1,
+  "job_id": "a5c776cd-1c09-48d8-ad0f-c27b9bd785c7",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222616_a5c776cd-1c09-48d8-ad0f-c27b9bd785c7.png"
+ },
+ "BL-001": {
+  "title": "Darrow's family home (Lambda cliff dwelling)",
+  "file": "buildings/BL-001.webp",
+  "try": 1,
+  "job_id": "d346a61a-2299-4cd7-8f29-7a762b735eb6",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222437_d346a61a-2299-4cd7-8f29-7a762b735eb6.png"
+ },
+ "BL-002": {
+  "title": "Gamma's homes on the Common's tiers",
+  "file": "buildings/BL-002.webp",
+  "try": 1,
+  "job_id": "e373a4d3-aa3a-4408-ab4c-01d48a0cab31",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222438_e373a4d3-aa3a-4408-ab4c-01d48a0cab31.png"
+ },
+ "BL-003": {
+  "title": "The Pot (the Gray garrison's dome)",
+  "file": "buildings/BL-003.webp",
+  "try": 1,
+  "job_id": "3da40a65-8a72-47b9-bb3b-5c3bbbf3bcb3",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222439_3da40a65-8a72-47b9-bb3b-5c3bbbf3bcb3.png"
+ },
+ "BL-004": {
+  "title": "The gallows of the Common",
+  "file": "buildings/BL-004.webp",
+  "try": 1,
+  "job_id": "1c6cf2df-c21a-48cb-8b41-a1836a65f0c5",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222437_1c6cf2df-c21a-48cb-8b41-a1836a65f0c5.png"
+ },
+ "BL-005": {
+  "title": "The Soggy Drop tavern",
+  "file": "buildings/BL-005.webp",
+  "try": 1,
+  "job_id": "52d3c619-5782-4b4f-ac20-9b3c0651323f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222439_52d3c619-5782-4b4f-ac20-9b3c0651323f.png"
+ },
+ "BL-006": {
+  "title": "The gravLift station",
+  "file": "buildings/BL-006.webp",
+  "try": 1,
+  "job_id": "c7bc5ca6-47fd-4e80-8b96-f39796a40760",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222440_c7bc5ca6-47fd-4e80-8b96-f39796a40760.png"
+ },
+ "BL-007": {
+  "title": "The township holoCan",
+  "file": "buildings/BL-007.webp",
+  "try": 1,
+  "job_id": "0fea5a82-e0fb-4aaf-a4d6-4eef1a0422c8",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222438_0fea5a82-e0fb-4aaf-a4d6-4eef1a0422c8.png"
+ },
+ "BL-008": {
+  "title": "The Sons of Ares warehouse",
+  "file": "buildings/BL-008.webp",
+  "try": 1,
+  "job_id": "3cb61313-c6e4-48ec-bb80-c60e5146fab4",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222439_3cb61313-c6e4-48ec-bb80-c60e5146fab4.png"
+ },
+ "BL-009": {
+  "title": "Mickey's club front",
+  "file": "buildings/BL-009.webp",
+  "try": 1,
+  "job_id": "8064d927-e0cf-4afc-b9c9-9880e3fd70d5",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222438_8064d927-e0cf-4afc-b9c9-9880e3fd70d5.png"
+ },
+ "BL-010": {
+  "title": "A Yorkton tower",
+  "file": "buildings/BL-010.webp",
+  "try": 1,
+  "job_id": "df242176-b49c-42e2-adca-8c0cf789bf81",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222439_df242176-b49c-42e2-adca-8c0cf789bf81.png"
+ },
+ "BL-011": {
+  "title": "The Institute's columned hall",
+  "file": "buildings/BL-011.webp",
+  "try": 1,
+  "job_id": "420d97f3-4683-48c4-8988-7b72953a63f2",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222440_420d97f3-4683-48c4-8988-7b72953a63f2.png"
  },
  "BL-012": {
-  "job_id": "7ed1809b-f7ce-4edc-a6c7-4b78faad09bc",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221000_7ed1809b-f7ce-4edc-a6c7-4b78faad09bc.png",
-  "status": "kept",
   "title": "Castle Mars",
-  "file": "buildings/BL-012.webp"
+  "file": "buildings/BL-012.webp",
+  "try": 1,
+  "job_id": "7ed1809b-f7ce-4edc-a6c7-4b78faad09bc",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221000_7ed1809b-f7ce-4edc-a6c7-4b78faad09bc.png"
  },
- "UI-002": {
-  "job_id": "5ffe52bc-9ca8-4374-92a7-ee1364eaa429",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220958_5ffe52bc-9ca8-4374-92a7-ee1364eaa429.png",
-  "status": "kept",
-  "title": "Main menu background",
-  "file": "ui/UI-002.webp"
+ "BL-013": {
+  "title": "Minerva's sandstone fortress",
+  "file": "buildings/BL-013.webp",
+  "try": 1,
+  "job_id": "15a3ce9b-57a2-448f-b6e6-f117010fb9bd",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222439_15a3ce9b-57a2-448f-b6e6-f117010fb9bd.png"
  },
- "AN-006x": {
-  "job_id": "95e69542-7160-4faf-b9fe-f231b9d52615",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221001_95e69542-7160-4faf-b9fe-f231b9d52615.png",
-  "status": "rejected (came out as a character sheet)",
-  "title": "Gold Darrow: slingBlade attack facing right"
+ "BL-014": {
+  "title": "Diana's tree fortress",
+  "file": "buildings/BL-014.webp",
+  "try": 1,
+  "job_id": "9ee923a3-ef1c-4c2d-8c56-2709f816ff85",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222445_9ee923a3-ef1c-4c2d-8c56-2709f816ff85.png"
+ },
+ "BL-015": {
+  "title": "Ceres's bread fortress",
+  "file": "buildings/BL-015.webp",
+  "try": 1,
+  "job_id": "072a7939-0c01-42df-a5ab-8a0b89321c38",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222446_072a7939-0c01-42df-a5ab-8a0b89321c38.png"
+ },
+ "BL-016": {
+  "title": "Castle Apollo",
+  "file": "buildings/BL-016.webp",
+  "try": 1,
+  "job_id": "b58feb0f-a207-4972-bda8-59d943cf282f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222445_b58feb0f-a207-4972-bda8-59d943cf282f.png"
+ },
+ "BL-017": {
+  "title": "Jupiter's castle",
+  "file": "buildings/BL-017.webp",
+  "try": 1,
+  "job_id": "7af7aa9a-0138-4f5f-8e85-2de6eb65e67b",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222447_7af7aa9a-0138-4f5f-8e85-2de6eb65e67b.png"
+ },
+ "BL-018": {
+  "title": "Pluto's cave entrance",
+  "file": "buildings/BL-018.webp",
+  "try": 1,
+  "job_id": "7f8b63c9-d49d-496c-8ebd-92672ef15103",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222445_7f8b63c9-d49d-496c-8ebd-92672ef15103.png"
+ },
+ "BL-019": {
+  "title": "Juno's fortress",
+  "file": "buildings/BL-019.webp",
+  "try": 1,
+  "job_id": "c4a566c4-a153-422f-b5df-75e613917c14",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222445_c4a566c4-a153-422f-b5df-75e613917c14.png"
+ },
+ "BL-020": {
+  "title": "Vulcan's forge castle",
+  "file": "buildings/BL-020.webp",
+  "try": 1,
+  "job_id": "e80d5ebe-cf3e-406d-8009-c574e881b4ec",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222445_e80d5ebe-cf3e-406d-8009-c574e881b4ec.png"
+ },
+ "BL-021": {
+  "title": "Venus's castle",
+  "file": "buildings/BL-021.webp",
+  "try": 1,
+  "job_id": "f957e08b-6646-4185-82db-84ecc5527b0e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222446_f957e08b-6646-4185-82db-84ecc5527b0e.png"
+ },
+ "BL-022": {
+  "title": "Mercury's castle",
+  "file": "buildings/BL-022.webp",
+  "try": 1,
+  "job_id": "5790ea54-5d6f-4df2-be09-a5e2a6652fb7",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222444_5790ea54-5d6f-4df2-be09-a5e2a6652fb7.png"
+ },
+ "BL-023": {
+  "title": "Bacchus's burnt castle",
+  "file": "buildings/BL-023.webp",
+  "try": 1,
+  "job_id": "bc217796-4be1-4578-aaae-b7546f7a0935",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222446_bc217796-4be1-4578-aaae-b7546f7a0935.png"
+ },
+ "BL-024": {
+  "title": "Phobos Tower",
+  "file": "buildings/BL-024.webp",
+  "try": 1,
+  "job_id": "b9a6e92e-7fe8-46ba-a15a-cf597094b5f5",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222446_b9a6e92e-7fe8-46ba-a15a-cf597094b5f5.png"
+ },
+ "BL-025": {
+  "title": "Deimos Tower",
+  "file": "buildings/BL-025.webp",
+  "try": 1,
+  "job_id": "a627387c-ccc1-4ffc-a2ad-c2304c51a8dd",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222445_a627387c-ccc1-4ffc-a2ad-c2304c51a8dd.png"
+ },
+ "BL-026": {
+  "title": "The northfort",
+  "file": "buildings/BL-026.webp",
+  "try": 1,
+  "job_id": "d7597af8-0058-4a9e-a080-ed94200fc078",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222517_d7597af8-0058-4a9e-a080-ed94200fc078.png"
+ },
+ "BL-027": {
+  "title": "The hill fort at the pass",
+  "file": "buildings/BL-027.webp",
+  "try": 1,
+  "job_id": "789b8dea-629c-4ca9-9834-029fdcfd50fc",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222516_789b8dea-629c-4ca9-9834-029fdcfd50fc.png"
+ },
+ "BL-028": {
+  "title": "The Ceres ovens",
+  "file": "buildings/BL-028.webp",
+  "try": 1,
+  "job_id": "f6063a8a-0aba-43b7-82e4-caff8e794f9d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222515_f6063a8a-0aba-43b7-82e4-caff8e794f9d.png"
+ },
+ "BL-029": {
+  "title": "Stables",
+  "file": "buildings/BL-029.webp",
+  "try": 1,
+  "job_id": "22e3e07c-79fc-49b8-9df6-ced130fceb15",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222515_22e3e07c-79fc-49b8-9df6-ced130fceb15.png"
+ },
+ "BL-030": {
+  "title": "Watch post",
+  "file": "buildings/BL-030.webp",
+  "try": 1,
+  "job_id": "21c0450b-a40d-4116-8493-edd0cc60e8f0",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222515_21c0450b-a40d-4116-8493-edd0cc60e8f0.png"
+ },
+ "BL-031": {
+  "title": "The Olympus citadel",
+  "file": "buildings/BL-031.webp",
+  "try": 1,
+  "job_id": "6e8870f0-7805-4771-a435-cd2a57a50039",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222517_6e8870f0-7805-4771-a435-cd2a57a50039.png"
+ },
+ "BL-032": {
+  "title": "Army camp tents",
+  "file": "buildings/BL-032.webp",
+  "try": 1,
+  "job_id": "a52a8a54-bf2b-470b-8121-5357c544168d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222516_a52a8a54-bf2b-470b-8121-5357c544168d.png"
+ },
+ "BL-033": {
+  "title": "Ruined tower",
+  "file": "buildings/BL-033.webp",
+  "try": 1,
+  "job_id": "165ebd4a-eac2-402d-8932-be05abe96f36",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222518_165ebd4a-eac2-402d-8932-be05abe96f36.png"
+ },
+ "BL-034": {
+  "title": "The Metas bridge",
+  "file": "buildings/BL-034.webp",
+  "try": 1,
+  "job_id": "23f7eb8f-d056-43d9-9feb-24b108b86210",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222517_23f7eb8f-d056-43d9-9feb-24b108b86210.png"
+ },
+ "BL-035": {
+  "title": "Castle well",
+  "file": "buildings/BL-035.webp",
+  "try": 1,
+  "job_id": "e91e3374-6122-4616-93f2-1f5ddc892171",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222517_e91e3374-6122-4616-93f2-1f5ddc892171.png"
+ },
+ "BL-036": {
+  "title": "Lea's cairn",
+  "file": "buildings/BL-036.webp",
+  "try": 1,
+  "job_id": "feeddd24-c108-43e7-a147-2fcb9476eb8f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222516_feeddd24-c108-43e7-a147-2fcb9476eb8f.png"
+ },
+ "BL-037": {
+  "title": "Siege ramp",
+  "file": "buildings/BL-037.webp",
+  "try": 1,
+  "job_id": "5ea2f42c-c61d-4fac-8d53-083682505a0d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222516_5ea2f42c-c61d-4fac-8d53-083682505a0d.png"
+ },
+ "BL-038": {
+  "title": "Castle Mars after the siege",
+  "file": "buildings/BL-038.webp",
+  "try": 1,
+  "job_id": "11c35c3c-dc06-4f8a-abf5-7904de1d4f8b",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222525_11c35c3c-dc06-4f8a-abf5-7904de1d4f8b.png"
+ },
+ "BL-039": {
+  "title": "The Northwoods winter cave",
+  "file": "buildings/BL-039.webp",
+  "try": 1,
+  "job_id": "d20f2dfc-cb71-42cd-9d78-72a115f9eb3a",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222523_d20f2dfc-cb71-42cd-9d78-72a115f9eb3a.png"
+ },
+ "BL-040": {
+  "title": "The tunnel checkpoint",
+  "file": "buildings/BL-040.webp",
+  "try": 1,
+  "job_id": "f58f09a6-c85e-4507-856d-4bfed95bbddf",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222526_f58f09a6-c85e-4507-856d-4bfed95bbddf.png"
+ },
+ "EM-001": {
+  "title": "The Gold sigil",
+  "file": "emblems/EM-001.webp",
+  "try": 1,
+  "job_id": "240cd4e1-5ea4-4849-be7c-3076d72c2a25",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222609_240cd4e1-5ea4-4849-be7c-3076d72c2a25.png"
+ },
+ "EM-015": {
+  "title": "The fourteen Color sigils (sheet)",
+  "file": "emblems/EM-015.webp",
+  "try": 1,
+  "job_id": "fd85881e-ed7f-49a6-96fe-0d746649b4dd",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222608_fd85881e-ed7f-49a6-96fe-0d746649b4dd.png"
+ },
+ "EM-016": {
+  "title": "The Society's sigil",
+  "file": "emblems/EM-016.webp",
+  "try": 1,
+  "job_id": "d8b6261f-b046-47f2-bd2a-08558ef2abc4",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222611_d8b6261f-b046-47f2-bd2a-08558ef2abc4.png"
+ },
+ "EM-017": {
+  "title": "The Sons of Ares glyph",
+  "file": "emblems/EM-017.webp",
+  "try": 1,
+  "job_id": "df6f2cbf-d058-44fb-987f-d53bf907153b",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222608_df6f2cbf-d058-44fb-987f-d53bf907153b.png"
+ },
+ "EM-019": {
+  "title": "House Mars emblem",
+  "file": "emblems/EM-019.webp",
+  "try": 1,
+  "job_id": "f9b2d883-adf1-46a8-8829-90c0eaed9284",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222606_f9b2d883-adf1-46a8-8829-90c0eaed9284.png"
+ },
+ "EM-028": {
+  "title": "Six more House emblems (sheet)",
+  "file": "emblems/EM-028.webp",
+  "try": 2,
+  "job_id": "40656c69-4be2-4427-aca3-3afd39871da2",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_223143_40656c69-4be2-4427-aca3-3afd39871da2.png",
+  "rejected_tries": [
+   {
+    "job_id": "f0e80457-b60b-4eef-af01-2837e25be3fc",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222605_f0e80457-b60b-4eef-af01-2837e25be3fc.png",
+    "reason": "misspelled House names were lettered on the shields"
+   }
+  ]
+ },
+ "EM-034": {
+  "title": "Darrow's slingBlade mark",
+  "file": "emblems/EM-034.webp",
+  "try": 1,
+  "job_id": "d6aab46e-265d-4de8-aeb2-d0aec70483ab",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222605_d6aab46e-265d-4de8-aeb2-d0aec70483ab.png"
  },
  "EN-001": {
-  "job_id": "cbcc1b62-9956-425e-9139-c16bf041b8ce",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221408_cbcc1b62-9956-425e-9139-c16bf041b8ce.png",
-  "status": "kept",
   "title": "Prologue: the marble hall",
-  "file": "environments/EN-001.webp"
+  "file": "environments/EN-001.webp",
+  "try": 1,
+  "job_id": "cbcc1b62-9956-425e-9139-c16bf041b8ce",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221408_cbcc1b62-9956-425e-9139-c16bf041b8ce.png"
  },
  "EN-002": {
-  "job_id": "e63cda87-3862-40dc-ba4d-e0950f508f18",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221406_e63cda87-3862-40dc-ba4d-e0950f508f18.png",
-  "status": "kept",
   "title": "Lykos: the Helldiver's shaft",
-  "file": "environments/EN-002.webp"
+  "file": "environments/EN-002.webp",
+  "try": 1,
+  "job_id": "e63cda87-3862-40dc-ba4d-e0950f508f18",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221406_e63cda87-3862-40dc-ba4d-e0950f508f18.png"
  },
  "EN-003": {
-  "job_id": "905d120a-4e46-41e6-aef7-d2341c08f352",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221408_905d120a-4e46-41e6-aef7-d2341c08f352.png",
-  "status": "kept",
   "title": "Lykos: the cutting face",
-  "file": "environments/EN-003.webp"
+  "file": "environments/EN-003.webp",
+  "try": 1,
+  "job_id": "905d120a-4e46-41e6-aef7-d2341c08f352",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221408_905d120a-4e46-41e6-aef7-d2341c08f352.png"
  },
  "EN-004": {
-  "job_id": "67ee152d-edb5-4382-9012-dd0907769daa",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221405_67ee152d-edb5-4382-9012-dd0907769daa.png",
-  "status": "kept",
   "title": "Lykos: the K-strip and the gravLift",
-  "file": "environments/EN-004.webp"
+  "file": "environments/EN-004.webp",
+  "try": 1,
+  "job_id": "67ee152d-edb5-4382-9012-dd0907769daa",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221405_67ee152d-edb5-4382-9012-dd0907769daa.png"
  },
  "EN-005": {
-  "job_id": "955ccc78-92af-4bc6-adce-0f9860b15bd2",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221407_955ccc78-92af-4bc6-adce-0f9860b15bd2.png",
-  "status": "kept",
   "title": "Lykos: the staging depot and horizonTram",
-  "file": "environments/EN-005.webp"
+  "file": "environments/EN-005.webp",
+  "try": 1,
+  "job_id": "955ccc78-92af-4bc6-adce-0f9860b15bd2",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221407_955ccc78-92af-4bc6-adce-0f9860b15bd2.png"
+ },
+ "EN-007": {
+  "title": "Lykos: Lambda's township",
+  "file": "environments/EN-007.webp",
+  "try": 1,
+  "job_id": "88d73b81-cd80-4a08-92ca-2420f783dd3b",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220957_88d73b81-cd80-4a08-92ca-2420f783dd3b.png"
  },
  "EN-009": {
-  "job_id": "2cf74ce1-1c5f-4f62-8d0b-6a37eff99a2c",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221407_2cf74ce1-1c5f-4f62-8d0b-6a37eff99a2c.png",
-  "status": "kept",
   "title": "Lykos: Darrow's family home",
-  "file": "environments/EN-009.webp"
+  "file": "environments/EN-009.webp",
+  "try": 1,
+  "job_id": "2cf74ce1-1c5f-4f62-8d0b-6a37eff99a2c",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221407_2cf74ce1-1c5f-4f62-8d0b-6a37eff99a2c.png"
  },
  "EN-012": {
-  "job_id": "6ed26ca6-cfb8-4a64-8c12-fa0061db05e9",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221406_6ed26ca6-cfb8-4a64-8c12-fa0061db05e9.png",
-  "status": "kept",
   "title": "Lykos: the Common",
-  "file": "environments/EN-012.webp"
+  "file": "environments/EN-012.webp",
+  "try": 1,
+  "job_id": "6ed26ca6-cfb8-4a64-8c12-fa0061db05e9",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221406_6ed26ca6-cfb8-4a64-8c12-fa0061db05e9.png"
  },
  "EN-013": {
-  "job_id": "4b6785f6-0414-46ee-9453-fc409f2ff41a",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221406_4b6785f6-0414-46ee-9453-fc409f2ff41a.png",
-  "status": "kept",
   "title": "Lykos: the Common on Laureltide",
-  "file": "environments/EN-013.webp"
+  "file": "environments/EN-013.webp",
+  "try": 1,
+  "job_id": "4b6785f6-0414-46ee-9453-fc409f2ff41a",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221406_4b6785f6-0414-46ee-9453-fc409f2ff41a.png"
  },
  "EN-014": {
-  "job_id": "192d99b9-961c-40e1-a257-2264dd07dc7f",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221405_192d99b9-961c-40e1-a257-2264dd07dc7f.png",
-  "status": "kept",
   "title": "Lykos: the gallows plaza",
-  "file": "environments/EN-014.webp"
+  "file": "environments/EN-014.webp",
+  "try": 1,
+  "job_id": "192d99b9-961c-40e1-a257-2264dd07dc7f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221405_192d99b9-961c-40e1-a257-2264dd07dc7f.png"
  },
  "EN-015": {
-  "job_id": "5b766fd0-abd7-42a4-b4e0-7c64e7d2c0e4",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221406_5b766fd0-abd7-42a4-b4e0-7c64e7d2c0e4.png",
-  "status": "kept",
   "title": "Lykos: the Soggy Drop",
-  "file": "environments/EN-015.webp"
+  "file": "environments/EN-015.webp",
+  "try": 1,
+  "job_id": "5b766fd0-abd7-42a4-b4e0-7c64e7d2c0e4",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221406_5b766fd0-abd7-42a4-b4e0-7c64e7d2c0e4.png"
  },
  "EN-016": {
-  "job_id": "cce15a73-bfee-4e9d-adab-64415b243e0d",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221407_cce15a73-bfee-4e9d-adab-64415b243e0d.png",
-  "status": "kept",
   "title": "Lykos: the Pot",
-  "file": "environments/EN-016.webp"
+  "file": "environments/EN-016.webp",
+  "try": 1,
+  "job_id": "cce15a73-bfee-4e9d-adab-64415b243e0d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221407_cce15a73-bfee-4e9d-adab-64415b243e0d.png"
  },
  "EN-018": {
-  "job_id": "fd772beb-bead-4c06-88b4-a70ec7d634f8",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221407_fd772beb-bead-4c06-88b4-a70ec7d634f8.png",
-  "status": "kept",
   "title": "Lykos: the silk works",
-  "file": "environments/EN-018.webp"
+  "file": "environments/EN-018.webp",
+  "try": 1,
+  "job_id": "fd772beb-bead-4c06-88b4-a70ec7d634f8",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221407_fd772beb-bead-4c06-88b4-a70ec7d634f8.png"
+ },
+ "EN-021": {
+  "title": "Lykos: the hidden garden at night",
+  "file": "environments/EN-021.webp",
+  "try": 1,
+  "job_id": "57973dbc-91bc-4bb4-bd4c-ae882e20d8b0",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221000_57973dbc-91bc-4bb4-bd4c-ae882e20d8b0.png"
  },
  "EN-022": {
-  "job_id": "df12a6ee-d7a7-44e7-9d0e-ee7ac23ba6c2",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221413_df12a6ee-d7a7-44e7-9d0e-ee7ac23ba6c2.png",
-  "status": "kept",
   "title": "Lykos: the hidden garden at sunrise",
-  "file": "environments/EN-022.webp"
+  "file": "environments/EN-022.webp",
+  "try": 1,
+  "job_id": "df12a6ee-d7a7-44e7-9d0e-ee7ac23ba6c2",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221413_df12a6ee-d7a7-44e7-9d0e-ee7ac23ba6c2.png"
  },
  "EN-023": {
-  "job_id": "cdf4095d-8c85-4e18-bb0a-1d2cfb4731c2",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221413_cdf4095d-8c85-4e18-bb0a-1d2cfb4731c2.png",
-  "status": "kept",
   "title": "Lykos: the old mines",
-  "file": "environments/EN-023.webp"
+  "file": "environments/EN-023.webp",
+  "try": 1,
+  "job_id": "cdf4095d-8c85-4e18-bb0a-1d2cfb4731c2",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221413_cdf4095d-8c85-4e18-bb0a-1d2cfb4731c2.png"
  },
  "EN-025": {
-  "job_id": "569816dd-4f87-470b-aa82-9057eca8118d",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221413_569816dd-4f87-470b-aa82-9057eca8118d.png",
-  "status": "kept",
   "title": "The Sons: the tunnel highway and checkpoint",
-  "file": "environments/EN-025.webp"
+  "file": "environments/EN-025.webp",
+  "try": 1,
+  "job_id": "569816dd-4f87-470b-aa82-9057eca8118d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221413_569816dd-4f87-470b-aa82-9057eca8118d.png"
  },
  "EN-026": {
-  "job_id": "cca469ef-0402-49af-8217-23b30f96d204",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221416_cca469ef-0402-49af-8217-23b30f96d204.png",
-  "status": "kept",
   "title": "The Sons: the warehouse lane",
-  "file": "environments/EN-026.webp"
+  "file": "environments/EN-026.webp",
+  "try": 1,
+  "job_id": "cca469ef-0402-49af-8217-23b30f96d204",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221416_cca469ef-0402-49af-8217-23b30f96d204.png"
  },
  "EN-030": {
-  "job_id": "96f52f3d-1f16-4bb5-89b4-d7c2b69db029",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221416_96f52f3d-1f16-4bb5-89b4-d7c2b69db029.png",
-  "status": "kept",
   "title": "The Sons: the surface room",
-  "file": "environments/EN-030.webp"
+  "file": "environments/EN-030.webp",
+  "try": 1,
+  "job_id": "96f52f3d-1f16-4bb5-89b4-d7c2b69db029",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221416_96f52f3d-1f16-4bb5-89b4-d7c2b69db029.png"
+ },
+ "EN-031": {
+  "title": "The Sons: first sight of the domed city",
+  "file": "environments/EN-031.webp",
+  "try": 1,
+  "job_id": "cddbda00-39cf-47cd-9fab-db7d34995d4e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220959_cddbda00-39cf-47cd-9fab-db7d34995d4e.png"
  },
  "EN-032": {
-  "job_id": "056c4ce3-82eb-4c8c-89f3-6f934c74adfb",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221416_056c4ce3-82eb-4c8c-89f3-6f934c74adfb.png",
-  "status": "kept",
   "title": "Yorkton: the high-tech sector at night",
-  "file": "environments/EN-032.webp"
+  "file": "environments/EN-032.webp",
+  "try": 2,
+  "job_id": "1d123f50-2208-4ea5-9973-f202e596156a",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222623_1d123f50-2208-4ea5-9973-f202e596156a.png",
+  "rejected_tries": [
+   {
+    "job_id": "056c4ce3-82eb-4c8c-89f3-6f934c74adfb",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221416_056c4ce3-82eb-4c8c-89f3-6f934c74adfb.png",
+    "reason": "came out in daylight instead of at night"
+   }
+  ]
  },
  "EN-033": {
-  "job_id": "562a75c4-463b-4dbc-af59-3ad2dbe68735",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221415_562a75c4-463b-4dbc-af59-3ad2dbe68735.png",
-  "status": "rejected (Spider-Man figures leaked into the street crowd)",
-  "title": "Yorkton: the red stripe"
+  "title": "Yorkton: the red stripe",
+  "file": "environments/EN-033.webp",
+  "try": 2,
+  "job_id": "47225b99-94f1-4785-9739-69bfd078c5f7",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222624_47225b99-94f1-4785-9739-69bfd078c5f7.png",
+  "rejected_tries": [
+   {
+    "job_id": "562a75c4-463b-4dbc-af59-3ad2dbe68735",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221415_562a75c4-463b-4dbc-af59-3ad2dbe68735.png",
+    "reason": "Spider-Man figures appeared in the crowd"
+   }
+  ]
  },
  "EN-034": {
-  "job_id": "503a60e2-542c-4615-97ed-c3007d8a4813",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221414_503a60e2-542c-4615-97ed-c3007d8a4813.png",
-  "status": "kept",
   "title": "Yorkton: the lowColor district",
-  "file": "environments/EN-034.webp"
+  "file": "environments/EN-034.webp",
+  "try": 1,
+  "job_id": "503a60e2-542c-4615-97ed-c3007d8a4813",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221414_503a60e2-542c-4615-97ed-c3007d8a4813.png"
  },
  "EN-035": {
-  "job_id": "39d8fb2c-a14b-4acf-9a08-0c4961fb339d",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221417_39d8fb2c-a14b-4acf-9a08-0c4961fb339d.png",
-  "status": "kept",
   "title": "Yorkton: the Bazaar",
-  "file": "environments/EN-035.webp"
+  "file": "environments/EN-035.webp",
+  "try": 1,
+  "job_id": "39d8fb2c-a14b-4acf-9a08-0c4961fb339d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221417_39d8fb2c-a14b-4acf-9a08-0c4961fb339d.png"
  },
  "EN-037": {
-  "job_id": "e77243ca-7084-414d-af69-40765878e7ef",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221414_e77243ca-7084-414d-af69-40765878e7ef.png",
-  "status": "kept",
   "title": "Yorkton: the dragon door of Mickey's club",
-  "file": "environments/EN-037.webp"
+  "file": "environments/EN-037.webp",
+  "try": 1,
+  "job_id": "e77243ca-7084-414d-af69-40765878e7ef",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221414_e77243ca-7084-414d-af69-40765878e7ef.png"
  },
  "EN-038": {
-  "job_id": "d24ca00d-714f-4dd5-82e4-98ac5d60b4c0",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221413_d24ca00d-714f-4dd5-82e4-98ac5d60b4c0.png",
-  "status": "kept",
   "title": "Yorkton: inside Mickey's club",
-  "file": "environments/EN-038.webp"
+  "file": "environments/EN-038.webp",
+  "try": 1,
+  "job_id": "d24ca00d-714f-4dd5-82e4-98ac5d60b4c0",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221413_d24ca00d-714f-4dd5-82e4-98ac5d60b4c0.png"
  },
  "EN-039": {
-  "job_id": "fb3987f2-14eb-4b08-aa91-796f47409956",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221413_fb3987f2-14eb-4b08-aa91-796f47409956.png",
-  "status": "kept",
   "title": "The Carving: Mickey's surgery room",
-  "file": "environments/EN-039.webp"
+  "file": "environments/EN-039.webp",
+  "try": 1,
+  "job_id": "fb3987f2-14eb-4b08-aa91-796f47409956",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221413_fb3987f2-14eb-4b08-aa91-796f47409956.png"
  },
  "EN-040": {
-  "job_id": "0799920d-8788-4c5d-ac1d-856cfbb21844",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221423_0799920d-8788-4c5d-ac1d-856cfbb21844.png",
-  "status": "kept",
   "title": "The Carving: the gym under the club",
-  "file": "environments/EN-040.webp"
+  "file": "environments/EN-040.webp",
+  "try": 1,
+  "job_id": "0799920d-8788-4c5d-ac1d-856cfbb21844",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221423_0799920d-8788-4c5d-ac1d-856cfbb21844.png"
  },
  "EN-041": {
-  "job_id": "1c1bef2f-67c0-4bc8-b60d-6acf2bc59fb1",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221425_1c1bef2f-67c0-4bc8-b60d-6acf2bc59fb1.png",
-  "status": "kept",
   "title": "The Carving: VR Mars, the ravine",
-  "file": "environments/EN-041.webp"
+  "file": "environments/EN-041.webp",
+  "try": 1,
+  "job_id": "1c1bef2f-67c0-4bc8-b60d-6acf2bc59fb1",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221425_1c1bef2f-67c0-4bc8-b60d-6acf2bc59fb1.png"
  },
  "EN-044": {
-  "job_id": "964327d3-8945-4bf1-9faa-56a7bc4d9750",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221422_964327d3-8945-4bf1-9faa-56a7bc4d9750.png",
-  "status": "rejected (a Spider-Man figure leaked into the room)",
-  "title": "The Carving: the penthouse"
+  "title": "The Carving: the penthouse",
+  "file": "environments/EN-044.webp",
+  "try": 2,
+  "job_id": "45d15c9d-a0d2-43f1-9a1a-ef7a96329609",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222623_45d15c9d-a0d2-43f1-9a1a-ef7a96329609.png",
+  "rejected_tries": [
+   {
+    "job_id": "964327d3-8945-4bf1-9faa-56a7bc4d9750",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221422_964327d3-8945-4bf1-9faa-56a7bc4d9750.png",
+    "reason": "a Spider-Man figure appeared in the room"
+   }
+  ]
  },
  "EN-046": {
-  "job_id": "5c586cd3-6589-4f73-b069-f11692ef8c28",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_5c586cd3-6589-4f73-b069-f11692ef8c28.png",
-  "status": "kept",
   "title": "Before the Institute: the stables of Ishtar",
-  "file": "environments/EN-046.webp"
+  "file": "environments/EN-046.webp",
+  "try": 1,
+  "job_id": "5c586cd3-6589-4f73-b069-f11692ef8c28",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_5c586cd3-6589-4f73-b069-f11692ef8c28.png"
  },
  "EN-048": {
-  "job_id": "1c08b8e2-4e6f-4d1f-b994-10496ae30afb",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221422_1c08b8e2-4e6f-4d1f-b994-10496ae30afb.png",
-  "status": "rejected (came out as a blank white cylinder)",
-  "title": "Before the Institute: the physical-test chamber"
+  "title": "Before the Institute: the physical-test chamber",
+  "file": "environments/EN-048.webp",
+  "try": 2,
+  "job_id": "9a2d87d6-cd26-4f8f-b710-7bebb8a99e76",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222622_9a2d87d6-cd26-4f8f-b710-7bebb8a99e76.png",
+  "rejected_tries": [
+   {
+    "job_id": "1c08b8e2-4e6f-4d1f-b994-10496ae30afb",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221422_1c08b8e2-4e6f-4d1f-b994-10496ae30afb.png",
+    "reason": "came out as a blank white cylinder"
+   }
+  ]
  },
  "EN-051": {
-  "job_id": "d18c5cc1-1eb0-46fa-b93f-8bd04d6f6604",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_d18c5cc1-1eb0-46fa-b93f-8bd04d6f6604.png",
-  "status": "rejected (came out as an abstract mirrored skyline)",
-  "title": "The Institute: Agea at night from the air"
+  "title": "The Institute: Agea at night from the air",
+  "file": "environments/EN-051.webp",
+  "try": 2,
+  "job_id": "bd8318c8-dcef-4c2a-bae9-f75395f009c7",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222623_bd8318c8-dcef-4c2a-bae9-f75395f009c7.png",
+  "rejected_tries": [
+   {
+    "job_id": "d18c5cc1-1eb0-46fa-b93f-8bd04d6f6604",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_d18c5cc1-1eb0-46fa-b93f-8bd04d6f6604.png",
+    "reason": "came out as an abstract mirrored skyline"
+   }
+  ]
  },
  "EN-052": {
-  "job_id": "984bf418-8ed3-4dd4-95a3-a6a747eb9261",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_984bf418-8ed3-4dd4-95a3-a6a747eb9261.png",
-  "status": "kept",
   "title": "The Institute: the Valles Marineris approach",
-  "file": "environments/EN-052.webp"
+  "file": "environments/EN-052.webp",
+  "try": 1,
+  "job_id": "984bf418-8ed3-4dd4-95a3-a6a747eb9261",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_984bf418-8ed3-4dd4-95a3-a6a747eb9261.png"
+ },
+ "EN-053": {
+  "title": "The Institute: the white columns by day",
+  "file": "environments/EN-053.webp",
+  "try": 1,
+  "job_id": "3f6b5bde-18d5-4800-a9dd-fde83cdb93e7",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220958_3f6b5bde-18d5-4800-a9dd-fde83cdb93e7.png"
  },
  "EN-054": {
-  "job_id": "50e33409-015d-4384-ac36-c872dd5637af",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_50e33409-015d-4384-ac36-c872dd5637af.png",
-  "status": "kept",
   "title": "The Institute: the marble square under the fleets",
-  "file": "environments/EN-054.webp"
+  "file": "environments/EN-054.webp",
+  "try": 1,
+  "job_id": "50e33409-015d-4384-ac36-c872dd5637af",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_50e33409-015d-4384-ac36-c872dd5637af.png"
  },
  "EN-056": {
-  "job_id": "e68e803f-134f-4f0c-9e29-307dd1a48885",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_e68e803f-134f-4f0c-9e29-307dd1a48885.png",
-  "status": "kept",
   "title": "The Institute: the Draft hall",
-  "file": "environments/EN-056.webp"
+  "file": "environments/EN-056.webp",
+  "try": 1,
+  "job_id": "e68e803f-134f-4f0c-9e29-307dd1a48885",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_e68e803f-134f-4f0c-9e29-307dd1a48885.png"
  },
  "EN-057": {
-  "job_id": "5b152459-3ec9-4a0b-ad5a-a8280541894e",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_5b152459-3ec9-4a0b-ad5a-a8280541894e.png",
-  "status": "kept",
   "title": "The Institute: the dining hall",
-  "file": "environments/EN-057.webp"
+  "file": "environments/EN-057.webp",
+  "try": 1,
+  "job_id": "5b152459-3ec9-4a0b-ad5a-a8280541894e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_5b152459-3ec9-4a0b-ad5a-a8280541894e.png"
  },
  "EN-058": {
-  "job_id": "3a88c2b8-0cb4-4531-953d-09fb1714ff58",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221425_3a88c2b8-0cb4-4531-953d-09fb1714ff58.png",
-  "status": "kept",
   "title": "The Institute: Darrow's dorm room",
-  "file": "environments/EN-058.webp"
+  "file": "environments/EN-058.webp",
+  "try": 1,
+  "job_id": "3a88c2b8-0cb4-4531-953d-09fb1714ff58",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221425_3a88c2b8-0cb4-4531-953d-09fb1714ff58.png"
  },
  "EN-059": {
-  "job_id": "0404c603-81b7-43d8-a68c-704db52d238c",
-  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221423_0404c603-81b7-43d8-a68c-704db52d238c.png",
-  "status": "kept",
   "title": "The Passage: the stone cell",
-  "file": "environments/EN-059.webp"
+  "file": "environments/EN-059.webp",
+  "try": 1,
+  "job_id": "0404c603-81b7-43d8-a68c-704db52d238c",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221423_0404c603-81b7-43d8-a68c-704db52d238c.png"
+ },
+ "EN-061": {
+  "title": "The valley from Phobos Tower",
+  "file": "environments/EN-061.webp",
+  "try": 1,
+  "job_id": "3262f3fb-d5e7-402d-939e-fcb7aeff4587",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221001_3262f3fb-d5e7-402d-939e-fcb7aeff4587.png"
+ },
+ "EN-062": {
+  "title": "Castle Mars by day",
+  "file": "environments/EN-062.webp",
+  "try": 1,
+  "job_id": "6e918999-2613-4ad8-99f2-069ccbbcefd8",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221000_6e918999-2613-4ad8-99f2-069ccbbcefd8.png"
+ },
+ "EN-063": {
+  "title": "Castle Mars by night in fog",
+  "file": "environments/EN-063.webp",
+  "try": 1,
+  "job_id": "d7aba1ab-c98d-4551-8637-38b2b1f02d23",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222314_d7aba1ab-c98d-4551-8637-38b2b1f02d23.png"
+ },
+ "EN-064": {
+  "title": "Castle Mars in winter",
+  "file": "environments/EN-064.webp",
+  "try": 1,
+  "job_id": "28dcc0c1-1ad8-4712-bfad-15b1fd61d92d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222309_28dcc0c1-1ad8-4712-bfad-15b1fd61d92d.png"
+ },
+ "EN-065": {
+  "title": "The slingBlade bonfire above Castle Mars",
+  "file": "environments/EN-065.webp",
+  "try": 1,
+  "job_id": "91ff292e-8394-49d5-ac47-b3f76e829b07",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222308_91ff292e-8394-49d5-ac47-b3f76e829b07.png"
+ },
+ "EN-066": {
+  "title": "Castle Mars under siege",
+  "file": "environments/EN-066.webp",
+  "try": 1,
+  "job_id": "de38bdfc-4b97-4cca-8653-29ee16293981",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222313_de38bdfc-4b97-4cca-8653-29ee16293981.png"
+ },
+ "EN-067": {
+  "title": "Castle Mars courtyard",
+  "file": "environments/EN-067.webp",
+  "try": 1,
+  "job_id": "9d23898c-b60a-4994-9106-0f0effe7d273",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222308_9d23898c-b60a-4994-9106-0f0effe7d273.png"
+ },
+ "EN-068": {
+  "title": "The great hall and the Primus stone",
+  "file": "environments/EN-068.webp",
+  "try": 1,
+  "job_id": "73dedc2c-fabc-4ff2-8020-5f2835bd8e30",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220957_73dedc2c-fabc-4ff2-8020-5f2835bd8e30.png"
+ },
+ "EN-069": {
+  "title": "The war room of Castle Mars",
+  "file": "environments/EN-069.webp",
+  "try": 1,
+  "job_id": "2daf367c-aac7-4333-96e2-139e50ce61df",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222311_2daf367c-aac7-4333-96e2-139e50ce61df.png"
+ },
+ "EN-072": {
+  "title": "The castle glen",
+  "file": "environments/EN-072.webp",
+  "try": 1,
+  "job_id": "858b9011-cdf4-4063-b732-ed98a877f7bf",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222310_858b9011-cdf4-4063-b732-ed98a877f7bf.png"
+ },
+ "EN-073": {
+  "title": "The Metas bridge",
+  "file": "environments/EN-073.webp",
+  "try": 1,
+  "job_id": "7cd43375-7555-42f1-84ef-55c5f87403f3",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222311_7cd43375-7555-42f1-84ef-55c5f87403f3.png"
+ },
+ "EN-075": {
+  "title": "Phobos Tower",
+  "file": "environments/EN-075.webp",
+  "try": 1,
+  "job_id": "6d5cc166-ec13-40ad-8aca-d6bcb6afb312",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222311_6d5cc166-ec13-40ad-8aca-d6bcb6afb312.png"
+ },
+ "EN-076": {
+  "title": "Deimos Tower",
+  "file": "environments/EN-076.webp",
+  "try": 1,
+  "job_id": "227c5e90-6325-4fcb-a838-d880e4c98150",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222310_227c5e90-6325-4fcb-a838-d880e4c98150.png"
+ },
+ "EN-077": {
+  "title": "The leaning northfort",
+  "file": "environments/EN-077.webp",
+  "try": 1,
+  "job_id": "7ed1e413-ff14-41ba-ba30-1057e04c0290",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222308_7ed1e413-ff14-41ba-ba30-1057e04c0290.png"
+ },
+ "EN-078": {
+  "title": "The highland lochs and gulches",
+  "file": "environments/EN-078.webp",
+  "try": 1,
+  "job_id": "5e6fdaee-00db-422b-97a1-abcf93af872f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222310_5e6fdaee-00db-422b-97a1-abcf93af872f.png"
+ },
+ "EN-085": {
+  "title": "The picnic plain",
+  "file": "environments/EN-085.webp",
+  "try": 1,
+  "job_id": "5c145592-5204-4003-9c47-c3407d26d56f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222329_5c145592-5204-4003-9c47-c3407d26d56f.png"
+ },
+ "EN-086": {
+  "title": "Minerva's sandstone fortress",
+  "file": "environments/EN-086.webp",
+  "try": 1,
+  "job_id": "cd843edd-1dcb-410e-9f5a-dbd6030e6e09",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222329_cd843edd-1dcb-410e-9f5a-dbd6030e6e09.png"
+ },
+ "EN-087": {
+  "title": "The killing field and the dead horses",
+  "file": "environments/EN-087.webp",
+  "try": 1,
+  "job_id": "b3d2b95b-0e98-474d-8d5f-968bcf8f1080",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222329_b3d2b95b-0e98-474d-8d5f-968bcf8f1080.png"
+ },
+ "EN-089": {
+  "title": "The olive and wildflower hills",
+  "file": "environments/EN-089.webp",
+  "try": 1,
+  "job_id": "56858e0c-c9c4-4fa5-9d43-f70d239dde88",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222328_56858e0c-c9c4-4fa5-9d43-f70d239dde88.png"
+ },
+ "EN-090": {
+  "title": "The Greatwoods' edge",
+  "file": "environments/EN-090.webp",
+  "try": 2,
+  "job_id": "fcf476df-7cee-4526-88ae-5dd0e77eeff8",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_223142_fcf476df-7cee-4526-88ae-5dd0e77eeff8.png",
+  "rejected_tries": [
+   {
+    "job_id": "842614f4-b646-4a7d-8c67-d562cae991a0",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222330_842614f4-b646-4a7d-8c67-d562cae991a0.png",
+    "reason": "came out almost completely dark"
+   }
+  ]
+ },
+ "EN-091": {
+  "title": "Among the godTrees",
+  "file": "environments/EN-091.webp",
+  "try": 1,
+  "job_id": "d13d0540-1969-4475-befa-76386b488641",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222329_d13d0540-1969-4475-befa-76386b488641.png"
+ },
+ "EN-093": {
+  "title": "Diana's tree fortress",
+  "file": "environments/EN-093.webp",
+  "try": 1,
+  "job_id": "dbfc15b3-12de-48d9-a310-34d83e9d6bdc",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222327_dbfc15b3-12de-48d9-a310-34d83e9d6bdc.png"
+ },
+ "EN-094": {
+  "title": "Ceres's bread fortress in summer",
+  "file": "environments/EN-094.webp",
+  "try": 1,
+  "job_id": "4630e39d-6bbd-4e81-88c3-b5e41dc01369",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222326_4630e39d-6bbd-4e81-88c3-b5e41dc01369.png"
+ },
+ "EN-096": {
+  "title": "The ice plain before Ceres",
+  "file": "environments/EN-096.webp",
+  "try": 1,
+  "job_id": "41816531-6dc2-4348-8f02-c6ba762efd30",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222327_41816531-6dc2-4348-8f02-c6ba762efd30.png"
+ },
+ "EN-098": {
+  "title": "The Argos in summer",
+  "file": "environments/EN-098.webp",
+  "try": 1,
+  "job_id": "668273ea-b241-40e7-872e-4586aedec4f6",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222328_668273ea-b241-40e7-872e-4586aedec4f6.png"
+ },
+ "EN-099": {
+  "title": "The frozen Argos",
+  "file": "environments/EN-099.webp",
+  "try": 1,
+  "job_id": "00ee285e-89ef-43d8-a58b-213cb3ba3be5",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222329_00ee285e-89ef-43d8-a58b-213cb3ba3be5.png"
+ },
+ "EN-102": {
+  "title": "Castle Apollo's six white towers",
+  "file": "environments/EN-102.webp",
+  "try": 1,
+  "job_id": "9e8bef9e-c722-47b3-b267-c6814c5dc189",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222328_9e8bef9e-c722-47b3-b267-c6814c5dc189.png"
+ },
+ "EN-103": {
+  "title": "Apollo's plaza",
+  "file": "environments/EN-103.webp",
+  "try": 1,
+  "job_id": "d1e577a9-dfaf-4d77-ab65-ed8a1752906f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222340_d1e577a9-dfaf-4d77-ab65-ed8a1752906f.png"
+ },
+ "EN-105": {
+  "title": "Jupiter's castle in the pass",
+  "file": "environments/EN-105.webp",
+  "try": 1,
+  "job_id": "42ac8814-02ba-4f38-afd9-ce23a387625d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222338_42ac8814-02ba-4f38-afd9-ce23a387625d.png"
+ },
+ "EN-107": {
+  "title": "The mountain passes in a snowstorm",
+  "file": "environments/EN-107.webp",
+  "try": 1,
+  "job_id": "3dbff35e-c248-44d0-8d11-ba2a1918b961",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222335_3dbff35e-c248-44d0-8d11-ba2a1918b961.png"
+ },
+ "EN-108": {
+  "title": "Juno's fortress",
+  "file": "environments/EN-108.webp",
+  "try": 1,
+  "job_id": "7b36243f-6695-4bcb-ab6c-43aeca4b0528",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222338_7b36243f-6695-4bcb-ab6c-43aeca4b0528.png"
+ },
+ "EN-109": {
+  "title": "Bacchus's burnt castle",
+  "file": "environments/EN-109.webp",
+  "try": 1,
+  "job_id": "6c9dc3c6-e8b3-4ea6-ad94-e3d0d4a7bca3",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222338_6c9dc3c6-e8b3-4ea6-ad94-e3d0d4a7bca3.png"
+ },
+ "EN-110": {
+  "title": "Pluto's underground stronghold",
+  "file": "environments/EN-110.webp",
+  "try": 1,
+  "job_id": "c00d9107-6148-49cc-99e8-9cd9b23063da",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222334_c00d9107-6148-49cc-99e8-9cd9b23063da.png"
+ },
+ "EN-111": {
+  "title": "Vulcan's forge",
+  "file": "environments/EN-111.webp",
+  "try": 1,
+  "job_id": "5787666d-d6b9-408a-99b7-3c79ded4f008",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222335_5787666d-d6b9-408a-99b7-3c79ded4f008.png"
+ },
+ "EN-114": {
+  "title": "The snowy pines of the Northwoods",
+  "file": "environments/EN-114.webp",
+  "try": 1,
+  "job_id": "6c264f36-8d28-4ec4-b787-5806a7c9ce1f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222338_6c264f36-8d28-4ec4-b787-5806a7c9ce1f.png"
+ },
+ "EN-115": {
+  "title": "The cave",
+  "file": "environments/EN-115.webp",
+  "try": 1,
+  "job_id": "f81687f5-34d8-4960-9a4d-75357fbec86f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222339_f81687f5-34d8-4960-9a4d-75357fbec86f.png"
+ },
+ "EN-118": {
+  "title": "Darrow's army camp",
+  "file": "environments/EN-118.webp",
+  "try": 1,
+  "job_id": "5d5fc16f-3bcb-426b-a992-6083cdff11cd",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222335_5d5fc16f-3bcb-426b-a992-6083cdff11cd.png"
+ },
+ "EN-120": {
+  "title": "The besiegers' camp at Mars",
+  "file": "environments/EN-120.webp",
+  "try": 1,
+  "job_id": "05ef1b9c-f0d1-4a69-8321-b01cf1ceb94d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222335_05ef1b9c-f0d1-4a69-8321-b01cf1ceb94d.png"
+ },
+ "EN-122": {
+  "title": "Lea's cairn",
+  "file": "environments/EN-122.webp",
+  "try": 1,
+  "job_id": "a18738ef-d076-4afd-9030-353496dc982c",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222339_a18738ef-d076-4afd-9030-353496dc982c.png"
+ },
+ "EN-123": {
+  "title": "Olympus by day",
+  "file": "environments/EN-123.webp",
+  "try": 1,
+  "job_id": "a7ca63d4-7bec-424b-b913-0b8940f807de",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220959_a7ca63d4-7bec-424b-b913-0b8940f807de.png"
+ },
+ "EN-124": {
+  "title": "Olympus by night",
+  "file": "environments/EN-124.webp",
+  "try": 1,
+  "job_id": "c5f0ce31-75fc-47f2-9838-c730e5305a5a",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222351_c5f0ce31-75fc-47f2-9838-c730e5305a5a.png"
+ },
+ "EN-127": {
+  "title": "The baths of Olympus",
+  "file": "environments/EN-127.webp",
+  "try": 1,
+  "job_id": "e6f5e496-2608-40e6-aa3e-136d4df8fbef",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222345_e6f5e496-2608-40e6-aa3e-136d4df8fbef.png"
+ },
+ "EN-129": {
+  "title": "The gilded halls of Olympus",
+  "file": "environments/EN-129.webp",
+  "try": 1,
+  "job_id": "a858394f-42c7-4ad7-81bd-bb91d3de994f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222349_a858394f-42c7-4ad7-81bd-bb91d3de994f.png"
+ },
+ "EN-131": {
+  "title": "The armory of Olympus",
+  "file": "environments/EN-131.webp",
+  "try": 1,
+  "job_id": "60379a23-755b-4416-bc2d-df53efb0fa58",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222345_60379a23-755b-4416-bc2d-df53efb0fa58.png"
+ },
+ "EN-132": {
+  "title": "The dining hall of Olympus",
+  "file": "environments/EN-132.webp",
+  "try": 1,
+  "job_id": "a0ace899-c259-419f-991a-93c91e236ee3",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222345_a0ace899-c259-419f-991a-93c91e236ee3.png"
+ },
+ "EN-135": {
+  "title": "The sky dome at night",
+  "file": "environments/EN-135.webp",
+  "try": 1,
+  "job_id": "48555b4f-4ce2-4947-adfa-a8d68a97f48f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222352_48555b4f-4ce2-4947-adfa-a8d68a97f48f.png"
+ },
+ "EN-136": {
+  "title": "The valley in spring",
+  "file": "environments/EN-136.webp",
+  "try": 1,
+  "job_id": "4398824d-f248-4d27-82fa-0b534573bd9e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222346_4398824d-f248-4d27-82fa-0b534573bd9e.png"
+ },
+ "EN-137": {
+  "title": "The valley in summer",
+  "file": "environments/EN-137.webp",
+  "try": 1,
+  "job_id": "7aeb2ef7-1957-437b-ae9f-0ada7c3974ae",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222345_7aeb2ef7-1957-437b-ae9f-0ada7c3974ae.png"
+ },
+ "EN-138": {
+  "title": "The valley in autumn",
+  "file": "environments/EN-138.webp",
+  "try": 1,
+  "job_id": "e60465cd-a07e-4054-bbbb-4650e15fc98e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222351_e60465cd-a07e-4054-bbbb-4650e15fc98e.png"
+ },
+ "EN-139": {
+  "title": "The valley in winter",
+  "file": "environments/EN-139.webp",
+  "try": 1,
+  "job_id": "79195c2c-6af9-4e06-8e24-855acaf98273",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222346_79195c2c-6af9-4e06-8e24-855acaf98273.png"
+ },
+ "EN-140": {
+  "title": "The night fog battle at the Mars glen",
+  "file": "environments/EN-140.webp",
+  "try": 1,
+  "job_id": "6d8bdb96-6f9c-4fd0-a5c6-5a9730132291",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222346_6d8bdb96-6f9c-4fd0-a5c6-5a9730132291.png"
+ },
+ "FX-001": {
+  "title": "SlingBlade slash arcs",
+  "file": "effects/FX-001.webp",
+  "try": 1,
+  "job_id": "5d35c003-3d54-4096-8293-a65da46adc02",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222617_5d35c003-3d54-4096-8293-a65da46adc02.png"
+ },
+ "FX-002": {
+  "title": "Impact flashes",
+  "file": "effects/FX-002.webp",
+  "try": 1,
+  "job_id": "36df729f-d8c7-43be-98c6-59d3f21f746a",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222618_36df729f-d8c7-43be-98c6-59d3f21f746a.png"
+ },
+ "FX-003": {
+  "title": "Sound-effect lettering sheet",
+  "file": "effects/FX-003.webp",
+  "try": 1,
+  "job_id": "19761e4b-f14e-477b-9886-30582b5522eb",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222616_19761e4b-f14e-477b-9886-30582b5522eb.png"
+ },
+ "FX-007": {
+  "title": "Fire and smoke",
+  "file": "effects/FX-007.webp",
+  "try": 1,
+  "job_id": "2f66ba06-83a0-4949-92c6-3ff3b9109162",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222618_2f66ba06-83a0-4949-92c6-3ff3b9109162.png"
+ },
+ "MP-001": {
+  "title": "Institute valley world map",
+  "file": "maps/MP-001.webp",
+  "try": 1,
+  "job_id": "d5447472-f6fd-4420-851a-bf9fa063611d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222532_d5447472-f6fd-4420-851a-bf9fa063611d.png"
+ },
+ "MP-002": {
+  "title": "The living stone map",
+  "file": "maps/MP-002.webp",
+  "try": 1,
+  "job_id": "4e03630f-033d-45d4-8884-9e052e36a906",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222531_4e03630f-033d-45d4-8884-9e052e36a906.png"
+ },
+ "MP-005": {
+  "title": "Lykos cross-section",
+  "file": "maps/MP-005.webp",
+  "try": 1,
+  "job_id": "f4dc0ce3-27df-433b-a496-735d7a30cf41",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222533_f4dc0ce3-27df-433b-a496-735d7a30cf41.png"
+ },
+ "MP-009": {
+  "title": "The planet Mars",
+  "file": "maps/MP-009.webp",
+  "try": 1,
+  "job_id": "3b1f65ee-d0cd-432f-bd97-d846c9314584",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222534_3b1f65ee-d0cd-432f-bd97-d846c9314584.png"
+ },
+ "MP-011": {
+  "title": "Olympus floor plan",
+  "file": "maps/MP-011.webp",
+  "try": 1,
+  "job_id": "5ec1ad40-9f55-4954-a484-99b87e041812",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222532_5ec1ad40-9f55-4954-a484-99b87e041812.png"
+ },
+ "MP-012": {
+  "title": "Castle Mars floor plan",
+  "file": "maps/MP-012.webp",
+  "try": 1,
+  "job_id": "db4e4e88-18bf-4d75-b3b7-4e9c13b28c9c",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222532_db4e4e88-18bf-4d75-b3b7-4e9c13b28c9c.png"
+ },
+ "TD-001": {
+  "title": "Act 1: the drill site",
+  "file": "topdown/TD-001.webp",
+  "try": 1,
+  "job_id": "95fe2cc5-121a-45e8-8450-683e955d5673",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222352_95fe2cc5-121a-45e8-8450-683e955d5673.png"
+ },
+ "TD-002": {
+  "title": "Act 1: the township hub",
+  "file": "topdown/TD-002.webp",
+  "try": 1,
+  "job_id": "ec5c5f36-0b1a-4e2f-8747-2fd87a5ea48b",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222424_ec5c5f36-0b1a-4e2f-8747-2fd87a5ea48b.png"
+ },
+ "TD-003": {
+  "title": "Act 1: the Common on Laureltide",
+  "file": "topdown/TD-003.webp",
+  "try": 1,
+  "job_id": "5791c194-2652-4969-a67c-c8b122e8ecc8",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222422_5791c194-2652-4969-a67c-c8b122e8ecc8.png"
+ },
+ "TD-005": {
+  "title": "Act 1: the silk works",
+  "file": "topdown/TD-005.webp",
+  "try": 1,
+  "job_id": "2b3a4358-5c44-4de1-97e1-6b1e86f026c7",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222424_2b3a4358-5c44-4de1-97e1-6b1e86f026c7.png"
+ },
+ "TD-007": {
+  "title": "Act 1: the hidden garden",
+  "file": "topdown/TD-007.webp",
+  "try": 1,
+  "job_id": "15b2f4cd-8568-46f1-a066-053af87f4100",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222425_15b2f4cd-8568-46f1-a066-053af87f4100.png"
+ },
+ "TD-010": {
+  "title": "Act 2: the red-stripe street",
+  "file": "topdown/TD-010.webp",
+  "try": 1,
+  "job_id": "8978d799-c43f-4264-aaaf-48128093841b",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222423_8978d799-c43f-4264-aaaf-48128093841b.png"
+ },
+ "TD-011": {
+  "title": "Act 2: the Bazaar",
+  "file": "topdown/TD-011.webp",
+  "try": 1,
+  "job_id": "0b7403df-5a09-4870-9f82-8c9958d02e16",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222424_0b7403df-5a09-4870-9f82-8c9958d02e16.png"
+ },
+ "TD-016": {
+  "title": "Act 2: the Institute square",
+  "file": "topdown/TD-016.webp",
+  "try": 1,
+  "job_id": "1a5ed8e7-8d94-4de6-957e-f050c757365a",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222423_1a5ed8e7-8d94-4de6-957e-f050c757365a.png"
+ },
+ "TD-021": {
+  "title": "Castle Mars courtyard",
+  "file": "topdown/TD-021.webp",
+  "try": 2,
+  "job_id": "b9685643-43a0-4e11-b945-014e86b247fd",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222422_b9685643-43a0-4e11-b945-014e86b247fd.png",
+  "rejected_tries": [
+   {
+    "job_id": "717ae6e4-b2bf-4d7f-b10a-5ef4457cc44f",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220958_717ae6e4-b2bf-4d7f-b10a-5ef4457cc44f.png",
+    "reason": "came out as a character sheet because Darrow's sheet was attached"
+   }
+  ]
+ },
+ "TD-022": {
+  "title": "Castle Mars great hall",
+  "file": "topdown/TD-022.webp",
+  "try": 1,
+  "job_id": "91e2c651-c014-4e40-bb93-6c09a1fe3128",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222424_91e2c651-c014-4e40-bb93-6c09a1fe3128.png"
+ },
+ "TD-024": {
+  "title": "Castle Mars ramparts at night",
+  "file": "topdown/TD-024.webp",
+  "try": 1,
+  "job_id": "e7cc2681-5975-44f7-a9d1-d7e26772d4b4",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222422_e7cc2681-5975-44f7-a9d1-d7e26772d4b4.png"
+ },
+ "TD-025": {
+  "title": "The glen and the Metas bridge",
+  "file": "topdown/TD-025.webp",
+  "try": 1,
+  "job_id": "866949c1-5a18-4a78-a59c-3ac5685f0e31",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222423_866949c1-5a18-4a78-a59c-3ac5685f0e31.png"
+ },
+ "TD-027": {
+  "title": "The misty highlands",
+  "file": "topdown/TD-027.webp",
+  "try": 1,
+  "job_id": "8ad58a03-9354-4f91-9d37-54c8136daecd",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222423_8ad58a03-9354-4f91-9d37-54c8136daecd.png"
+ },
+ "TD-029": {
+  "title": "Phobos Tower summit",
+  "file": "topdown/TD-029.webp",
+  "try": 1,
+  "job_id": "8ba66076-b22b-4011-b2f3-c20bc15a3743",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222431_8ba66076-b22b-4011-b2f3-c20bc15a3743.png"
+ },
+ "TD-034": {
+  "title": "Minerva's gate at night",
+  "file": "topdown/TD-034.webp",
+  "try": 1,
+  "job_id": "90be9848-8bea-45da-a2fc-1e43230a271e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222432_90be9848-8bea-45da-a2fc-1e43230a271e.png"
+ },
+ "TD-035": {
+  "title": "Minerva's killing field",
+  "file": "topdown/TD-035.webp",
+  "try": 1,
+  "job_id": "2ebc6a7f-5931-4065-9fd0-9c3d3714ff30",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222429_2ebc6a7f-5931-4065-9fd0-9c3d3714ff30.png"
+ },
+ "TD-037": {
+  "title": "The godTrees",
+  "file": "topdown/TD-037.webp",
+  "try": 1,
+  "job_id": "5b186a0c-13f2-4380-9fa5-ac4a4b1ec10c",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222430_5b186a0c-13f2-4380-9fa5-ac4a4b1ec10c.png"
+ },
+ "TD-040": {
+  "title": "The Ceres ice plain assault",
+  "file": "topdown/TD-040.webp",
+  "try": 1,
+  "job_id": "9726753c-4d45-4bba-a663-fa8e25e36a63",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222432_9726753c-4d45-4bba-a663-fa8e25e36a63.png"
+ },
+ "TD-043": {
+  "title": "The frozen Argos",
+  "file": "topdown/TD-043.webp",
+  "try": 1,
+  "job_id": "4e800362-87a6-4c0a-9ecc-eec0456b2b4f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222430_4e800362-87a6-4c0a-9ecc-eec0456b2b4f.png"
+ },
+ "TD-046": {
+  "title": "Apollo's plaza",
+  "file": "topdown/TD-046.webp",
+  "try": 1,
+  "job_id": "5bdbc6ee-0b61-4db7-a3c4-a28fc2d07968",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222430_5bdbc6ee-0b61-4db7-a3c4-a28fc2d07968.png"
+ },
+ "TD-047": {
+  "title": "Jupiter's pass",
+  "file": "topdown/TD-047.webp",
+  "try": 1,
+  "job_id": "f8419aac-31e5-4d6c-8903-324bb47dbf30",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222432_f8419aac-31e5-4d6c-8903-324bb47dbf30.png"
+ },
+ "TD-050": {
+  "title": "Pluto's caves",
+  "file": "topdown/TD-050.webp",
+  "try": 1,
+  "job_id": "947091ec-118f-4582-bbd5-db9bfee22f18",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222430_947091ec-118f-4582-bbd5-db9bfee22f18.png"
+ },
+ "TD-051": {
+  "title": "The Northwoods cave",
+  "file": "topdown/TD-051.webp",
+  "try": 1,
+  "job_id": "5baf183e-13cd-4d12-9011-69b3d509f965",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222431_5baf183e-13cd-4d12-9011-69b3d509f965.png"
+ },
+ "TD-052": {
+  "title": "The army camp in the snow",
+  "file": "topdown/TD-052.webp",
+  "try": 1,
+  "job_id": "96880d28-bb41-455d-a836-05680417d2bd",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222430_96880d28-bb41-455d-a836-05680417d2bd.png"
+ },
+ "TD-054": {
+  "title": "The Olympus halls",
+  "file": "topdown/TD-054.webp",
+  "try": 1,
+  "job_id": "f528d061-7576-43b6-97a0-f0ddb8cda49a",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222432_f528d061-7576-43b6-97a0-f0ddb8cda49a.png"
+ },
+ "TL-001": {
+  "title": "Lykos rock floor",
+  "file": "tiles/TL-001.webp",
+  "try": 1,
+  "job_id": "29d5ee42-8ca2-4b2b-8540-3e59204397d5",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222531_29d5ee42-8ca2-4b2b-8540-3e59204397d5.png"
+ },
+ "TL-005": {
+  "title": "Township stone paths",
+  "file": "tiles/TL-005.webp",
+  "try": 1,
+  "job_id": "ec101390-4bea-4c51-b766-6c5898dfc6f6",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222557_ec101390-4bea-4c51-b766-6c5898dfc6f6.png"
+ },
+ "TL-010": {
+  "title": "Institute marble",
+  "file": "tiles/TL-010.webp",
+  "try": 1,
+  "job_id": "9a67c605-5b85-493c-8131-f07b8e01e933",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222557_9a67c605-5b85-493c-8131-f07b8e01e933.png"
+ },
+ "TL-011": {
+  "title": "Grass",
+  "file": "tiles/TL-011.webp",
+  "try": 1,
+  "job_id": "117ec23e-572f-467e-b408-466cdc70b778",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222558_117ec23e-572f-467e-b408-466cdc70b778.png"
+ },
+ "TL-012": {
+  "title": "Highland heather",
+  "file": "tiles/TL-012.webp",
+  "try": 1,
+  "job_id": "3528eccc-c0f2-4e45-aa99-735b2d357abf",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222559_3528eccc-c0f2-4e45-aa99-735b2d357abf.png"
+ },
+ "TL-014": {
+  "title": "Mud",
+  "file": "tiles/TL-014.webp",
+  "try": 1,
+  "job_id": "cb80aa0f-f514-4787-af63-9dcb061d6dcc",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222556_cb80aa0f-f514-4787-af63-9dcb061d6dcc.png"
+ },
+ "TL-015": {
+  "title": "Dirt roads",
+  "file": "tiles/TL-015.webp",
+  "try": 1,
+  "job_id": "e5f364ec-e626-43c2-81f9-8de0ad4151a9",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222558_e5f364ec-e626-43c2-81f9-8de0ad4151a9.png"
+ },
+ "TL-016": {
+  "title": "Castle cobblestones",
+  "file": "tiles/TL-016.webp",
+  "try": 1,
+  "job_id": "29fbc454-7d3f-4d40-9b17-c1c037f61aba",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222558_29fbc454-7d3f-4d40-9b17-c1c037f61aba.png"
+ },
+ "TL-019": {
+  "title": "River water",
+  "file": "tiles/TL-019.webp",
+  "try": 1,
+  "job_id": "4ae14d25-93db-4506-a398-4806c98107f4",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222600_4ae14d25-93db-4506-a398-4806c98107f4.png"
+ },
+ "TL-022": {
+  "title": "Ice",
+  "file": "tiles/TL-022.webp",
+  "try": 1,
+  "job_id": "7f73b5c3-8057-46aa-bac7-3a10ec8e0995",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222557_7f73b5c3-8057-46aa-bac7-3a10ec8e0995.png"
+ },
+ "TL-023": {
+  "title": "Snow",
+  "file": "tiles/TL-023.webp",
+  "try": 1,
+  "job_id": "e6630ae9-58c3-40eb-bdee-2921caf67aed",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222557_e6630ae9-58c3-40eb-bdee-2921caf67aed.png"
+ },
+ "TL-026": {
+  "title": "Forest floor with godTree roots",
+  "file": "tiles/TL-026.webp",
+  "try": 1,
+  "job_id": "bc704854-9488-4f39-94f9-48ed4ba7aa85",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222556_bc704854-9488-4f39-94f9-48ed4ba7aa85.png"
+ },
+ "TL-033": {
+  "title": "Pine canopy",
+  "file": "tiles/TL-033.webp",
+  "try": 1,
+  "job_id": "0046434e-773a-4433-8d7b-856bef61ea08",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222556_0046434e-773a-4433-8d7b-856bef61ea08.png"
+ },
+ "TL-037": {
+  "title": "Castle walls: Mars gray stone",
+  "file": "tiles/TL-037.webp",
+  "try": 1,
+  "job_id": "bdb6c898-e223-4513-bf95-ee55b02e474d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222607_bdb6c898-e223-4513-bf95-ee55b02e474d.png"
+ },
+ "UI-001": {
+  "title": "Title logo",
+  "file": "ui/UI-001.webp",
+  "try": 1,
+  "job_id": "d9d72f2f-1f72-4cff-a82b-d2d92f2b5988",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222522_d9d72f2f-1f72-4cff-a82b-d2d92f2b5988.png"
+ },
+ "UI-002": {
+  "title": "Main menu background",
+  "file": "ui/UI-002.webp",
+  "try": 1,
+  "job_id": "5ffe52bc-9ca8-4374-92a7-ee1364eaa429",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220958_5ffe52bc-9ca8-4374-92a7-ee1364eaa429.png"
+ },
+ "UI-003": {
+  "title": "Pause menu frame",
+  "file": "ui/UI-003.webp",
+  "try": 1,
+  "job_id": "319c34ab-0e34-49d8-b47a-3aebe0c3c230",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222525_319c34ab-0e34-49d8-b47a-3aebe0c3c230.png"
+ },
+ "UI-005": {
+  "title": "Game over screen",
+  "file": "ui/UI-005.webp",
+  "try": 1,
+  "job_id": "5d21776b-b22e-4609-8c19-b13b5c3b97af",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222526_5d21776b-b22e-4609-8c19-b13b5c3b97af.png"
+ },
+ "UI-007": {
+  "title": "Dialogue box and reply choices",
+  "file": "ui/UI-007.webp",
+  "try": 1,
+  "job_id": "b63ed3d7-b152-4bf1-99f9-30ad0f18cc1a",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222522_b63ed3d7-b152-4bf1-99f9-30ad0f18cc1a.png"
+ },
+ "UI-008": {
+  "title": "Portrait frames",
+  "file": "ui/UI-008.webp",
+  "try": 1,
+  "job_id": "8d83283f-a311-4556-9895-89b617d11298",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222523_8d83283f-a311-4556-9895-89b617d11298.png"
+ },
+ "UI-009": {
+  "title": "Caption and narration boxes",
+  "file": "ui/UI-009.webp",
+  "try": 1,
+  "job_id": "c6cc8197-d23e-498b-8644-c295fba0bb9d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222523_c6cc8197-d23e-498b-8644-c295fba0bb9d.png"
+ },
+ "UI-010": {
+  "title": "Health and stamina bars",
+  "file": "ui/UI-010.webp",
+  "try": 1,
+  "job_id": "1785b40b-3b80-43da-894b-83e96d85ee94",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222524_1785b40b-3b80-43da-894b-83e96d85ee94.png"
+ },
+ "UI-011": {
+  "title": "Rage meter",
+  "file": "ui/UI-011.webp",
+  "try": 1,
+  "job_id": "326589bc-48b9-4070-b80c-5851e9344208",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222524_326589bc-48b9-4070-b80c-5851e9344208.png"
+ },
+ "UI-012": {
+  "title": "Composure meter",
+  "file": "ui/UI-012.webp",
+  "try": 2,
+  "job_id": "5c00008f-18b1-4931-9d61-a45cf4ccaa1f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_223142_5c00008f-18b1-4931-9d61-a45cf4ccaa1f.png",
+  "rejected_tries": [
+   {
+    "job_id": "bffc7304-4eaf-4a44-93ed-26a7ff15f7a1",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222524_bffc7304-4eaf-4a44-93ed-26a7ff15f7a1.png",
+    "reason": "Spider-Man masks appeared as the eye icons"
+   }
+  ]
+ },
+ "UI-014": {
+  "title": "Merit bars and Primus hand display",
+  "file": "ui/UI-014.webp",
+  "try": 1,
+  "job_id": "5c8dc28e-01b7-48d0-9275-c7292cd18eec",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222532_5c8dc28e-01b7-48d0-9275-c7292cd18eec.png"
+ },
+ "UI-018": {
+  "title": "Inventory grid and item slots",
+  "file": "ui/UI-018.webp",
+  "try": 1,
+  "job_id": "d85d19dc-9e34-45f8-b75d-14e417814873",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222532_d85d19dc-9e34-45f8-b75d-14e417814873.png"
+ },
+ "UI-019": {
+  "title": "Map frame",
+  "file": "ui/UI-019.webp",
+  "try": 1,
+  "job_id": "fb14ae89-e019-4eed-aee9-fcf2a435f461",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222534_fb14ae89-e019-4eed-aee9-fcf2a435f461.png"
+ },
+ "UI-025": {
+  "title": "Chapter title card template",
+  "file": "ui/UI-025.webp",
+  "try": 1,
+  "job_id": "03b48475-cbcb-41c2-a31f-6bea666c46b6",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222534_03b48475-cbcb-41c2-a31f-6bea666c46b6.png"
+ },
+ "UI-029": {
+  "title": "SlingBlade loading spinner",
+  "file": "ui/UI-029.webp",
+  "try": 1,
+  "job_id": "58a76195-841d-48ed-86a8-663f74f11e4f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_222535_58a76195-841d-48ed-86a8-663f74f11e4f.png"
  }
 }

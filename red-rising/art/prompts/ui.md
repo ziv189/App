@@ -205,7 +205,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Game interface art for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Transparent background.
 
-The composure meter for lie-detector interviews and tense conversations, shown at three levels stacked from top to bottom: steady, slipping and nearly lost. Each is a slim gauge with a gold frame and a pale cream fill that shrinks from right to left, with a thin pulse line running along it, smooth when steady and jagged when slipping. At its left end sits a round eye badge whose pupil is small when steady, wider when slipping, and wide and dark when nearly lost.
+The composure meter for lie-detector interviews and tense conversations, shown at three levels stacked from top to bottom: steady, slipping and nearly lost. Each is a slim gauge with a gold frame and a pale cream fill that shrinks from right to left, with a thin pulse line running along it, smooth when steady and jagged when slipping. At its left end sits a small round brass medallion engraved with a plain human eye, its pupil small when steady, wider when slipping, and wide and dark when nearly lost.
 
 Style: bold, confident hand-drawn ink outlines and flat colors, with a few fine halftone dots for shading; a very slight magenta and cyan misprint offset on the outer edges; subtle paper grain. Simple, strong shapes that read clearly at small sizes. Colors: gold, cream, black, pale gray, dark red.
 

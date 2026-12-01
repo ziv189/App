@@ -1,10 +1,22 @@
 # Generated World Art
 
-42 images made in Higgsfield (Soul Cinema, 2k) from the prompt library, in the approved house style. These are web-sized copies (max 1920 px wide); the full-size originals are in your Higgsfield library, and every original link is in [manifest.json](manifest.json).
+211 images made in Higgsfield (Soul Cinema, 2k) from the prompt library, in the approved house style. These are web-size copies, at most 1920 px wide. The full-size originals are in the Higgsfield library, and [manifest.json](manifest.json) has every original link.
 
-**Credits:** 48 images at 0.12 credits each = 5.76 of the 30-credit budget.
+**Credits:** 221 generations at 0.12 credits each = 26.52 of the 30-credit budget. That includes 10 tries that were rejected and made again.
 
-## Environments (40)
+| Section | Images |
+|---|---|
+| [Environments](#environments) | 91 |
+| [Top-down game views](#top-down-game-views) | 25 |
+| [Buildings](#buildings) | 40 |
+| [Terrain tiles](#terrain-tiles) | 14 |
+| [Maps](#maps) | 6 |
+| [Interface](#interface) | 15 |
+| [Emblems and sigils](#emblems-and-sigils) | 7 |
+| [Animation frames](#animation-frames) | 9 |
+| [Effects](#effects) | 4 |
+
+## Environments
 
 **EN-001 · Prologue: the marble hall**
 
@@ -90,6 +102,10 @@
 
 ![EN-032](environments/EN-032.webp)
 
+**EN-033 · Yorkton: the red stripe**
+
+![EN-033](environments/EN-033.webp)
+
 **EN-034 · Yorkton: the lowColor district**
 
 ![EN-034](environments/EN-034.webp)
@@ -118,9 +134,21 @@
 
 ![EN-041](environments/EN-041.webp)
 
+**EN-044 · The Carving: the penthouse**
+
+![EN-044](environments/EN-044.webp)
+
 **EN-046 · Before the Institute: the stables of Ishtar**
 
 ![EN-046](environments/EN-046.webp)
+
+**EN-048 · Before the Institute: the physical-test chamber**
+
+![EN-048](environments/EN-048.webp)
+
+**EN-051 · The Institute: Agea at night from the air**
+
+![EN-051](environments/EN-051.webp)
 
 **EN-052 · The Institute: the Valles Marineris approach**
 
@@ -158,31 +186,709 @@
 
 ![EN-062](environments/EN-062.webp)
 
+**EN-063 · Castle Mars by night in fog**
+
+![EN-063](environments/EN-063.webp)
+
+**EN-064 · Castle Mars in winter**
+
+![EN-064](environments/EN-064.webp)
+
+**EN-065 · The slingBlade bonfire above Castle Mars**
+
+![EN-065](environments/EN-065.webp)
+
+**EN-066 · Castle Mars under siege**
+
+![EN-066](environments/EN-066.webp)
+
+**EN-067 · Castle Mars courtyard**
+
+![EN-067](environments/EN-067.webp)
+
 **EN-068 · The great hall and the Primus stone**
 
 ![EN-068](environments/EN-068.webp)
+
+**EN-069 · The war room of Castle Mars**
+
+![EN-069](environments/EN-069.webp)
+
+**EN-072 · The castle glen**
+
+![EN-072](environments/EN-072.webp)
+
+**EN-073 · The Metas bridge**
+
+![EN-073](environments/EN-073.webp)
+
+**EN-075 · Phobos Tower**
+
+![EN-075](environments/EN-075.webp)
+
+**EN-076 · Deimos Tower**
+
+![EN-076](environments/EN-076.webp)
+
+**EN-077 · The leaning northfort**
+
+![EN-077](environments/EN-077.webp)
+
+**EN-078 · The highland lochs and gulches**
+
+![EN-078](environments/EN-078.webp)
+
+**EN-085 · The picnic plain**
+
+![EN-085](environments/EN-085.webp)
+
+**EN-086 · Minerva's sandstone fortress**
+
+![EN-086](environments/EN-086.webp)
+
+**EN-087 · The killing field and the dead horses**
+
+![EN-087](environments/EN-087.webp)
+
+**EN-089 · The olive and wildflower hills**
+
+![EN-089](environments/EN-089.webp)
+
+**EN-090 · The Greatwoods' edge**
+
+![EN-090](environments/EN-090.webp)
+
+**EN-091 · Among the godTrees**
+
+![EN-091](environments/EN-091.webp)
+
+**EN-093 · Diana's tree fortress**
+
+![EN-093](environments/EN-093.webp)
+
+**EN-094 · Ceres's bread fortress in summer**
+
+![EN-094](environments/EN-094.webp)
+
+**EN-096 · The ice plain before Ceres**
+
+![EN-096](environments/EN-096.webp)
+
+**EN-098 · The Argos in summer**
+
+![EN-098](environments/EN-098.webp)
+
+**EN-099 · The frozen Argos**
+
+![EN-099](environments/EN-099.webp)
+
+**EN-102 · Castle Apollo's six white towers**
+
+![EN-102](environments/EN-102.webp)
+
+**EN-103 · Apollo's plaza**
+
+![EN-103](environments/EN-103.webp)
+
+**EN-105 · Jupiter's castle in the pass**
+
+![EN-105](environments/EN-105.webp)
+
+**EN-107 · The mountain passes in a snowstorm**
+
+![EN-107](environments/EN-107.webp)
+
+**EN-108 · Juno's fortress**
+
+![EN-108](environments/EN-108.webp)
+
+**EN-109 · Bacchus's burnt castle**
+
+![EN-109](environments/EN-109.webp)
+
+**EN-110 · Pluto's underground stronghold**
+
+![EN-110](environments/EN-110.webp)
+
+**EN-111 · Vulcan's forge**
+
+![EN-111](environments/EN-111.webp)
+
+**EN-114 · The snowy pines of the Northwoods**
+
+![EN-114](environments/EN-114.webp)
+
+**EN-115 · The cave**
+
+![EN-115](environments/EN-115.webp)
+
+**EN-118 · Darrow's army camp**
+
+![EN-118](environments/EN-118.webp)
+
+**EN-120 · The besiegers' camp at Mars**
+
+![EN-120](environments/EN-120.webp)
+
+**EN-122 · Lea's cairn**
+
+![EN-122](environments/EN-122.webp)
 
 **EN-123 · Olympus by day**
 
 ![EN-123](environments/EN-123.webp)
 
-## Buildings (1)
+**EN-124 · Olympus by night**
+
+![EN-124](environments/EN-124.webp)
+
+**EN-127 · The baths of Olympus**
+
+![EN-127](environments/EN-127.webp)
+
+**EN-129 · The gilded halls of Olympus**
+
+![EN-129](environments/EN-129.webp)
+
+**EN-131 · The armory of Olympus**
+
+![EN-131](environments/EN-131.webp)
+
+**EN-132 · The dining hall of Olympus**
+
+![EN-132](environments/EN-132.webp)
+
+**EN-135 · The sky dome at night**
+
+![EN-135](environments/EN-135.webp)
+
+**EN-136 · The valley in spring**
+
+![EN-136](environments/EN-136.webp)
+
+**EN-137 · The valley in summer**
+
+![EN-137](environments/EN-137.webp)
+
+**EN-138 · The valley in autumn**
+
+![EN-138](environments/EN-138.webp)
+
+**EN-139 · The valley in winter**
+
+![EN-139](environments/EN-139.webp)
+
+**EN-140 · The night fog battle at the Mars glen**
+
+![EN-140](environments/EN-140.webp)
+
+## Top-down game views
+
+**TD-001 · Act 1: the drill site**
+
+![TD-001](topdown/TD-001.webp)
+
+**TD-002 · Act 1: the township hub**
+
+![TD-002](topdown/TD-002.webp)
+
+**TD-003 · Act 1: the Common on Laureltide**
+
+![TD-003](topdown/TD-003.webp)
+
+**TD-005 · Act 1: the silk works**
+
+![TD-005](topdown/TD-005.webp)
+
+**TD-007 · Act 1: the hidden garden**
+
+![TD-007](topdown/TD-007.webp)
+
+**TD-010 · Act 2: the red-stripe street**
+
+![TD-010](topdown/TD-010.webp)
+
+**TD-011 · Act 2: the Bazaar**
+
+![TD-011](topdown/TD-011.webp)
+
+**TD-016 · Act 2: the Institute square**
+
+![TD-016](topdown/TD-016.webp)
+
+**TD-021 · Castle Mars courtyard**
+
+![TD-021](topdown/TD-021.webp)
+
+**TD-022 · Castle Mars great hall**
+
+![TD-022](topdown/TD-022.webp)
+
+**TD-024 · Castle Mars ramparts at night**
+
+![TD-024](topdown/TD-024.webp)
+
+**TD-025 · The glen and the Metas bridge**
+
+![TD-025](topdown/TD-025.webp)
+
+**TD-027 · The misty highlands**
+
+![TD-027](topdown/TD-027.webp)
+
+**TD-029 · Phobos Tower summit**
+
+![TD-029](topdown/TD-029.webp)
+
+**TD-034 · Minerva's gate at night**
+
+![TD-034](topdown/TD-034.webp)
+
+**TD-035 · Minerva's killing field**
+
+![TD-035](topdown/TD-035.webp)
+
+**TD-037 · The godTrees**
+
+![TD-037](topdown/TD-037.webp)
+
+**TD-040 · The Ceres ice plain assault**
+
+![TD-040](topdown/TD-040.webp)
+
+**TD-043 · The frozen Argos**
+
+![TD-043](topdown/TD-043.webp)
+
+**TD-046 · Apollo's plaza**
+
+![TD-046](topdown/TD-046.webp)
+
+**TD-047 · Jupiter's pass**
+
+![TD-047](topdown/TD-047.webp)
+
+**TD-050 · Pluto's caves**
+
+![TD-050](topdown/TD-050.webp)
+
+**TD-051 · The Northwoods cave**
+
+![TD-051](topdown/TD-051.webp)
+
+**TD-052 · The army camp in the snow**
+
+![TD-052](topdown/TD-052.webp)
+
+**TD-054 · The Olympus halls**
+
+![TD-054](topdown/TD-054.webp)
+
+## Buildings
+
+**BL-001 · Darrow's family home (Lambda cliff dwelling)**
+
+![BL-001](buildings/BL-001.webp)
+
+**BL-002 · Gamma's homes on the Common's tiers**
+
+![BL-002](buildings/BL-002.webp)
+
+**BL-003 · The Pot (the Gray garrison's dome)**
+
+![BL-003](buildings/BL-003.webp)
+
+**BL-004 · The gallows of the Common**
+
+![BL-004](buildings/BL-004.webp)
+
+**BL-005 · The Soggy Drop tavern**
+
+![BL-005](buildings/BL-005.webp)
+
+**BL-006 · The gravLift station**
+
+![BL-006](buildings/BL-006.webp)
+
+**BL-007 · The township holoCan**
+
+![BL-007](buildings/BL-007.webp)
+
+**BL-008 · The Sons of Ares warehouse**
+
+![BL-008](buildings/BL-008.webp)
+
+**BL-009 · Mickey's club front**
+
+![BL-009](buildings/BL-009.webp)
+
+**BL-010 · A Yorkton tower**
+
+![BL-010](buildings/BL-010.webp)
+
+**BL-011 · The Institute's columned hall**
+
+![BL-011](buildings/BL-011.webp)
 
 **BL-012 · Castle Mars**
 
 ![BL-012](buildings/BL-012.webp)
 
-## Interface (1)
+**BL-013 · Minerva's sandstone fortress**
+
+![BL-013](buildings/BL-013.webp)
+
+**BL-014 · Diana's tree fortress**
+
+![BL-014](buildings/BL-014.webp)
+
+**BL-015 · Ceres's bread fortress**
+
+![BL-015](buildings/BL-015.webp)
+
+**BL-016 · Castle Apollo**
+
+![BL-016](buildings/BL-016.webp)
+
+**BL-017 · Jupiter's castle**
+
+![BL-017](buildings/BL-017.webp)
+
+**BL-018 · Pluto's cave entrance**
+
+![BL-018](buildings/BL-018.webp)
+
+**BL-019 · Juno's fortress**
+
+![BL-019](buildings/BL-019.webp)
+
+**BL-020 · Vulcan's forge castle**
+
+![BL-020](buildings/BL-020.webp)
+
+**BL-021 · Venus's castle**
+
+![BL-021](buildings/BL-021.webp)
+
+**BL-022 · Mercury's castle**
+
+![BL-022](buildings/BL-022.webp)
+
+**BL-023 · Bacchus's burnt castle**
+
+![BL-023](buildings/BL-023.webp)
+
+**BL-024 · Phobos Tower**
+
+![BL-024](buildings/BL-024.webp)
+
+**BL-025 · Deimos Tower**
+
+![BL-025](buildings/BL-025.webp)
+
+**BL-026 · The northfort**
+
+![BL-026](buildings/BL-026.webp)
+
+**BL-027 · The hill fort at the pass**
+
+![BL-027](buildings/BL-027.webp)
+
+**BL-028 · The Ceres ovens**
+
+![BL-028](buildings/BL-028.webp)
+
+**BL-029 · Stables**
+
+![BL-029](buildings/BL-029.webp)
+
+**BL-030 · Watch post**
+
+![BL-030](buildings/BL-030.webp)
+
+**BL-031 · The Olympus citadel**
+
+![BL-031](buildings/BL-031.webp)
+
+**BL-032 · Army camp tents**
+
+![BL-032](buildings/BL-032.webp)
+
+**BL-033 · Ruined tower**
+
+![BL-033](buildings/BL-033.webp)
+
+**BL-034 · The Metas bridge**
+
+![BL-034](buildings/BL-034.webp)
+
+**BL-035 · Castle well**
+
+![BL-035](buildings/BL-035.webp)
+
+**BL-036 · Lea's cairn**
+
+![BL-036](buildings/BL-036.webp)
+
+**BL-037 · Siege ramp**
+
+![BL-037](buildings/BL-037.webp)
+
+**BL-038 · Castle Mars after the siege**
+
+![BL-038](buildings/BL-038.webp)
+
+**BL-039 · The Northwoods winter cave**
+
+![BL-039](buildings/BL-039.webp)
+
+**BL-040 · The tunnel checkpoint**
+
+![BL-040](buildings/BL-040.webp)
+
+## Terrain tiles
+
+**TL-001 · Lykos rock floor**
+
+![TL-001](tiles/TL-001.webp)
+
+**TL-005 · Township stone paths**
+
+![TL-005](tiles/TL-005.webp)
+
+**TL-010 · Institute marble**
+
+![TL-010](tiles/TL-010.webp)
+
+**TL-011 · Grass**
+
+![TL-011](tiles/TL-011.webp)
+
+**TL-012 · Highland heather**
+
+![TL-012](tiles/TL-012.webp)
+
+**TL-014 · Mud**
+
+![TL-014](tiles/TL-014.webp)
+
+**TL-015 · Dirt roads**
+
+![TL-015](tiles/TL-015.webp)
+
+**TL-016 · Castle cobblestones**
+
+![TL-016](tiles/TL-016.webp)
+
+**TL-019 · River water**
+
+![TL-019](tiles/TL-019.webp)
+
+**TL-022 · Ice**
+
+![TL-022](tiles/TL-022.webp)
+
+**TL-023 · Snow**
+
+![TL-023](tiles/TL-023.webp)
+
+**TL-026 · Forest floor with godTree roots**
+
+![TL-026](tiles/TL-026.webp)
+
+**TL-033 · Pine canopy**
+
+![TL-033](tiles/TL-033.webp)
+
+**TL-037 · Castle walls: Mars gray stone**
+
+![TL-037](tiles/TL-037.webp)
+
+## Maps
+
+**MP-001 · Institute valley world map**
+
+![MP-001](maps/MP-001.webp)
+
+**MP-002 · The living stone map**
+
+![MP-002](maps/MP-002.webp)
+
+**MP-005 · Lykos cross-section**
+
+![MP-005](maps/MP-005.webp)
+
+**MP-009 · The planet Mars**
+
+![MP-009](maps/MP-009.webp)
+
+**MP-011 · Olympus floor plan**
+
+![MP-011](maps/MP-011.webp)
+
+**MP-012 · Castle Mars floor plan**
+
+![MP-012](maps/MP-012.webp)
+
+## Interface
+
+**UI-001 · Title logo**
+
+![UI-001](ui/UI-001.webp)
 
 **UI-002 · Main menu background**
 
 ![UI-002](ui/UI-002.webp)
 
-## Rejected (not saved here)
+**UI-003 · Pause menu frame**
 
-- **AN-006** · Gold Darrow: slingBlade attack facing right: came out as a character sheet. [Original](https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221001_95e69542-7160-4faf-b9fe-f231b9d52615.png)
-- **EN-033** · Yorkton: the red stripe: Spider-Man figures leaked into the street crowd. [Original](https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221415_562a75c4-463b-4dbc-af59-3ad2dbe68735.png)
-- **EN-044** · The Carving: the penthouse: a Spider-Man figure leaked into the room. [Original](https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221422_964327d3-8945-4bf1-9faa-56a7bc4d9750.png)
-- **EN-048** · Before the Institute: the physical-test chamber: came out as a blank white cylinder. [Original](https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221422_1c08b8e2-4e6f-4d1f-b994-10496ae30afb.png)
-- **EN-051** · The Institute: Agea at night from the air: came out as an abstract mirrored skyline. [Original](https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_221424_d18c5cc1-1eb0-46fa-b93f-8bd04d6f6604.png)
-- **TD-021** · Castle Mars courtyard: came out as a character sheet. [Original](https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220958_717ae6e4-b2bf-4d7f-b10a-5ef4457cc44f.png)
+![UI-003](ui/UI-003.webp)
+
+**UI-005 · Game over screen**
+
+![UI-005](ui/UI-005.webp)
+
+**UI-007 · Dialogue box and reply choices**
+
+![UI-007](ui/UI-007.webp)
+
+**UI-008 · Portrait frames**
+
+![UI-008](ui/UI-008.webp)
+
+**UI-009 · Caption and narration boxes**
+
+![UI-009](ui/UI-009.webp)
+
+**UI-010 · Health and stamina bars**
+
+![UI-010](ui/UI-010.webp)
+
+**UI-011 · Rage meter**
+
+![UI-011](ui/UI-011.webp)
+
+**UI-012 · Composure meter**
+
+![UI-012](ui/UI-012.webp)
+
+**UI-014 · Merit bars and Primus hand display**
+
+![UI-014](ui/UI-014.webp)
+
+**UI-018 · Inventory grid and item slots**
+
+![UI-018](ui/UI-018.webp)
+
+**UI-019 · Map frame**
+
+![UI-019](ui/UI-019.webp)
+
+**UI-025 · Chapter title card template**
+
+![UI-025](ui/UI-025.webp)
+
+**UI-029 · SlingBlade loading spinner**
+
+![UI-029](ui/UI-029.webp)
+
+## Emblems and sigils
+
+**EM-001 · The Gold sigil**
+
+![EM-001](emblems/EM-001.webp)
+
+**EM-015 · The fourteen Color sigils (sheet)**
+
+![EM-015](emblems/EM-015.webp)
+
+**EM-016 · The Society's sigil**
+
+![EM-016](emblems/EM-016.webp)
+
+**EM-017 · The Sons of Ares glyph**
+
+![EM-017](emblems/EM-017.webp)
+
+**EM-019 · House Mars emblem**
+
+![EM-019](emblems/EM-019.webp)
+
+**EM-028 · Six more House emblems (sheet)**
+
+![EM-028](emblems/EM-028.webp)
+
+**EM-034 · Darrow's slingBlade mark**
+
+![EM-034](emblems/EM-034.webp)
+
+## Animation frames
+
+**AN-001 · Gold Darrow: idle**
+
+![AN-001](animation/AN-001.webp)
+
+**AN-002 · Gold Darrow: walking toward the camera**
+
+![AN-002](animation/AN-002.webp)
+
+**AN-003 · Gold Darrow: walking away from the camera**
+
+![AN-003](animation/AN-003.webp)
+
+**AN-004 · Gold Darrow: walking facing right**
+
+![AN-004](animation/AN-004.webp)
+
+**AN-005 · Gold Darrow: running facing right**
+
+![AN-005](animation/AN-005.webp)
+
+**AN-006 · Gold Darrow: slingBlade attack facing right**
+
+![AN-006](animation/AN-006.webp)
+
+**AN-007 · Gold Darrow: slingBlade attack toward the camera**
+
+![AN-007](animation/AN-007.webp)
+
+**AN-008 · Gold Darrow: dodge roll**
+
+![AN-008](animation/AN-008.webp)
+
+**AN-009 · Red Darrow: walking toward the camera**
+
+![AN-009](animation/AN-009.webp)
+
+## Effects
+
+**FX-001 · SlingBlade slash arcs**
+
+![FX-001](effects/FX-001.webp)
+
+**FX-002 · Impact flashes**
+
+![FX-002](effects/FX-002.webp)
+
+**FX-003 · Sound-effect lettering sheet**
+
+![FX-003](effects/FX-003.webp)
+
+**FX-007 · Fire and smoke**
+
+![FX-007](effects/FX-007.webp)
+
+## Rejected tries
+
+Each of these was made again. The version above is the second try.
+
+- **AN-006** · Gold Darrow: slingBlade attack facing right: came out as a character sheet because Darrow's sheet was attached
+- **EM-028** · Six more House emblems (sheet): misspelled House names were lettered on the shields
+- **EN-032** · Yorkton: the high-tech sector at night: came out in daylight instead of at night
+- **EN-033** · Yorkton: the red stripe: Spider-Man figures appeared in the crowd
+- **EN-044** · The Carving: the penthouse: a Spider-Man figure appeared in the room
+- **EN-048** · Before the Institute: the physical-test chamber: came out as a blank white cylinder
+- **EN-051** · The Institute: Agea at night from the air: came out as an abstract mirrored skyline
+- **EN-090** · The Greatwoods' edge: came out almost completely dark
+- **TD-021** · Castle Mars courtyard: came out as a character sheet because Darrow's sheet was attached
+- **UI-012** · Composure meter: Spider-Man masks appeared as the eye icons

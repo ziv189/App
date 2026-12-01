@@ -492,14 +492,14 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 
 **Model:** GPT Image 2.6 · **Aspect ratio:** 1:1 · **Attach:** nothing
 
-*Matches the House standards (PR-027, PR-028): Mercury's winged feet and Neptune's trident are from the book, the rest designed from their gods.*
+*Top row: Juno, Vulcan, Venus. Bottom row: Mercury, Bacchus, Neptune. The House names are left out of the prompt so the model doesn't letter them onto the shields.*
 
 ```text
 Emblem design for a 2D action game: bold hand-drawn comic-book ink work with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
 One design, centered, flat and readable at small sizes.
 
-Design: The emblems of six more Institute Houses in a grid of three columns and two rows, each on its own heater-shaped shield with a flat top, a pointed base and a thin gold rim, all the same size. Top row: Juno, a peacock with its tail fanned in a half circle of eye-spot feathers, teal and gold on cream; Vulcan, a hammer and tongs crossed over an anvil, black on ember orange; Venus, a dove with spread wings perched on a scallop shell, pearl white on rose. Bottom row: Mercury, a pair of winged sandals side by side, silver on lavender; Bacchus, a bunch of deep purple grapes in vine leaves wound around a pinecone-tipped staff, on pale straw gold; Neptune, a gold trident rising from a curling wave, on sea green.
+Design: Six heraldic emblems in a grid of three columns and two rows, each on its own heater-shaped shield with a flat top, a pointed base and a thin gold rim, all the same size, with nothing written on them. Top row: a peacock with its tail fanned in a half circle of eye-spot feathers, teal and gold on cream; a hammer and tongs crossed over an anvil, black on ember orange; a dove with spread wings perched on a scallop shell, pearl white on rose. Bottom row: a pair of winged sandals side by side, silver on lavender; a bunch of deep purple grapes in vine leaves wound around a pinecone-tipped staff, on pale straw gold; a gold trident rising from a curling wave, on sea green.
 
 Style: bold, confident hand-drawn ink outlines and flat colors, with a few fine halftone dots for shading; a very slight magenta and cyan misprint offset on the outer edges; subtle paper grain. Simple, strong shapes that read clearly at small sizes. Colors: teal, cream, black, ember orange, pearl white, rose, silver, lavender, deep purple, straw gold, sea green.
 

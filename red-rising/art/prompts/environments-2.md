@@ -531,7 +531,7 @@ The edge of the Greatwoods, seen from the foothills south of the House Mars high
 
 Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on edges, cracks and textures; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Colors: dark forest green, bramble brown, autumn gold grass, deep shadow.
 
-Lighting: Cool autumn afternoon light from the upper left, with the forest beyond the undergrowth falling into deep shadow. No neon and no colored rim lights.
+Lighting: Bright autumn afternoon sunlight from the upper left over the grassy slopes; the forest beyond is shaded but its huge trunks, leaves and the thick undergrowth stay clearly visible. No neon and no colored rim lights.
 
 Only the art style: no spiders, spider webs, masks or superhero suits. No text, no labels, no watermark. Not pixel art, not photorealistic.
 ```
