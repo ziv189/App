@@ -623,3 +623,80 @@
 - **Dago**: someone from Lykos, remembered for his burner.
 - **Alcibiades**: the ancient Athenian general Augustus cites.
 
+## Locations
+
+### Yorkton (the Sons' city)
+- **The penthouse (Sons of Ares safehouse):** a luxury high-rise suite, most likely in Yorkton: in Ch. 10 its gravLift drops straight to Yorkton's streets, though Ch. 15 calls "home" Towton (see the source-text notes).
+  - **Inside:** a large HC screen (where Dancer first showed Darrow the world), a dining table, a holomirror that projects a 3D image of your own head, a library with an ergocouch, an oak kitchen table, and Darrow's bedroom with a silk bed.
+  - **Windows:** big duroglass windows that open by datapad, with a city view that glows at sunset.
+  - **For the Quality Control visit:** staged as a modest Gold family home, with holo photos of the fake Andromedus family and four servants in Pegasus livery.
+  - **Scenes:** Ch. 10 (setting out for the Carver), Ch. 13 (etiquette, accent and dining lessons), Ch. 14 (the hacked-name breakfast), Ch. 16 (the inspection and farewells).
+- **Yorkton's high-tech sector (night):**
+  - **Look:** spotless, orderly and lit almost like day by garish lights; glowing orbs along the sidewalks; HC video flowing in streams along the avenue.
+  - **Traffic:** moving walkways and public transit full of people hunched over their screens; Golds flying overhead on gravBoots or in coaches.
+  - **Color rules:** Red cleaning crews; a faint, narrow, motionless red stripe for Reds to walk on; wider Copper lanes that play each walker's own HC shows; ads that light up on the pavement.
+  - **Mood:** overwhelming and exposed. Darrow, used to tunnels, gets vertigo under the open sky.
+- **Yorkton's lowColor district:**
+  - **Look:** no assigned lanes; shopfronts trimmed with electronic Green ribbons.
+  - **Shops:** virtual-reality parlors, banks, body-mod shops and hygiene stores, with hawkers shouting in numbers and acronyms.
+  - **Brothels:** Pink-ribboned, with workers in the windows wearing live price tags, plus cheaper growFlesh machines.
+  - **Mood:** noisy, commercial, seedy.
+- **The Bazaar:**
+  - **Look:** Yorkton's riotous free-for-all market, crowded and thick with smells of bodies, food and exhaust. Deeper in, the back alleys are dark, humid and dirty: buildings lean together, a hundred balconies stack overhead like ribs, walkways crisscross above, and device lights blink everywhere.
+  - **Danger:** few patrols, and some corners even Obsidians avoid.
+  - **Mood:** claustrophobic and dangerous, yet strangely comforting to a miner.
+- **Mickey's club (the Carver's den):**
+  - **Entrance:** a dark doorway with a glowing electronic dragon flying across the stone, guarded by Modjob and armed thugs.
+  - **Inside:** dark and smoky, with pulsing lights and pounding music (it reminds Darrow of the mine). Glass columns stand among the tables, each holding a dancer in a different element: water, golden smoke, silver paint, or harmless blue and orange fire. Men on couches bid on the dancers with datapads.
+  - **Mickey's table:** at the back, a table that seems made of shimmering, rainbow-sheened water, where Mickey holds court among his winged and otherwise Carved companions. It smells of smoke and Mickey's minty leaves.
+- **Mickey's medical room:** a makeshift, all-white surgery inside the club. An ion germ-killer buzzes, and the club's bass thuds through the walls. Darrow's bed has catheters and drains. Nearby stands a tube-shaped healing bed where blue light sweeps over the body, later fitted with a gravity generator. **Mood:** sterile, painful, lonely.
+- **The gym under Mickey's club:** a grungy basement lit by yellow, sulfur-colored bulbs, with a cold stone floor. Two silver concentraction machines hang there like empty suits of armor, each slung between wires, alongside free weights in a high-gravity zone and a human-shaped punching bag. **Mood:** brutal and sweaty.
+- **Darrow's room at Mickey's:** dark except for a light above a mirror, which reflects the HC. Evey cuts his hair here, and Darrow confronts Mickey here.
+
+### Around Mars
+- **The concentraction simulations (VR):**
+  - **Mars:** rugged red terrain with 30-meter ledges, violent ravines, terraformed valleys where rivers run into greenery, and inland seas thousands of miles wide, growing as machines melt underground glaciers.
+  - **Earth:** jungles where Darrow races panthers.
+  - **Luna:** an empty, cratered surface from before it was settled.
+- **The stables of Ishtar:** near Yorkton, by the sea, reached by ship. Green fields roll over hills to a true, curving horizon (Darrow's first), and a copse of trees lines the riding path. Huge horses stamp and snort; a few Gold riders pass with servants. Seen at sunset. **Mood:** wide, open, intimidating.
+- **The admissions test center (Yorkton):**
+  - **The exam room:** bright, with about seventy applicants, a signal jammer and nanoCameras, plus the hallway outside.
+  - **The physical-test chamber:** a white room with an airchair, where testers control the oxygen, temperature, gravity and motion while Coppers watch on camera.
+  - **The gym:** laps, a high-gravity climbing wall, ball throwing and a circular ball-firing machine.
+  - **The locker rooms:** long rows of plastic lockers.
+  - **Mood:** cold and clinical.
+- **The glass-floored shuttle:** a short-hop craft whose transparent duroglass floor shows Mars passing below.
+- **Mars from the air:** a cratered red surface threaded with thin ribbons of green along the valleys and the equator. Crater lakes; the vast freshwater Borealis basin in the north, full of strange sea creatures; plains where dust devils strip topsoil from the farmland; icy, storm-wracked poles where the Obsidians live and train. Most of the rest is temperate.
+
+### Agea and the Institute
+- **Agea at night:** Mars's capital, in the Valles Marineris. It glitters up out of the dark like a field of jeweled blades.
+  - **Nightlife:** rooftop clubs have dance floors made of condensed air, where gravMixers toss dancers up and down.
+  - **NoiseBubbles:** each block has its own sealed soundscape, so flying through them feels like passing between worlds.
+  - **Also here:** the ArchGovernor's citadel, and the pleasure clubs Temptation and Tryst. Julian says life in Agea is fast and cheap.
+- **The Valles Marineris:** the largest canyon in the Solar System, seen at night as a long band of light across the dark planet. Its walls are eight kilometers high, made of green stone overgrown with plants, and loom like tidal waves.
+- **The Institute (exterior):** built into the canyon wall beyond Agea's night districts. White stone, columns and sculpture, Roman to the core. A drop pad leads to an open-air marble square overlooking the valley, with Agea behind and the Institute's gates ahead, in crisp night air. Augustus gives his welcome speech here, with the Fifth and Sixth Fleets drifting through the sky behind him.
+- **The interview room:** where the administrator questions Darrow, he plays the immersion test and Proctors visit; Fitchner leans against its door.
+- **The Draft hall:**
+  - **The wall:** rows of floatChairs face a wall of ivory gridwork, ten boxes across and ten high. Students are lifted into the boxes by lift; the middle row is about fifty feet up. Each student's stats glow in front of their box.
+  - **The floor:** twelve House groups float around tall golden standards; the Drafters are masked, and only the Proctors show their faces.
+- **The dining hall:** extravagantly grand.
+  - **The room:** white marble floors, columns, and a holographic sky of birds flying at sunset.
+  - **The tables:** twelve tables of one hundred place settings, with names floating in golden letters over the chairs, alongside merit bars and scores.
+  - **Seating:** by draft rank, with the top picks beside the head of the table and the lowest at the far end.
+- **Darrow's dorm room:** a gold-trimmed window overlooking the valley, a bed heaped with silks, quilts and satins, a shower and holoexperience gear. Pinks serve him and food keeps arriving.
+- **The Passage room:** reached by a hooded flight of one to two hours to an unknown place. A bare stone cell lit by a single light, with a thick wooden door on squealing, rusted hinges and a dirty stone floor; cold and echoing. Two naked students and one golden ring are left here together.
+
+### Places mentioned
+- **Luna:** seat of the Sovereign, with seven-mile-high towers.
+- **Rhea:** a world the Ash Lord burned to cinders.
+- **Lykos (the Lambda clan's mine):** Darrow's home. Its tunnel roads and the Common are what he pictures to fight off vertigo.
+- **Oikos:** Dancer's home mine.
+- **The Grove:** the drugged, circus-like culture where Mickey grew up.
+- **Corinth:** a mining colony featured in a holoexperience.
+- **Temptation and Tryst:** pleasure clubs in Agea (new Carved girls at Temptation; gravity-free floors at Tryst).
+- **Osgiliath:** an unexplained destination the Green hawkers try to sell, probably a VR product.
+- **Pluto:** a harsh frontier colony where the Shamed are sent.
+- **The far asteroid clusters:** where the fake Andromedus family supposedly came from.
+- **Other Institutes:** Venus, Earth's Eastern and Western Hemispheres, Luna, the Gas Giant moons, Europa, the Greek and Trojan asteroid clusters, Mercury, Callisto, Enceladus with Ceres, and Hildas.
+- **Yorkton and Nortown:** home cities of rival fauxWar teams.
+
