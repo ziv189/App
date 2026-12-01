@@ -9,7 +9,7 @@
     "notes": "Chapters 1 to 5; attach CH-001 only for his face and build, because this prompt sets his Red coloring",
     "pronoun": "his",
     "pose": "Relaxed, cocky standing pose, chin up.",
-    "subject": "a tall, lean sixteen-year-old miner, tall among his people, with an angular, slim face roughened by the mines, rust-red hair the color of old dried blood and rust-red eyes. His pale skin carries small burn and cut scars, and a dark red sigil, a rough circle crossed by an arrow and hatch marks, is on the backs of his bare hands. A sweat-darkened scarlet headband crosses his forehead, and his wedding band, woven from hair and silk, hangs on a cord around his neck. He wears a scuffed, full-body blood-red mining heat suit of thick plastic with a drink tube at the collar and his clan's L painted in dark red on the back. He holds the suit's helmet, with its faceplate, under his left arm, and a hinged half-moon blade as long as his leg rides in a holster across his back.",
+    "subject": "a tall, lean sixteen-year-old miner, tall among his people, with an angular, slim face roughened by the mines, rust-red hair like old blood and rust-red eyes. His pale skin is nicked with small scars, and the backs of his bare hands bear a dark red sigil, a rough circle crossed by an arrow and hatch marks. A scarlet headband crosses his forehead, and his wedding band, woven from hair and silk, hangs on a cord around his neck. He wears a full-body blood-red mining heat suit with his clan's L painted in dark red on the back. He carries his helmet under his left arm, and a hinged half-moon blade as long as his leg rides in a holster across his back.",
     "colors": "rust-red hair, blood-red suit, scarlet headband, pale skin"
   },
   {
@@ -22,7 +22,7 @@
     "notes": "Chapters 2 to 6; the book calls Red clothes only homespun, so the shirt and vest are designed, and the bandage covers his Chapter 2 burn",
     "pronoun": "his",
     "pose": "Relaxed, cocky standing pose, thumbs hooked in his belt.",
-    "subject": "a tall, lean sixteen-year-old miner, tall among his people, with an angular, slim face roughened by the mines, rust-red hair the color of old dried blood and rust-red eyes. His pale skin carries small burn and cut scars, and a dark red sigil, a rough circle crossed by an arrow and hatch marks, is on the backs of his hands, half covered on the left by a strip of pale silk bandage over a burn. A scarlet headband crosses his forehead, and his wedding band, woven from hair and silk, hangs on a cord around his neck. He wears a loose homespun shirt of faded brick red with the sleeves rolled up, a patched rust-brown vest, worn dark trousers and scuffed work boots.",
+    "subject": "a tall, lean sixteen-year-old miner, tall among his people, with an angular, slim face roughened by the mines, rust-red hair like old blood and rust-red eyes. His pale skin is nicked with small scars, and the backs of his hands bear a dark red sigil, a rough circle crossed by an arrow and hatch marks, with a strip of pale silk bandage over a burn on the left one. A scarlet headband crosses his forehead, and his wedding band, woven from hair and silk, hangs on a cord around his neck. He wears a loose homespun shirt of faded brick red with the sleeves rolled up, a patched rust-brown vest, worn dark trousers and scuffed work boots.",
     "colors": "rust-red hair, faded brick-red shirt, rust-brown vest, scarlet headband"
   },
   {
@@ -32,10 +32,10 @@
     "model": "Soul Cinema",
     "aspect": "21:9",
     "reference": "CH-001 (Darrow, for his face and build)",
-    "notes": "Chapters 8 to 10, after the Sons rescue him and before the Carving; he is still Red, so attach CH-001 only for his face and build",
+    "notes": "Chapters 8 to 10, after the rescue and before the Carving; he is still Red, so attach CH-001 only for his face and build, and his rope wound stays hidden under the high collar",
     "pronoun": "his",
     "pose": "Stiff, guarded standing pose, shoulders squared.",
-    "subject": "a tall, lean sixteen-year-old miner, pale and wiry, with an angular face, rust-red hair the color of old dried blood and hard, wary rust-red eyes. A dark rope bruise circles his neck, half hidden by his collar, and a dark red sigil, a rough circle crossed by an arrow and hatch marks, is on the backs of his hands. A scarlet headband crosses his forehead, and his wedding band, woven from hair and silk, hangs on a cord over his chest. He wears clothes far finer than any miner's: a sleek black short robe of fine cloth with a high collar and epaulets, tight black trousers and soft black shoes.",
+    "subject": "a tall, lean sixteen-year-old miner, pale and wiry, with an angular face, rust-red hair like old blood and hard, wary rust-red eyes. A dark red sigil, a rough circle crossed by an arrow and hatch marks, is on the backs of his hands. A scarlet headband crosses his forehead, and his wedding band, woven from hair and silk, hangs on a cord over his chest. He wears clothes far finer than any miner's: a sleek black short robe of fine cloth with a high collar and epaulets, tight black trousers and soft black shoes.",
     "colors": "rust-red hair, black robe, scarlet headband, pale skin"
   },
   {
