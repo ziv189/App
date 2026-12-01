@@ -40,8 +40,8 @@
     "aspect": "16:9",
     "reference": "",
     "notes": "The book gives a five-meter bubble of silence that blinds the House-ring cameras; the device is designed to fit",
-    "subject": "The same small device shown four times: closed, opened and planted in the ground, switched on, and a close-up of its top. A jamField generator is a dark gunmetal cylinder the size of a fist, with a spiked base for pushing into the earth, three fold-out legs and a crown of short silver antennae ringed with small amber indicator lamps. Switched on, it raises a dome about five meters across, drawn as a faint, slightly warped bubble of thin curved lines with a soft ripple across its surface, and a few broken sound lines crumple against the inside of its wall.",
-    "colors": "dark gunmetal, silver, amber, pale blue"
+    "subject": "The same small device shown four times: on its own from a three-quarter view, from below, switched on, and a close-up of its top. A jamField emitter is a flat black puck the size of a palm, with a ring of silver contacts and small amber indicator lamps around its rim, and three short spikes underneath for pressing into the ground. Switched on, it raises a dome about five meters across, drawn as a faint, slightly warped bubble of thin curved lines with a soft ripple across its surface, and a few broken sound lines crumple against the inside of its wall.",
+    "colors": "black, silver, amber, pale blue"
   },
   {
     "id": "GD-005",
@@ -83,9 +83,9 @@
     "model": "Soul Cinema",
     "aspect": "16:9",
     "reference": "",
-    "notes": "The book gives a recorded holo delivered in a small pouch; the cube and pouch are designed to fit",
-    "subject": "The same small recording device shown four times: closed, playing, from the side, and with the pouch it came in. A holoCube is a cube of dark glass the size of a walnut, with gold corners and a faint grid of fine lines inside. Playing, it sits on a plain gray wooden display hand and throws up a small floating square of flickering pale blue image, with scan lines and drifting specks, showing only blurred shapes. The pouch is small, of soft gray leather, closed with a drawstring threaded with bone beads.",
-    "colors": "dark glass, gold, pale blue, gray leather, bone white"
+    "notes": "The book gives a recorded holo delivered in a small pouch; the cube and pouch match the props sheet PR-050",
+    "subject": "The same small recording device shown four times: closed from a three-quarter view, playing, from the side, and lying in the pouch it came in. A holoCube is a palm-sized cube of clear glass holding a tiny frozen scene of two small figures in a stone room. Playing, it sits on a plain gray wooden display hand and throws up a floating square of flickering pale blue image above it, with scan lines and drifting specks, showing the same stone room blurred. The pouch is a small leather pouch sewn with a little bone bead.",
+    "colors": "clear glass, pale blue, gray, leather brown, bone white"
   },
   {
     "id": "GD-009",
@@ -94,9 +94,9 @@
     "model": "Soul Cinema",
     "aspect": "16:9",
     "reference": "",
-    "notes": "The book gives Olympus's editable store of the students' footage; the machine is designed to fit",
-    "subject": "The same machine shown four times: from the front, from the side, from above, and a close-up of its editing desk. The holoTransmitter of Olympus is a tall pillar of white marble and gold, twice a man's height, its face set with rows of thin crystal storage rods behind gold grilles, with a curved editing desk at its base that holds sliding gold controls, a dial and a hand rest. Above the desk floats a fan of a dozen small rectangles of pale blue image, each a different student's recording, blurred and flickering. Thick bundles of gold cable rise from the top of the pillar.",
-    "colors": "white marble, gold, crystal blue, pale blue"
+    "notes": "The book gives Olympus's editable store of the students' footage; the column matches the props sheet PR-051",
+    "subject": "The same machine shown four times: from the front, from the side, from above, and a close-up of its editing desk. The holoTransmitter of Olympus is a tall column of stacked glass rings on a heavy gold base, twice a man's height, with thin crystal storage rods packed inside the rings, and a curved gold editing desk at its foot that holds sliding controls, a dial and a hand rest. Above the desk floats a fan of a dozen small rectangles of pale blue image, each a different student's recording, blurred and flickering. Thick bundles of gold cable run from the base.",
+    "colors": "clear glass, gold, crystal blue, pale blue"
   },
   {
     "id": "GD-010",
@@ -150,7 +150,7 @@
     "aspect": "16:9",
     "reference": "",
     "notes": "The book gives a giant metal hand with ten rock-melting fingers, worked from a seat at the elbow about 100 meters above them; the build is designed to fit",
-    "subject": "The same giant mining machine shown four times: a full side view, a full front view, a top view looking straight down from the seat, and a close-up of the hand. The clawDrill is a colossal jointed metal arm that hangs down a mine shaft, about a hundred meters long, built of riveted dull steel girders, pistons and cable bundles, with a small holster seat at the elbow at the top. At the bottom is a giant metal hand with ten long, segmented, tentacle-like drill fingers whose tips are white-hot and drip melted rock. Yellow sulfur-colored lamps ring the seat.",
+    "subject": "The same giant mining machine shown four times: a full side view, a full front view, a top view looking straight down from the seat, and a close-up of the hand. The clawDrill is a colossal jointed metal arm that hangs down a mine shaft, about a hundred meters long, built of riveted dull steel girders, pistons and cable bundles, with a small holster seat at the elbow at the top. At the bottom is a giant metal hand with ten long, jointed, tentacle-like drill fingers built of overlapping steel segments, each ending in a blunt ceramic tip that is white-hot and drips melted rock. Yellow sulfur-colored lamps ring the seat.",
     "colors": "dull steel, rust brown, black, white-hot yellow, molten orange, sulfur yellow"
   },
   {

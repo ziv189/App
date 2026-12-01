@@ -161,8 +161,8 @@
     "aspect": "16:9",
     "reference": "",
     "notes": "The book gives a crackling Gray stun baton; its shape is designed to fit",
-    "subject": "The same stun baton shown four times at the same scale: from the side switched off, from the side crackling, hanging from its belt loop from a three-quarter view, and a close-up of the tip. It is a thumper of the Gray guards: a baton about as long as a forearm, with a scuffed gray rubber grip, a cheap plastic hand guard, a rod of dull gray steel and a fat rounded tip ringed with four small copper contacts. Switched on, crackling bright blue sparks crawl over the tip. The baton is dented and stained, with a cracked trigger button and a frayed wrist strap.",
-    "colors": "dull gray steel, gray rubber, copper, bright blue sparks"
+    "subject": "The same stun baton shown four times at the same scale: from the side switched off, from the side crackling, hanging from its belt loop from a three-quarter view, and a close-up of the tip. It is a thumper of the Gray guards: a black baton about as long as a forearm, with a scuffed rubber grip, a cheap plastic hand guard and two short, blunt metal prongs at the tip. Switched on, crackling bright blue sparks jump between the prongs and crawl down the rod. The baton is dented and stained, with a cracked trigger button and a frayed wrist strap.",
+    "colors": "black, scuffed gray rubber, dull steel, bright blue sparks"
   },
   {
     "id": "WP-016",
@@ -249,8 +249,8 @@
     "aspect": "16:9",
     "reference": "",
     "notes": "The book mentions spears, shields and a trident without describing them; designed to fit the valley's armories",
-    "subject": "Eight items in a grid of four columns and two rows, each shown whole at the same scale: a plain infantry spear with an ash shaft and a leaf-shaped durosteel head; a boar spear with a crossbar below its broad head; a short throwing spear; a tall pike for stopping horses; a trident with three barbed prongs; a round wooden shield faced with leather around an iron boss; a round durosteel shield painted black with a gold howling wolf; and a round shield hammered into a dented basin for carrying water. The shields are about as wide as a man's chest, with leather arm straps on the back.",
-    "colors": "ash wood, dark durosteel, leather brown, iron, black, gold"
+    "subject": "Eight items in a grid of four columns and two rows, each shown whole at the same scale: a plain infantry spear with an ash shaft and a leaf-shaped durosteel head; a boar spear with a crossbar below its broad head; a short throwing spear; a tall pike for stopping horses; a trident with three barbed prongs; a round wooden shield faced with leather around an iron boss; a round durosteel shield painted black with a gold howling wolf; and a round white shield of House Apollo with a gold drawn bow. The shields are about as wide as a man's chest, with leather arm straps on the back.",
+    "colors": "ash wood, dark durosteel, leather brown, iron, black, white, gold"
   },
   {
     "id": "WP-024",
@@ -359,8 +359,8 @@
     "aspect": "16:9",
     "reference": "",
     "notes": "All named in the book; their looks are designed to fit",
-    "subject": "Seven improvised weapons in a grid of four columns and two rows, each shown whole at the same scale: a beating stick carved from a fallen branch; a sharpened stick with a fire-hardened point; an iron shovel from the Mars castle with a sharpened edge; a plain woodcutter's axe from the same castle; a long branch stripped of twigs, used as a pike to flip horses; a felled pine trunk with its branches lopped off and ropes tied on for carrying, used as a battering ram; and a pair of heavy iron tongs used for climbing walls.",
-    "colors": "bark brown, pale wood, charred black, dark iron, pine green, rope tan"
+    "subject": "Five improvised weapons in a row, each shown whole at the same scale: a knobbed beating stick carved from a fallen branch; a sharpened stick with a fire-hardened, blackened point; an iron shovel from the Mars castle with its blade ground to an edge and its handle wrapped in cord for fighting; a plain woodcutter's axe from the same castle, its haft wrapped in leather strips; and a long branch stripped of twigs, used as a pike to flip charging horses.",
+    "colors": "bark brown, pale wood, charred black, dark iron, cord tan, leather brown"
   },
   {
     "id": "WP-034",
@@ -370,7 +370,7 @@
     "aspect": "16:9",
     "reference": "WP-011 (PulseSpear)",
     "notes": "PulseBlades are named in the book but never described; designed to match the other Olympus pulse weapons",
-    "subject": "The same pulse sword shown four times at the same scale, plus a rack: from the side switched off, from the side switched on, edge-on from above, a close-up of the hilt, and four of them standing in a white-and-gold armory rack. It is a pulseBlade from the armory of Olympus: a straight, slightly tapering sword of dark violet metal with thin crystal veins running from hilt to point, a smooth gold crossguard curved like a crescent, and a white grip wrapped in gold wire. Switched on, crackling purple sparks run along both edges and drip from the point.",
+    "subject": "The same pulse sword shown five times at the same scale: from the side switched off, from the side switched on, edge-on from above, a close-up of the hilt, and sheathed in its white scabbard with gold fittings. It is a pulseBlade from the armory of Olympus: a straight, slightly tapering sword of dark violet metal with thin crystal veins running from hilt to point, a smooth gold crossguard curved like a crescent, and a white grip wrapped in gold wire. Switched on, crackling purple sparks run along both edges and drip from the point.",
     "colors": "dark violet, gold, white, purple sparks"
   },
   {
@@ -448,7 +448,7 @@
     "aspect": "16:9",
     "reference": "",
     "notes": "The book gives invisible armor run from a humming waist device that flickers iridescent when hit and overheats; the device and the drawn effect are designed to fit",
-    "subject": "Four views of the same Proctor's protection on a plain headless display form in a black-and-gold tunic, plus a close-up: switched off, showing only a smooth golden belt with a palm-sized round emitter at the front and two slim cells at the hips; switched on, drawn as a faint thin outline that hugs the body a finger's width from its surface; an arrow striking the shield, slowed and dropping, with a ripple of iridescent rainbow colors spreading from where it hit; and the shield overheating under concentrated fire, its outline crackling in jagged orange and violet patches. The close-up shows the round emitter on the belt.",
+    "subject": "Four views of the same Proctor's protection on a plain headless display form in a black-and-gold tunic, plus two close-ups: switched off, showing only a smooth golden belt with a palm-sized round emitter at the front and a flat gold disc at the left wrist; switched on, drawn as a faint thin outline that hugs the body a finger's width from its surface; an arrow striking the shield, slowed and dropping, with a ripple of iridescent rainbow colors spreading from where it hit; and the shield overheating under concentrated fire, its outline crackling in jagged orange and violet patches. The close-ups show the belt emitter, which runs the pulseArmor, and the wrist disc, which throws the pulseShield.",
     "colors": "gold, black, iridescent rainbow, orange, violet"
   },
   {
@@ -553,14 +553,14 @@
   },
   {
     "id": "AR-016",
-    "title": "Keepsakes: headband, wedding bands, Pegasus locket",
+    "title": "Keepsakes as worn: headband, wedding bands, Pegasus locket",
     "type": "prop_sheet",
     "model": "Soul Cinema",
     "aspect": "16:9",
     "reference": "",
-    "notes": "All from the book; small details are designed to fit",
-    "subject": "Six items in a grid of three columns and two rows, each shown at the same scale: the scarlet headband Eo made, a strip of worn scarlet cloth knotted at the back, tied around a plain carved wooden display head; the same headband laid flat; Darrow's wedding band, a thin ring woven from rust-red hair and bits of white silk, hanging on a frayed cord as a necklace; Eo's wedding band, woven from Darrow's hair; the Pegasus locket, a small gold pendant shaped like a winged horse on a fine gold chain, shown closed; and the same locket unfolded like a flower bud, with a single blood-red haemanthus petal inside.",
-    "colors": "scarlet, rust-red, white silk, frayed brown cord, gold, blood-red"
+    "notes": "Shown as clothing accessories; the objects themselves match the props sheets PR-015 and PR-022",
+    "subject": "Four keepsakes shown as they are worn, each on plain carved wooden display pieces at the same scale: a display head, from the front and from the back, wearing the scarlet headband Eo made, a sweat-stained strip of scarlet cloth tied around the brow and knotted at the back; a display bust wearing Darrow's wedding band, a thin ring of rust-red hair and white silk threads, hanging on a frayed cord at the throat; a display hand wearing Eo's wedding band, a thin ring woven from rust-red hair, on its ring finger; and a display bust wearing the Pegasus locket on a fine gold chain, a golden pendant the size of a walnut shaped like a rearing winged horse with its wings folded close.",
+    "colors": "scarlet, rust-red, white silk, frayed brown cord, gold, pale wood"
   },
   {
     "id": "AR-017",
@@ -569,9 +569,9 @@
     "model": "Soul Cinema",
     "aspect": "16:9",
     "reference": "",
-    "notes": "Augustus's gold and black, the liquid dresses and the white dueling glove are from the book; the rest is designed to fit",
-    "subject": "Six outfits and accessories in a grid of three columns and two rows, each on a plain headless display form or laid flat: a man's formal coat of black silk with a tall collar, gold piping and a roaring golden lion on the chest, like ArchGovernor Augustus's; a long, close-fitting gown of liquid-looking gold fabric that flows like poured metal; a cream-and-gold dress coat with a short shoulder cape fastened by a gold clasp; a sleek black evening suit with a high collar and a thin gold sash; a pair of soft, gold-trimmed formal boots; and a single white glove of fine leather, the kind thrown down to challenge someone to a duel.",
-    "colors": "black silk, gold, cream, white"
+    "notes": "Augustus's gold and black and the liquid dresses are from the book; the rest is designed to fit",
+    "subject": "Six outfits and accessories in a grid of three columns and two rows, each on a plain headless display form or laid flat: a man's formal coat of black silk with a tall collar, gold piping and a roaring golden lion on the chest, like ArchGovernor Augustus's; a long, close-fitting gown of liquid-looking gold fabric that flows like poured metal; a cream-and-gold dress coat with a short shoulder cape fastened by a gold clasp; a sleek black evening suit with a high collar and a thin gold sash; a pair of soft, gold-trimmed formal boots; and a fitted riding jacket with buff breeches and tall polished boots, since every Gold gentleman rides.",
+    "colors": "black silk, gold, cream, buff, polished brown leather"
   },
   {
     "id": "AR-018",
@@ -602,9 +602,9 @@
     "model": "Soul Cinema",
     "aspect": "16:9",
     "reference": "",
-    "notes": "The visored helmets, the crimson handprints and the helmet cooking pot are from the book; the shapes are designed to fit",
-    "subject": "Eight helmets in a grid of four columns and two rows, each shown from a three-quarter view at the same scale: a plain durosteel helmet with a slit visor; the same helmet with its visor smeared with mud; a House Apollo bodyguard's tall white-and-gold helmet with a crimson handprint painted across the face guard; a black House Mars helmet with a gold wolf crest; a cheap duroplate cap; a House Minerva rider's helmet with an owl-feather crest; a battered spare helmet hung over a small fire as a cooking pot; and a helmet full of water, used as a bucket.",
-    "colors": "dark durosteel, mud brown, white, gold, crimson, black, olive, owl brown"
+    "notes": "The visored helmets, the crimson handprints and Jupiter's dented helmet are from the book; the shapes are designed to fit",
+    "subject": "Eight helmets in a grid of four columns and two rows, each shown from a three-quarter view at the same scale: a plain durosteel helmet with a slit visor; the same helmet with its visor smeared with mud; a House Apollo bodyguard's tall white-and-gold helmet with a crimson handprint painted across the face guard; a black House Mars helmet with a gold wolf crest; a cheap duroplate cap; a House Minerva rider's helmet with an owl-feather crest; Proctor Jupiter's golden helmet with its lion's-mane crest, dented at the jaw from a punch; and a House Ceres helmet with a crest of wheat ears.",
+    "colors": "dark durosteel, mud brown, white, gold, crimson, black, olive, wheat yellow"
   },
   {
     "id": "AR-021",
