@@ -22,10 +22,7 @@
 6. The narrator reveals that he is not Gold but Red. He says the Gold sees men like him as stupid, weak and barely human. He did not grow up in palaces, riding horses through meadows and dining on hummingbird tongues. He was shaped in the harsh depths of this planet, honed by hatred and toughened by love.
 7. He says the Gold is wrong, and he vows that none of the students will survive.
 
-**Lines to use in the game:**
-- "I would have lived in peace. But my enemies brought me war." (Darrow, narrating; the book's opening line)
-- "You and I are Gold. We are the end of the evolutionary line." (the unnamed Gold speaker, to the students)
-- "He is wrong. None of them will survive." (Darrow, narrating; the closing vow)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Older and hardened. He is secretly among the Golds and driven by both hatred and love (the person he loves is not named here). He understands what Golds teach their young. His goal is to destroy these students and what they stand for. The prologue does not explain how he got there.
 
@@ -76,10 +73,7 @@
 15. Before he has really decided, he unbuckles, grabs the scanner and jumps down the roughly 100 m drop. He slows his fall by kicking between the shaft wall and the drill's vibrating body, avoids a pitviper nest, and catches a gear just above the ten glowing drill fingers.
 16. He lowers himself feet-first between the white-hot drills to get the scanner close to the gas pocket. The heat is crushing and voices scream at him over the comm. His suit starts to bubble, giving off a sweet smell like burnt syrup, which Helldivers know as the smell of death. The chapter ends there.
 
-**Lines to use in the game:**
-- "On Mars there is not much gravity. So you have to pull the feet to break the neck. They let the loved ones do it." (Darrow, narrating; the hanging flashback)
-- "To be a Helldiver, they say your fingers must flicker fast as tongues of fire. Mine flicker faster." (Darrow, narrating)
-- "We’re supposed to be pioneers. Eo calls us slaves." (Darrow, narrating)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Goal: win the Laurel for Lambda so that Eo and his family can eat properly. Emotional state: proud, impatient and reckless. He is contemptuous of the cautious old men, especially Narol, and completely devoted to Eo. What he knows: he believes the Society's story that Reds are brave pioneers preparing Mars for others, and that obedience is a virtue. He thinks Gamma keeps winning because the other clans lack nerve. Skills: the fastest drill hands in the colony, fearless climbing and wall-kicking, quick mental arithmetic, and toughness against heat and pain.
 
@@ -127,10 +121,7 @@
 19. At home, Eo, dusty and covered in webs from her shift in the Webbery, forbids him to enter their bedroom; she slipped out of work to pick something up and won't say what. She pulls his headband down over his eyes and teases that he's easy to train. Then she smells his burn. Without scolding him, she picks the melted plastic out of the wound, which runs from his knuckles to his wrist, and wraps it in a medicated webwrap. She won't say where she got it.
 20. They flirt. She has a surprise for him tonight, actually two. He says he has one for her (he means the Laurel) and crowns her with his sweaty headband. She teases that he could have brought her sugar or coffee, then tells him to wear gloves to hide the burn from gossiping women; his mother has already gone ahead.
 
-**Lines to use in the game:**
-- "Brave pioneers, always remember that obedience is the highest virtue." (Octavia au Lune, on the holoCan)
-- "A bow to your betters won’t go awry, doncha think?" (Ugly Dan, to Darrow in the staging depot)
-- "This is you." (Dago, to Darrow, as his burner flares and burns to ash)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Goal: celebrate the Laurel he believes he has won and give Eo sugar and fruit. Emotional state: cocky and elated, quietly shaken by his near-death, and full of scorn for Ugly Dan and Narol. What he knows: the colony's layout and pecking order, and the Society's propaganda, which he still mostly accepts. He has heard the forbidden song once. Skills: calm under panic, precise slingBlade work, climbing stamina and a sharp tongue. Injury: a burn across the back of one hand, from knuckles to wrist.
 
@@ -176,10 +167,7 @@
 18. Podginus gives a smug speech praising the Reds' "simple" pleasures, complains about his own dull life as a Copper bureaucrat (he can't even enjoy a Pink brothel off-planet any more), and announces that clans Mu and Chi missed their Quota and will get only oats and basics this month, with no meat, milk, spices, hygiene goods, comforts or dental care. He tells them to dawdle less. In truth they lost a dozen men to the kind of gas blast Narol had feared.
 19. He holds up the Laurel, a small branch painted fake gold, and, in the name of Mars's ArchGovernor, Nero au Augustus, awards it to Gamma. Lambda gets nothing.
 
-**Lines to use in the game:**
-- "The Golds dance in pairs, Obsidians in threes, Grays in dozens," … "We dance alone, because only alone do Helldivers drill." (Narol, remembered from Darrow's dance lessons)
-- "Perhaps next quarter, Mu and Chi, you will dally less!" (MineMagistrate Podginus, at the Laurel ceremony)
-- "Gamma gets the Laurel. And we don’t." (Darrow, narrating; the chapter's last lines)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Goal: be crowned the clan's hero with dignity; he plans to just smile and nod. Emotional state: proud, flushed with drink, quick to anger (he fights Narol), and then stunned when the Laurel goes to Gamma. What he knows: the official story about the Sons of Ares, and his father's failed rebellion. He still trusts that hard work earns rewards. Skills: dancing (including the forbidden dance, learned with a metal rod like a sword), fist-fighting, poor zither playing. The clan's young people take their cue from him.
 
@@ -226,10 +214,7 @@
 18. He asks about her other gift. She says another time and asks him to watch the sunrise with her just once. The sky slowly fills with fiery light, revealing the greens, browns and yellows of the trees, and he cries at the beauty.
 19. Crawling back through the gray ducts, he wonders whether she wants him to start a rebellion with his slingBlade; it would kill him, his family and her, and he'd never risk her. As he rolls out into the Webbery and reaches back to help her, an oily, Earth-accented voice remarks on finding Reds in "our" gardens. It is Ugly Dan.
 
-**Lines to use in the game:**
-- "I live for you," / "Then you must live for more." (Darrow, then Eo, in the garden)
-- "I live for the dream that my children will be born free." (Eo, to Darrow)
-- "You say it’s better to die on your feet. I say it’s better to live on our knees." (Darrow, to Eo)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Goal: keep his family alive and keep Eo safe; he refuses to risk anything for a dream. Emotional state: rage that fades into wonder at the garden, then hurt and defensiveness as Eo challenges him, then tears at the sunrise. What he knows: the Laurel is rigged; a hidden garden with a sky view exists and is reserved for the Grays. For the first time he sees stars, a forest and the sun. Eo wants him to lead a fight. Skills: none new; Eo names his real gift as the fact that people follow him.
 
@@ -272,10 +257,7 @@
 17. Augustus mocks the song as quaint and asks if that is all she has, playing to the watching colonies; his entourage chuckles. He invites the Reds of Lykos to sing with her (an aide has to mouth the colony's name to him). No one does. Darrow's mother shakes with rage, Kieran holds his wife, Narol stares at the ground and Loran weeps. Everyone is afraid.
 18. Podginus declares Eo a lone fanatic and asks to proceed. Augustus, bored and due at an appointment with someone called Arcos, idly orders her hanged with a crude slur, to stop her howling.
 
-**Lines to use in the game:**
-- "Break the chains, my love." (Eo, whispering to Darrow before the flogging)
-- "No animal but man throws themselves willingly into the flames, Copper. Relish the sight. You’ll not see it again." (Nero au Augustus, to Podginus, as Eo sings)
-- "A quaint tune. But is that all you have?" (Augustus, to Eo, playing to the watching colonies)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Goal: survive the punishment and protect Eo. Once he sees her resolve, he wants to stop her singing and offers to take her place. Emotional state: humiliated, terrified, desperate, and finally helpless. What he knows: the Society's power is total and televised; he has seen a Gold (the ArchGovernor) up close and learned about the Peerless Scarred and the Institute; he realizes Eo meant to die. Physical: 48 fresh lash wounds, a thumper shock, and molars chipped on the stone gag (Chapter 6 confirms his teeth are permanently damaged). Skills: restraint; this time he chose not to fight.
 
@@ -325,10 +307,7 @@
 19. Ugly Dan comes for him. His mother doesn't leave the table; she keeps her eyes on the spot where his hand lay, as if not looking could stop what is happening.
 20. At nine in the morning, before the full assembly, Darrow climbs the gallows dizzy, his heart beating strangely slow. He remembers Augustus mocking Eo's strength and thinks the Reds' only real power is choosing why they die, which isn't enough. For his last words he calls Dio and asks what Eo's last words were. Dio glances at his mother, who shakes her head, and says Eo said she loved him. He doesn't believe her, but he kisses her forehead and promises to pass on her hello. He does not sing. Too late, he realizes this death is selfish, the opposite of what Eo asked of him, and he panics. The trapdoor drops and the rope tears at his neck. Kieran lunges forward, but Narol shoves him aside, winks, and pulls Darrow's feet. Darrow's last thought is that he hopes they don't bury him.
 
-**Lines to use in the game:**
-- "Tell them hello for me in the vale," … "Give my brothers a toast and my wife a kiss, specially Dancer." (Narol, to Darrow, as they part in the Common)
-- "My wife is too light. She was only just a girl." (Darrow, narrating, after pulling Eo's feet)
-- "I do not sing. I am made for other things." (Darrow, narrating, on the gallows)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Goal: first, stay with Eo to the end. Then give her the burial Reds are denied, knowing it means his own death, and die "for love". Emotional state: numb, suicidal grief with flashes of defiance; at the last second he sees that his death is selfish and panics. What he knows: Eo chose to die; she told Dio something that his mother and Dio are hiding from him; someone hijacked the broadcast; Narol cares more than he showed. He doesn't yet know the flask was drugged. Physical: a whipped back, damaged teeth, and drugged without realizing it. Skills: stealth (the secret tunnel), climbing, the slingBlade.
 
@@ -368,10 +347,7 @@
 12. At a checkpoint manned by grubby Grays in worn-out gear, beside an electric gate that isn't even switched on, a gray-haired guard scans a panel on the tumbler's side and waves them through. Harmony scoffs that they have a passcode, that mine guards are brainless, and that the ones to fear are elite Grays and Obsidian monsters, who don't waste their time down here.
 13. Still trying to convince himself this isn't a Gold trick, Darrow rides into a cul-de-sac of warehouses under half-dead sulfur lights. They pull into a garage next to a warehouse painted with a strange symbol, and the door shuts behind them. Harmony welcomes him home and says it's time to meet Dancer.
 
-**Lines to use in the game:**
-- "Still, I’m not dead." (Darrow, narrating, after clawing out of his grave)
-- "And you’re Lazarus," / "I am Darrow." / "Oh, we know who you are." (Harmony, then Darrow, then Harmony, inside the tumbler)
-- "Why am I not dead?" / "Because Ares has a mission for you, little Helldiver." (Darrow, then Harmony)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Goal: none at first; he wishes he had stayed dead and wants answers. Emotional state: numb grief, guilt over Eo's death and over his own suicide attempt, distrust of these masked strangers. What he knows: he was drugged and buried, surely by Narol; the Sons of Ares have rescued him; Ares has a mission for him; their leader is called Dancer. Physical: rope wound, damaged spine, filthy lash wounds, a ruined voice. Skills: reading people (hidden hands, hidden knives) and a crushing grip.
 
@@ -416,10 +392,7 @@
 19. Dancer asks if Darrow wants to die again. Darrow says he wants to kill Augustus; the man can't be allowed to live while Eo is dead. Silently, he adds Podginus and Ugly Dan. Dancer sighs that this is vengeance; he offered justice, and vengeance is empty. Darrow insists vengeance will fill him. Dancer tells him he aims too low (unknowingly echoing Eo): the ArchGovernor is only one of the important Golds on Mars. He hands Darrow tinted glasses and tells him to widen his view as the lift speeds toward the surface.
 20. The doors open and Darrow is blinded by a light with no visible source: the sun. He steps into a room unlike anything he has imagined, with a floor of wood (which he knows only from pictures of Earth), a soft carpet of a thousand colors, red wood walls carved with trees and deer, and a low black instrument with white keys that plays by itself in front of a long wall of glass. He stumbles to the window, falls to his knees with his hands pressed to the glass, and moans one long note. Dancer says now he understands: they have been deceived. Beyond the glass spreads a city.
 
-**Lines to use in the game:**
-- "I want to kill Augustus," … "He will not live while Eo lies dead." (Darrow, to Dancer, in the lift)
-- "The lamb card simply looked too good not to eat," / "Perfectly understandable." (Darrow, then Dancer, after the card test)
-- "We are the fleas who jump high. Now let me show you just how high." (Dancer, to Darrow)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Goal: revenge, starting with Augustus and then Podginus and Ugly Dan. Emotional state: raw grief turned into hostility; volatile (he chokes Harmony) and self-punishing (the scalding shower), then struck dumb by sunlight. What he knows: Narol has been a Sons informer for years and arranged his rescue with a jammer; the Sons search for Red outliers; the Golds' bloody history (the Conquering, the nuking of Rhea); Eo has become a planet-wide symbol called Persephone; the term lowRed exists. He has now seen the sun and a surface city. Skills: he proved himself an outlier by beating a rigged test with logic and nerve; he is fast, strong and dangerous at close range.
 
@@ -453,10 +426,7 @@
 11. Darrow asks what it will take to take it back. Dancer, grinning like a township alley cat, with a beast showing behind his fatherly face, answers: blood.
 12. Darrow accepts that Eo was right: it comes down to violence. She and his father were the voice; perhaps he is meant to be the avenging hand, though he can hardly believe someone so loving wanted that for him. He thinks of his father's last dance and of everyone he loves (his mother, Leanna, Kieran, Loran, Eo's parents, Narol, Barlow), how hard they live and how quickly they die, and now he knows why. He looks at his battered, scarred hands (love for Eo once softened them; now hatred is hardening them), clenches them until his knuckles turn white, and asks what his mission is.
 
-**Lines to use in the game:**
-- "This is the future. It should not be this way for generations. My life is a lie." (Darrow, narrating, at the window)
-- "Then what will it take to take it back?" / "Blood." (Darrow, then Dancer)
-- "What is my mission?" (Darrow; the last line of the section)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Goal: take Mars back for the Reds; he asks for his mission, ready to be the avenging hand. Emotional state: stunned disbelief and a sense of watching himself from outside, hardening into cold, focused hatred, with grief now his fuel. What he knows: Dancer's version of history (Luna, the invention of the Colors, the Conquering, 500 years of Red slavery, domed cities, highReds and lowReds), and the fact that Mars is already livable while Reds are told it isn't. Skills: unchanged, but now he has a purpose and a mentor.
 

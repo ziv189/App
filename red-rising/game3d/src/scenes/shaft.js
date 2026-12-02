@@ -256,7 +256,7 @@ export default async function (game) {
   const S = game.stats = { kg: 0, bestRate: 0, vipers: 0, kicks: 0, cracked: 0 };
   const cols = [];
   const R2 = rng(11);
-  function cell() { const r = R2(); return r < 0.2 ? { t: 'v', kg: 2.2 + R2() * 1.5 } : r < 0.34 ? { t: 'h', hp: 2 } : { t: 'r', hp: 1 }; }
+  function cell() { const r = R2(); return r < 0.25 ? { t: 'v', kg: 2.6 + R2() * 1.4 } : r < 0.37 ? { t: 'h', hp: 2 } : { t: 'r', hp: 1 }; }
   for (let i = 0; i < FINGERS; i++) { cols.push([]); for (let k = 0; k < 6; k++) cols[i].push(cell()); }
   const drillState = { on: false, heat: 0, stall: 0, clock: 0, flashes: [], streak: [], halted: false, lastBark: {}, notice: '' };
   const panel = ui.panel; const pctx = panel.getContext('2d');
@@ -279,7 +279,7 @@ export default async function (game) {
       checkVeins();
       return;
     }
-    c.hp--; D.heat += c.t === 'h' ? 4.5 : 6;
+    c.hp--; D.heat += c.t === 'h' ? 4 : 5.5;
     audio.sfx('finger_melt', { volume: 0.35, rate: 0.9 + Math.random() * 0.3 });
     sparks.burst(tipW, 10, 3, 2);
     if (c.hp <= 0) {
@@ -344,12 +344,20 @@ export default async function (game) {
       g.fillText(D.halted ? (D.notice || 'DRILL HALTED') : 'OVERHEAT', w / 2, top + (h - top - labelH) / 2 + 10);
     }
   }
+  const schedule = [[9, 'S03'], [21, 'S04'], [34, 'S05'], [47, 'S06']], viperTimes = [26, 52, 70];
+  function drillTimeline(dt) {
+    const D = drillState; D.elapsed = (D.elapsed || 0) + dt; D.si = D.si || 0; D.vi = D.vi || 0;
+    if (D.si < schedule.length && D.elapsed > schedule[D.si][0] && !director.active) director.say(schedule[D.si++][1], { wait: false });
+    if (D.vi < viperTimes.length && D.elapsed > viperTimes[D.vi]) { D.vi++; spawnViper(); }
+    if (D.done && !D.halted && (D.elapsed > 85 || (D.elapsed > 50 && S.kg > 110)) && !vipers.some(v => v.alive)) { const r = D.done; D.done = null; r(); }
+  }
   function updateDrill(dt) {
     const D = drillState;
     if (!D.on) return;
+    drillTimeline(dt);
     if (!D.halted) D.clock += dt * 60;
     for (let i = 0; i < FINGERS; i++) if (input.pressed(KEYS[i])) pressLane(i);
-    D.heat = Math.max(0, D.heat - dt * 13);
+    D.heat = Math.max(0, D.heat - dt * 14);
     if (D.stall > 0) { D.stall -= dt; if (D.stall <= 0) { audio.stopLoop('alarm'); D.heat = 55; } }
     else if (D.heat >= 100) { D.stall = 2.4; audio.loop('alarm', 'heat_alarm', 0.5); ui.toast('Overheat'); }
     if (D.heat > 85) bark('B02', 18);
@@ -390,6 +398,7 @@ export default async function (game) {
     drill.position.x = (Math.random() - 0.5) * vib; drill.position.z = (Math.random() - 0.5) * vib;
 
     if (phase === 'drill') { updateDrill(dt); updateVipers(dt); }
+    if (waitUnbuckle && (input.pressed('KeyE') || input.pressed('Enter') || input.mouse.clicked)) { const r = waitUnbuckle; waitUnbuckle = null; r(); }
     if (phase === 'leap') updateLeap(dt, t);
     if (phase === 'scan') updateScan(dt, t);
 
@@ -574,7 +583,7 @@ export default async function (game) {
     scan.a = leap.catchAngle; scan.y = GEAR_Y - 1; scan.heat = 15; scan.prog = 0; scan.done = false; scan.failed = false;
     renderer.fx.heat.value = 0; renderer.fx.blurEdge.value = 0; await ui.fade(0, 0.8);
   }
-  let finishResolve;
+  let finishResolve, waitUnbuckle = null;
   async function finishScan() {
     scan.done = true; ui.setPrompt(null); ui.setHelp(null); ui.clearMeters();
     // the scanner flashes silver
@@ -619,18 +628,7 @@ export default async function (game) {
     phase = 'drill'; ui.showHud(true); ui.showPanel(true); drillState.on = true;
 
     director.say('S02', { wait: false });
-    const schedule = [[9, 'S03'], [21, 'S04'], [34, 'S05'], [47, 'S06']];
-    let tDrill = 0, si = 0, viperTimes = [26, 52, 70], vi = 0;
-    await new Promise(res => {
-      const tick = () => {
-        tDrill += game.dt;
-        if (si < schedule.length && tDrill > schedule[si][0] && !director.active) director.say(schedule[si++][1], { wait: false });
-        if (vi < viperTimes.length && tDrill > viperTimes[vi]) { vi++; spawnViper(); }
-        if ((tDrill > 80 || (tDrill > 45 && S.kg > 75)) && !vipers.some(v => v.alive)) return res();
-        director.wait(0).then(tick);
-      };
-      tick();
-    });
+    await new Promise(res => { drillState.done = res; });
     // the gas pocket and the argument
     drillState.halted = true; drillState.notice = 'GAS POCKET AHEAD · DRILL HALTED';
     audio.loopVolume('drill', 0.2, 1.5); audio.music('mus_shaft', { volume: 0.5 });
@@ -653,7 +651,7 @@ export default async function (game) {
     ui.showPanel(false); drillState.on = false; ui.clearMeters();
     // the choice that is not a choice
     ui.setPrompt('<kbd>E</kbd> unbuckle the harness');
-    await new Promise(res => { const tick = () => { if (input.pressed('KeyE') || input.pressed('Enter')) return res(); director.wait(0).then(tick); }; tick(); });
+    await new Promise(res => { waitUnbuckle = res; });
     ui.setPrompt(null);
     audio.sfx('harness_unbuckle');
     darrow.setPose('back'); darrow.position.set(Math.cos(1.2) * (DRILL_R + 0.2), SEAT_Y + 0.1, Math.sin(1.2) * (DRILL_R + 0.2));

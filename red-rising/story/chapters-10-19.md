@@ -1,7 +1,7 @@
 # Red Rising (Book 1): Chapters 10–19: Story Notes
 > Paraphrased notes on Pierce Brown's *Red Rising* (2013) for planning a fan game.
 >
-> Everything here is in my own words except the exact lines under **Lines to use in the game** (at most 3 per chapter, each 25 words or fewer, copied word for word). Where a dialogue tag such as "she says" came right after a line, the tag is dropped and the line's closing comma is shown as a period. NEW marks a character's first appearance in person, judged from this section's text. The whole section sits in Part II, "Reborn"; no new Part heading appears inside it.
+> Everything here is in my own words; nothing is copied from the book, and the game writes its own dialogue. NEW marks a character's first appearance in person, judged from this section's text. The whole section sits in Part II, "Reborn"; no new Part heading appears inside it.
 
 ## Chapter 10: The Carver
 **Part:** Part II: Reborn (continued)
@@ -30,10 +30,7 @@
 19. Without looking up, Mickey jokes that he heard Dancer's limp and smelled Harmony, scoffs at her crude bomb and flirts with her, offering her wings, claws, a tail or horns. She tells him to carve himself a soul first. He insists conversation should be savored course by course, like a fine dinner. Dancer loses patience and knocks the cube out of his hands. The table goes silent and the thugs bristle; Darrow stays calm and eyes the gun on the nearest thug's thigh. Mickey finally looks up and defuses it with a crooked smile.
 20. Harmony slides a small box across. Mickey sneers at its cheap Red look, opens it, gasps, slams it shut and recoils, demanding how they got these. Dancer says they need them attached, to Darrow. Mickey screams at his entourage to get out, then empties the box onto the table: two golden winged Sigils, the hand marks of a Gold. Dancer states the job: turn Darrow into a Gold.
 
-**Lines to use in the game:**
-- “A nation cannot be destroyed from without till it is destroyed from within. Remember that. We’re nation-breakers, not terrorists.” (Dancer, explaining why the Sons won't start a revolt yet)
-- “Ninety-seven have failed the Carving … that we know of.” (Harmony)
-- “We want you to make our boy here into a Gold.” (Dancer, to Mickey; the chapter's final line)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** He wants to serve the Sons and honor Eo, but he'd rather fight with a gun or a bomb, and he dreads the mission he's been given (revealed at the end: becoming a Gold). He feels overwhelmed by the size of the Society, afraid of becoming a monster Eo wouldn't recognize, angry at how the Golds turn Colors and clans against each other, dizzy under the open sky and lonely in the crowd. He knows the basic Color jobs, that surface Reds are paid, and that ninety-seven Carvings have failed. He doesn't yet understand money, advertising or city manners. Skills on show: Helldiver nerves (his heart stays steady in a standoff), a sharp eye for hidden weapons, and cocky mine bravado.
 
@@ -64,10 +61,7 @@
 11. Darrow's drill-trained fingers and the grace Narol taught him through dance take over. Humming, he works out the frequency-matching rules in a few minutes and solves the cube. A hidden layer of math riddles appears; he doesn't know the math, but he reads the patterns. He clears four more puzzles, the cube reshapes itself into a ring, he finishes that too, and he tosses it back.
 12. Mickey stares at Darrow's hands while flexing his own twelve fingers and whispers that it's impossible. Harmony answers with one word: evolution. Dancer smiles and says it's time to talk price.
 
-**Lines to use in the game:**
-- “Say we make his body perfect, there’s still one problem: we cannot make him smarter. One cannot make a mouse a lion.” (Mickey)
-- “You. Will. Die.” (Mickey, to Darrow, ending his warning about the Institute)
-- “Evolution.” (Harmony, after Darrow solves the cube)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** He now knows the whole plan: the Institute, then the Peerless Scarred, then high command, then whatever Ares needs. Being cast as a messiah unsettles him. He is still raw about Eo and snaps at anyone who calls her a girlfriend. Proud of being a Helldiver, he answers mockery with action instead of argument. Skills shown: seeing patterns he can't explain with math, very fast and precise fingers, and calm under insult.
 
@@ -117,10 +111,7 @@
 19. On his last day, Harmony promises a celebration dinner with Dancer, and Evey cuts his hair in front of a mirror lit from above. She looks like an angel, but Darrow remembers she is a Pink, bred for pleasure, and that he once failed to protect a girl like her. In the mirror he sees his enemy: eyes like gold bars, soft rich skin, the cold arrogance of the kind of man who killed his wife. Evey quietly tells him he's beautiful and touches his Sigils: a circle on the back of each hand, with wings sweeping back like curved scythes up the sides of the wrist. He wants to say the same to her but knows she wouldn't believe it. She kisses the top of his head and, without him noticing, slips a white feather into his breast pocket.
 20. Darrow is sick of the place: the endless HC, the pounding club, Mickey's minty smoke, and girls taken into Mickey's "family" only to be sold to the highest bidder until their eyes go empty. Mickey comes in, says Darrow now looks ready to command a fleet of torchShips, plucks out the feather and taps it on each Sigil, praising wings as humanity's best aspirations. Then he rests his chin on Darrow's head as if Darrow were his property. Darrow asks why he gives the girls wings but never lets them fly. Mickey says they can't: their bones aren't hollow, and he can't afford a gravBoots license. Even Navia, whom he did carve with hollow bones, couldn't fly. But Darrow will, Mickey says. Darrow tells Mickey he's afraid of him. Mickey believes the order is fixed, with Reds at the bottom, and now he's facing a Red who refuses it. Darrow pins Mickey's wrists in a Helldiver's grip and holds his violet stare in the mirror until Mickey reeks of fear, a mouse cornered by a lion. Darrow orders him to treat Evey kindly, stop making her dance and give her a comfortable life, or he will come back and tear Mickey's hands off.
 
-**Lines to use in the game:**
-- “So why not carve you to be the god of war?” (Mickey, showing his sketch of the new Darrow)
-- “Now you’re looking at me and you’re realizing that we don’t bloodydamn like it down there. Red is rising, Mickey.” (Darrow)
-- “Be kind to Evey, Mickey. Don’t make her dance. Give her a plush life or I’ll come back to pull your hands off your body.” (Darrow, gripping Mickey's wrists)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Physically he's a prime Gold: dense bones, heavy muscle, a crushing grip, lightning reflexes, golden eyes, hair and Sigils, new teeth and flawless skin. His mind holds three thousand years of history, literature and law, although he couldn't read when the surgeries began. He still can't use a razor. Emotionally he is hollow and grieving, disgusted by his reflection and by Mickey's trade in girls. He resents Mickey and Dancer, feels a bond with Harmony, protects Evey, and is newly confident and menacing. His goal is to finish the change and get out of Mickey's sick world.
 
@@ -157,10 +148,7 @@
 17. A new fear hits Darrow: fear of his future enemies and their contempt. He shrugs that it doesn't matter if they catch him, since they've already taken everything; that's what makes him a useful weapon. Dancer says that's wrong. Darrow is valuable because he's more than a weapon. Eo left him her dream, not just a vendetta, and he is its keeper. Whatever Harmony says, he isn't fighting against the Golds. He's fighting for Eo's dream, for his living family and for his people.
 18. Darrow asks whether that's Ares's view or Dancer's own. Dancer insists again that he isn't Ares. Darrow doesn't believe him, given how the Sons, even Harmony, defer to him. Dancer tells him he's a good person who will be forced to do terrible things. Darrow clenches his scarless fists until the knuckles go white and asks why, if he's good, he wants to do bad things.
 
-**Lines to use in the game:**
-- “I will be Darrow or I will be nothing.” (Darrow, refusing the name Caius)
-- “We’re tossing you into a nest of baby vipers, Darrow. Mark that.” (Dancer)
-- “Look into yourself, Darrow, and you’ll realize that you are a good man who will have to do bad things.” (Dancer)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** He looks Gold but still talks and jokes like a miner. He's learning slang, accent, dining and manners, and he can read now (he practices aloud from a datapad). His reflexes are back, but he can't yet judge his own strength. He insists on keeping his own name. He's torn between hatred, which is Harmony's way, and Eo's dream, which is Dancer's, and he is newly afraid of his future enemies. The test is three months away.
 
@@ -193,10 +181,7 @@
 10. Matteo says riding is a gentleman's skill and he mustn't embarrass himself. Three Golds ride past with Pink and Brown servants, nodding politely. Darrow points at a massive black stallion; Matteo gives him a large pony. The riders' smiles tell him how ridiculous he looks.
 11. His pony bolts down the trail into a copse of trees. On the far side Darrow jumps off and lands neatly in the grass. A long-haired girl riding the black stallion he had pointed at laughs, calls him a Pixie, tells him to stick to the city, and gallops away, her hair flying out behind her, a brighter gold than the sunset.
 
-**Lines to use in the game:**
-- “I am Darrow, son of Dale, Lambda’s Helldiver of Lykos. I have never been anyone else, Matteo.” (Darrow)
-- “Their golden armor shines. Their razors flash. They are gods, not men. And I mean to destroy them?” (Darrow, narrating, after the battle holo)
-- “Maybe you ought to stick to the city, Pixie.” (the golden-haired girl on the black stallion)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** He is officially Darrow au Andromedus now. He's a gifted dancer whose Red dances secretly match Gold war training. He's shaken by how the Golds fight and by Matteo's warnings, and he's afraid and homesick, clinging to Eo's flower, his headband and his ring. He rides badly and fears horses. He has just seen his first true horizon, and a Gold girl whose face he won't forget has made a fool of him.
 
@@ -245,10 +230,7 @@
 16. Darrow asks what the Institute is like. Matteo admits he knows little. Three kinds of students graduate: the Peerless Scarred, who can rise anywhere; the Graduates, who can rise less far and must still earn their scars; and the Shamed, who are shipped off to harsh frontier colonies such as Pluto to supervise the early stages of terraforming. Becoming Peerless probably involves rankings or competition, since Golds are a species built on conquest.
 17. When Darrow complains that this is vague, Matteo explains that the real game in Gold society is patronage. The Institute is a long audition for a powerful sponsor and an apprenticeship. Apprentice to a Praetor and you could be a Praetor yourself within ten years, with a fleet. Matteo, usually so dry, lights up as he says it, and his excitement makes Darrow imagine it too.
 
-**Lines to use in the game:**
-- “I think she actually just paid you a compliment. So don’t mind her. She’s pretty as a peach, but she’s all rotten inside.” (Cassius, his first words to Darrow)
-- “By God, your hand is like a vise!” (Cassius, after the handshake)
-- “Imagine what you could do with a fleet, my goodman. Just imagine.” (Matteo, on the shuttle)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:**
 - **Results:** a near-perfect exam and superhuman physical results.
@@ -312,10 +294,7 @@
     - **The Scar:** the students are coddled and unscarred. Augustus shows the long scar on his right cheek, the Scar of a Peer, which Octavia au Lune also bears. The iron Golds earned their rule.
 20. The Red miners are tougher than these students, Augustus says, born scarred and full of hatred, but they're also stupid. As his example he mocks Eo, the girl the Golds call Persephone, as a dim girl who thought a song was worth hanging for. She didn't even know the video would leak; her power came only from her willingness to suffer. Martyrs are like bees, he says: their only power comes from dying. None of the students would sacrifice themselves just to wound an enemy. Darrow bites a bloody hole in his cheek and touches the knifeRing, but he breathes his rage down. He is no martyr and no avenger; he is Eo's dream. Still, standing silent while her killer gloats feels like betraying her. Augustus closes by promising that in time they'll receive their Scars from his sword, but first they must earn them.
 
-**Lines to use in the game:**
-- “Manners, manners, then burn their bloodydamn house to the ground.” (Matteo, saying goodbye)
-- “…this Persephone you have no doubt heard of is nothing more than a dim girl who thought singing a song was worth a hanging.” (ArchGovernor Augustus, in his welcome speech)
-- “I am no martyr. I am not vengeance. I am Eo’s dream.” (Darrow, narrating, as he holds back his rage)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:**
 - **Results:** he passed Quality Control and posted a remarkable score, missing just one question.
@@ -355,10 +334,7 @@
 11. A fine-boned girl wearing a mocking smile goes next. It's hard for Darrow to follow the other picks from his box.
 12. At the tenth pick, Fitchner floats up, and the Drafters argue. Darrow has two strong supporters. One is a woman as tall as Augustus, with three golden braids down to her spine. The other is old, broad and not tall, with thick, scarred, wrinkled hands wearing an Olympic Knight's signet ring. Darrow recognizes him even masked: Lorn au Arcos, called the Rage Knight and ranked third-greatest of all the men on Mars, who preferred guarding the Society's Compact to chasing political crowns. When Lorn points at Darrow, Fitchner grins. Darrow is drafted tenth out of a thousand, into House Mars.
 
-**Lines to use in the game:**
-- “They give me the killers of our race, the ones full of piss and napalm and vinegar.” (Fitchner)
-- “If you punch me back, you will be sent home, Pixie.” (Fitchner, right after punching Darrow)
-- “I am chosen tenth. Tenth out of one thousand.” (Darrow, narrating)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** He is in House Mars as the tenth pick of a thousand. The Institute has measured him as rash, intuitive, loyal and full of rage, and the elf game showed a ruthless streak. He wants to be an Imperator, though the Apollo Proctor thinks his birth is too low without a patron. He doesn't know why Lorn au Arcos wanted him.
 
@@ -404,10 +380,7 @@
 16. His dorm room is like something from a dream. A Pink masseur works on him for an hour, and when three more Pinks arrive to serve him, he sends them to Cassius's room. To cool off, he takes a cold shower and plays a holoexperience that casts him as a digger at the Corinth mining colony. That digger is worse than Darrow ever was, but the rattling, the heat, the dark and the vipers comfort him so much that he ties his old scarlet rag around his head.
 17. More food arrives; Augustus's talk of hardship was empty words. Darrow feels guilty going to sleep full while his family goes to bed hungry. He whispers Eo's name to open the locket and kisses the wedding band. For a moment he hates her for leaving him only grief and anger, before the love comes back. He whispers her name again, and the locket closes.
 
-**Lines to use in the game:**
-- “Darrow here is not what he seems.” (Julian, setting up his joke)
-- “A curse of birth, I suppose. I am a product of my upbringing. I cheer for the underdog.” (Darrow, "confessing" to being a Yorkton fan)
-- “The Passage will begin tomorrow. Until then, sleep well, students.” (Director Clintus)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** He sits at the head of the House Mars table with one merit bar. He's learning to read Gold social currents; he nearly started a duel but repaired it. He has a loose circle of acquaintances (Cassius, Priam, Titus, Roque, Quinn, Julian) and one open enemy, Antonia. He has kept a dinner knife. He's worried about the Passage, guilty about eating well while his family starves, and still deep in grief for Eo.
 
@@ -455,10 +428,7 @@
 17. Julian lets out a huge, wheezing gasp; something crackles like twigs breaking; he topples backward. Dazed from the headbutts, seeing red and seeing double, crying, Darrow stumbles over to him. Julian twitches. When Darrow grabs his golden hair, he's already limp, like a soaked golden feather, blood still pumping from his nose. He's silent and still, and he no longer smiles.
 18. Muttering Eo's name, Darrow sinks down and cradles Julian's head. Julian's battered face now looks like a blood-red flower.
 
-**Lines to use in the game:**
-- “I could make it ambiguous, but you look like rustyheaded lads. Only one comes out alive.” (Fitchner, after tossing down the ring)
-- “I intend to wear that ring, Julian. Will you let me have it?” (Darrow)
-- “I am Julian au Bellona of the Family Bellona, my goodman.” (Julian, standing his ground)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:**
 - **What he has done:** for the first time he has killed, or fatally wounded, someone with his bare hands: a kind boy he liked, and the twin of the classmate whose family's patronage he may need.

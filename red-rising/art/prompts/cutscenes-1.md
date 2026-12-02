@@ -42,7 +42,7 @@ Lighting: Cold white light falls between the columns onto the distant speaker, w
 Only the art style: no spiders, spider webs, masks or superhero suits. No speech bubbles, no captions, no text, no watermark. Not pixel art, not photorealistic.
 ```
 
-### CS-003 · Prologue · None of them will survive
+### CS-003 · Prologue · The vow
 
 **Model:** Soul Cinema · **Aspect ratio:** 16:9 · **Attach:** CH-006 (Darrow, Gold, city clothes)
 

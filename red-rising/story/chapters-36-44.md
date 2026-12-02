@@ -1,7 +1,7 @@
 # Red Rising (Book 1): Chapters 36–44: Story Notes
 > Paraphrased notes on Pierce Brown's *Red Rising* (2013) for planning a fan game.
 
-*Conventions:* In the **Who** lists, **NEW** marks a character's first appearance in the book as far as this section shows (the text introduces them here). "First seen" marks someone the text treats as already known by name or reputation who appears on-page for the first time here. Everything is paraphrased except the **Lines to use in the game**, which are exact quotes (at most three per chapter, each 25 words or fewer). In those lines, "…" marks narration cut from between spoken words, and a comma that led into a dialogue tag is shown as a period.
+*Conventions:* In the **Who** lists, **NEW** marks a character's first appearance in the book as far as this section shows (the text introduces them here). "First seen" marks someone the text treats as already known by name or reputation who appears on-page for the first time here. Everything is paraphrased; nothing is copied from the book, and the game writes its own dialogue.
 
 ---
 
@@ -36,10 +36,7 @@
 19. The twist: Darrow presses the switch into Tactus's hand and declares that the army's crimes belong to all of them, him included. He strips off his own shirt, kneels on the frozen stone and orders Tactus to give him twenty-five lashes. Mustang winks at him. Tactus's strokes are feeble, so after five Darrow hands the switch to Pax and makes him start the count over. Pax tries to go easy but still leaves Darrow's back in shreds. The army protests, because Golds don't take pain for each other.
 20. Dizzy and bleeding, Darrow announces that anyone who does something vile will have to whip him like this in front of everyone. He tells them they follow him not because he is the strongest (Pax is) or the brightest (Mustang is), but because he knows where they are going. He pulls the frightened, bewildered Tactus into a hug and calls him his blood brother. Darrow reflects that he is still learning how to lead.
 
-**Lines to use in the game:**
-- “The measure of a man is what he does when he has power.” (Darrow, to Tactus at the trial)
-- “You follow me because you do not know where you are going. I do.” (Darrow, to his army after the flogging)
-- “We are blood brothers, you little shit. Blood brothers.” (Darrow, hugging Tactus)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** *Goal:* feed and grow an army loyal only to him by taking Ceres's ovens, then turn south and beat the Proctors' rigged game; underneath, he is rehearsing for the Red rebellion. *Feeling:* exhilarated in battle; sickened and furious over Tactus; haunted by having wrongly executed Titus; determined to lead by something better than fear. He is increasingly drawn to Mustang (when she sits on his bed he briefly fears she has come for a romantic reason). *Knows:* the Proctors favor the ArchGovernor's son; Tactus murdered his own Primus. *Allies:* Mustang (his only fellow strategist), Pax, Milia, Dax, the Minervans, the freed Diana students including Tactus, and now Nyla and the Ceres captives; he misses Sevro most, and also Cassius, Roque and Quinn. *Enemies:* the Proctors, the unseen Jackal, and every remaining House. *Skills/gear:* Helldiver balance, grip and climbing; a dancing fighting style with a dull durosteel sword; improvised siegecraft; reading people and winning loyalty through shared pain and personal praise.
 
@@ -81,10 +78,7 @@
 16. Darrow goes into the woods to relieve himself. "Mustang's" voice calls him by name, though she never calls him Darrow, and coaxes him deeper. Realizing it's a trap, he sprints back toward camp, ducks behind a tree, climbs it with knives ready, and hears something enormous moving below.
 17. A hand lands on his shoulder. Proctor Apollo switches off his ghostCloak on the branch beside him and, still using Mustang's voice, calls Darrow a former favorite puppet who has stopped dancing to their tune. He asks if Darrow will turn back north, and without waiting for an answer shoves him off the branch. Darrow crashes through branches into the snow, smells fur, and hears a beast roar.
 
-**Lines to use in the game:**
-- “Little child. Do not whine here. The South does not listen to tears.” (Novas, during the parley)
-- “We’ve already left it, darling.” (Proctor Apollo, imitating Mustang's voice to lure Darrow away from camp)
-- “You were a favorite puppet, but you’re not dancing as you ought. Will you reform and go north?” (Proctor Apollo, decloaked in the tree)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** *Goal:* reach and ruin House Apollo and get Proctor Apollo thrown out of the game, as he promised Fitchner. *Feeling:* sore and sleepless; warmed by Mustang's company and by the Tactus gamble paying off; increasingly uneasy as the sabotage piles up; trying to "breathe out" his anger instead of reacting. *Knows:* cloaked Proctors are tracking and sabotaging him; Apollo dominates the South; the Jackal's riders are near; the Proctors used the Jackal to tell Cassius about his brother. *Allies:* Mustang (who now knows about the Passage), Pax, Tactus (newly loyal), the scout squads. *Enemies:* Proctor Apollo, who now attacks him directly; Novas and House Apollo; the Jackal and Lilath. *Skills/gear:* deception (playing the weakling), trap-making (thinned river ice, buried pikes), radio scouting; no armor, dull durosteel weapons, no Proctor gifts.
 
@@ -131,10 +125,7 @@
 21. House Apollo falls in under thirty minutes. The Ceres slaves are freed, having earned their place. Darrow, Sevro and Tactus sit on the high ramparts with their feet dangling over the edge, while Proctor Apollo confers with Jupiter and Venus in the sky. Darrow shouts that Apollo is finished. The sun comes up over the lip of the Valles Marineris, and most of the cheering voices belong to soldiers who would have been slaves but chose to follow him.
 22. Drunk on victory and furious arrogance, Darrow hurls the pulseSpear at the three Proctors. It punches through their shielding and they scatter, glaring. He screams that Jupiter is next. Pax starts chanting "Reaper," then Tactus, Nyla and a hundred others take it up across the conquered castle. They hurl their swords, spears and shields at the Proctors, a rain of metal that bounces off pulseShields and clatters onto the cobbles, as they chant the Reaper's name at their real enemies.
 
-**Lines to use in the game:**
-- “Well, well, well,” … “Looks like we’ve two pelts to skin.” (Sevro, finding Darrow hanging upside down in his snare)
-- “Say, Mustang, do you know what I like most about jamFields?” / “That no sound can get out?” / “No. That no sound can get in.” (Darrow and Mustang, springing the trap on Proctor Apollo)
-- “Jupiter! You are next. You are next, you piece of dog shit!” (Darrow, after hurling the pulseSpear at the Proctors)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** *Goal:* destroy House Apollo fast and get Proctor Apollo expelled before the Proctors kill him. *Feeling:* shaken by the bear, overjoyed to have Sevro back, then drunk on victory and openly at war with the Proctors. *Knows:* the rings let Proctors see and hear, but with rings off inside a jamField they're blind; the Jackal is ruthless (the tunnel collapse, the cannibalism); Mustang reacts oddly to talk of the Jackal; Apollo called her "Virginia" and hinted she "should know" what Proctors do. *Allies:* Sevro and the Howlers (now his permanent bodyguard), six unit leaders, a growing, zealous army. *Enemies:* Proctors Apollo, Jupiter and Venus; the Jackal and Lilath. *Skills/gear:* guerrilla terror tactics, distraction and timing, the Pax launch; the resharpened slingBlade, a shortened stunpike and a breastplate. He wins Novas's pulseSpear and throws it at the Proctors.
 
@@ -169,10 +160,7 @@
 9. Darrow begs for help: some weapon against Apollo, or better, gather the honest Proctors and fight. Fitchner refuses; it would end his career. Darrow says everyone is afraid of change and that Fitchner reminds him of his uncle. Fitchner says nothing ever changes, tells him to know his place, and warns that the trap is already set. Darrow says he's ready for the Jackal's or Apollo's traps. Fitchner says it's neither: the trap is the girl's. Darrow rejects the vague warning. His army is his heart and soul, he says, and cannot betray him.
 10. As Fitchner heads for the door, Darrow stops him, thanks him and offers his hand. Fitchner shakes it, wishes him luck and asks him to look after Sevro, who will follow him anywhere. Darrow promises. Then his Helldiver grip tightens; Fitchner laughs, then understands. Darrow says "Sorry," breaks his nose and slams an elbow into his temple until he stops moving. (Chapter 41 reveals he also takes Fitchner's gravBoots.)
 
-**Lines to use in the game:**
-- “Everyone has a limit, Darrow. A limit they can’t skip past.” (Fitchner)
-- “You’re Sevro’s father.” (Darrow, to Fitchner)
-- “Not their traps. The girl’s.” (Fitchner, warning Darrow)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** *Goal:* keep winning to prove the game can't be decided by birth and bribes, and quietly arm himself against the Proctors. *Feeling:* uneasy at his soldiers' near-worship (and at what it means for the coming war), contemptuous of Fitchner's caution, and cold enough to betray a man he likes. *Knows:* Apollo hasn't left Olympus as the rules require; Proctors were promised posts if the Jackal won; Fitchner is Sevro's father; Fitchner hints that "the girl" has a trap ready. *Allies:* Mustang, Sevro, the army. *Enemies:* the Proctors; now he openly defies Fitchner too. *Skills/gear:* gains Dancer's knifeRing; uses his Helldiver grip to ambush Fitchner and secretly takes his gravBoots.
 
@@ -213,10 +201,7 @@
 17. Lucian, very slim with plainly cropped blond hair and thin, useful hands, reminds Darrow of someone. They talk for nearly an hour. Lucian relaxes and becomes funny and likable, speaking realistically about a demanding father and family expectations. He laughs at Darrow's fur-wrapped boots, which are too hot now that the snow has melted, but which Darrow must keep on (they hide the gravBoots).
 18. Lucian asks what drives Darrow. Darrow says it comes down to a girl. Lucian teases him for being as evasive as a Purple and demands the whole story. Darrow has him pass over a bag from a pack and asks him to put his hand on the table to test "a theory." He pours out a score of golden House rings taken from students the medBots couldn't save, and sorts through them: Jupiter, Venus, Neptune, Bacchus, Juno, Mercury, Diana, Ceres, Minerva, but no Pluto. He looks up. Lucian's eyes have gone flat and dead. Darrow announces that he has found one after all.
 
-**Lines to use in the game:**
-- “You are going to do great things, Darrow.” … “Maybe you don’t have to do them alone?” (Mustang)
-- “The word is hunger.” (Lucian, the disguised Jackal, at the surrender)
-- “Hmm. Odd. I can’t find a Pluto.” … “Oh, there’s one.” (Darrow, unmasking the Jackal)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** *Goal:* take Jupiter's castle, let the Proctors' leaks lure the Jackal into a trap, and turn that trap against him. *Feeling:* suspicious of Mustang yet moved by her words; aching for Eo; unsure even of his own age; playful and sharp while running the con. *Knows:* the Proctors overhear everything, so he says out loud what he wants them to pass on; Mars is close to falling (betrayed, probably by Antonia); losing Mars's standard and castle could cost him the game; "Lucian" doesn't add up (a loose ring, a too-easy surrender, unguarded hands). *Allies:* the army (Pax as a willing actor), Sevro, Milia, Nyla, Mustang (deliberately sent away). *Enemies:* the Jackal in disguise and the Proctors. *Skills/gear:* deception and stagecraft; reading body language; the hidden gravBoots.
 
@@ -261,10 +246,7 @@
 19. Apollo calls him a mad little puppet who won't obey, decides to find another way, and cuts the puppet loose by letting go. Darrow doesn't fall. Under the furs he is wearing the gravBoots he stole from Fitchner. While Apollo gapes, Darrow flicks out the knifeRing and punches the blade through Apollo's visor into his eye socket four times, wrenching upward. He screams that he is no puppet as Apollo dies. Apollo's boots shut off and his body tumbles down through the storm.
 20. Darrow floats down to where the Howlers have gathered around the body, his knifeRing wet with a Peerless Scarred's blood. He didn't mean to kill him, but Apollo shouldn't have taken her and shouldn't have called him a puppet. He tells them the Proctors have taken Mustang; the Jackal no longer matters. Their next target is Olympus itself. The Howlers grin coldly, and Sevro cackles.
 
-**Lines to use in the game:**
-- “Jackal, I am Reaper.” / “You’ve the better name.” (Darrow and the Jackal)
-- “A hand is a peasant’s tool. A Gold’s tool is his mind.” (the Jackal, before cutting off his own hand)
-- “I’m no puppet!” (Darrow, killing Proctor Apollo)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** *Goal:* first to break the Jackal in front of his father and the Drafters; after Pax dies, to kill him; after Apollo's threat, to save Mustang at any cost, which now means storming Olympus. *Feeling:* triumphant, then disturbed by the Jackal, then wrecked by grief and guilt over Pax, then blind rage. *Knows:* the Proctors fed the Jackal his plans and helped him escape; Mustang knew who the Jackal was; Apollo says the Proctors are holding Mustang; Darrow has just killed a Proctor. He doesn't know Sevro will later edit out his "bloodydamn." *Allies:* the ten Howlers. *Enemies:* the Jackal, the Proctors (Apollo now dead, Venus aiding the Jackal). *Skills/gear:* the hidden gravBoots, the knifeRing and the slingBlade; his hearing is badly damaged by the sonic blast and the pulse strikes.
 
@@ -306,10 +288,7 @@
 17. The razor rises from the snow on its own (in the invisible Sevro's hand), stiffens and slices Jupiter's hamstrings as he spins around; his counter-slash passes two feet over Sevro's head, because he's used to fighting full-sized men. Sevro cuts his arms and takes his weapons. The recoilArmor seals the wounds, but the tendons will need real repair. Sevro switches off the cloak. Jupiter's armor is so big that only Pax could have worn it, and Darrow aches for his friend. They drag Jupiter back up the slope.
 18. Inside, the battle has turned. Milia, grinning, reports in her low drawl that the scouts found what Darrow sent them for: the armory. Newly freed Venus students thunder past in shimmering recoilArmor with pulseFists. Olympus is theirs, and Mustang has been found. Now every weapon on the mountain is in Darrow's hands.
 
-**Lines to use in the game:**
-- “Silly Apollo. Pride can blind.” / “So can swords.” (Proctor Mercury and Darrow, before their duel)
-- “No. I can’t challenge you.” … “So I’ll cheat.” … “Go ahead, Sevro.” (Darrow, to Proctor Jupiter)
-- “Now we have all the axes.” (Darrow, narrating, after the armory falls)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** *Goal:* storm Olympus, capture every Proctor, seize the armory and the footage, and rescue Mustang. *Feeling:* fury that sinks into fear in the endless halls and flares back at thoughts of Mustang and of Eo's killer; grim satisfaction at watching "gods" learn they are mortal. *Knows:* the holos reach the Drafters on a delay, so he can win before help comes and shape the story; Venus and Apollo were lovers; Jupiter believes money outranks merit. *Allies:* the Howlers, the invisible Sevro, the arriving army (Tactus, Milia, Nyla), and freed Venus students in Olympus gear. *Enemies:* Proctors Jupiter, Minerva, Mercury, Juno, Vulcan and Venus; Olympus's Grey guards. *Skills/gear:* Apollo's golden recoilArmor, helmet and pulseShield; a pulseFist (wrecked on Jupiter's jaw); a razor he handles clumsily; the slingBlade. Barefoot after giving his gravBoots to Thistle. New wounds: a cut eyelid, a slashed thigh, a hurt fist.
 
@@ -352,10 +331,7 @@
 18. Cassius steps close, as if to embrace him, then tears open a scab on his knuckles, sucks the blood and spits it in Darrow's face. In formal highLingo he declares a blood feud: if they ever meet again or breathe in the same room, one of them must die. Darrow nods his acceptance, and Cassius leaves. Darrow stands shaking; not every wound heals.
 19. Darrow takes the Mars flag and pins on the Primus badge. On the wall map, his slingBlade banner flies over every castle (his soldiers have secured the rest while Tactus readies Olympus for Mustang's expected attack) except Pluto's. He notes the slingBlade looks like the "L" of Lambda, his family's clan, a miner's tool turned into a weapon, now flying over the Golds' Houses. He leaves through the spire for his last battle in the valley, after which the real war will begin.
 
-**Lines to use in the game:**
-- “If you must know, if there’s simply no other way of going about it: she is the Jackal’s twin sister.” (Fitchner)
-- “This is a blood feud.” … “If ever again we meet, you are mine or I am yours.” (Cassius, to Darrow)
-- “I am a Red Helldiver of Lykos. I am Gold Primus of House Mars.” (Darrow, narrating)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** *Goal:* lock down the story through Sevro's edit, rescue House Mars, raise fresh troops and win a final battle against what he believes will be both Augustus twins. *Feeling:* tender and restrained with Mustang, then crushed by what feels like betrayal (he shreds the flower); fierce joy at finding Roque alive; guilt and pity toward Cassius; pride in his double identity as Red Helldiver and Gold Primus. *Knows:* Mustang is Virginia au Augustus, the Jackal's twin and the ArchGovernor's daughter; his evidence could topple the ArchGovernor and make him a deadly enemy; Cassius has sworn a blood feud. *Allies:* the Howlers, Sevro (editing), Tactus and Milia (mustering), Roque, Quinn, Pollux and the Mars survivors, and the freshly enslaved besiegers. *Enemies:* the Jackal, Mustang (as he now fears), Cassius, the ArchGovernor. *Skills/gear:* golden armor, gravBoots, pulse weapons; limping from his thigh wounds and still half-deaf.
 
@@ -400,10 +376,7 @@
 19. Augustus tells him to say the words publicly, so everyone sees that Augustus has claimed the school's best. Darrow steels himself. With Augustus he will rise, attend the Academy, learn to lead fleets and sharpen himself into a sword, growing his legend across the worlds until he can lead the armies that break the chains. He is not just a tool of the Sons of Ares or a piece in Ares's schemes; he is the hope of his people, of everyone in bondage.
 20. He kneels, Augustus lays his hands on his head, and Darrow swears to forsake his father, abandon his name, and be Augustus's sword. The onlookers gasp; some curse Augustus's lack of decency in doing this so openly. Augustus kisses the top of his head and names him Darrow, Lancer of House Augustus, bidding him rise, as his son, to duty, honor, glory, power and dominion over lesser men. Darrow cages his fury, which has honed him into something tougher than either Red or Gold.
 
-**Lines to use in the game:**
-- “I brought you a gift. May I present my brother, Adrius au Augustus, the Jackal of the Mountains, and his standard. And he’s … disarmed.” (Mustang)
-- “I will forsake my father. I will abandon my name. I will be your sword. Nero au Augustus, I will make my purpose your glory.” (Darrow, swearing the Lancer's oath)
-- “Darrow, Lancer of House Augustus.” … “Rise, my son. Rise.” (ArchGovernor Nero au Augustus, the book's final words)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** *Goal:* win the final standoff, get through the ceremony, and turn victory into a way up through the Society on behalf of the Sons of Ares. *Feeling:* tense, then giddy with relief at Mustang's loyalty; hollow and lost once the game ends; a caged fury as he kneels to the man who killed Eo, steadied by his purpose. *Knows:* Mustang's family history and that she is loyal; that Sevro deleted his "bloodydamn" and may suspect him; that Augustus helped the Jackal and wants his silence; that Lorn au Arcos would have been another possible patron. *Allies:* Mustang, Sevro, Tactus, Milia, Nyla, Roque, Quinn, the Howlers and DeadHorses, a 300-strong army that is about to scatter. *Enemies:* the Jackal; Cassius and the Bellonas; Augustus (now his master, secretly his target). *Skills/gear:* all the captured Olympus gear, now pointless; his new rank as Lancer of House Augustus.
 

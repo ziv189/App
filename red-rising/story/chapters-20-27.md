@@ -81,10 +81,7 @@ Mentioned:
     - Lea follows Roque everywhere.
 25. Late that night Darrow searches for the rooms where the students died. The stairs are gone, as if the castle swallowed them. He sleeps in a long dormitory of thin mattresses while wolves howl in the highland mist.
 
-**Lines to use in the game:**
-- Darrow, narrating (over Julian's body): "When I look up, he is still dead."
-- Darrow, narrating (the Golds' lesson): "Win. Bear the guilt. Reign."
-- Cassius (pushing everyone to confess their kills): "Come now. Families should not keep secrets."
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:**
 - **Goal:** survive undiscovered and become Primus, as a step toward the power Eo's dream needs.
@@ -183,10 +180,7 @@ That night: dinner in the castle.
     - Fitchner mockingly praises "Reaper" for angling for Primus, and the room bristles.
     - He pulls Mars's standard out of a long box: protect it, protect the castle, conquer everyone else.
 
-**Lines to use in the game:**
-- Fitchner (the moment Darrow becomes "Reaper"): "And Darrow, put down that gory scythe. You look like a grain reaper."
-- Fitchner (the Institute's real rule): "So the point, you silly little children, is not to kill, but to conquer."
-- Fitchner (presenting the standard): "Protect this. Protect your castle. And conquer all the others."
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:**
 - **Goal:** win the valley war and become Primus.
@@ -268,10 +262,7 @@ That night: dinner in the castle.
 25. Vixus, the most dangerous of Titus's followers and his right hand, was sent with others to use Phobos's height to scout for a raid on Ceres. Darrow says they need Vixus on their side.
 26. From the parapet, Darrow sees Vixus crossing the glen where forest meets grassland, dragging a girl by her hair: Mars's first slave. Darrow isn't disgusted. He's jealous, because it hands Titus credibility.
 
-**Lines to use in the game:**
-- Cassius (threatening Titus at the table): "You watch your manners, goodman, or we'll have to trade our words for blades."
-- Sevro (asked where he got a weapon to kill the wolf): "Born with them."
-- Cassius (on how he wins duels): "I'm foxy, but I'm not a beast. I just win."
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:**
 - **Goal:** lead or unite Mars, avoid enslavement, and gather information.
@@ -351,10 +342,7 @@ That night: dinner in the castle.
 21. Darrow tells him there are no boys like Darrow. Keeping his eyes on Titus, he swings his Helldiver hand into the side of Vixus's neck like a sledgehammer, then follows with an elbow, a knee and his other hand as Vixus falls. In the low gravity Vixus cartwheels sideways and hits the floor with blank eyes. Darrow is frightened by his own strength.
 22. Before Titus and the others can react, Darrow spins past their hands and runs, telling himself again and again that he did not kill Vixus.
 
-**Lines to use in the game:**
-- Roque (challenging Darrow's hunger for power): "Would it be worse to have Titus in power and have Mars strong or for Darrow to be in power with Mars weak?"
-- Titus (cornering Darrow in the keep): "Perhaps you'll share with us why you smell like woodsmoke."
-- Darrow (just before he strikes Vixus): "Vixus, Vixus, Vixus. There are no boys like me."
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:**
 - **Goal:** grow his own tribe, starve Titus of power, peel off his lieutenants, and stay on course for Primus.
@@ -432,10 +420,7 @@ Snow is starting to gather on the western peaks.
 
     Titus's war has failed, and like any tyrant after a failed war, he turns on his own people.
 
-**Lines to use in the game:**
-- Cassius (as Darrow flees the keep): "It happened! Raise the Dregs!"
-- Darrow, narrating (letting Cassius blame Titus for Julian): "Let my friend think our enemy killed his brother. This is a way out."
-- Roque (whispering, watching Darrow): "Blood begets blood begets blood begets blood …"
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:**
 - **Goal:** outlast Titus, keep his tribe together, and steer Cassius's suspicion onto Titus.
@@ -498,10 +483,7 @@ Snow is starting to gather on the western peaks.
 15. Cassius jokes it off. They hit him in the head with a shovel, stood in a circle and urinated on him, then tied him up in the keep. Pollux cut him loose and has agreed to open the gate for them when the time comes.
 16. Darrow says he didn't think Cassius was that stupid. Roque mutters that Cassius wants to be one of the Sovereign's knights, who do nothing but duel, and should have waited. Darrow says what's done is done: the plan goes ahead. Cassius agrees, on one condition: when the time comes, Titus is his.
 
-**Lines to use in the game:**
-- Fitchner (refusing to step in): "As long as he's not murdering them one by one, it is not our concern. All wounds heal."
-- Darrow (answering Fitchner, thinking of Eo): "Some things do not fade. Some things can never be made right."
-- Cassius (his vow after the beating): "But when the time comes, Titus is mine."
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:**
 - **Goal:** break Titus by bringing in an outside force (the plan is now moving), protect his people, and get Quinn back.
@@ -596,10 +578,7 @@ Snow is starting to gather on the western peaks.
 30. The real prize was never in their hands. Sevro knew about a hidden back gate and bet that whoever fled with the standard would use it. Two minutes later he catches up, howling from under his wolf cloak, the golden owl standard glittering in his muddy hands, with Minervans chasing him on foot. Now they're the ones without horses.
 31. The three ride home through the starry night toward their battle-torn highlands, laughing, cheering and howling, the unconscious cook draped over Darrow's saddle.
 
-**Lines to use in the game:**
-- Mustang (after whistling up her riders): "Time to run, Reaper,"
-- Sevro (after rescuing them at the loch): "Clear now. Come out of the water, fishies."
-- Darrow (spreading panic through Minerva's castle): "Mars is here! Mars has come!"
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:**
 - **Goal:** lure Minerva into toppling Titus, then gain the leverage (Minerva's standard) to push them out again; rescue Quinn.
@@ -687,10 +666,7 @@ Snow is starting to gather on the western peaks.
 24. Darrow tells her that there are no Golds here. They're all Reds until one of them gets enough power to earn rights and make the law. That's the point of the whole game, he says loudly: to make them terrified of a world they don't rule. Security and justice aren't given; the strong make them.
 25. Mustang says quietly that he'd better hope that isn't true. There's a boy in the game just like Darrow, she says; her Proctor calls him the Jackal. He's smarter, crueler and stronger, and he'll win and make them all his slaves if everyone keeps acting like animals. Her eyes plead with Darrow to hurry up and evolve. The section ends here, before the terms are settled.
 
-**Lines to use in the game:**
-- Mustang (her moral challenge at the gate): "They want visionaries. Leaders of men. Not reapers of them."
-- Darrow (his answer): "There are no Golds here. I'm a Red. You're a Red. We are all Reds till one of us gets enough power."
-- Mustang (her warning): "My Proctor calls him the Jackal. He is smarter and crueler and stronger than you …"
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:**
 - **Goal:** retake the castle, keep the slaves and Titus, and establish himself, not Cassius, as Mars's leader.

@@ -13,7 +13,7 @@ Started 2026-12-02. The user asked: build the world precisely, with physics that
 
 ## Chapter 1 (book: Prologue and Chapter 1, "Helldiver")
 
-1. **Prologue, the marble hall.** Cutscene. A vast hall of marble columns, 1,200 young Golds (instanced low-poly crowd), the Gold speaker (Augustus model) on a rostrum, Darrow (Gold) in the crowd. Voice-over with the 3 key lines. Ends on "He is wrong. None of them will survive." Hard cut to the title.
+1. **Prologue, the marble hall.** Cutscene. A vast hall of marble columns, 1,200 young Golds (instanced low-poly crowd), the Gold speaker (Augustus model) on a rostrum, Darrow (Gold) in the crowd. Voice-over, ending on Darrow's quiet vow. Hard cut to the title.
 2. **Flashback, the hanging (Darrow aged 6).** Cutscene in the Common. Little Eo tucks a haemanthus into his father's boot; Kieran sobs; Leanna sings; Darrow doesn't cry. The hanging itself stays off-screen (only the boots, from a child's height). The foot-pulling custom is narrated.
 3. **The shaft (playable).** A shaft about 1 km deep and about 18 m across. Darrow sits in the holster seat at the "elbow" of the clawDrill, about 100 m above its ten white-hot drill fingers; yellow sulfur lights ring the seat; helium-3 veins glint silver above; the crew hangs on lines 500 m up (tiny lamps).
    - **Drill game:** ten fingers on ten keys (A S D F G H J K L ;). Melt rock around the silver veins without hitting them; the heat gauge rises. Quota HUD: kg/h against Gamma's pace of 156.5 kg/h, 8 hours left (shift time runs fast).
@@ -22,7 +22,7 @@ Started 2026-12-02. The user asked: build the world precisely, with physics that
    - **The leap:** jump down the 100 m gap between the shaft wall and the drill's body. Kick between wall and drill to bleed speed, dodge a pitviper nest, catch the gear above the fingers. Arrive too fast and you fall into the fingers (retry).
    - **The scan:** lower yourself feet-first between the white-hot drills toward the gas pocket; heat climbs; the suit bubbles and smells of burnt syrup. Cut to black: end of Chapter 1.
 
-Book lines used (max 3 per chapter, from the story notes): Prologue's three; Chapter 1's three.
+Dialogue: all original, written for the game. Nothing is quoted from the novel (12 early lines that did were rewritten and re-recorded).
 
 ## The world (open valley, Acts 3 and 4)
 

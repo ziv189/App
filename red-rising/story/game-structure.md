@@ -1,6 +1,6 @@
 # Game Structure: Book 1 as a Game
 
-How the book's 44 chapters turn into a top-down 2D game. The rule: follow the book chapter by chapter. Let the player play the moments where Darrow acts, and play out the moments he can't change as cutscenes inside the game itself (see [How cutscenes play](#how-cutscenes-play)), never as comic panels. Use each chapter's **Lines to use in the game** at the big moments, and write the rest of the dialogue in the book's voice. This is a planning document; nothing is being built yet.
+How the book's 44 chapters turn into a top-down 2D game. The rule: follow the book chapter by chapter. Let the player play the moments where Darrow acts, and play out the moments he can't change as cutscenes inside the game itself (see [How cutscenes play](#how-cutscenes-play)), never as comic panels. Write all dialogue fresh, in the characters' voices; never quote the novel. This is a planning document; nothing is being built yet.
 
 ## Four acts, one per part of the book
 

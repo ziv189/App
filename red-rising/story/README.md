@@ -1,6 +1,6 @@
 # Red Rising, Book 1: Story Bible for the Fan Game
 
-Notes on Pierce Brown's *Red Rising* (2013) for a fan-made 2D game that follows the book's story exactly. The notes are paraphrased. The only exact text is the short lines marked **Lines to use in the game**: up to 3 per chapter, 25 words or fewer each, picked for the moments players will remember. The book's own text is not stored in this repo.
+Notes on Pierce Brown's *Red Rising* (2013) for a fan-made 2D game that follows the book's story exactly. The notes are paraphrased, and the book's own text is not stored in this repo. The game writes all of its dialogue fresh; it does not quote the novel.
 
 ## Files
 
@@ -15,7 +15,7 @@ Notes on Pierce Brown's *Red Rising* (2013) for a fan-made 2D game that follows 
 | [world.md](world.md) | The Colors, the Society, Institute rules, Houses, places, tech, creatures, slang |
 | [game-structure.md](game-structure.md) | How the book maps onto the game: acts, missions, systems, bosses |
 
-Every chapter entry has the same parts: where, when, who, numbered story beats, **Lines to use in the game**, what Darrow knows and feels at that point, and game notes. Each chapter file ends with reference sections (characters, locations, items, lore, terms, threads that pay off later) and a list of typos and contradictions found in the source.
+Every chapter entry has the same parts: where, when, who, numbered story beats, a **Dialogue** note, what Darrow knows and feels at that point, and game notes. Each chapter file ends with reference sections (characters, locations, items, lore, terms, threads that pay off later) and a list of typos and contradictions found in the source.
 
 ## The story on one page
 

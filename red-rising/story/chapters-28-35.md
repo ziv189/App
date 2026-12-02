@@ -24,10 +24,7 @@
 8. Pressed about the rapes, Titus says "they" did it first. Men raped a woman he loved in front of him, twice, so he killed them, and now their daughters will suffer the same. In his fury he swears "bloodydamn."
 9. Darrow staggers out, chilled. No Gold ever uses that curse; Titus also called the weapon a slingBlade rather than a reaper's scythe, and called Golds cannibals. Darrow realizes Titus is a Red carved into a Gold, like himself.
 
-**Lines to use in the game:**
-- "It’s about civilization, not war. To have an army, you must first have a civilization—you went straight to violence like they wanted us to." (Darrow, to Titus in the cellar)
-- "You’re just a boy with a slingBlade." (Titus; one of the slips that gives him away as a Red)
-- "Titus is a Red." (Darrow, narrating)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Leader of House Mars after retaking its castle with Minerva's help. Goal: hold and unite the House, become Primus, and climb the Society for the Sons of Ares and Eo's dream. Mood: frustrated by the House's split, strangely afraid of Titus, then shaken to the core. He now knows the Proctors are testing Law, and that Titus is a carved Red. Allies: Roque (his adviser), Cassius (to whom he owes a debt), Sevro, Lea, Quinn, and his tribe (Thistle and the others); Antonia and Pollux are hovering for advantage. Problems: Titus (a prisoner) and Titus's old allies Vixus and Cassandra. Minerva is a temporary partner but still a rival House. Skills: speed and strength, his slingBlade, and leading through food and fire.
 
@@ -65,10 +62,7 @@
 13. As the reward for the Minervan standard (Sevro's capture, passed to Darrow), Darrow asks for horses, weapons, and matches. When he grabs Fitchner's arm, invisible pulseArmor drops him to the ground, his nerves on fire. Fitchner's parting answer: the Jackal is the ArchGovernor's son, and makes Titus look like a blubbering child.
 14. Next morning the bounty horses graze in the fields. A pale stallion kicks a wolf to death while defending a mare, and Darrow claims him. The others name him Quietus ("the final stroke"); only days later does Darrow realize the name mocks his part in Titus's death. The horse reminds him of the Pegasus legend and of Eo, who would have loved to ride.
 
-**Lines to use in the game:**
-- "For crimes of rape, mutilation, and attempted murder of fellow House members, I sentence Titus au Ladros to death." (Darrow, passing sentence)
-- "You killed Julian." (Cassius, repeated with each thrust)
-- "That wasn’t justice." (Roque, after the duel)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Leader of House Mars with three merit bars, racing Cassius for Primus. He grieves for Titus as a fellow Red, feels guilty, and knows he failed the justice test. He now knows the Jackal is the ArchGovernor's son (son of the ArchGovernor, the enemy Darrow blames for Eo's hanging), that Proctor Apollo dislikes him while Mercury admires him, and that Proctors wear pulseArmor. Roque is disappointed in him, and the House fears Cassius again. New assets: horses, weapons, and matches from the bounty, plus his stallion Quietus. Skills unchanged: speed, the slingBlade, and reading people.
 
@@ -107,10 +101,7 @@
 14. Tamara, a thin, hawk-like girl with three big bodyguards, knows the Reaper by Minerva's hatred of him. She sidesteps his question about the Jackal, saying her people fear jackals more than wolves. When Darrow honestly admits he wants Minerva off his back so he can beat Diana later, she laughs and repeats her Proctor's verdict: Mars burns like a wildfire and then starves, so why ally with it?
 15. Darrow's pitch: fire can be useful. If Diana helps Mars take Minerva, Mars will help Diana take nearby Ceres and its bread, doubling Diana's army, and won't attack Diana while the pact holds. He warns her not to go after Ceres alone. Tamara bites, and Darrow notes that food is always the best bargaining chip.
 
-**Lines to use in the game:**
-- "And you killed Julian. Am I on target?" (Sevro, at the highland campfire)
-- "…why would I shake hands with a wildfire when I can just sit back and watch it run out of things to consume?" (Tamara)
-- "Fire can be useful." (Darrow's reply)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Still leader of Mars, but his hold is shaky: soldiers mutter slurs, Cassius pushes back, and he has to stand up to be heard. He's learning the straight blade (fast) and Kravat (no kicks, but deadly hands), and he has a loyal special unit, the Howlers, under Sevro. He knows Sevro killed Priam in the Passage, and Sevro knows he killed Julian. He fears the Jackal, son of the ArchGovernor, the enemy Darrow blames for Eo's death. He's thinking strategically now: change the rules of the game, make alliances, use food as leverage. Allies: Sevro and the Howlers, Roque, Quinn, Cassius (uneasily); Antonia is openly for sale. Enemies: Minerva (Mustang, Pax) and the distant Jackal. He has a deal with Tamara.
 
@@ -147,10 +138,7 @@
 11. Mustang flees across the smoldering field to a small wood in the south, with a dozen riders, Vixus and Cassandra among them, in pursuit. Darrow follows to protect her from Vixus, who mutilates prisoners' ears, though he fears either of them might knife him in the back.
 12. Darrow spots Mustang's golden eyes peering out of a mud pit. Vixus (gaunt and corded like a burned tree, tongue flicking over perfect teeth) gloats about breaking her like a horse. Darrow leads him away and leaves her free: she deserves a bridle no more than Eo deserved to die a slave.
 
-**Lines to use in the game:**
-- "Thunder and lightning, brother. Thunder and lightning!" (Cassius, before the duel)
-- "Jump. Jump, little grasshopper … It’ll be the last time you use your legs." (Pax, taunting Darrow; the ellipsis marks a cut dialogue tag)
-- "They’re in the mud!" (Mustang, as the trap springs)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** At the height of his power: a war leader who trapped Minerva with a deception and beat its champion in single combat. He's physically hurt (broken molar, battered shoulder, whiplash). He chose a personal, riskier victory because he needs his army's respect. Allies: Cassius ("thunder and lightning"), Roque, Sevro and the Howlers, and House Diana for now. Enemies: Minerva, now crushed; Vixus and Cassandra still hate him. He secretly spares Mustang, out of mercy and growing feeling. Skills shown: low-gravity acrobatics (nearly 3 m jumps), knife work, improvisation (mud to blind an opponent), and long-range planning.
 
@@ -189,10 +177,7 @@
 13. In the warroom Sevro says bluntly that Roque is likely dead. Cassius jeers at Sevro's size and birth until Quinn kicks his chair and Darrow silences him. Sevro proposes going south to assassinate the Jackal. Cassius condemns knives in the night as beneath Bellona honor, Darrow sides with Cassius, and Sevro storms out to search the ditches again.
 14. Left alone with Quinn (short jagged hair, narrow eyes, a boyish slouch), Darrow hears every death he has witnessed echoing in his head and thinks of himself as the Reaper with death for a shadow. He brushes off her question and goes to bed.
 
-**Lines to use in the game:**
-- "My master has put the mark on the Reaper. Before winter comes, he will be dead. By one hand or another." (Lilath, the Jackal's emissary)
-- "Last chance, my darling. No? … Pity." (Antonia, in the mist, just before she kills Lea; the ellipsis marks the cut sounds of the killing)
-- "I am the Reaper and death is my shadow." (Darrow, narrating)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Primus in all but ceremony (five bars) and overconfident, planning to sweep the North, until that night. Then come betrayal and loss: Lea is murdered, Roque is missing, and Antonia, Vixus, and Cassandra flee. He feels hunted (the Jackal has put a price on his head and "marked" him to die before winter), guilty (he let Lea die to stay alive for Eo's cause), and alone. He knows Cassius carries a pouch from the Jackal and has sent Sevro to steal it. Allies: Cassius (seemingly devoted), Sevro, Quinn, Pollux. Enemies: Antonia, Vixus, and Cassandra (fled), the Jackal and House Pluto, and the Proctors (who left Lea's body as a message). Skills shown: siege strategy, reading people and gear for clues, and hiding motionless for hours.
 
@@ -225,10 +210,7 @@
 7. Darrow collapses in agony and terror, clinging to the blade, close enough to smell Cassius's oily hair. Cassius pulls the sword out and leaves him bleeding in the freezing mud.
 8. Reduced to a sobbing child, Darrow feels Dancer's hopes, his father's sacrifice, and Eo's dream draining away with his blood. He never did learn what Eo's second gift was. He begs for anything but this pain, even slavery or death.
 
-**Lines to use in the game:**
-- "But in the end, Julian was fed to the wolves. Or should I say wolf?" (Cassius, on the ride)
-- "Should I have let Julian kill me in the Passage? Would you?" (Darrow)
-- "We come as princes and this school is supposed to teach us to become beasts. But you came a beast." (Cassius)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Exposed and defeated. Cassius knows Darrow killed Julian and has turned from brother to executioner. Darrow is gravely wounded (stabbed through the belly with an ion blade whose charge was off) and left to die in the snow beside the Metas. He's in total despair, ready to abandon Eo's dream. He knows, and has told Cassius, that the Jackal is Augustus's son, and that he got the holo from the Proctors. Allies: Sevro and Quinn, neither of them present. Enemies: Cassius, the Jackal, Antonia's group, and the Proctors. He's fast and fluid with a sword, but still no match for a lifelong duelist.
 
@@ -269,10 +251,7 @@
 17. Fitchner lets slip that a Proctor whose House is defeated must leave Olympus. Darrow seizes on it: he'll destroy Apollo's House, then Jupiter's, leaving the Jackal unprotected, then make the Jackal his slave as revenge for Roque and Lea. Fitchner protests, but gives him antibiotics for Mustang. Darrow learns that pulseArmor can be switched off (the device hums at the waist).
 18. Fitchner hands over a package from unnamed friends who want Darrow to know they haven't abandoned him: Darrow's Pegasus pendant, with Eo's haemanthus blossom inside. He puts it on.
 
-**Lines to use in the game:**
-- "You are the wolf that howls and bites. I am the mustang that nuzzles the hand." (Mustang)
-- "Unfortunately, you’re just not allowed to win, and you were gaining momentum." (Fitchner)
-- "Then House Apollo first. After that, I’ll crush Jupiter. And when they are gone, who will protect the Jackal?" (Darrow)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Left for dead, then slowly recovering. He's weak and thin and at first can't fully draw a bow, but he hunts, builds shelters, kills a white alpha wolf, and wears its white cloak. Emotionally he moves from despair to a new purpose: lead followers, not slaves, on Mustang's "hand" model, which he recognizes as Eo's dream. He is falling for Mustang while still feeling he's betraying Eo. He now knows the Institute is rigged: all twelve Proctors were bribed so that Adrius (the Jackal) wins, with Apollo and Jupiter as his guard dogs. He knows students are watched through nanoCams in their rings on a half-day delay, that a Proctor's pulseArmor can be switched off, and that a defeated House's Proctor must leave Olympus. New goal: destroy House Apollo, then House Jupiter, to strip the Jackal of protection, then face the Jackal himself. Allies: Mustang, a reluctant Fitchner, and the unknown "friends" who returned his Pegasus. Enemies: the Jackal, Proctors Apollo and Jupiter, Cassius, Antonia. Skills: survival, tracking, archery (a poor shot while wounded), climbing, a Helldiver's dexterous hands, and bargaining leverage.
 
@@ -313,10 +292,7 @@
 15. Avoiding both Cassius and the guarded standard, Darrow carves a slingBlade into every door in the keep and into the warroom table to start a myth, then carves a skull into Cassius's chair and drives a knife into its back to start a rumor.
 16. On his way out, he sees Mustang's bonfire, a giant slingBlade of stacked brush, blazing on the hillside north of the castle. He hopes Sevro, if he's still with Mars, will see it and come find him.
 
-**Lines to use in the game:**
-- "Man cannot be freed by the same injustice that enslaved it." (Darrow, narrating)
-- "No beatings. If you dig a shit pit, I dig a shit pit for the camp too. If someone cuts you, I cut them." (Darrow, recruiting Milia's Oathbreakers)
-- "Tactics win battles. Strategy wins wars." (Darrow, watching the cavalry clash)
+**Dialogue:** written fresh for the game in the characters' voices; nothing is quoted from the novel.
 
 **Darrow at this point:** Recovered and reborn as the leader of a new kind of army: ten volunteer Oathbreakers in white and gray wolfcloaks, Mustang as partner and conscience, the freed and delighted giant Pax, and about a dozen slaves freed at the bridge. His strategy is speed and shock, no killing, freeing slaves instead of enslaving them, and building a legend through fear and mystery. He's drawn to Mustang (he thinks of kissing her for the first time) while holding on to Eo's memory. He knows the Proctors are rigging the game for the Jackal and plans to topple Apollo and then Jupiter. Allies: Mustang, Milia, Dax, the Oathbreakers, Pax, and possibly Sevro and Quinn inside Mars. Enemies: Cassius (Primus of Mars), the Jackal, Proctors Apollo and Jupiter, and Antonia's fugitives. Skills shown: ambush planning, leading from the front, wall climbing (with his drill-climbing experience), persuasion, and psychological warfare.
 
