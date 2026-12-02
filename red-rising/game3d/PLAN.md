@@ -59,3 +59,4 @@ Charged rates seen on this account: `eleven_v4` speech 1 credit per character (d
 - 10 three-view A-pose reference sheets made in Soul Cinema: red-darrow-helmet, gold-darrow, augustus, gold-student, little-darrow, little-eo, kieran-boy, leanna-girl, darrow-mother, red-miner (`assets/chars/refs/`).
 - 2026-12-02: Chapter 1 audio done (`assets/audio/`, 50 voice lines, 34 effects, 6 music tracks; cast in `manifest.json`). Radio lines use the `old_radio` filter; the Gold speaker has hall reverb.
 - 2026-12-02: the 12 lines that quoted the novel were rewritten as original dialogue and re-recorded; the quote lists were removed from `red-rising/story/`.
+- 2026-12-02: F03, F04 and F05 followed the novel's sentences too closely. They were rewritten in original words and play as captions with no voice, because the user chose not to spend credits on new recordings. Their old recordings were removed.

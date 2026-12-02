@@ -22,9 +22,9 @@
 
     {"id": "F01", "scene": "flashback", "speaker": "darrow", "radio": false, "text": "Everything I am began with my father.", "delivery": "narration, remembering"},
     {"id": "F02", "scene": "flashback", "speaker": "darrow", "radio": false, "text": "They came for him at the end of a shift. They put his face on the holoCan, read his crimes to the whole colony, and walked him up the gallows steps.", "delivery": "narration, flat with grief"},
-    {"id": "F03", "scene": "flashback", "speaker": "darrow", "radio": false, "text": "He asked me not to cry. So I didn't. My brother Kieran wept enough for both of us.", "delivery": "narration"},
-    {"id": "F04", "scene": "flashback", "speaker": "darrow", "radio": false, "text": "Little Eo slipped through the crowd and tucked a red flower into his boot. Then she ran back to her father.", "delivery": "narration, tender"},
-    {"id": "F05", "scene": "flashback", "speaker": "darrow", "radio": false, "text": "My sister Leanna sang for him. Soft. The old song for the dead.", "delivery": "narration"},
+    {"id": "F03", "scene": "flashback", "speaker": "darrow", "radio": false, "text": "Before they took him up, he found my eyes in the crowd and gave one small shake of his head. So I kept my face still. Kieran couldn't.", "delivery": "narration", "voice": false},
+    {"id": "F04", "scene": "flashback", "speaker": "darrow", "radio": false, "text": "Eo was only a little thing then. She wove between the grown-ups' legs, left a red bloom by his feet, and was gone before the Grays could stop her.", "delivery": "narration, tender", "voice": false},
+    {"id": "F05", "scene": "flashback", "speaker": "darrow", "radio": false, "text": "Leanna hummed beside me, the low tune we keep for burials, so soft that only family could hear it.", "delivery": "narration", "voice": false},
     {"id": "F06", "scene": "flashback", "speaker": "darrow", "radio": false, "text": "When the floor dropped, I didn't look away. I stepped up and did the last thing he would ever need from me.", "delivery": "narration, very quiet, matter-of-fact"},
     {"id": "F07", "scene": "flashback", "speaker": "darrow", "radio": false, "text": "My mother hit me for not crying. She thought I felt nothing. I was memorising him, so I would never lose his face.", "delivery": "narration, the saddest line"},
 
