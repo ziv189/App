@@ -5404,5 +5404,265 @@
   "session_id": "VIa0BnD4LxjuMb1ROl4i",
   "credits": 47,
   "transparent": false
+ },
+ "EM-014": {
+  "title": "The Pink sigil",
+  "file": "emblems/EM-014.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "L2Prnwz3lHRPFONvcYkr",
+  "session_id": "fYqRBA5RdN58XHUkxYcb",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-018": {
+  "title": "The Lambda and Gamma clan marks",
+  "file": "emblems/EM-018.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "da9ZsKoxb3pqjSZQfrws",
+  "session_id": "H34bHfQGIBU0kr6YTlvT",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-020": {
+  "title": "House Mars banner and flag",
+  "file": "emblems/EM-020.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "jw0JUoCXVLXyvKzaVWYr",
+  "session_id": "49vLtzOBU8IfylkQdX3T",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-021": {
+  "title": "House Minerva emblem",
+  "file": "emblems/EM-021.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "usYW8ji8d9M6y71twS7A",
+  "session_id": "ne8BOnSwv29sDO9usGKl",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-002": {
+  "title": "Weapons: the valley's blades and clubs",
+  "file": "icons/IC-002.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "3hKR21X6hE9ANTEnN4JQ",
+  "session_id": "PJ9vCYBHPYUtkf3gUgCe",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-003": {
+  "title": "Weapons: ranged and Gold tech",
+  "file": "icons/IC-003.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "DYzLPwSjun7TmxwjZOUn",
+  "session_id": "LjTKEY1wjLbREUwO0Kyn",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-004": {
+  "title": "Armor and shields",
+  "file": "icons/IC-004.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "A3t3vbC2p7ptXSy6rh7c",
+  "session_id": "MvT20CVIucoT1g3e197N",
+  "credits": 54,
+  "transparent": true
+ },
+ "IC-005": {
+  "title": "Cloaks and clothing",
+  "file": "icons/IC-005.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "5S7mAAuv8H6Y4UDsczGj",
+  "session_id": "DeA0zlZNPqS5yAcxnc7Q",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-006": {
+  "title": "Gadgets: Gold technology",
+  "file": "icons/IC-006.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "JNKy5g559mysygaYJXTO",
+  "session_id": "SqEKIKiLAQflO75wzwtV",
+  "credits": 43,
+  "transparent": true
+ },
+ "IC-007": {
+  "title": "Gadgets: everyday devices",
+  "file": "icons/IC-007.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "5LjzNXIGK4vl7NTCud1D",
+  "session_id": "Eg3W5QzDcWVL49zXvrbZ",
+  "credits": 43,
+  "transparent": false
+ },
+ "IC-008": {
+  "title": "Keepsakes",
+  "file": "icons/IC-008.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "XSHNisUH7PsxsMFsHn8K",
+  "session_id": "oiLf6YAxU35p8SXyCtet",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-009": {
+  "title": "Quest items: Lykos and the city",
+  "file": "icons/IC-009.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "mVlgDdpdjMatSYxBhCuA",
+  "session_id": "jp1pLP2jeXH7SSRzldxz",
+  "credits": 43,
+  "transparent": false
+ },
+ "IC-010": {
+  "title": "Quest items: the Institute",
+  "file": "icons/IC-010.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "a8Tq9EUXYBVK9TSAAYFy",
+  "session_id": "Q7l1rxXwspiG8cdv6KO3",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-011": {
+  "title": "Food: Lykos and the city",
+  "file": "icons/IC-011.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "jcNV1R9AnWcgLpgkhkFz",
+  "session_id": "DspWbqYO7cUe1V0UVMxQ",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-012": {
+  "title": "Food: the valley",
+  "file": "icons/IC-012.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ejyuoD8qVLBHJgxRkS3b",
+  "session_id": "6WDMgT9Uil6mW9k6cNQB",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-013": {
+  "title": "Survival supplies",
+  "file": "icons/IC-013.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Cp6LsT1ucjTBhRxiYdq9",
+  "session_id": "PuPJLdXWlTuYIW3BY09b",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-014": {
+  "title": "Crafting materials",
+  "file": "icons/IC-014.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "N8BGSj5iZca2SDPi8w93",
+  "session_id": "CYK0to7Ootm9r3MAlb3F",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-015": {
+  "title": "Hunting and foraging finds",
+  "file": "icons/IC-015.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "g9fhOd2orr1UsGfJ2WJF",
+  "session_id": "WAkXYyRCFwtO2zl8qJfv",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-016": {
+  "title": "Tools",
+  "file": "icons/IC-016.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ZTVgDI6hF8WCvTpap5b8",
+  "session_id": "bYTnOB7bOrbTH20kTtxG",
+  "credits": 43,
+  "transparent": false
+ },
+ "IC-017": {
+  "title": "House standards and battle flags",
+  "file": "icons/IC-017.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "tosx3rKcIOaxUkaVK7QG",
+  "session_id": "eGa6gSAoHYnokVKX9Duq",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-018": {
+  "title": "Rings",
+  "file": "icons/IC-018.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "AIfexP1bTSETaMbpvNBl",
+  "session_id": "Pw1BRIWNIoqVHSjLoi2h",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-019": {
+  "title": "Medicine",
+  "file": "icons/IC-019.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "FAMcxyp4MGrjo6x11cmz",
+  "session_id": "5iePB7es6df1NU9IlAF6",
+  "credits": 43,
+  "transparent": false
+ },
+ "IC-020": {
+  "title": "Currency and rewards",
+  "file": "icons/IC-020.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "tw9gFA16qtCr6gBpRxWv",
+  "session_id": "697b1XuVtdCXtrGOaOXL",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-021": {
+  "title": "Map markers: places and objectives",
+  "file": "icons/IC-021.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "QiHcf9MpoEByBXonPVmk",
+  "session_id": "KwQ6EkkivN1YonzI0aER",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-022": {
+  "title": "Map markers: castles and towers",
+  "file": "icons/IC-022.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "p9QOHB7nJMs0OYYR2MxH",
+  "session_id": "LIXrQycXw4dKrDTsEYwY",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-023": {
+  "title": "Status effects: harmful",
+  "file": "icons/IC-023.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Hxw4NePGi7VvQ4XrYiJh",
+  "session_id": "a4gFcKu0SOWMJedAdnLl",
+  "credits": 54,
+  "transparent": true
  }
 }

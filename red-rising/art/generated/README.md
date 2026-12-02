@@ -1467,7 +1467,7 @@ Each of these was made again. The version above is the second try.
 
 ## GPT Image 2.5 art (ElevenLabs)
 
-255 images made on 2026-12-02 with GPT Image 2.5 Sunburst on ElevenLabs (low quality, 2K; emblems and icons at 1K), from the same prompt library. Transparent-background props and interface pieces came out with real transparency.
+281 images made on 2026-12-02 with GPT Image 2.5 Sunburst on ElevenLabs (low quality, 2K; emblems and icons at 1K), from the same prompt library. Transparent-background props and interface pieces came out with real transparency.
 
 | Section | Images |
 |---|---|
@@ -1477,8 +1477,8 @@ Each of these was made again. The version above is the second try.
 | [Terrain tiles](#terrain-tiles-gpt-image-25) | 31 |
 | [Props](#props-gpt-image-25) | 69 |
 | [Gadgets](#gadgets-gpt-image-25) | 7 |
-| [Inventory icons](#inventory-icons-gpt-image-25) | 2 |
-| [Emblems and sigils](#emblems-and-sigils-gpt-image-25) | 29 |
+| [Inventory icons](#inventory-icons-gpt-image-25) | 24 |
+| [Emblems and sigils](#emblems-and-sigils-gpt-image-25) | 33 |
 | [Interface](#interface-gpt-image-25) | 14 |
 | [Maps](#maps-gpt-image-25) | 9 |
 | [Effects](#effects-gpt-image-25) | 12 |
@@ -2256,6 +2256,94 @@ Each of these was made again. The version above is the second try.
 
 ![IC-001](icons/IC-001.webp)
 
+**IC-002 · Weapons: the valley's blades and clubs**
+
+![IC-002](icons/IC-002.webp)
+
+**IC-003 · Weapons: ranged and Gold tech**
+
+![IC-003](icons/IC-003.webp)
+
+**IC-004 · Armor and shields**
+
+![IC-004](icons/IC-004.webp)
+
+**IC-005 · Cloaks and clothing**
+
+![IC-005](icons/IC-005.webp)
+
+**IC-006 · Gadgets: Gold technology**
+
+![IC-006](icons/IC-006.webp)
+
+**IC-007 · Gadgets: everyday devices**
+
+![IC-007](icons/IC-007.webp)
+
+**IC-008 · Keepsakes**
+
+![IC-008](icons/IC-008.webp)
+
+**IC-009 · Quest items: Lykos and the city**
+
+![IC-009](icons/IC-009.webp)
+
+**IC-010 · Quest items: the Institute**
+
+![IC-010](icons/IC-010.webp)
+
+**IC-011 · Food: Lykos and the city**
+
+![IC-011](icons/IC-011.webp)
+
+**IC-012 · Food: the valley**
+
+![IC-012](icons/IC-012.webp)
+
+**IC-013 · Survival supplies**
+
+![IC-013](icons/IC-013.webp)
+
+**IC-014 · Crafting materials**
+
+![IC-014](icons/IC-014.webp)
+
+**IC-015 · Hunting and foraging finds**
+
+![IC-015](icons/IC-015.webp)
+
+**IC-016 · Tools**
+
+![IC-016](icons/IC-016.webp)
+
+**IC-017 · House standards and battle flags**
+
+![IC-017](icons/IC-017.webp)
+
+**IC-018 · Rings**
+
+![IC-018](icons/IC-018.webp)
+
+**IC-019 · Medicine**
+
+![IC-019](icons/IC-019.webp)
+
+**IC-020 · Currency and rewards**
+
+![IC-020](icons/IC-020.webp)
+
+**IC-021 · Map markers: places and objectives**
+
+![IC-021](icons/IC-021.webp)
+
+**IC-022 · Map markers: castles and towers**
+
+![IC-022](icons/IC-022.webp)
+
+**IC-023 · Status effects: harmful**
+
+![IC-023](icons/IC-023.webp)
+
 **IC-024 · Status effects: helpful states**
 
 ![IC-024](icons/IC-024.webp)
@@ -2310,6 +2398,22 @@ Each of these was made again. The version above is the second try.
 **EM-013 · The Brown sigil**
 
 ![EM-013](emblems/EM-013.webp)
+
+**EM-014 · The Pink sigil**
+
+![EM-014](emblems/EM-014.webp)
+
+**EM-018 · The Lambda and Gamma clan marks**
+
+![EM-018](emblems/EM-018.webp)
+
+**EM-020 · House Mars banner and flag**
+
+![EM-020](emblems/EM-020.webp)
+
+**EM-021 · House Minerva emblem**
+
+![EM-021](emblems/EM-021.webp)
 
 **EM-022 · House Minerva banner and flag**
 
