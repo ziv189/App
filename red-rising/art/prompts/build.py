@@ -66,6 +66,12 @@ LIGHT_ASSET = (
 LIGHT_FLAT = "Lighting: flat and even. No neon, no colored rim lights, no glow effects."
 LIGHT_MAP = "Lighting: soft, even light, like a printed map. No neon, no colored rim lights, no glow effects."
 
+# Added 2026-12-02: without it Soul Cinema drew some of the cast as cartoon caricatures.
+PEOPLE_ANCHOR = (
+    "Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic "
+    "novel, in the same grounded drawing style as the rest of the game's cast."
+)
+
 TOPDOWN_CAMERA = (
     "Camera: high three-quarter overhead view tilted about 60 degrees, so you see the tops of heads, roofs and "
     "walls and a little of each front. Everything casts a short shadow toward the bottom-right. Characters are "
@@ -174,20 +180,20 @@ def render(e):
             "The same character appears five times in one row, evenly spaced, with identical height, proportions, "
             "colors and outfit in every view: full body front view, full body three-quarter front view, full body "
             "side view facing right, full body back view, and at the far right a large close-up of "
-            f"{pron} head and shoulders. {pose}",
+            f"{pron} head and shoulders. {pose} {PEOPLE_ANCHOR}",
             f"Character: {s}",
             f"Style: {STYLE_PEOPLE} Natural colors true to the outfit: {colors}.",
             LIGHT_SHEET,
         ]
     elif t == "lineup":
-        parts = [f"Character lineup sheet for a 2D action game: {OPEN} {background(e)}", s,
+        parts = [f"Character lineup sheet for a 2D action game: {OPEN} {background(e)}", f"{s} {PEOPLE_ANCHOR}",
                  f"Style: {STYLE_PEOPLE} Natural colors true to the outfits: {colors}.", LIGHT_SHEET]
     elif t == "expression_sheet":
         expr = clause(e.get("expressions", "calm, angry, grieving, laughing, surprised, and coldly determined"))
         parts = [
             f"Expression sheet for a 2D action game: {OPEN} {background(e)}",
             "The same character's head and shoulders appear six times in a grid of three columns and two rows, all "
-            f"at the same size and angle, each with a different expression: {expr}.",
+            f"at the same size and angle, each with a different expression: {expr}. {PEOPLE_ANCHOR}",
             f"Character: {s}",
             f"Style: {STYLE_PEOPLE} Natural colors: {colors}.",
             LIGHT_SHEET,

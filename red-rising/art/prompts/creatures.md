@@ -31,7 +31,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Character lineup sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-Three baby pitvipers and a clutch of their eggs are shown in a row, evenly spaced, each whole: a hatchling as long as a man's forearm, coiled with its head raised and its mouth open to show needle-thin fangs; the same hatchling seen from the side, stretched out mid-glide; a hatchling breaking out of its soft, leathery egg; and a nest of six oily gray leathery eggs in a shallow rock crevice. The babies have glossy, oily black scales, heads too big for their bodies and pale, milky eyes.
+Three baby pitvipers and a clutch of their eggs are shown in a row, evenly spaced, each whole: a hatchling as long as a man's forearm, coiled with its head raised and its mouth open to show needle-thin fangs; the same hatchling seen from the side, stretched out mid-glide; a hatchling breaking out of its soft, leathery egg; and a nest of six oily gray leathery eggs in a shallow rock crevice. The babies have glossy, oily black scales, heads too big for their bodies and pale, milky eyes. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on the face, hair and cloth folds; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Natural colors true to the outfits: oily black scales, gray leathery eggs, dark gray rock, white fangs.
 
@@ -189,7 +189,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Character lineup sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-Five different horses stand side by side, full body, side view facing right, evenly spaced: a House Ceres paint horse with brown-and-white patches, a rope bridle and a weighted net coiled on its saddle; a House Minerva bay riding horse with a black saddle trimmed in olive green; a small, shaggy black mare, quick and wiry, of the kind the Howlers ride; a big chestnut warhorse from a Proctor's bounty, with black-and-gold House Mars tack; and a massive white House Apollo cavalry horse in white-and-gold armored barding.
+Five different horses stand side by side, full body, side view facing right, evenly spaced: a House Ceres paint horse with brown-and-white patches, a rope bridle and a weighted net coiled on its saddle; a House Minerva bay riding horse with a black saddle trimmed in olive green; a small, shaggy black mare, quick and wiry, of the kind the Howlers ride; a big chestnut warhorse from a Proctor's bounty, with black-and-gold House Mars tack; and a massive white House Apollo cavalry horse in white-and-gold armored barding. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on the face, hair and cloth folds; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Natural colors true to the outfits: brown and white patches, bay brown, black, chestnut, white and gold.
 
@@ -207,7 +207,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Character lineup sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-Three small, lean, hardy mountain horses stand side by side, full body, side view facing right, evenly spaced: two black horses with shaggy coats, thick manes knotted with small bone charms and worn black leather saddles; and Lilath's horse, a small, lean silver-gray horse with chipped hooves, a few bones knotted into its pale mane and a saddle padded with folded spare clothing.
+Three small, lean, hardy mountain horses stand side by side, full body, side view facing right, evenly spaced: two black horses with shaggy coats, thick manes knotted with small bone charms and worn black leather saddles; and Lilath's horse, a small, lean silver-gray horse with chipped hooves, a few bones knotted into its pale mane and a saddle padded with folded spare clothing. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on the face, hair and cloth folds; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Natural colors true to the outfits: black coats, silver-gray coat, bone white, black leather, faded cloth.
 
@@ -265,7 +265,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Character lineup sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-Six small game animals in a row, full body, side view facing right, evenly spaced and drawn at their true relative sizes: a snowshoe hare in a pure white winter coat with black-tipped ears; a brown summer hare with long ears and long hind legs; a plump gray-brown rabbit; a wild duck with a green head, a white neck ring and a brown body; a speckled brown quail; and a little brown sparrow perched on a twig.
+Six small game animals in a row, full body, side view facing right, evenly spaced and drawn at their true relative sizes: a snowshoe hare in a pure white winter coat with black-tipped ears; a brown summer hare with long ears and long hind legs; a plump gray-brown rabbit; a wild duck with a green head, a white neck ring and a brown body; a speckled brown quail; and a little brown sparrow perched on a twig. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on the face, hair and cloth folds; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Natural colors true to the outfits: white fur, brown fur, gray-brown fur, green and brown feathers, speckled brown.
 
@@ -283,7 +283,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Character lineup sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-Five black birds in a row, full body, evenly spaced: a large raven perched and facing right, with a heavy curved beak, shaggy throat feathers and a wedge-shaped tail; the same raven in flight with its wings spread wide; a smaller crow standing on the ground; a crow taking off with its wings raised; and a crow gliding, seen from below. All have glossy black feathers with a blue-purple sheen and dark eyes.
+Five black birds in a row, full body, evenly spaced: a large raven perched and facing right, with a heavy curved beak, shaggy throat feathers and a wedge-shaped tail; the same raven in flight with its wings spread wide; a smaller crow standing on the ground; a crow taking off with its wings raised; and a crow gliding, seen from below. All have glossy black feathers with a blue-purple sheen and dark eyes. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on the face, hair and cloth folds; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Natural colors true to the outfits: glossy black, blue-purple sheen, dark gray beaks.
 
@@ -301,7 +301,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Character lineup sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-Four owls in a row, full body, evenly spaced: a small, round little owl with speckled brown-and-cream feathers, a flat brow and fierce yellow eyes, perched on a short olive branch; the same little owl in flight with its wings spread; a large tawny forest owl with streaked brown plumage, ear tufts and orange eyes, perched; and the large owl swooping with its wings spread wide.
+Four owls in a row, full body, evenly spaced: a small, round little owl with speckled brown-and-cream feathers, a flat brow and fierce yellow eyes, perched on a short olive branch; the same little owl in flight with its wings spread; a large tawny forest owl with streaked brown plumage, ear tufts and orange eyes, perched; and the large owl swooping with its wings spread wide. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on the face, hair and cloth folds; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Natural colors true to the outfits: speckled brown and cream, streaked tawny brown, yellow and orange eyes, olive green.
 
@@ -319,7 +319,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Character lineup sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-Five birds in a row, full body, evenly spaced: a black-and-white woodpecker with a red crown, clinging upright to a short piece of oak bark with its stiff tail braced; the same woodpecker in flight; a hunched vulture perched on a rock, with a bare pinkish-gray head and neck, a ruff of pale feathers and dark brown wings; the vulture soaring on long, broad wings; and a brown buzzard gliding.
+Five birds in a row, full body, evenly spaced: a black-and-white woodpecker with a red crown, clinging upright to a short piece of oak bark with its stiff tail braced; the same woodpecker in flight; a hunched vulture perched on a rock, with a bare pinkish-gray head and neck, a ruff of pale feathers and dark brown wings; the vulture soaring on long, broad wings; and a brown buzzard gliding. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on the face, hair and cloth folds; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Natural colors true to the outfits: black and white, red crown, dark brown, pinkish gray, pale cream ruff.
 
@@ -357,7 +357,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Character lineup sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-Six farm animals stand in two rows of three, full body, side view facing right, evenly spaced. Top row: a shaggy highland billy goat with long curved horns and a beard; a lean brown-and-white nanny goat; and a stocky sheep with a thick cream fleece and a dark face. Bottom row: a small cream lamb; a bristly pig with a pink-and-black spotted hide; and a brown cow with short horns.
+Six farm animals stand in two rows of three, full body, side view facing right, evenly spaced. Top row: a shaggy highland billy goat with long curved horns and a beard; a lean brown-and-white nanny goat; and a stocky sheep with a thick cream fleece and a dark face. Bottom row: a small cream lamb; a bristly pig with a pink-and-black spotted hide; and a brown cow with short horns. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on the face, hair and cloth folds; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Natural colors true to the outfits: shaggy gray-brown, brown and white, cream fleece, pink and black, warm brown.
 
@@ -395,7 +395,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Character lineup sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-Five small pests in a row, full body, evenly spaced: a brown rat standing on all fours facing right, with a long bare tail; the same rat running; a gray rat sitting up on its hind legs, nibbling a grain; a single bread weevil drawn very large, a small dark brown beetle with a long curved snout and bent antennae; and a broken half loaf of bread crawling with tiny weevils.
+Five small pests in a row, full body, evenly spaced: a brown rat standing on all fours facing right, with a long bare tail; the same rat running; a gray rat sitting up on its hind legs, nibbling a grain; a single bread weevil drawn very large, a small dark brown beetle with a long curved snout and bent antennae; and a broken half loaf of bread crawling with tiny weevils. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on the face, hair and cloth folds; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Natural colors true to the outfits: brown fur, gray fur, pink tails, dark brown beetle, golden bread crust.
 
@@ -453,7 +453,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Character lineup sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-Two horses stand side by side, full body, side view facing right, evenly spaced: a massive black stallion, tall and powerful, with a glossy coal-black coat, a long flowing mane and tail, flared nostrils and fine black leather tack with gold buckles; and a large, round-bellied chestnut pony with a shaggy mane, a short thick neck, big yellow teeth and a plain saddle and bridle, its back reaching only to the stallion's shoulder.
+Two horses stand side by side, full body, side view facing right, evenly spaced: a massive black stallion, tall and powerful, with a glossy coal-black coat, a long flowing mane and tail, flared nostrils and fine black leather tack with gold buckles; and a large, round-bellied chestnut pony with a shaggy mane, a short thick neck, big yellow teeth and a plain saddle and bridle, its back reaching only to the stallion's shoulder. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Style: clean hand-drawn ink lines over solid, slightly 3D-feeling shapes, with expressive line accents on the face, hair and cloth folds; shadows made of fine halftone dots in a darker shade of each color; a very slight magenta and cyan misprint offset on a few outer edges; subtle paper grain. Natural colors true to the outfits: coal-black coat, gold buckles, chestnut brown, dark leather.
 

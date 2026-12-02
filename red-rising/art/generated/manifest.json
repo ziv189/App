@@ -1587,5 +1587,1176 @@
   "try": 1,
   "job_id": "ad9d678b-9173-43b7-a05a-27ddd7f6d390",
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_224503_ad9d678b-9173-43b7-a05a-27ddd7f6d390.png"
+ },
+ "CH-002": {
+  "title": "Darrow, Red Helldiver in his blood-red heat suit (Act 1)",
+  "file": "characters/CH-002.webp",
+  "try": 1,
+  "job_id": "f8b253ef-4dc2-40f3-82a4-e4066cbb7688",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091539_f8b253ef-4dc2-40f3-82a4-e4066cbb7688.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "rejected_tries": [
+   {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091541_e1f23591-e7e2-4b94-8224-fc6ad5ee182c.png",
+    "reason": "Darrow's approved sheet was attached, so Soul Cinema redrew the Gold Darrow instead of the Red one"
+   }
+  ]
+ },
+ "CH-003": {
+  "title": "Darrow, Red, everyday township clothes (Act 1)",
+  "file": "characters/CH-003.webp",
+  "try": 1,
+  "job_id": "22fead37-ff77-4563-8c97-514e9b2737e7",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091958_22fead37-ff77-4563-8c97-514e9b2737e7.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-004": {
+  "title": "Darrow in the Sons' black high-collared robe (Act 2)",
+  "file": "characters/CH-004.webp",
+  "try": 1,
+  "job_id": "9b5f5008-fe21-42ca-8701-dc86c89f16f5",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091959_9b5f5008-fe21-42ca-8701-dc86c89f16f5.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-005": {
+  "title": "Darrow, newly Carved, in training clothes (Act 2)",
+  "file": "characters/CH-005.webp",
+  "try": 1,
+  "job_id": "6c160a21-3a97-4acb-836a-62f34f113db4",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092001_6c160a21-3a97-4acb-836a-62f34f113db4.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-006": {
+  "title": "Darrow, Gold, city clothes for the Testing (Act 2)",
+  "file": "characters/CH-006.webp",
+  "try": 1,
+  "job_id": "eb5075a7-c2dc-4048-bff0-cb15e619d84e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092000_eb5075a7-c2dc-4048-bff0-cb15e619d84e.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-007": {
+  "title": "Darrow in black-and-gold House Mars fatigues (the book's arrival look)",
+  "file": "characters/CH-007.webp",
+  "try": 1,
+  "job_id": "bb65294c-f459-421e-b640-9180f57177b2",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091845_bb65294c-f459-421e-b640-9180f57177b2.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-008": {
+  "title": "Darrow's war look (Ch 31)",
+  "file": "characters/CH-008.webp",
+  "try": 1,
+  "job_id": "6b408ace-710d-4cdd-a66b-55484e7138e6",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091958_6b408ace-710d-4cdd-a66b-55484e7138e6.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-009": {
+  "title": "Darrow in winter: hooded white alpha-wolf cloak (Ch 34 on)",
+  "file": "characters/CH-009.webp",
+  "try": 1,
+  "job_id": "32d64cf8-eebd-4aa5-94d7-b3bd18515286",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091956_32d64cf8-eebd-4aa5-94d7-b3bd18515286.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-010": {
+  "title": "Darrow on the Apollo campaign (Ch 37–38)",
+  "file": "characters/CH-010.webp",
+  "try": 1,
+  "job_id": "838a1aeb-c033-431f-8c6d-ed59ce135e75",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091959_838a1aeb-c033-431f-8c6d-ed59ce135e75.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-011": {
+  "title": "Darrow in Proctor Apollo's golden recoilArmor (the finale)",
+  "file": "characters/CH-011.webp",
+  "try": 1,
+  "job_id": "b8ef24a4-ac74-4b3c-86ac-80aa62680b67",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091958_b8ef24a4-ac74-4b3c-86ac-80aa62680b67.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "the golden armor came out as a skin-tight bodysuit that reads like a superhero suit"
+ },
+ "CH-012": {
+  "title": "Eo",
+  "file": "characters/CH-012.webp",
+  "try": 1,
+  "job_id": "ede89a0d-0756-4adb-916a-11ebffaef7f6",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091539_ede89a0d-0756-4adb-916a-11ebffaef7f6.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-013": {
+  "title": "Darrow's mother",
+  "file": "characters/CH-013.webp",
+  "try": 1,
+  "job_id": "4abb6b80-b655-47a3-aee9-cd9c97dc26b9",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091959_4abb6b80-b655-47a3-aee9-cd9c97dc26b9.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-014": {
+  "title": "Kieran",
+  "file": "characters/CH-014.webp",
+  "try": 1,
+  "job_id": "be51738d-9c22-4f13-961e-6d05ef5d3676",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092000_be51738d-9c22-4f13-961e-6d05ef5d3676.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-015": {
+  "title": "Leanna",
+  "file": "characters/CH-015.webp",
+  "try": 1,
+  "job_id": "b0dff160-3c98-4fe8-b679-e951801b6bf9",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092000_b0dff160-3c98-4fe8-b679-e951801b6bf9.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-016": {
+  "title": "Uncle Narol",
+  "file": "characters/CH-016.webp",
+  "try": 1,
+  "job_id": "2898e90b-a985-4631-a4f3-ee4cb2b5afd4",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091959_2898e90b-a985-4631-a4f3-ee4cb2b5afd4.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "his face came out chalk-white and cartoonish"
+ },
+ "CH-017": {
+  "title": "Loran",
+  "file": "characters/CH-017.webp",
+  "try": 1,
+  "job_id": "01c52b91-6ef5-4ba3-90cb-3f5d0a9992b8",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092007_01c52b91-6ef5-4ba3-90cb-3f5d0a9992b8.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-018": {
+  "title": "Dio",
+  "file": "characters/CH-018.webp",
+  "try": 1,
+  "job_id": "c5a6a202-77b9-4a1e-86de-ecf2ff7b7bab",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092006_c5a6a202-77b9-4a1e-86de-ecf2ff7b7bab.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-019": {
+  "title": "Diona with the twins Reagan and Iro",
+  "file": "characters/CH-019.webp",
+  "try": 1,
+  "job_id": "8b4bca08-db7f-4541-a85b-aacff671b1eb",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092118_8b4bca08-db7f-4541-a85b-aacff671b1eb.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "Diona came out looking like a child herself"
+ },
+ "CH-020": {
+  "title": "Old Barlow",
+  "file": "characters/CH-020.webp",
+  "try": 1,
+  "job_id": "11174c31-89e8-43a6-ba8f-2bb16e804c7e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092005_11174c31-89e8-43a6-ba8f-2bb16e804c7e.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-021": {
+  "title": "Ol' Ripper",
+  "file": "characters/CH-021.webp",
+  "try": 1,
+  "job_id": "a4bc6dc4-8284-4d02-8b3d-7cbfe9bf25f6",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092005_a4bc6dc4-8284-4d02-8b3d-7cbfe9bf25f6.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-022": {
+  "title": "Dago",
+  "file": "characters/CH-022.webp",
+  "try": 1,
+  "job_id": "04b169d5-f939-4942-901c-3e19b27a74f0",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092006_04b169d5-f939-4942-901c-3e19b27a74f0.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-023": {
+  "title": "The Gamma rookie",
+  "file": "characters/CH-023.webp",
+  "try": 1,
+  "job_id": "fd828015-f394-4b8a-95f6-dad5b19acf7c",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092006_fd828015-f394-4b8a-95f6-dad5b19acf7c.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-024": {
+  "title": "Ugly Dan",
+  "file": "characters/CH-024.webp",
+  "try": 1,
+  "job_id": "06ae4e63-83b9-4a4d-af87-79c3d2adab13",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092005_06ae4e63-83b9-4a4d-af87-79c3d2adab13.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-025": {
+  "title": "Bridge",
+  "file": "characters/CH-025.webp",
+  "try": 1,
+  "job_id": "6a65e499-cd48-4392-b939-12397f4dc28e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092007_6a65e499-cd48-4392-b939-12397f4dc28e.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-026": {
+  "title": "Timony cu Podginus",
+  "file": "characters/CH-026.webp",
+  "try": 1,
+  "job_id": "50301436-3b4c-40e9-80f2-a69ad5f0eadf",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092007_50301436-3b4c-40e9-80f2-a69ad5f0eadf.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-027": {
+  "title": "Lambda miners",
+  "file": "characters/CH-027.webp",
+  "try": 1,
+  "job_id": "bb93e9c2-7701-4710-b73c-3ac4f73fca84",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091543_bb93e9c2-7701-4710-b73c-3ac4f73fca84.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-028": {
+  "title": "Silk-works women",
+  "file": "characters/CH-028.webp",
+  "try": 1,
+  "job_id": "33c018c7-51c2-4661-a76e-e93d75fdfc00",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092120_33c018c7-51c2-4661-a76e-e93d75fdfc00.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-029": {
+  "title": "Tinpot Gray guards",
+  "file": "characters/CH-029.webp",
+  "try": 1,
+  "job_id": "6900fa7f-f68f-40a8-af44-bc4796f4cf6b",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092119_6900fa7f-f68f-40a8-af44-bc4796f4cf6b.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-030": {
+  "title": "Lykos children",
+  "file": "characters/CH-030.webp",
+  "try": 1,
+  "job_id": "aa9d6b6e-842d-4462-9dc9-c014d49e21d1",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092121_aa9d6b6e-842d-4462-9dc9-c014d49e21d1.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-031": {
+  "title": "Nero au Augustus",
+  "file": "characters/CH-031.webp",
+  "try": 1,
+  "job_id": "2c8fa866-b613-4355-94ff-a425f70864a8",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092009_2c8fa866-b613-4355-94ff-a425f70864a8.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-032": {
+  "title": "Augustus's painted courtier",
+  "file": "characters/CH-032.webp",
+  "try": 1,
+  "job_id": "cda07454-cd4f-49d0-94a4-2ac1d537c2c8",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092009_cda07454-cd4f-49d0-94a4-2ac1d537c2c8.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-033": {
+  "title": "Augustus's apprentice",
+  "file": "characters/CH-033.webp",
+  "try": 1,
+  "job_id": "e05b2f49-175c-428a-93b1-29c27a338963",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092006_e05b2f49-175c-428a-93b1-29c27a338963.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-034": {
+  "title": "Obsidian bodyguard (Crow)",
+  "file": "characters/CH-034.webp",
+  "try": 1,
+  "job_id": "d841f601-d534-4e62-ab51-115eda70d63b",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092016_d841f601-d534-4e62-ab51-115eda70d63b.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-035": {
+  "title": "Green camera crew",
+  "file": "characters/CH-035.webp",
+  "try": 1,
+  "job_id": "ab3c4b3e-d25b-42eb-b309-dacc8a4f2b04",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092116_ab3c4b3e-d25b-42eb-b309-dacc8a4f2b04.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-036": {
+  "title": "Octavia au Lune",
+  "file": "characters/CH-036.webp",
+  "try": 1,
+  "job_id": "2af63b69-76c9-4ce8-8ee1-3eb545e0499e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092016_2af63b69-76c9-4ce8-8ee1-3eb545e0499e.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-037": {
+  "title": "Lorn au Arcos",
+  "file": "characters/CH-037.webp",
+  "try": 1,
+  "job_id": "fa506b22-b586-45f3-8fb0-f9265d88147a",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092014_fa506b22-b586-45f3-8fb0-f9265d88147a.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-038": {
+  "title": "The braided Drafter",
+  "file": "characters/CH-038.webp",
+  "try": 1,
+  "job_id": "6c6df0e2-f84d-46ea-9acc-e335ce10096e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092014_6c6df0e2-f84d-46ea-9acc-e335ce10096e.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-039": {
+  "title": "Director Clintus",
+  "file": "characters/CH-039.webp",
+  "try": 1,
+  "job_id": "a9b608bb-3343-43cf-81be-530b9004dc8e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092017_a9b608bb-3343-43cf-81be-530b9004dc8e.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-040": {
+  "title": "Tiberius au Bellona",
+  "file": "characters/CH-040.webp",
+  "try": 1,
+  "job_id": "4e946c0b-308c-47cf-957e-58879f049ee4",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092017_4e946c0b-308c-47cf-957e-58879f049ee4.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-041": {
+  "title": "Bondilus cu Tancrus",
+  "file": "characters/CH-041.webp",
+  "try": 1,
+  "job_id": "ff46a666-7507-4772-a903-c012a953862e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092016_ff46a666-7507-4772-a903-c012a953862e.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-042": {
+  "title": "White Academians",
+  "file": "characters/CH-042.webp",
+  "try": 1,
+  "job_id": "87077faf-d904-4310-8da5-04a44e28ed0e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092118_87077faf-d904-4310-8da5-04a44e28ed0e.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-043": {
+  "title": "Masked Drafters",
+  "file": "characters/CH-043.webp",
+  "try": 1,
+  "job_id": "824dc4ff-c6cb-4319-996c-f594ced9caf1",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092116_824dc4ff-c6cb-4319-996c-f594ced9caf1.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-044": {
+  "title": "The Passage enforcers",
+  "file": "characters/CH-044.webp",
+  "try": 1,
+  "job_id": "06d9fa80-92dd-450b-b2de-d96028aa2a95",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092116_06d9fa80-92dd-450b-b2de-d96028aa2a95.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-045": {
+  "title": "Dancer",
+  "file": "characters/CH-045.webp",
+  "try": 1,
+  "job_id": "c511282b-c492-436e-aa1a-8d848e1b6dbd",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091842_c511282b-c492-436e-aa1a-8d848e1b6dbd.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-046": {
+  "title": "Harmony",
+  "file": "characters/CH-046.webp",
+  "try": 1,
+  "job_id": "130ce88f-5bd5-4645-9c91-7321ae77552c",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092015_130ce88f-5bd5-4645-9c91-7321ae77552c.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-047": {
+  "title": "Ralph",
+  "file": "characters/CH-047.webp",
+  "try": 1,
+  "job_id": "410ba1e0-92e1-488f-901a-6d774bbf736d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092014_410ba1e0-92e1-488f-901a-6d774bbf736d.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-048": {
+  "title": "Sons of Ares in festival masks",
+  "file": "characters/CH-048.webp",
+  "try": 1,
+  "job_id": "20d144c4-cf8a-4779-91e5-32f8f57fc7f5",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092121_20d144c4-cf8a-4779-91e5-32f8f57fc7f5.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-049": {
+  "title": "Mickey the Carver",
+  "file": "characters/CH-049.webp",
+  "try": 1,
+  "job_id": "643d96ea-97a6-46b0-b39c-c6575bcc24e9",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092015_643d96ea-97a6-46b0-b39c-c6575bcc24e9.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-050": {
+  "title": "Evey",
+  "file": "characters/CH-050.webp",
+  "try": 1,
+  "job_id": "c1ea80a5-00df-4e39-b283-ccfb2ca73748",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092013_c1ea80a5-00df-4e39-b283-ccfb2ca73748.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-051": {
+  "title": "Matteo",
+  "file": "characters/CH-051.webp",
+  "try": 1,
+  "job_id": "507b1f96-c93d-4053-98bd-684033a19164",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092014_507b1f96-c93d-4053-98bd-684033a19164.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-052": {
+  "title": "Modjob and the club doormen",
+  "file": "characters/CH-052.webp",
+  "try": 1,
+  "job_id": "75e41b79-ece1-467a-96da-8c772475e6a9",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092117_75e41b79-ece1-467a-96da-8c772475e6a9.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-054": {
+  "title": "Yorkton crowd: lowColors",
+  "file": "characters/CH-054.webp",
+  "try": 1,
+  "job_id": "58f70076-e53f-46d2-8826-f56e261b761d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092116_58f70076-e53f-46d2-8826-f56e261b761d.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-055": {
+  "title": "Yorkton crowd: highColors",
+  "file": "characters/CH-055.webp",
+  "try": 1,
+  "job_id": "d317f427-d3a1-4bf7-b51b-17e80641c9d9",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092127_d317f427-d3a1-4bf7-b51b-17e80641c9d9.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-056": {
+  "title": "Young Darrow and little Eo, for flashbacks",
+  "file": "characters/CH-056.webp",
+  "try": 1,
+  "job_id": "592144c9-6951-4b99-b6ec-33ca2e2c226d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092128_592144c9-6951-4b99-b6ec-33ca2e2c226d.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "the children came out with big chibi heads and eyes"
+ },
+ "CH-057": {
+  "title": "Darrow's father, Dale, for flashbacks",
+  "file": "characters/CH-057.webp",
+  "try": 1,
+  "job_id": "a1a0c642-e1fd-4173-9984-8c8582ea6785",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092022_a1a0c642-e1fd-4173-9984-8c8582ea6785.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-058": {
+  "title": "Cassius au Bellona",
+  "file": "characters/CH-058.webp",
+  "try": 1,
+  "job_id": "7383d184-2da2-45fe-86e0-5283063c8632",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091841_7383d184-2da2-45fe-86e0-5283063c8632.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-059": {
+  "title": "Cassius, late (Primus at the siege)",
+  "file": "characters/CH-059.webp",
+  "try": 1,
+  "job_id": "76237887-4d6e-46d2-9262-b23405b1511f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092023_76237887-4d6e-46d2-9262-b23405b1511f.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-060": {
+  "title": "Julian au Bellona",
+  "file": "characters/CH-060.webp",
+  "try": 1,
+  "job_id": "85dcf94d-d372-483a-9af8-ab3b12e79149",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092027_85dcf94d-d372-483a-9af8-ab3b12e79149.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-061": {
+  "title": "Sevro",
+  "file": "characters/CH-061.webp",
+  "try": 2,
+  "job_id": "ccdfd1db-7178-4df5-a669-e6b5194c93bb",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091842_ccdfd1db-7178-4df5-a669-e6b5194c93bb.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "rejected_tries": [
+   {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091540_d39680ba-d65b-45a8-9cc9-d5044e1046bf.png",
+    "reason": "came out as a cartoon caricature"
+   }
+  ]
+ },
+ "CH-062": {
+  "title": "Sevro, late (one eye, ghostCloak, gravBoots)",
+  "file": "characters/CH-062.webp",
+  "try": 1,
+  "job_id": "6e978ad3-633c-4efa-a879-b99c76f32ed3",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092025_6e978ad3-633c-4efa-a879-b99c76f32ed3.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "Sevro came out child-like, with a big belly"
+ },
+ "CH-063": {
+  "title": "Roque",
+  "file": "characters/CH-063.webp",
+  "try": 1,
+  "job_id": "60de426b-88b2-4b60-99f2-bd693bcfbe53",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092021_60de426b-88b2-4b60-99f2-bd693bcfbe53.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-064": {
+  "title": "Roque, rescued (Ch 43)",
+  "file": "characters/CH-064.webp",
+  "try": 1,
+  "job_id": "e8f5d200-d9b7-4edc-8042-5c5861417e97",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092024_e8f5d200-d9b7-4edc-8042-5c5861417e97.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-065": {
+  "title": "Antonia au Severus",
+  "file": "characters/CH-065.webp",
+  "try": 1,
+  "job_id": "935d3f30-7d9a-493b-bcdf-69d25ccb918e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092025_935d3f30-7d9a-493b-bcdf-69d25ccb918e.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "Antonia came out with pink, demon-like skin"
+ },
+ "CH-066": {
+  "title": "Titus au Ladros",
+  "file": "characters/CH-066.webp",
+  "try": 1,
+  "job_id": "4c86c195-7c3d-4c3b-a6ee-45ffc06d4b83",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092022_4c86c195-7c3d-4c3b-a6ee-45ffc06d4b83.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-067": {
+  "title": "Priam",
+  "file": "characters/CH-067.webp",
+  "try": 1,
+  "job_id": "b8092bf3-d349-438a-9054-5dcc6a2c4e03",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092025_b8092bf3-d349-438a-9054-5dcc6a2c4e03.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-068": {
+  "title": "Arria",
+  "file": "characters/CH-068.webp",
+  "try": 1,
+  "job_id": "e46f11c2-8ff0-414b-bec0-d246dd0d30d4",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092026_e46f11c2-8ff0-414b-bec0-d246dd0d30d4.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "Arria came out looking like a child"
+ },
+ "CH-069": {
+  "title": "Quinn (long ponytail)",
+  "file": "characters/CH-069.webp",
+  "try": 1,
+  "job_id": "1fa1b153-b614-45ec-a708-6d43ef334f82",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092024_1fa1b153-b614-45ec-a708-6d43ef334f82.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-070": {
+  "title": "Quinn, later (short jagged hair, missing ear)",
+  "file": "characters/CH-070.webp",
+  "try": 1,
+  "job_id": "3d3b262a-fa43-4b98-b0cc-2a1e94cf9c01",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092022_3d3b262a-fa43-4b98-b0cc-2a1e94cf9c01.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "a spider-web pattern appeared inside her collar"
+ },
+ "CH-071": {
+  "title": "Lea",
+  "file": "characters/CH-071.webp",
+  "try": 1,
+  "job_id": "2475c2d6-d2e1-4495-ba31-1814eb4fb756",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092034_2475c2d6-d2e1-4495-ba31-1814eb4fb756.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "Lea came out looking like a child"
+ },
+ "CH-072": {
+  "title": "Pollux",
+  "file": "characters/CH-072.webp",
+  "try": 1,
+  "job_id": "745d13cc-b2c8-4e9f-bf98-38b838d26d84",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092032_745d13cc-b2c8-4e9f-bf98-38b838d26d84.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-073": {
+  "title": "Vixus",
+  "file": "characters/CH-073.webp",
+  "try": 1,
+  "job_id": "d06ef163-f6e5-449a-9db4-daae67d9dd0f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092032_d06ef163-f6e5-449a-9db4-daae67d9dd0f.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-074": {
+  "title": "Cassandra",
+  "file": "characters/CH-074.webp",
+  "try": 1,
+  "job_id": "0d859902-d3c9-444b-bd2f-3a26a10b6c56",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092033_0d859902-d3c9-444b-bd2f-3a26a10b6c56.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-075": {
+  "title": "Cipio",
+  "file": "characters/CH-075.webp",
+  "try": 1,
+  "job_id": "a0bde734-dd18-478c-baf6-f31f021e807f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092032_a0bde734-dd18-478c-baf6-f31f021e807f.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "a spider emblem appeared on his jacket instead of the wolf"
+ },
+ "CH-076": {
+  "title": "The Howlers: Thistle, Clown, Pebble, Screwface, Weed",
+  "file": "characters/CH-076.webp",
+  "try": 1,
+  "job_id": "cea5c2d9-001e-470b-92fb-fb1b86891352",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092126_cea5c2d9-001e-470b-92fb-fb1b86891352.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-077": {
+  "title": "June",
+  "file": "characters/CH-077.webp",
+  "try": 1,
+  "job_id": "c85165af-31b7-4bdc-b02e-38c5db27858a",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092035_c85165af-31b7-4bdc-b02e-38c5db27858a.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "a spider emblem appeared on her tunic instead of the owl"
+ },
+ "CH-078": {
+  "title": "House Mars students",
+  "file": "characters/CH-078.webp",
+  "try": 1,
+  "job_id": "88664d20-0f00-436a-9932-cf3e135bafcb",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092127_88664d20-0f00-436a-9932-cf3e135bafcb.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-079": {
+  "title": "Mustang",
+  "file": "characters/CH-079.webp",
+  "try": 2,
+  "job_id": "494db219-cda5-48f0-b835-452a1dd149f5",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091841_494db219-cda5-48f0-b835-452a1dd149f5.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "rejected_tries": [
+   {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091539_999a561f-3ca0-486c-9718-ee4841a84339.png",
+    "reason": "came out as a cartoon caricature"
+   }
+  ]
+ },
+ "CH-080": {
+  "title": "Mustang in winter",
+  "file": "characters/CH-080.webp",
+  "try": 1,
+  "job_id": "802243cb-0bac-46d3-bd96-a5fef403cc2a",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092034_802243cb-0bac-46d3-bd96-a5fef403cc2a.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "her eyes came out glowing red"
+ },
+ "CH-081": {
+  "title": "Pax au Telemanus",
+  "file": "characters/CH-081.webp",
+  "try": 1,
+  "job_id": "4a064523-4612-4777-b9d7-a47116ebe09b",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092033_4a064523-4612-4777-b9d7-a47116ebe09b.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-082": {
+  "title": "Pax at Ceres (white horned hair, crimson armor, bear pelt)",
+  "file": "characters/CH-082.webp",
+  "try": 1,
+  "job_id": "6335c56c-47d3-4069-87f5-dcf03ae19e6d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092031_6335c56c-47d3-4069-87f5-dcf03ae19e6d.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "Pax came out looking like a red horned demon"
+ },
+ "CH-083": {
+  "title": "Tamara",
+  "file": "characters/CH-083.webp",
+  "try": 1,
+  "job_id": "cffac5ce-3014-49af-8644-b59ff70052d3",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092034_cffac5ce-3014-49af-8644-b59ff70052d3.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-084": {
+  "title": "Tactus",
+  "file": "characters/CH-084.webp",
+  "try": 1,
+  "job_id": "ac9a0e6d-8a40-47f5-bee0-3eaba2dcbe03",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092031_ac9a0e6d-8a40-47f5-bee0-3eaba2dcbe03.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-085": {
+  "title": "Milia",
+  "file": "characters/CH-085.webp",
+  "try": 1,
+  "job_id": "46f38aee-c228-42d5-96fd-bf292e39bbaf",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092033_46f38aee-c228-42d5-96fd-bf292e39bbaf.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-086": {
+  "title": "Dax",
+  "file": "characters/CH-086.webp",
+  "try": 1,
+  "job_id": "720886d9-5d61-47a5-8bf2-b8489f335f7f",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092102_720886d9-5d61-47a5-8bf2-b8489f335f7f.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "his skin came out purple"
+ },
+ "CH-087": {
+  "title": "Nyla",
+  "file": "characters/CH-087.webp",
+  "try": 1,
+  "job_id": "c79311bc-2387-4607-a64f-055a3b45d7d4",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092103_c79311bc-2387-4607-a64f-055a3b45d7d4.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-088": {
+  "title": "Novas",
+  "file": "characters/CH-088.webp",
+  "try": 1,
+  "job_id": "5dc8ba12-83a0-439c-8968-ae756ed091a5",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092104_5dc8ba12-83a0-439c-8968-ae756ed091a5.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "a spider emblem appeared on his breastplate"
+ },
+ "CH-089": {
+  "title": "Lilath",
+  "file": "characters/CH-089.webp",
+  "try": 1,
+  "job_id": "f6132439-2450-4863-940a-5e367beb500d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092104_f6132439-2450-4863-940a-5e367beb500d.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-090": {
+  "title": "The Jackal (Adrius au Augustus)",
+  "file": "characters/CH-090.webp",
+  "try": 1,
+  "job_id": "d4ffd3c7-1103-483c-bec9-2fce97dde1c3",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092103_d4ffd3c7-1103-483c-bec9-2fce97dde1c3.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-091": {
+  "title": "The Jackal disguised as 'Lucian'",
+  "file": "characters/CH-091.webp",
+  "try": 1,
+  "job_id": "41ae9ad7-48f0-4c7f-8917-7077872013e8",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092105_41ae9ad7-48f0-4c7f-8917-7077872013e8.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-092": {
+  "title": "Minerva riders",
+  "file": "characters/CH-092.webp",
+  "try": 1,
+  "job_id": "1fdadc56-0579-473f-81f8-198f692776c6",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092128_1fdadc56-0579-473f-81f8-198f692776c6.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-093": {
+  "title": "Diana scouts",
+  "file": "characters/CH-093.webp",
+  "try": 1,
+  "job_id": "94cfb961-4723-4200-a75e-d1f9ccb4df9e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092129_94cfb961-4723-4200-a75e-d1f9ccb4df9e.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-094": {
+  "title": "Ceres students",
+  "file": "characters/CH-094.webp",
+  "try": 1,
+  "job_id": "3d98131c-585b-4eb1-b305-bdb20d297b5d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092126_3d98131c-585b-4eb1-b305-bdb20d297b5d.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-095": {
+  "title": "Apollo students and Novas's bodyguards",
+  "file": "characters/CH-095.webp",
+  "try": 1,
+  "job_id": "1039750a-7886-44ac-b8b9-a3f71865d0bb",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092127_1039750a-7886-44ac-b8b9-a3f71865d0bb.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-096": {
+  "title": "Jupiter students",
+  "file": "characters/CH-096.webp",
+  "try": 1,
+  "job_id": "f2c13ca0-57b8-4718-9508-d6397e45c475",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092126_f2c13ca0-57b8-4718-9508-d6397e45c475.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-097": {
+  "title": "Pluto riders",
+  "file": "characters/CH-097.webp",
+  "try": 1,
+  "job_id": "13374c1b-38bf-4d5f-b1e4-c529e8088cc4",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092129_13374c1b-38bf-4d5f-b1e4-c529e8088cc4.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-098": {
+  "title": "Oathbreakers",
+  "file": "characters/CH-098.webp",
+  "try": 1,
+  "job_id": "ea29387f-025d-41f7-825b-d5a01c939145",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092127_ea29387f-025d-41f7-825b-d5a01c939145.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-099": {
+  "title": "Fitchner",
+  "file": "characters/CH-099.webp",
+  "try": 1,
+  "job_id": "ee0d62dd-a9be-497a-9ad7-4e65bd3372c2",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092103_ee0d62dd-a9be-497a-9ad7-4e65bd3372c2.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-100": {
+  "title": "Proctor Apollo",
+  "file": "characters/CH-100.webp",
+  "try": 1,
+  "job_id": "8708adc3-2c00-47fd-8867-fe7ee67b71df",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092105_8708adc3-2c00-47fd-8867-fe7ee67b71df.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-101": {
+  "title": "Proctor Jupiter",
+  "file": "characters/CH-101.webp",
+  "try": 1,
+  "job_id": "5f767a20-40fe-4805-a4e7-0bcaddc8c7bd",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092104_5f767a20-40fe-4805-a4e7-0bcaddc8c7bd.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-102": {
+  "title": "Proctor Mercury",
+  "file": "characters/CH-102.webp",
+  "try": 1,
+  "job_id": "ae7b0446-2fea-4e51-a589-8e8d1e57a86c",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092106_ae7b0446-2fea-4e51-a589-8e8d1e57a86c.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-103": {
+  "title": "Proctor Venus",
+  "file": "characters/CH-103.webp",
+  "try": 1,
+  "job_id": "5a0f3390-3504-413e-ae89-4758349a2624",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092105_5a0f3390-3504-413e-ae89-4758349a2624.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-104": {
+  "title": "Proctor Juno",
+  "file": "characters/CH-104.webp",
+  "try": 1,
+  "job_id": "4a6b99d1-52e7-4cda-b58c-673a80fe4466",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092104_4a6b99d1-52e7-4cda-b58c-673a80fe4466.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-105": {
+  "title": "Proctor Vulcan",
+  "file": "characters/CH-105.webp",
+  "try": 1,
+  "job_id": "06a4326c-99af-4a40-a740-1506a4ce36fa",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092110_06a4326c-99af-4a40-a740-1506a4ce36fa.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-106": {
+  "title": "Proctor Minerva",
+  "file": "characters/CH-106.webp",
+  "try": 1,
+  "job_id": "cc73ee1a-fec5-4073-b202-1c4885399704",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092109_cc73ee1a-fec5-4073-b202-1c4885399704.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-107": {
+  "title": "Proctor Ceres",
+  "file": "characters/CH-107.webp",
+  "try": 1,
+  "job_id": "b87c5b7f-8440-46d0-baae-f52ee73c334e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092111_b87c5b7f-8440-46d0-baae-f52ee73c334e.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-108": {
+  "title": "Proctor Neptune",
+  "file": "characters/CH-108.webp",
+  "try": 1,
+  "job_id": "be1ccb4b-1604-49fd-8db7-a567f4de81cf",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092110_be1ccb4b-1604-49fd-8db7-a567f4de81cf.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-109": {
+  "title": "Proctor Bacchus",
+  "file": "characters/CH-109.webp",
+  "try": 1,
+  "job_id": "53318248-eff6-44d4-8e01-eaac2df6f631",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092111_53318248-eff6-44d4-8e01-eaac2df6f631.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-110": {
+  "title": "Proctor Diana",
+  "file": "characters/CH-110.webp",
+  "try": 1,
+  "job_id": "3e9308d2-47f3-4348-840d-8501cc45be8a",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092110_3e9308d2-47f3-4348-840d-8501cc45be8a.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-111": {
+  "title": "Olympus servants",
+  "file": "characters/CH-111.webp",
+  "try": 1,
+  "job_id": "2a063f96-b475-4e48-bad0-abf83449c21d",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092129_2a063f96-b475-4e48-bad0-abf83449c21d.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "spider emblems appeared on the tray and the pitcher"
+ },
+ "CH-112": {
+  "title": "Olympus Gray guards",
+  "file": "characters/CH-112.webp",
+  "try": 1,
+  "job_id": "8dbc1e1f-e3f7-488c-8633-1e54ec0ee580",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092134_8dbc1e1f-e3f7-488c-8633-1e54ec0ee580.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "EX-001": {
+  "title": "Darrow (Gold) expressions",
+  "file": "expressions/EX-001.webp",
+  "try": 1,
+  "job_id": "59f2b28a-f3ce-46c0-b5b9-69acc522b060",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092257_59f2b28a-f3ce-46c0-b5b9-69acc522b060.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "EX-002": {
+  "title": "Darrow (Red) expressions",
+  "file": "expressions/EX-002.webp",
+  "try": 1,
+  "job_id": "3094869b-8b64-4eac-8e3e-f591ee597cb9",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092256_3094869b-8b64-4eac-8e3e-f591ee597cb9.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "EX-003": {
+  "title": "Eo expressions",
+  "file": "expressions/EX-003.webp",
+  "try": 1,
+  "job_id": "e12519e5-34c0-47de-b517-a5829571e0e6",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092257_e12519e5-34c0-47de-b517-a5829571e0e6.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "rejected_tries": [
+   {
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091841_fd272c14-bbae-486a-8e49-49824746dfe0.png",
+    "reason": "Eo's sheet was attached, so it made a turnaround instead of expressions"
+   }
+  ]
+ },
+ "EX-004": {
+  "title": "Uncle Narol expressions",
+  "file": "expressions/EX-004.webp",
+  "try": 1,
+  "job_id": "7ee0167d-04ff-438f-9091-f8560c9a8e8b",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092257_7ee0167d-04ff-438f-9091-f8560c9a8e8b.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "Narol came out chalk-white and cartoonish, with scribbled signatures under the heads"
+ },
+ "EX-005": {
+  "title": "Dancer expressions",
+  "file": "expressions/EX-005.webp",
+  "try": 1,
+  "job_id": "6e7ec990-f5f0-4fbb-9730-f9f968a893c9",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092258_6e7ec990-f5f0-4fbb-9730-f9f968a893c9.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "EX-006": {
+  "title": "Nero au Augustus expressions",
+  "file": "expressions/EX-006.webp",
+  "try": 1,
+  "job_id": "1b3ae710-ce49-4bae-a753-b09677a3045e",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092300_1b3ae710-ce49-4bae-a753-b09677a3045e.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "EX-007": {
+  "title": "Mustang expressions",
+  "file": "expressions/EX-007.webp",
+  "try": 1,
+  "job_id": "daa8cb94-d87a-40bf-9161-49071135e7f8",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092301_daa8cb94-d87a-40bf-9161-49071135e7f8.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "EX-008": {
+  "title": "Sevro expressions",
+  "file": "expressions/EX-008.webp",
+  "try": 1,
+  "job_id": "2e604327-887b-4037-ac35-1012c7e62ba9",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092300_2e604327-887b-4037-ac35-1012c7e62ba9.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "EX-009": {
+  "title": "Cassius expressions",
+  "file": "expressions/EX-009.webp",
+  "try": 1,
+  "job_id": "8fb9b0ee-6286-4b42-96ea-523811ff6890",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092300_8fb9b0ee-6286-4b42-96ea-523811ff6890.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "EX-010": {
+  "title": "Roque expressions",
+  "file": "expressions/EX-010.webp",
+  "try": 1,
+  "job_id": "9d29b4ba-de79-4bc9-8c02-82ed3ebc89ac",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092257_9d29b4ba-de79-4bc9-8c02-82ed3ebc89ac.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "EX-011": {
+  "title": "Fitchner expressions",
+  "file": "expressions/EX-011.webp",
+  "try": 1,
+  "job_id": "5d6a4e80-10cf-452b-bad9-e997ad00164a",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092257_5d6a4e80-10cf-452b-bad9-e997ad00164a.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "EX-012": {
+  "title": "The Jackal expressions",
+  "file": "expressions/EX-012.webp",
+  "try": 1,
+  "job_id": "0375bc7e-3f94-4e34-ba6e-5cf0cb9f5eba",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092259_0375bc7e-3f94-4e34-ba6e-5cf0cb9f5eba.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "EX-013": {
+  "title": "Pax expressions",
+  "file": "expressions/EX-013.webp",
+  "try": 1,
+  "job_id": "3724acfe-c8c3-4e82-8f68-c564dce5d833",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092306_3724acfe-c8c3-4e82-8f68-c564dce5d833.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02",
+  "needs_fix": "Pax came out as a cartoon"
+ },
+ "EX-014": {
+  "title": "Titus expressions",
+  "file": "expressions/EX-014.webp",
+  "try": 1,
+  "job_id": "e69d2ef6-201a-483a-a77b-031c3b1aeb20",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092306_e69d2ef6-201a-483a-a77b-031c3b1aeb20.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "EX-015": {
+  "title": "Antonia expressions",
+  "file": "expressions/EX-015.webp",
+  "try": 1,
+  "job_id": "eb228196-612c-4e07-9dbb-47f21ebfdbb7",
+  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092307_eb228196-612c-4e07-9dbb-47f21ebfdbb7.png",
+  "model": "Soul Cinema",
+  "made": "2026-12-02"
+ },
+ "CH-053": {
+  "title": "Mickey's Carved dancers",
+  "blocked": "Soul Cinema's safety filter blocked it (job 4fa3b0f6-8821-4fed-a8c4-ab7447dec45b); no image"
  }
 }

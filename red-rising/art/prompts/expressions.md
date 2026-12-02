@@ -9,7 +9,7 @@
 ```text
 Expression sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: hard determination, a howling battle rage, quiet grief, a rare open laugh, guarded suspicion, and a polite courtly smile that hides hatred.
+The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: hard determination, a howling battle rage, quiet grief, a rare open laugh, guarded suspicion, and a polite courtly smile that hides hatred. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Character: a tall, lean, athletic young man in his late teens with messy golden hair, bright golden eyes and sharp handsome features. A dark gray wolf-pelt cloak sits on his shoulders, the wolf's head pushed back as a hood, over the collar of a battered rust-brown tunic.
 
@@ -29,7 +29,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Expression sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a cocky grin, fierce concentration, tender warmth, stunned disbelief, raw grief, and burning rage.
+The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a cocky grin, fierce concentration, tender warmth, stunned disbelief, raw grief, and burning rage. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Character: a tall, lean sixteen-year-old miner with an angular, slim face roughened by the mines, rust-red hair like old blood, rust-red eyes and pale skin nicked with small scars. A scarlet headband crosses his forehead, a wedding band woven from hair and silk hangs on a cord at his throat, and the high collar of a blood-red mining heat suit frames his neck.
 
@@ -49,7 +49,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Expression sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a teasing smile, warm laughter, passionate conviction, a moody frown, quiet sorrow, and fearless resolve.
+The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a teasing smile, warm laughter, passionate conviction, a moody frown, quiet sorrow, and fearless resolve. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Character: a slender, graceful sixteen-year-old girl with a lovely, lively face, rust-red eyes and long, thick rust-red hair falling past her shoulders, over the collar of a blouse and fitted vest in several shades of red.
 
@@ -67,7 +67,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Expression sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a drunken grin, a long, heavy-lidded blink, a stern warning, a gruff scowl, a sly wink, and hidden grief.
+The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a drunken grin, a long, heavy-lidded blink, a stern warning, a gruff scowl, a sly wink, and hidden grief. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Character: a big man of thirty-five who looks old and worn out, with a pale, ghostly face, a scar twisting his upper lip, heavy-lidded eyes, thick rust-red hair streaked with gray and a coarse beard, over the frayed collar of a tattered red shirt crossed by the shoulder strap of a zither.
 
@@ -85,7 +85,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Expression sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a warm fatherly smile, a sly alley-cat grin, a cold hard stare, patient thought, weary sorrow, and quiet pride.
+The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a warm fatherly smile, a sly alley-cat grin, a cold hard stare, patient thought, weary sorrow, and quiet pride. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Character: a thickset man of forty-one, still handsome, with a weathered face, bright eyes of a true blood red and rust-red hair with white swirling back from the temples. A dozen paired snakebite scars dot the side of his neck above the collar of a worn dark brown jacket over a gray shirt.
 
@@ -105,7 +105,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Expression sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: cold amusement, open contempt, bored indifference, imperious command, idle curiosity, and icy displeasure.
+The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: cold amusement, open contempt, bored indifference, imperious command, idle curiosity, and icy displeasure. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Character: a tall, imperious man in his fifties with a hard, granite face, deep cheeks, high cheekbones, a straight nose and a thin mouth. His glossy golden hair is combed straight back, his golden eyes are cold, and a long scar runs down his right cheek. A roaring golden lion sits below the high collar of his gold-and-black robe.
 
@@ -125,7 +125,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Expression sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a mocking smirk with one eyebrow raised, open laughter, sly scheming, a fierce battle cry, tender worry, and guarded sadness.
+The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a mocking smirk with one eyebrow raised, open laughter, sly scheming, a fierce battle cry, tender worry, and guarded sadness. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Character: a small, delicate young woman of about eighteen with a heart-shaped face, a small upturned nose, fox-like eyes of warm honey gold with golden flecks and long golden hair in braids. Three diagonal stripes of blue war paint cross her face, above the collar of a fitted black tunic.
 
@@ -145,7 +145,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Expression sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: an impish grin, a howling wolf cry, a crude cackle, a sneer, a suspicious squint, and an embarrassed blush.
+The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: an impish grin, a howling wolf cry, a crude cackle, a sneer, a suspicious squint, and an embarrassed blush. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Character: a tiny, wiry young man with an ugly, hawk-like face, beady eyes, thin lips and drab, khaki-toned skin smeared with mud, a mess of short dull-gold hair showing at his brow. A black wolf-pelt cloak is pulled over his head as a hood, the wolf's upper jaw and fangs framing his face.
 
@@ -165,7 +165,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Expression sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a dazzling grin, a theatrical laugh, a playful wink, cold hidden anger, red-eyed grief, and burning hatred.
+The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a dazzling grin, a theatrical laugh, a playful wink, cold hidden anger, red-eyed grief, and burning hatred. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Character: a tall, handsome young man of about eighteen, like a hero from Greek poetry, with springy golden curls, lively golden eyes, a strong jaw and a brilliant white smile, above the high black-and-gold collar of his uniform, marked with a golden howling wolf, and the rim of a polished steel breastplate.
 
@@ -185,7 +185,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Expression sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a slow, sincere smile, wistful thought as if murmuring a poem, gentle worry, quiet disappointment, pale shock, and tearful joy.
+The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a slow, sincere smile, wistful thought as if murmuring a poem, gentle worry, quiet disappointment, pale shock, and tearful joy. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Character: a lean, gentle young man of about eighteen with a narrow face, high cheekbones, thin eyebrows, warm golden eyes and long golden hair pulled back in a ponytail tied with a dirt-crusted leather band, above the high black-and-gold collar of his uniform, marked with a golden howling wolf.
 
@@ -205,7 +205,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Expression sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a lazy smirk, blowing a pink gum bubble, bored disdain, a sharp, sly appraisal, mock-wounded innocence, and rare tired sadness.
+The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a lazy smirk, blowing a pink gum bubble, bored disdain, a sharp, sly appraisal, mock-wounded innocence, and rare tired sadness. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Character: a man in his forties with a sharp, narrow hatchet face, plain and unhandsome, slicked-back yellow hair, sharp golden eyes and a long scar down his right cheek, chewing gum, above the high collar of a black-and-gold uniform with a golden two-headed wolf badge.
 
@@ -225,7 +225,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Expression sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a pleasant false smile, a short barking laugh, a flat dead-eyed stare, a nervous, teary smile, cold calculation, and quiet venom.
+The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a pleasant false smile, a short barking laugh, a flat dead-eyed stare, a nervous, teary smile, cold calculation, and quiet venom. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Character: a thin young man of about eighteen with a narrow, pale face, plainly cropped blond hair and flat, dead golden eyes, above the fur-lined collar of a short black leather mantle worn over a high-collared black uniform with a small bone-white cypress badge. He has thin lips and a calm, unreadable face that rarely moves.
 
@@ -245,7 +245,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Expression sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a roaring battle cry, a booming laugh, a high-pitched giggle, a cheerful wide grin, fierce focus, and gentle kindness.
+The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a roaring battle cry, a booming laugh, a high-pitched giggle, a cheerful wide grin, fierce focus, and gentle kindness. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Character: a giant young man of about eighteen, well over seven feet tall, with a huge head, close-shorn golden hair, small, cheerful golden eyes, a heavy cleft chin and a thick, bull-like neck, above the collar of his steel-gray plate armor.
 
@@ -265,7 +265,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Expression sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a sneering grin, bellowing rage, cruel amusement, cold contempt, sad-eyed stillness, and quiet grief.
+The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a sneering grin, bellowing rage, cruel amusement, cold contempt, sad-eyed stillness, and quiet grief. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Character: a giant young man with a big head, a neck as thick as a thigh, massive shoulders, a heavy brow, bronzed skin, greasy golden hair darkened with dirt, dark red paint marks streaking both cheeks and large, oddly sad golden eyes, above the high black-and-gold collar of his torn uniform.
 
@@ -285,7 +285,7 @@ Only the art style: no spiders, spider webs, masks or superhero suits. No scener
 ```text
 Expression sheet for a 2D action game: hand-drawn comic-book illustration with a light touch of the Spider-Verse films' texture. Plain off-white background.
 
-The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a sweet false smile, a mocking smirk, cold scorn, a disdainful wrinkle of the nose, sly calculation, and cruel triumph.
+The same character's head and shoulders appear six times in a grid of three columns and two rows, all at the same size and angle, each with a different expression: a sweet false smile, a mocking smirk, cold scorn, a disdainful wrinkle of the nose, sly calculation, and cruel triumph. Everyone is drawn with realistic human proportions and a natural, believable face, like a serious graphic novel, in the same grounded drawing style as the rest of the game's cast.
 
 Character: a tall, cruelly beautiful young woman of about eighteen with high cheekbones, large golden eyes and long, bright golden curls, perfectly groomed and spotless, above the neatly pressed high black-and-gold collar of her uniform, marked with a golden howling wolf.
 

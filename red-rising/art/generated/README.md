@@ -4,6 +4,8 @@
 
 **Credits:** 227 generations at 0.12 credits each = 27.24 of the 30-credit budget. That includes 10 tries that were rejected and made again, and 6 sprite sheets made later for the game map.
 
+**Characters (2026-12-02):** 110 character sheets and lineups and 15 expression sheets, also in Soul Cinema at 2k, with no reference image attached. 18 of them came out with a problem and are marked **needs a fix** below; CH-053 (Mickey's Carved dancers) was blocked by Soul Cinema's safety filter and has no image.
+
 | Section | Images |
 |---|---|
 | [Environments](#environments) | 91 |
@@ -15,6 +17,8 @@
 | [Emblems and sigils](#emblems-and-sigils) | 7 |
 | [Animation frames](#animation-frames) | 9 |
 | [Effects](#effects) | 4 |
+| [Characters](#characters) | 110 |
+| [Expression sheets](#expression-sheets) | 15 |
 
 ## Environments
 
@@ -920,3 +924,543 @@ Each of these was made again. The version above is the second try.
 - **EN-090** · The Greatwoods' edge: came out almost completely dark
 - **TD-021** · Castle Mars courtyard: came out as a character sheet because Darrow's sheet was attached
 - **UI-012** · Composure meter: Spider-Man masks appeared as the eye icons
+
+## Characters
+
+**CH-002 · Darrow, Red Helldiver in his blood-red heat suit (Act 1)**
+
+![CH-002](characters/CH-002.webp)
+
+**CH-003 · Darrow, Red, everyday township clothes (Act 1)**
+
+![CH-003](characters/CH-003.webp)
+
+**CH-004 · Darrow in the Sons' black high-collared robe (Act 2)**
+
+![CH-004](characters/CH-004.webp)
+
+**CH-005 · Darrow, newly Carved, in training clothes (Act 2)**
+
+![CH-005](characters/CH-005.webp)
+
+**CH-006 · Darrow, Gold, city clothes for the Testing (Act 2)**
+
+![CH-006](characters/CH-006.webp)
+
+**CH-007 · Darrow in black-and-gold House Mars fatigues (the book's arrival look)**
+
+![CH-007](characters/CH-007.webp)
+
+**CH-008 · Darrow's war look (Ch 31)**
+
+![CH-008](characters/CH-008.webp)
+
+**CH-009 · Darrow in winter: hooded white alpha-wolf cloak (Ch 34 on)**
+
+![CH-009](characters/CH-009.webp)
+
+**CH-010 · Darrow on the Apollo campaign (Ch 37–38)**
+
+![CH-010](characters/CH-010.webp)
+
+**CH-011 · Darrow in Proctor Apollo's golden recoilArmor (the finale)**
+
+> Needs a fix: the golden armor came out as a skin-tight bodysuit that reads like a superhero suit.
+
+![CH-011](characters/CH-011.webp)
+
+**CH-012 · Eo**
+
+![CH-012](characters/CH-012.webp)
+
+**CH-013 · Darrow's mother**
+
+![CH-013](characters/CH-013.webp)
+
+**CH-014 · Kieran**
+
+![CH-014](characters/CH-014.webp)
+
+**CH-015 · Leanna**
+
+![CH-015](characters/CH-015.webp)
+
+**CH-016 · Uncle Narol**
+
+> Needs a fix: his face came out chalk-white and cartoonish.
+
+![CH-016](characters/CH-016.webp)
+
+**CH-017 · Loran**
+
+![CH-017](characters/CH-017.webp)
+
+**CH-018 · Dio**
+
+![CH-018](characters/CH-018.webp)
+
+**CH-019 · Diona with the twins Reagan and Iro**
+
+> Needs a fix: Diona came out looking like a child herself.
+
+![CH-019](characters/CH-019.webp)
+
+**CH-020 · Old Barlow**
+
+![CH-020](characters/CH-020.webp)
+
+**CH-021 · Ol' Ripper**
+
+![CH-021](characters/CH-021.webp)
+
+**CH-022 · Dago**
+
+![CH-022](characters/CH-022.webp)
+
+**CH-023 · The Gamma rookie**
+
+![CH-023](characters/CH-023.webp)
+
+**CH-024 · Ugly Dan**
+
+![CH-024](characters/CH-024.webp)
+
+**CH-025 · Bridge**
+
+![CH-025](characters/CH-025.webp)
+
+**CH-026 · Timony cu Podginus**
+
+![CH-026](characters/CH-026.webp)
+
+**CH-027 · Lambda miners**
+
+![CH-027](characters/CH-027.webp)
+
+**CH-028 · Silk-works women**
+
+![CH-028](characters/CH-028.webp)
+
+**CH-029 · Tinpot Gray guards**
+
+![CH-029](characters/CH-029.webp)
+
+**CH-030 · Lykos children**
+
+![CH-030](characters/CH-030.webp)
+
+**CH-031 · Nero au Augustus**
+
+![CH-031](characters/CH-031.webp)
+
+**CH-032 · Augustus's painted courtier**
+
+![CH-032](characters/CH-032.webp)
+
+**CH-033 · Augustus's apprentice**
+
+![CH-033](characters/CH-033.webp)
+
+**CH-034 · Obsidian bodyguard (Crow)**
+
+![CH-034](characters/CH-034.webp)
+
+**CH-035 · Green camera crew**
+
+![CH-035](characters/CH-035.webp)
+
+**CH-036 · Octavia au Lune**
+
+![CH-036](characters/CH-036.webp)
+
+**CH-037 · Lorn au Arcos**
+
+![CH-037](characters/CH-037.webp)
+
+**CH-038 · The braided Drafter**
+
+![CH-038](characters/CH-038.webp)
+
+**CH-039 · Director Clintus**
+
+![CH-039](characters/CH-039.webp)
+
+**CH-040 · Tiberius au Bellona**
+
+![CH-040](characters/CH-040.webp)
+
+**CH-041 · Bondilus cu Tancrus**
+
+![CH-041](characters/CH-041.webp)
+
+**CH-042 · White Academians**
+
+![CH-042](characters/CH-042.webp)
+
+**CH-043 · Masked Drafters**
+
+![CH-043](characters/CH-043.webp)
+
+**CH-044 · The Passage enforcers**
+
+![CH-044](characters/CH-044.webp)
+
+**CH-045 · Dancer**
+
+![CH-045](characters/CH-045.webp)
+
+**CH-046 · Harmony**
+
+![CH-046](characters/CH-046.webp)
+
+**CH-047 · Ralph**
+
+![CH-047](characters/CH-047.webp)
+
+**CH-048 · Sons of Ares in festival masks**
+
+![CH-048](characters/CH-048.webp)
+
+**CH-049 · Mickey the Carver**
+
+![CH-049](characters/CH-049.webp)
+
+**CH-050 · Evey**
+
+![CH-050](characters/CH-050.webp)
+
+**CH-051 · Matteo**
+
+![CH-051](characters/CH-051.webp)
+
+**CH-052 · Modjob and the club doormen**
+
+![CH-052](characters/CH-052.webp)
+
+**CH-054 · Yorkton crowd: lowColors**
+
+![CH-054](characters/CH-054.webp)
+
+**CH-055 · Yorkton crowd: highColors**
+
+![CH-055](characters/CH-055.webp)
+
+**CH-056 · Young Darrow and little Eo, for flashbacks**
+
+> Needs a fix: the children came out with big chibi heads and eyes.
+
+![CH-056](characters/CH-056.webp)
+
+**CH-057 · Darrow's father, Dale, for flashbacks**
+
+![CH-057](characters/CH-057.webp)
+
+**CH-058 · Cassius au Bellona**
+
+![CH-058](characters/CH-058.webp)
+
+**CH-059 · Cassius, late (Primus at the siege)**
+
+![CH-059](characters/CH-059.webp)
+
+**CH-060 · Julian au Bellona**
+
+![CH-060](characters/CH-060.webp)
+
+**CH-061 · Sevro**
+
+![CH-061](characters/CH-061.webp)
+
+**CH-062 · Sevro, late (one eye, ghostCloak, gravBoots)**
+
+> Needs a fix: Sevro came out child-like, with a big belly.
+
+![CH-062](characters/CH-062.webp)
+
+**CH-063 · Roque**
+
+![CH-063](characters/CH-063.webp)
+
+**CH-064 · Roque, rescued (Ch 43)**
+
+![CH-064](characters/CH-064.webp)
+
+**CH-065 · Antonia au Severus**
+
+> Needs a fix: Antonia came out with pink, demon-like skin.
+
+![CH-065](characters/CH-065.webp)
+
+**CH-066 · Titus au Ladros**
+
+![CH-066](characters/CH-066.webp)
+
+**CH-067 · Priam**
+
+![CH-067](characters/CH-067.webp)
+
+**CH-068 · Arria**
+
+> Needs a fix: Arria came out looking like a child.
+
+![CH-068](characters/CH-068.webp)
+
+**CH-069 · Quinn (long ponytail)**
+
+![CH-069](characters/CH-069.webp)
+
+**CH-070 · Quinn, later (short jagged hair, missing ear)**
+
+> Needs a fix: a spider-web pattern appeared inside her collar.
+
+![CH-070](characters/CH-070.webp)
+
+**CH-071 · Lea**
+
+> Needs a fix: Lea came out looking like a child.
+
+![CH-071](characters/CH-071.webp)
+
+**CH-072 · Pollux**
+
+![CH-072](characters/CH-072.webp)
+
+**CH-073 · Vixus**
+
+![CH-073](characters/CH-073.webp)
+
+**CH-074 · Cassandra**
+
+![CH-074](characters/CH-074.webp)
+
+**CH-075 · Cipio**
+
+> Needs a fix: a spider emblem appeared on his jacket instead of the wolf.
+
+![CH-075](characters/CH-075.webp)
+
+**CH-076 · The Howlers: Thistle, Clown, Pebble, Screwface, Weed**
+
+![CH-076](characters/CH-076.webp)
+
+**CH-077 · June**
+
+> Needs a fix: a spider emblem appeared on her tunic instead of the owl.
+
+![CH-077](characters/CH-077.webp)
+
+**CH-078 · House Mars students**
+
+![CH-078](characters/CH-078.webp)
+
+**CH-079 · Mustang**
+
+![CH-079](characters/CH-079.webp)
+
+**CH-080 · Mustang in winter**
+
+> Needs a fix: her eyes came out glowing red.
+
+![CH-080](characters/CH-080.webp)
+
+**CH-081 · Pax au Telemanus**
+
+![CH-081](characters/CH-081.webp)
+
+**CH-082 · Pax at Ceres (white horned hair, crimson armor, bear pelt)**
+
+> Needs a fix: Pax came out looking like a red horned demon.
+
+![CH-082](characters/CH-082.webp)
+
+**CH-083 · Tamara**
+
+![CH-083](characters/CH-083.webp)
+
+**CH-084 · Tactus**
+
+![CH-084](characters/CH-084.webp)
+
+**CH-085 · Milia**
+
+![CH-085](characters/CH-085.webp)
+
+**CH-086 · Dax**
+
+> Needs a fix: his skin came out purple.
+
+![CH-086](characters/CH-086.webp)
+
+**CH-087 · Nyla**
+
+![CH-087](characters/CH-087.webp)
+
+**CH-088 · Novas**
+
+> Needs a fix: a spider emblem appeared on his breastplate.
+
+![CH-088](characters/CH-088.webp)
+
+**CH-089 · Lilath**
+
+![CH-089](characters/CH-089.webp)
+
+**CH-090 · The Jackal (Adrius au Augustus)**
+
+![CH-090](characters/CH-090.webp)
+
+**CH-091 · The Jackal disguised as 'Lucian'**
+
+![CH-091](characters/CH-091.webp)
+
+**CH-092 · Minerva riders**
+
+![CH-092](characters/CH-092.webp)
+
+**CH-093 · Diana scouts**
+
+![CH-093](characters/CH-093.webp)
+
+**CH-094 · Ceres students**
+
+![CH-094](characters/CH-094.webp)
+
+**CH-095 · Apollo students and Novas's bodyguards**
+
+![CH-095](characters/CH-095.webp)
+
+**CH-096 · Jupiter students**
+
+![CH-096](characters/CH-096.webp)
+
+**CH-097 · Pluto riders**
+
+![CH-097](characters/CH-097.webp)
+
+**CH-098 · Oathbreakers**
+
+![CH-098](characters/CH-098.webp)
+
+**CH-099 · Fitchner**
+
+![CH-099](characters/CH-099.webp)
+
+**CH-100 · Proctor Apollo**
+
+![CH-100](characters/CH-100.webp)
+
+**CH-101 · Proctor Jupiter**
+
+![CH-101](characters/CH-101.webp)
+
+**CH-102 · Proctor Mercury**
+
+![CH-102](characters/CH-102.webp)
+
+**CH-103 · Proctor Venus**
+
+![CH-103](characters/CH-103.webp)
+
+**CH-104 · Proctor Juno**
+
+![CH-104](characters/CH-104.webp)
+
+**CH-105 · Proctor Vulcan**
+
+![CH-105](characters/CH-105.webp)
+
+**CH-106 · Proctor Minerva**
+
+![CH-106](characters/CH-106.webp)
+
+**CH-107 · Proctor Ceres**
+
+![CH-107](characters/CH-107.webp)
+
+**CH-108 · Proctor Neptune**
+
+![CH-108](characters/CH-108.webp)
+
+**CH-109 · Proctor Bacchus**
+
+![CH-109](characters/CH-109.webp)
+
+**CH-110 · Proctor Diana**
+
+![CH-110](characters/CH-110.webp)
+
+**CH-111 · Olympus servants**
+
+> Needs a fix: spider emblems appeared on the tray and the pitcher.
+
+![CH-111](characters/CH-111.webp)
+
+**CH-112 · Olympus Gray guards**
+
+![CH-112](characters/CH-112.webp)
+
+## Expression sheets
+
+**EX-001 · Darrow (Gold) expressions**
+
+![EX-001](expressions/EX-001.webp)
+
+**EX-002 · Darrow (Red) expressions**
+
+![EX-002](expressions/EX-002.webp)
+
+**EX-003 · Eo expressions**
+
+![EX-003](expressions/EX-003.webp)
+
+**EX-004 · Uncle Narol expressions**
+
+> Needs a fix: Narol came out chalk-white and cartoonish, with scribbled signatures under the heads.
+
+![EX-004](expressions/EX-004.webp)
+
+**EX-005 · Dancer expressions**
+
+![EX-005](expressions/EX-005.webp)
+
+**EX-006 · Nero au Augustus expressions**
+
+![EX-006](expressions/EX-006.webp)
+
+**EX-007 · Mustang expressions**
+
+![EX-007](expressions/EX-007.webp)
+
+**EX-008 · Sevro expressions**
+
+![EX-008](expressions/EX-008.webp)
+
+**EX-009 · Cassius expressions**
+
+![EX-009](expressions/EX-009.webp)
+
+**EX-010 · Roque expressions**
+
+![EX-010](expressions/EX-010.webp)
+
+**EX-011 · Fitchner expressions**
+
+![EX-011](expressions/EX-011.webp)
+
+**EX-012 · The Jackal expressions**
+
+![EX-012](expressions/EX-012.webp)
+
+**EX-013 · Pax expressions**
+
+> Needs a fix: Pax came out as a cartoon.
+
+![EX-013](expressions/EX-013.webp)
+
+**EX-014 · Titus expressions**
+
+![EX-014](expressions/EX-014.webp)
+
+**EX-015 · Antonia expressions**
+
+![EX-015](expressions/EX-015.webp)
