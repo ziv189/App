@@ -1,6 +1,6 @@
 # Game Structure: Book 1 as a Game
 
-How the book's 44 chapters turn into a top-down 2D game. The rule: follow the book chapter by chapter. Let the player play the moments where Darrow acts, and show the moments he can't change as comic-panel cutscenes. Use each chapter's **Lines to use in the game** at the big moments, and write the rest of the dialogue in the book's voice. This is a planning document; nothing is being built yet.
+How the book's 44 chapters turn into a top-down 2D game. The rule: follow the book chapter by chapter. Let the player play the moments where Darrow acts, and play out the moments he can't change as cutscenes inside the game itself (see [How cutscenes play](#how-cutscenes-play)), never as comic panels. Use each chapter's **Lines to use in the game** at the big moments, and write the rest of the dialogue in the book's voice. This is a planning document; nothing is being built yet.
 
 ## Four acts, one per part of the book
 
@@ -19,7 +19,7 @@ Acts 1 and 2 are tight, guided levels. The open world is the Institute valley in
 
 Lykos is vertical: homes are carved into cliff walls and the shaft is kilometers deep. In top-down, each level can be its own map, linked by the gravLift, rope pulleys and tunnels.
 
-1. **Cold open: the Prologue.** Comic panels show the Gold lord's speech to 1,200 students, ending on Darrow's vow. Cut to Darrow at 16, drilling deep in Lykos.
+1. **Cold open: the Prologue.** A cutscene plays out the Gold lord's speech to 1,200 students, ending on Darrow's vow. Cut to Darrow at 16, drilling deep in Lykos.
 2. **Helldiver (Ch 1–2).**
    - Learn to work the clawDrill against the quota.
    - Uncle Narol warns of a gas pocket and Darrow ignores him: scan it by hand while his suit melts.
@@ -37,7 +37,7 @@ Lykos is vertical: homes are carved into cliff walls and the shaft is kilometers
    - Ugly Dan catches them on the way out.
 6. **The First Song (Ch 5).**
    - Arrest. Dan drops his thumper as a dare, and picking it up gets both of them killed.
-   - The flogging in front of Augustus and Eo's song: a big musical comic-panel sequence and the first sight of the Golds.
+   - The flogging in front of Augustus and Eo's song: a big musical cutscene and the first sight of the Golds.
 7. **The Martyr (Ch 6).**
    - Eo's hanging (cutscene).
    - **Night mission:** slip out through the secret tunnel, walk the streets with Narol and drink his strange flask, cut Eo down, carry her through the Webbery and bury her at sunrise.
@@ -47,7 +47,7 @@ Lykos is vertical: homes are carved into cliff walls and the shaft is kilometers
 
 1. **Other Things (Ch 7):** claw out of the grave. Ride with the masked Sons, and get through the checkpoint.
 2. **Dancer (Ch 8):** Dancer's card test, a logic puzzle where both cards say "lose". Then the lift to the surface.
-3. **The Lie (Ch 9):** the first sunlight and the domed city laid out as a big panorama. The true history plays as comic panels. Darrow asks, "What is my mission?"
+3. **The Lie (Ch 9):** the first sunlight and the domed city laid out as a big panorama. The true history plays out as a cutscene on the holo screens. Darrow asks, "What is my mission?"
 4. **Yorkton by night (Ch 10):**
    - A stealth walk that keeps Darrow on the Red stripe, bowing to Golds.
    - Three districts, ending at Mickey's club with the doormen standoff.
@@ -71,7 +71,7 @@ Lykos is vertical: homes are carved into cliff walls and the shaft is kilometers
    - Fitchner punches Darrow. Punching back gets you sent home; the right answer is to kick his shin instead.
    - The Draft wall shows his stats (rash, intuitive, loyal, full of rage).
 10. **Classmates (Ch 18):** dinner at the House Mars table. Dodge a duel with Cassius, and take Julian's prank.
-11. **The Passage (Ch 19):** hooded and blind, the scene plays through sound alone. Then the fight with Julian, which can't be skipped and has no victory music. It ends the act on a splash panel.
+11. **The Passage (Ch 19):** hooded and blind, the scene plays through sound alone. Then the fight with Julian, which can't be skipped and has no victory music. It ends the act on a held, silent shot of Darrow over Julian.
 
 ## Act 3: Gold (the open world opens)
 
@@ -100,7 +100,7 @@ The Phobos Tower run (Ch 21) unlocks the map. From here on the valley is open, b
 |---|---|
 | 34 | **The Northwoods.** Survive while wounded: shelter, hunting, fever. **Mini-boss: the white alpha wolf**, which gives the white wolf cloak. Save Mustang from Oathbreakers. Fitchner reveals the bribes, and the Pegasus comes back. |
 | 35 | **Oathbreakers.** Recruit them as willing followers. A non-lethal raid at a blocked bridge to free slaves and Pax. Climb Castle Mars, carve the slingBlade mark everywhere, and light the slingBlade bonfire. |
-| 36 | **The ovens of Ceres.** Hide overnight under the snow, run up the tree-trunk ramp under fire, then Pax's horned charge (splash panel). The night Tactus attacks Nyla is shown only off-screen. Darrow has Tactus whipped, then has himself whipped too. |
+| 36 | **The ovens of Ceres.** Hide overnight under the snow, run up the tree-trunk ramp under fire, then Pax's horned charge (a short cutscene). The night Tactus attacks Nyla is shown only off-screen. Darrow has Tactus whipped, then has himself whipped too. |
 | 37 | **March south.** Parley with Novas. Lure Apollo's raiders onto weakened river ice. The Proctors sabotage the march: freed horses, cracked pots, weevils. Confess Julian to Mustang. Proctor Apollo lures Darrow with Mustang's voice. |
 | 38 | **The fall of Apollo.** Lure the **bloodback bear** into a spike pit. Sevro returns. Terror raids raise a fear meter. Stall Apollo inside the jamField while the team climbs the latrines. **Boss: Novas** and his pulseSpear, with Pax throwing Darrow into the fight. |
 | 39 | Fitchner's bounty: the knifeRing returns, and he admits he is Sevro's father. Steal his gravBoots. |
@@ -166,6 +166,15 @@ His hair growing through the year is an easy way to show time passing.
 - **Proctor Jupiter:** the final boss, Ch 42.
 - **The Jackal:** a contest of wits at the table, not a fight, Ch 40–41.
 - **ArchGovernor Augustus:** a conversation, Ch 44.
+
+## How cutscenes play
+
+Cutscenes play out in the game itself, in the same top-down view, never as comic panels or still pictures:
+- The characters are on the map and act the scene: they walk, turn, fight, fall and gesture, using their own sprites and animations.
+- The camera moves like a film: it pans, zooms in close for a face or a detail, and pulls back for the big picture.
+- Lines appear in dialogue boxes with the speaker's portrait, taken from their expression sheet, and the book's key lines are kept for the big moments.
+- Sound and music carry the mood, and the player can skip a scene once they have seen it.
+- Some scenes hand control back mid-scene, for example walking Eo's body through the Webbery, so the line between cutscene and play stays thin.
 
 ## Scenes that stay as cutscenes
 
