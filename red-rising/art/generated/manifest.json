@@ -4076,5 +4076,1333 @@
   "session_id": "Crhq2PA10xFP0z64XpAi",
   "credits": 47,
   "transparent": false
+ },
+ "PR-062": {
+  "title": "Castle Mars furniture",
+  "file": "props/PR-062.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "FiwRTqrGMhsI7yBKXAEC",
+  "session_id": "IyrFUR2WJDcy8plRqGox",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-063": {
+  "title": "Furniture of the other Houses",
+  "file": "props/PR-063.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ZmGylphD925DFQ9rfZdF",
+  "session_id": "c4n6Ik9WGtSvwBJihYjb",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-064": {
+  "title": "Signs without letters",
+  "file": "props/PR-064.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "CJY7aown4qQMFEuWo3KE",
+  "session_id": "7yyQ4CDjl254kIHXQFTN",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-065": {
+  "title": "Crates, barrels and sacks",
+  "file": "props/PR-065.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "DlrqIxRo7foTTfkXCIcj",
+  "session_id": "Tl5g4E12FGLGMZePLNwS",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-066": {
+  "title": "Lykos industrial clutter",
+  "file": "props/PR-066.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "2tpSxf7BKubn803iar1m",
+  "session_id": "ICM82y3vFKaCZHA3OpLM",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-067": {
+  "title": "Tools",
+  "file": "props/PR-067.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "99v1zRkK0nlqNc4nKyjh",
+  "session_id": "6eK8LAlppBrPB6BIEHUw",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-068": {
+  "title": "Loot piles: arms and supplies",
+  "file": "props/PR-068.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "AgGynrOKx7Rv5aXeiazA",
+  "session_id": "nq1n2vjsG2p4JUXCIw2g",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-069": {
+  "title": "Loot: Olympus spoils and captured standards",
+  "file": "props/PR-069.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "mtqRl9GXdRT3wWvDMRHa",
+  "session_id": "5pdrUVa0Ji4xws3TfeVS",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-070": {
+  "title": "Graves and memorials",
+  "file": "props/PR-070.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "5C3gA8CEuDQmuxxKPYgo",
+  "session_id": "j5aqMTlOyYdl5RuvcJwd",
+  "credits": 47,
+  "transparent": true
+ },
+ "UI-004": {
+  "title": "Save and load slots",
+  "file": "ui/UI-004.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "mS7vt2XrcbbHH8MpBO7U",
+  "session_id": "k4IbxeOumQkfsg7m2IKJ",
+  "credits": 47,
+  "transparent": true
+ },
+ "UI-006": {
+  "title": "Victory screen",
+  "file": "ui/UI-006.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "KSA0ij4QVusURQW3dRYR",
+  "session_id": "4253RxctdS7llQRIDien",
+  "credits": 47,
+  "transparent": false
+ },
+ "UI-013": {
+  "title": "Fear meter",
+  "file": "ui/UI-013.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "pW99cPZuB4VdnVwo6Ik8",
+  "session_id": "PHlbanMQJseEhJSVCBLI",
+  "credits": 39,
+  "transparent": true
+ },
+ "UI-015": {
+  "title": "Survival meters",
+  "file": "ui/UI-015.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "gwNPE3TdMHGPaA0hCSUv",
+  "session_id": "7ACpBM8OkCbcYDLtGFCj",
+  "credits": 47,
+  "transparent": true
+ },
+ "UI-016": {
+  "title": "Boss health bar",
+  "file": "ui/UI-016.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "3I1UJmiINgGKgNhNSZMi",
+  "session_id": "xdONqG0UekrSf4Ir7qjx",
+  "credits": 39,
+  "transparent": true
+ },
+ "UI-017": {
+  "title": "Army and followers panel",
+  "file": "ui/UI-017.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "MQag8pfh9f0ODJbYnFSq",
+  "session_id": "fmT2bC4TgSirrSoY1An6",
+  "credits": 47,
+  "transparent": true
+ },
+ "UI-020": {
+  "title": "Map legend icons",
+  "file": "ui/UI-020.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "vBlPlzKRYZAeIi5uCPGQ",
+  "session_id": "kg2QE89M4y6Ak3nxtjlR",
+  "credits": 90,
+  "transparent": true
+ },
+ "UI-021": {
+  "title": "Quest log",
+  "file": "ui/UI-021.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "wIStLAtB2jqKhsM6onK9",
+  "session_id": "08fmDXLm8cI2D3zed1mT",
+  "credits": 47,
+  "transparent": true
+ },
+ "UI-022": {
+  "title": "Minimap frame",
+  "file": "ui/UI-022.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "EMiK7NSq9FLojhWLEwqQ",
+  "session_id": "alp9pM1LqMielJ1w68Yr",
+  "credits": 90,
+  "transparent": true
+ },
+ "UI-023": {
+  "title": "House conquest tracker",
+  "file": "ui/UI-023.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Raz5A1o24kqlFCh6xna6",
+  "session_id": "lmsRNtOKjIaJCC6B6uws",
+  "credits": 39,
+  "transparent": true
+ },
+ "UI-024": {
+  "title": "Codex page frame",
+  "file": "ui/UI-024.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "6jhbLCCVA1JHBip1TQTz",
+  "session_id": "tKWRsgd6NjssTAuvQ5cU",
+  "credits": 63,
+  "transparent": true
+ },
+ "UI-026": {
+  "title": "Button-prompt sheet",
+  "file": "ui/UI-026.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "t4CEekW7aReS6mGf57hj",
+  "session_id": "SUa4UN17HyMtUxkYN385",
+  "credits": 47,
+  "transparent": true
+ },
+ "UI-027": {
+  "title": "Selection markers",
+  "file": "ui/UI-027.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "edoLde28IEvfqOCHvUy1",
+  "session_id": "2OQdGQHHhCI38t8S3r2m",
+  "credits": 47,
+  "transparent": true
+ },
+ "UI-028": {
+  "title": "Notification banners",
+  "file": "ui/UI-028.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "EfRbIkK99UgruKzQePhk",
+  "session_id": "BIqOyeCxdoujiWktMIE6",
+  "credits": 39,
+  "transparent": true
+ },
+ "UI-030": {
+  "title": "Credits card",
+  "blocked": "GPT Image 2.5 on ElevenLabs: This generation may violate our Terms of Service and has been blocked."
+ },
+ "EM-002": {
+  "title": "The Red sigil",
+  "file": "emblems/EM-002.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "MYG4fgziov5b25aPJ2fq",
+  "session_id": "kqXXqczTgvCY6TSHdjzU",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-003": {
+  "title": "The Gray sigil",
+  "file": "emblems/EM-003.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "oEDXmZQk2A2lLSxGJbxs",
+  "session_id": "mzBNDLqBvxNIFNPvdtWl",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-004": {
+  "title": "The Obsidian sigil",
+  "file": "emblems/EM-004.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ClVZQxafEWSe33LOqVe2",
+  "session_id": "sq6ns5IuaZNb7IAW3xNl",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-005": {
+  "title": "The Copper sigil",
+  "file": "emblems/EM-005.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "GS4rTz4jCmOSf5Kjzmzd",
+  "session_id": "ll9dztkhtTxn3zbY0uu2",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-006": {
+  "title": "The Silver sigil",
+  "file": "emblems/EM-006.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "DMplZU33yd4kDaNAqjTR",
+  "session_id": "QXXYcj8WlPV4TyzsuzHS",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-007": {
+  "title": "The White sigil",
+  "file": "emblems/EM-007.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "7HYlMGPqQCxsdVByheJW",
+  "session_id": "T3R549foQibjgpETBhKr",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-008": {
+  "title": "The Blue sigil",
+  "file": "emblems/EM-008.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "LvL57KxYs8Re6fXK2HOJ",
+  "session_id": "1ZernlgUtUeXJDfpo1l7",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-009": {
+  "title": "The Yellow sigil",
+  "file": "emblems/EM-009.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "mYCf9mUAPyI2ZGXNl4CR",
+  "session_id": "3dsfH9fzvHjCnmbfMTIk",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-010": {
+  "title": "The Green sigil",
+  "file": "emblems/EM-010.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "49b6vRf8K3E6aeSwgWPX",
+  "session_id": "g6ZNkX4ZjcehcfbHVToT",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-011": {
+  "title": "The Violet sigil",
+  "file": "emblems/EM-011.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "BZocEUjaqjpmKyfAlyZ6",
+  "session_id": "2CyQPv2WKjfnAfCGQeKp",
+  "credits": 54,
+  "transparent": true
+ },
+ "EM-012": {
+  "title": "The Orange sigil",
+  "file": "emblems/EM-012.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "tzqj4U1TkfxiQW2sxop0",
+  "session_id": "1EteMatxyiSiFsbHPEJD",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-013": {
+  "title": "The Brown sigil",
+  "file": "emblems/EM-013.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "qlCgJzQ5jmmFf2QMY3DD",
+  "session_id": "w9oyPI8jYZ3858u25oS5",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-022": {
+  "title": "House Minerva banner and flag",
+  "file": "emblems/EM-022.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "cxjLoL7riY0D7uLk32cV",
+  "session_id": "qaUetaS74VDTvlegzhAV",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-023": {
+  "title": "House Pluto emblem",
+  "file": "emblems/EM-023.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "K3afPm9e9oG2opGq7JJN",
+  "session_id": "ZMNudMZMKauV1JMExzIr",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-024": {
+  "title": "House Jupiter emblem",
+  "file": "emblems/EM-024.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "4wjGLYNKWEksImHNhGp0",
+  "session_id": "sDTLAdMOJeSwuuVinirH",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-025": {
+  "title": "House Apollo emblem",
+  "file": "emblems/EM-025.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "sfmtuXtT1k1ThPLiHET3",
+  "session_id": "RH3pBzzYNHP4fwQVLIKl",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-026": {
+  "title": "House Ceres emblem",
+  "file": "emblems/EM-026.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "t7uYNwQ4zZLqewztT61E",
+  "session_id": "31HuuAPsXN8X8RWLKPF6",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-027": {
+  "title": "House Diana emblem",
+  "file": "emblems/EM-027.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "K5ARfbQzTZjF6ZtKxc6k",
+  "session_id": "JPB9ojhNANBbXLlO1dP6",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-029": {
+  "title": "The Institute's star shield",
+  "file": "emblems/EM-029.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Rw1a9rPwZrH1NsgAbrhD",
+  "session_id": "53sukZSTCAvlva3pjN78",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-030": {
+  "title": "The House Mars ring",
+  "file": "emblems/EM-030.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "q7mA53iYxJHiCsFu45Qx",
+  "session_id": "WjrXoB67rilRyQgg6mAA",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-031": {
+  "title": "The Augustus lion",
+  "file": "emblems/EM-031.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "IS7cZLxiJ2LrmkOnDR9z",
+  "session_id": "Gw1cKNuFMSDOTxLYzxLx",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-032": {
+  "title": "The Bellona emblem",
+  "file": "emblems/EM-032.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "9aTooi5UDWazyCTULuxF",
+  "session_id": "xqA5TnFlRZdXuRKxm1Hz",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-033": {
+  "title": "The Arcos emblem",
+  "file": "emblems/EM-033.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "i2wCIBETdHh69Pl2xxVw",
+  "session_id": "BolCRRIkJF8c1qjnT5V3",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-035": {
+  "title": "The Howlers' wolf emblem",
+  "file": "emblems/EM-035.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "zFgYu3zJf6j18vs87WJY",
+  "session_id": "CPrRrYsfTO1l9m658iXn",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-036": {
+  "title": "The wolf-pelt battle standard",
+  "file": "emblems/EM-036.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "fLfedBUM5ba1iING4hjt",
+  "session_id": "OFn3i3R1tcoQ2qcfyoLt",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-037": {
+  "title": "The Primus hand badge",
+  "file": "emblems/EM-037.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "wQm3O4Q0WSzXBcG6jdt0",
+  "session_id": "P4ESQU9Bwk1FqCpohWr4",
+  "credits": 54,
+  "transparent": true
+ },
+ "EM-038": {
+  "title": "Merit bars",
+  "file": "emblems/EM-038.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "L0eOYqMejvKSjUARGpOl",
+  "session_id": "hJncV4ug8E9n237H62Nr",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-039": {
+  "title": "The slave mark",
+  "file": "emblems/EM-039.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "I5cLsa7KqXiCZaoi6Y55",
+  "session_id": "WUAmSan4KBHLYafQnf6r",
+  "credits": 54,
+  "transparent": false
+ },
+ "EM-040": {
+  "title": "The haemanthus, Eo's flower",
+  "file": "emblems/EM-040.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ka2Pwk84C8oA1IkCNvLM",
+  "session_id": "fdlusHtOGcQc3vU7yLv2",
+  "credits": 54,
+  "transparent": false
+ },
+ "IC-001": {
+  "title": "Weapons: Lykos and the city",
+  "file": "icons/IC-001.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "WYJzzdXjwLOurxKNZe8Z",
+  "session_id": "AJvtw748F02JzHICghiC",
+  "credits": 43,
+  "transparent": false
+ },
+ "IC-024": {
+  "title": "Status effects: helpful states",
+  "file": "icons/IC-024.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "E2l2VIwBY3GEUiQeZSYH",
+  "session_id": "WcrKggtUvG2cPC42pD0w",
+  "credits": 54,
+  "transparent": true
+ },
+ "MP-003": {
+  "title": "Minerva's painted atlas",
+  "file": "maps/MP-003.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "KESPvcgIpCkyzArE4wmQ",
+  "session_id": "6aGHamd5GovShnHkBkdI",
+  "credits": 90,
+  "transparent": false
+ },
+ "MP-004": {
+  "title": "House Mars's highland territory",
+  "file": "maps/MP-004.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "UebNTGICLFSLUDyAfzBG",
+  "session_id": "nn1xhiinAxzERTlswQhT",
+  "credits": 47,
+  "transparent": false
+ },
+ "MP-006": {
+  "title": "Lambda township",
+  "file": "maps/MP-006.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "l54kxVquzlCbbiKOdXT6",
+  "session_id": "kqbBta3uKKQr5PRJD0R3",
+  "credits": 47,
+  "transparent": false
+ },
+ "MP-007": {
+  "title": "The Common",
+  "file": "maps/MP-007.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "DKihIDF4G36ilARhDVgJ",
+  "session_id": "VbyXtdHyY0fYHKb8NLXl",
+  "credits": 90,
+  "transparent": false
+ },
+ "MP-008": {
+  "title": "Yorkton's districts",
+  "file": "maps/MP-008.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Wf9d9Du9GAAQUXkfgpki",
+  "session_id": "drDSt9OcLl0jy4k5UQRd",
+  "credits": 90,
+  "transparent": false
+ },
+ "MP-010": {
+  "title": "The Society's solar system",
+  "file": "maps/MP-010.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "5mMWt2JP0s49PchxWLw6",
+  "session_id": "v7jnL3gpNpcGdeuToXDE",
+  "credits": 47,
+  "transparent": false
+ },
+ "MP-013": {
+  "title": "Castle Apollo floor plan",
+  "file": "maps/MP-013.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "JfwHkAj0C0FtMHHyKCRn",
+  "session_id": "eZk4W15UvCjFfBtLCU44",
+  "credits": 90,
+  "transparent": false
+ },
+ "MP-014": {
+  "title": "Minimap icons",
+  "file": "maps/MP-014.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "BhK0AjbSg85Lne1fAXBf",
+  "session_id": "crSZOouaMILKgm8jmTe4",
+  "credits": 90,
+  "transparent": true
+ },
+ "MP-015": {
+  "title": "Map frame and legend",
+  "file": "maps/MP-015.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "xw2WnF0C9x0ntz439Yxs",
+  "session_id": "jws1yBJzKHdThVNacd2l",
+  "credits": 47,
+  "transparent": true
+ },
+ "FX-004": {
+  "title": "Stun bolts",
+  "file": "effects/FX-004.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "KapgDd7LMerHxs5rPI7k",
+  "session_id": "frKulAKqy1yoSCphNokX",
+  "credits": 47,
+  "transparent": false
+ },
+ "FX-005": {
+  "title": "Purple pulse sparks",
+  "file": "effects/FX-005.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "SzSXh5Ek14GEVSl6Nq5A",
+  "session_id": "WnbP3MVGugsxwCyDlAFJ",
+  "credits": 47,
+  "transparent": true
+ },
+ "FX-006": {
+  "title": "Ion-blade trails",
+  "file": "effects/FX-006.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "tiX7goNZUKAhbkcoHwAc",
+  "session_id": "wusha2KArhUtdorrQXWL",
+  "credits": 47,
+  "transparent": true
+ },
+ "FX-008": {
+  "title": "Snow, rain and fog overlays",
+  "file": "effects/FX-008.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "YbDSkZyXJdGVfldVYLQ7",
+  "session_id": "5HeZav8N5tgaAbnNAVw7",
+  "credits": 47,
+  "transparent": false
+ },
+ "FX-009": {
+  "title": "Dust and debris",
+  "file": "effects/FX-009.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "G4KKM5OP0ofqtfyZA5an",
+  "session_id": "fV28bsIMgOCLRFwZ7ZUZ",
+  "credits": 47,
+  "transparent": false
+ },
+ "FX-010": {
+  "title": "Water splashes",
+  "file": "effects/FX-010.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "3Lvqfgm2vm8k1vyX9yyF",
+  "session_id": "5Tuelov8yhTub9P7LRjZ",
+  "credits": 47,
+  "transparent": false
+ },
+ "FX-011": {
+  "title": "Footprints and tracks",
+  "file": "effects/FX-011.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "dzR3IxrxPcxO1sXdM7My",
+  "session_id": "NSglhnEhVd8e8G9Bphj1",
+  "credits": 47,
+  "transparent": false
+ },
+ "FX-012": {
+  "title": "GhostCloak shimmer and jamField ripple",
+  "file": "effects/FX-012.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "SBpHCny0iFoYr21AfJDy",
+  "session_id": "O8hEWaBGRZZExBqSYAfi",
+  "credits": 47,
+  "transparent": true
+ },
+ "FX-013": {
+  "title": "GravBoots thrust",
+  "file": "effects/FX-013.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "8YlQAUjyUGW5kolNVuUS",
+  "session_id": "k2b45JVGmpV2IJWIoV4t",
+  "credits": 47,
+  "transparent": true
+ },
+ "FX-014": {
+  "title": "Sonic-blast rings",
+  "file": "effects/FX-014.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "TIbAQZHq1SgSbLBu9ALv",
+  "session_id": "1rXl5mezmIGQEPsHgl1m",
+  "credits": 47,
+  "transparent": false
+ },
+ "FX-015": {
+  "title": "MedBot rescue beam",
+  "file": "effects/FX-015.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "9SpJQ3hu8NBJG9rjbNXv",
+  "session_id": "j955GqUURXcNm1lpMzr6",
+  "credits": 47,
+  "transparent": false
+ },
+ "FX-016": {
+  "title": "Merit-earned flash",
+  "file": "effects/FX-016.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "yqjsqxvN7MjB4sWSP1CM",
+  "session_id": "WbEWK8H93K1JnJsWWtRu",
+  "credits": 47,
+  "transparent": false
+ },
+ "AN-010": {
+  "title": "Pitviper slithering",
+  "file": "animation/AN-010.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "RNxW3MEc5CSiYNU9uh17",
+  "session_id": "iIHjbifFPQOEum45Sqef",
+  "credits": 39,
+  "transparent": true
+ },
+ "AN-011": {
+  "title": "Wolf running",
+  "file": "animation/AN-011.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "nt2IX38KOjzKkMpyqH5S",
+  "session_id": "PVldrOPPyK1od35ssfT5",
+  "credits": 39,
+  "transparent": true
+ },
+ "AN-012": {
+  "title": "Horse galloping with a rider",
+  "blocked": "GPT Image 2.5 on ElevenLabs: This generation may violate our Terms of Service and has been blocked."
+ },
+ "EN-006": {
+  "title": "Lykos: the Flush",
+  "file": "environments/EN-006.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "afryA1mUdUZN9PFhNGVD",
+  "session_id": "Qm1FxChnd6U6YcSWcmuS",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-008": {
+  "title": "Lykos: the township in the dead hours",
+  "file": "environments/EN-008.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "bmuMMlo51qOeC6rGVvDj",
+  "session_id": "bbuxNgkqVSDi2AmI1IX2",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-010": {
+  "title": "Lykos: the secret escape tunnel",
+  "file": "environments/EN-010.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "rdDtIHGEDSNPNwX4ipG4",
+  "session_id": "E3bFPmLlJ61ZwEe3udRa",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-011": {
+  "title": "Lykos: the tunnelroad on Laureltide",
+  "file": "environments/EN-011.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "SlPn32JZ8wi9KLXnXjaU",
+  "session_id": "U3RpXnyNWpmVIeeGBT5j",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-017": {
+  "title": "Lykos: the cells in the Pot",
+  "file": "environments/EN-017.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "xBVo6wYDnXAioGCkYu3f",
+  "session_id": "SPyOs4ergBZkQOZGujlZ",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-019": {
+  "title": "Lykos: the hidden duct in the silk works",
+  "file": "environments/EN-019.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "HY9gdUVtauILzjBOdkmb",
+  "session_id": "0mTqgwTUX0KOAwnKnKa5",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-020": {
+  "title": "Lykos: the ventilation duct",
+  "file": "environments/EN-020.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "kBJD4rlJ1ZtLLGAYhYmU",
+  "session_id": "8w3jxXGLW8G6O5kU545Q",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-024": {
+  "title": "Lykos: Darrow's grave",
+  "file": "environments/EN-024.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "626HIgRWZT43NZzJskyT",
+  "session_id": "hnwjYtLTEXrX1ZucwEdj",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-027": {
+  "title": "The Sons: the garage",
+  "file": "environments/EN-027.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "f2UnDwLjviMcPkfOz9M1",
+  "session_id": "JhHvfqUglsssO6fqqD9d",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-028": {
+  "title": "The Sons: the medical room",
+  "file": "environments/EN-028.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "IiXSHHERtj6Mq5yA6oAx",
+  "session_id": "wzPUiwrS1dmQ6m2yUs4w",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-029": {
+  "title": "The Sons: the lifts",
+  "file": "environments/EN-029.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "W1Ov80MXi7m6p9CWdP65",
+  "session_id": "azeMe8tqnxIDMBoD9H7Y",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-036": {
+  "title": "Yorkton: the Bazaar back alleys",
+  "file": "environments/EN-036.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "rL6XP2I5bSHjX0GfBFPM",
+  "session_id": "6OeYps8VUGWoCGas2Ug9",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-042": {
+  "title": "The Carving: VR Earth, the jungle",
+  "file": "environments/EN-042.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "UKHu8IQ42RCcLTsNrNCg",
+  "session_id": "uzR1TiSSsGzN8T568xQR",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-043": {
+  "title": "The Carving: VR Luna, empty",
+  "file": "environments/EN-043.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Rcc0kB8zRimt4XfRuqoW",
+  "session_id": "vJm5nYnNABOdnwonzQHi",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-045": {
+  "title": "Before the Institute: the Quality Control interview",
+  "file": "environments/EN-045.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "M8TKkEjyy7fdgqVl6dg9",
+  "session_id": "OqIdX5Ij7SJz2hYY3WNr",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-047": {
+  "title": "Before the Institute: the exam room",
+  "file": "environments/EN-047.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "uCigi29vEDbaN8YIDrEV",
+  "session_id": "XhotJbfEYSDKCjka98qF",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-049": {
+  "title": "Before the Institute: the test gym and climbing wall",
+  "file": "environments/EN-049.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "7HQYzyz9zgzpxDlEaWio",
+  "session_id": "RgIu2e8OpoHY8yLgAzOF",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-050": {
+  "title": "Before the Institute: the locker room",
+  "file": "environments/EN-050.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "QKjcm2n46Zp4C8UVmuyM",
+  "session_id": "Oi19wghBfSg4EpQEjuEu",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-055": {
+  "title": "The Institute: the interview room",
+  "file": "environments/EN-055.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "QiSSpUGgAttSKZlP4Kmw",
+  "session_id": "nAbpuZ9gfvzsiKLZMVCc",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-060": {
+  "title": "The Passage: the dripping stairs",
+  "file": "environments/EN-060.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "8YTRdQHbtyLc504xaJrx",
+  "session_id": "2MrH8yY3bps7fC0mRSsO",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-070": {
+  "title": "The high-tower dormitory",
+  "file": "environments/EN-070.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "5LjoAwZRGJ9KioRT90wg",
+  "session_id": "Vf6qb2W2VqGYsQqfVXnI",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-071": {
+  "title": "The cellar of Castle Mars",
+  "file": "environments/EN-071.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "CoKusGNwVuUrJq3nqF9V",
+  "session_id": "f8WL7a2T6lmR0YTPjNwn",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-074": {
+  "title": "The Metas riverbank in the first snow",
+  "file": "environments/EN-074.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "dxbA5hY69oJ0s14dYwr1",
+  "session_id": "iiFeLYZm3PU081jGCpm1",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-079": {
+  "title": "Mustang's loch",
+  "file": "environments/EN-079.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Vm54DBzhmyURfb6RJKJF",
+  "session_id": "FXD6BSFyRbyX9MB8OfDo",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-080": {
+  "title": "The hill fort",
+  "file": "environments/EN-080.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "x4P6PIa6ggB6iWjelPYV",
+  "session_id": "Pqkrw6RTWM6lQUfUe95z",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-081": {
+  "title": "The gulch kitchen",
+  "file": "environments/EN-081.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ORM3DPoPk3wKPvuRRzX8",
+  "session_id": "m1X7Dn6064FUUFa8sQS1",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-082": {
+  "title": "The supper loch",
+  "file": "environments/EN-082.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "L7b0si9yTrwjDrisM9zu",
+  "session_id": "uOcG42CZc0iX4qt3zC4A",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-083": {
+  "title": "The flooded cellar",
+  "file": "environments/EN-083.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "yFWpazhWEoSdq4CCy6Tz",
+  "session_id": "0sNY4E968CHeJhrsZU6A",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-084": {
+  "title": "The southern highlands at sunset",
+  "file": "environments/EN-084.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "GKpBbhL2ZhV3vdb71RDG",
+  "session_id": "OnrKK8wC7dsiV0ZpyPGH",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-088": {
+  "title": "Minerva's war room",
+  "file": "environments/EN-088.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Y2hU2P7eSaSubhdRBxc3",
+  "session_id": "92G3OdDqvTY3SK0HSj65",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-092": {
+  "title": "The Greatwoods' depths",
+  "file": "environments/EN-092.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "22WU5KYKf0RkjcFEGsr9",
+  "session_id": "d4CcmCkwrM4lyC8lkQwC",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-095": {
+  "title": "Titus's siege of Ceres",
+  "file": "environments/EN-095.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "mAgaMHyx0wG8VSN9j98J",
+  "session_id": "tOY7FqzcNUPaID1J3OX2",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-097": {
+  "title": "The bakery keep of Ceres",
+  "file": "environments/EN-097.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "YzdYTvo9qG3odHgd51Vw",
+  "session_id": "ir5VRjOpeo150zbfmX6f",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-100": {
+  "title": "The plains",
+  "file": "environments/EN-100.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Z9LJyTivGKMPf9mKFNJ9",
+  "session_id": "X2gSVkuvCMy2EVNtHpZb",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-101": {
+  "title": "The southern marshes",
+  "file": "environments/EN-101.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "rEzyFpOI3IsOXhdDTxg7",
+  "session_id": "BtPyZyXxRv3oiexHXbhR",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-104": {
+  "title": "Apollo's latrine chutes",
+  "file": "environments/EN-104.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "GoEDEDr2A4nlBjWzgBXX",
+  "session_id": "gM7lxANOLshCD0UM2qtM",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-106": {
+  "title": "Jupiter's war room",
+  "file": "environments/EN-106.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Cl7KrDSHHRkcS61kbEr5",
+  "session_id": "fuQzXWil2LG8z0wAPyFT",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-112": {
+  "title": "The castle of Venus",
+  "file": "environments/EN-112.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "0iGna2ZfIsa37prCVSsf",
+  "session_id": "ohdYDBNtomTd4oEucEjz",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-113": {
+  "title": "The castle of Mercury",
+  "file": "environments/EN-113.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "cOLPWGSQ3z9labrHGpCD",
+  "session_id": "WgN9Eu6pUUDeJtQ2pPBQ",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-116": {
+  "title": "The lean-to",
+  "file": "environments/EN-116.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "HLH1s0OVYcYFed17jKqG",
+  "session_id": "5Z1cBZg0WxhBZ38oewaK",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-117": {
+  "title": "The dwarf-mountain hideout",
+  "file": "environments/EN-117.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "f6D1i6ZPt8ckqSMQ8lO2",
+  "session_id": "t0aj7jRUuYlkHYisOajO",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-119": {
+  "title": "The cavalry clash before Phobos Tower",
+  "file": "environments/EN-119.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "a6ueiaCglnTpOamTvhaz",
+  "session_id": "woaILXCdSOESciPqYRwF",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-121": {
+  "title": "Titus's grave grove",
+  "file": "environments/EN-121.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "5oIYeJ98xcAGUxWgXdG3",
+  "session_id": "b6YYShs5U0cFfGpdpr7m",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-125": {
+  "title": "The landing pads of Olympus",
+  "file": "environments/EN-125.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "MIGRQmEVvXFMeZYsUyyD",
+  "session_id": "yaUSy2QRK971S3S0VSXA",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-126": {
+  "title": "The highest terrace of Olympus",
+  "file": "environments/EN-126.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "zW3ulnL5wfS1EXemqhrZ",
+  "session_id": "wYGr3HrLzNzZSPw6OvsN",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-128": {
+  "title": "The holo rooms of Olympus",
+  "file": "environments/EN-128.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "y4GvZbWhk8V2mnSCUigA",
+  "session_id": "BeTpbu7laKLv1DKfziG4",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-130": {
+  "title": "Mustang's golden suite",
+  "file": "environments/EN-130.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "dOA7ZoOaZM2GVfwN6Qpx",
+  "session_id": "jbpMOFrRqOycavPDy9vJ",
+  "credits": 47,
+  "transparent": false
+ },
+ "EN-133": {
+  "title": "The snowy flank of Olympus",
+  "file": "environments/EN-133.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "A03Ojxgkr3kz0JS8i9y4",
+  "session_id": "8y6ZvySGCVHnjcJaumQM",
+  "credits": 39,
+  "transparent": false
+ },
+ "EN-134": {
+  "title": "The Proctors' floating banquet",
+  "file": "environments/EN-134.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "tkkZ893OsGI2BZWJljGh",
+  "session_id": "9dBgKzvPAwlpluYoDels",
+  "credits": 39,
+  "transparent": false
+ },
+ "GD-002": {
+  "title": "GravBoots of every class",
+  "file": "gadgets/GD-002.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "kj5fliAbhKkJENZx6t6h",
+  "session_id": "1MXYRR9MK1XyzcRyG07I",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-003": {
+  "title": "GhostCloak",
+  "file": "gadgets/GD-003.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "3dsXE3JqdyhdmZCTmZZE",
+  "session_id": "OThebsPnincDLSlbEeH6",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-004": {
+  "title": "JamField",
+  "file": "gadgets/GD-004.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "qqeXT7udx1rmBfvlkfmQ",
+  "session_id": "cBnxBKCzxZfFqvGeTH8t",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-005": {
+  "title": "NightOptics",
+  "file": "gadgets/GD-005.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "B6jeLrXUVgnXDpCHyER2",
+  "session_id": "aUKfMryXhHXfO37OaeLV",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-006": {
+  "title": "MedBot",
+  "file": "gadgets/GD-006.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "xCA6f4hhLyTzU2zMeF11",
+  "session_id": "9jH2FKSckVLrJPvydTfF",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-007": {
+  "title": "House rings with nanoCams",
+  "file": "gadgets/GD-007.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "GwstlJx4byzz6fk95Li3",
+  "session_id": "VIa0BnD4LxjuMb1ROl4i",
+  "credits": 47,
+  "transparent": false
  }
 }

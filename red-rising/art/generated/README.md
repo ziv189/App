@@ -1467,16 +1467,22 @@ Each of these was made again. The version above is the second try.
 
 ## GPT Image 2.5 art (ElevenLabs)
 
-123 images made on 2026-12-02 with GPT Image 2.5 Sunburst on ElevenLabs (low quality, 2K; emblems and icons at 1K), from the same prompt library. Transparent-background props and interface pieces came out with real transparency.
+255 images made on 2026-12-02 with GPT Image 2.5 Sunburst on ElevenLabs (low quality, 2K; emblems and icons at 1K), from the same prompt library. Transparent-background props and interface pieces came out with real transparency.
 
 | Section | Images |
 |---|---|
 | [Cutscene panels](#cutscene-panels-gpt-image-25) | 1 |
-| [Environments](#environments-gpt-image-25) | 1 |
+| [Environments](#environments-gpt-image-25) | 50 |
 | [Top-down game views](#top-down-game-views-gpt-image-25) | 29 |
 | [Terrain tiles](#terrain-tiles-gpt-image-25) | 31 |
-| [Props](#props-gpt-image-25) | 60 |
-| [Gadgets](#gadgets-gpt-image-25) | 1 |
+| [Props](#props-gpt-image-25) | 69 |
+| [Gadgets](#gadgets-gpt-image-25) | 7 |
+| [Inventory icons](#inventory-icons-gpt-image-25) | 2 |
+| [Emblems and sigils](#emblems-and-sigils-gpt-image-25) | 29 |
+| [Interface](#interface-gpt-image-25) | 14 |
+| [Maps](#maps-gpt-image-25) | 9 |
+| [Effects](#effects-gpt-image-25) | 12 |
+| [Animation frames](#animation-frames-gpt-image-25) | 2 |
 
 ### Cutscene panels (GPT Image 2.5)
 
@@ -1487,9 +1493,205 @@ Each of these was made again. The version above is the second try.
 
 ### Environments (GPT Image 2.5)
 
+**EN-006 · Lykos: the Flush**
+
+![EN-006](environments/EN-006.webp)
+
 **EN-007 · Lykos: Lambda's township**
 
 ![EN-007](environments/EN-007.webp)
+
+**EN-008 · Lykos: the township in the dead hours**
+
+![EN-008](environments/EN-008.webp)
+
+**EN-010 · Lykos: the secret escape tunnel**
+
+![EN-010](environments/EN-010.webp)
+
+**EN-011 · Lykos: the tunnelroad on Laureltide**
+
+![EN-011](environments/EN-011.webp)
+
+**EN-017 · Lykos: the cells in the Pot**
+
+![EN-017](environments/EN-017.webp)
+
+**EN-019 · Lykos: the hidden duct in the silk works**
+
+![EN-019](environments/EN-019.webp)
+
+**EN-020 · Lykos: the ventilation duct**
+
+![EN-020](environments/EN-020.webp)
+
+**EN-024 · Lykos: Darrow's grave**
+
+![EN-024](environments/EN-024.webp)
+
+**EN-027 · The Sons: the garage**
+
+![EN-027](environments/EN-027.webp)
+
+**EN-028 · The Sons: the medical room**
+
+![EN-028](environments/EN-028.webp)
+
+**EN-029 · The Sons: the lifts**
+
+![EN-029](environments/EN-029.webp)
+
+**EN-036 · Yorkton: the Bazaar back alleys**
+
+![EN-036](environments/EN-036.webp)
+
+**EN-042 · The Carving: VR Earth, the jungle**
+
+![EN-042](environments/EN-042.webp)
+
+**EN-043 · The Carving: VR Luna, empty**
+
+![EN-043](environments/EN-043.webp)
+
+**EN-045 · Before the Institute: the Quality Control interview**
+
+![EN-045](environments/EN-045.webp)
+
+**EN-047 · Before the Institute: the exam room**
+
+![EN-047](environments/EN-047.webp)
+
+**EN-049 · Before the Institute: the test gym and climbing wall**
+
+![EN-049](environments/EN-049.webp)
+
+**EN-050 · Before the Institute: the locker room**
+
+![EN-050](environments/EN-050.webp)
+
+**EN-055 · The Institute: the interview room**
+
+![EN-055](environments/EN-055.webp)
+
+**EN-060 · The Passage: the dripping stairs**
+
+![EN-060](environments/EN-060.webp)
+
+**EN-070 · The high-tower dormitory**
+
+![EN-070](environments/EN-070.webp)
+
+**EN-071 · The cellar of Castle Mars**
+
+![EN-071](environments/EN-071.webp)
+
+**EN-074 · The Metas riverbank in the first snow**
+
+![EN-074](environments/EN-074.webp)
+
+**EN-079 · Mustang's loch**
+
+![EN-079](environments/EN-079.webp)
+
+**EN-080 · The hill fort**
+
+![EN-080](environments/EN-080.webp)
+
+**EN-081 · The gulch kitchen**
+
+![EN-081](environments/EN-081.webp)
+
+**EN-082 · The supper loch**
+
+![EN-082](environments/EN-082.webp)
+
+**EN-083 · The flooded cellar**
+
+![EN-083](environments/EN-083.webp)
+
+**EN-084 · The southern highlands at sunset**
+
+![EN-084](environments/EN-084.webp)
+
+**EN-088 · Minerva's war room**
+
+![EN-088](environments/EN-088.webp)
+
+**EN-092 · The Greatwoods' depths**
+
+![EN-092](environments/EN-092.webp)
+
+**EN-095 · Titus's siege of Ceres**
+
+![EN-095](environments/EN-095.webp)
+
+**EN-097 · The bakery keep of Ceres**
+
+![EN-097](environments/EN-097.webp)
+
+**EN-100 · The plains**
+
+![EN-100](environments/EN-100.webp)
+
+**EN-101 · The southern marshes**
+
+![EN-101](environments/EN-101.webp)
+
+**EN-104 · Apollo's latrine chutes**
+
+![EN-104](environments/EN-104.webp)
+
+**EN-106 · Jupiter's war room**
+
+![EN-106](environments/EN-106.webp)
+
+**EN-112 · The castle of Venus**
+
+![EN-112](environments/EN-112.webp)
+
+**EN-113 · The castle of Mercury**
+
+![EN-113](environments/EN-113.webp)
+
+**EN-116 · The lean-to**
+
+![EN-116](environments/EN-116.webp)
+
+**EN-117 · The dwarf-mountain hideout**
+
+![EN-117](environments/EN-117.webp)
+
+**EN-119 · The cavalry clash before Phobos Tower**
+
+![EN-119](environments/EN-119.webp)
+
+**EN-121 · Titus's grave grove**
+
+![EN-121](environments/EN-121.webp)
+
+**EN-125 · The landing pads of Olympus**
+
+![EN-125](environments/EN-125.webp)
+
+**EN-126 · The highest terrace of Olympus**
+
+![EN-126](environments/EN-126.webp)
+
+**EN-128 · The holo rooms of Olympus**
+
+![EN-128](environments/EN-128.webp)
+
+**EN-130 · Mustang's golden suite**
+
+![EN-130](environments/EN-130.webp)
+
+**EN-133 · The snowy flank of Olympus**
+
+![EN-133](environments/EN-133.webp)
+
+**EN-134 · The Proctors' floating banquet**
+
+![EN-134](environments/EN-134.webp)
 
 
 ### Top-down game views (GPT Image 2.5)
@@ -1980,6 +2182,42 @@ Each of these was made again. The version above is the second try.
 
 ![PR-061](props/PR-061.webp)
 
+**PR-062 · Castle Mars furniture**
+
+![PR-062](props/PR-062.webp)
+
+**PR-063 · Furniture of the other Houses**
+
+![PR-063](props/PR-063.webp)
+
+**PR-064 · Signs without letters**
+
+![PR-064](props/PR-064.webp)
+
+**PR-065 · Crates, barrels and sacks**
+
+![PR-065](props/PR-065.webp)
+
+**PR-066 · Lykos industrial clutter**
+
+![PR-066](props/PR-066.webp)
+
+**PR-067 · Tools**
+
+![PR-067](props/PR-067.webp)
+
+**PR-068 · Loot piles: arms and supplies**
+
+![PR-068](props/PR-068.webp)
+
+**PR-069 · Loot: Olympus spoils and captured standards**
+
+![PR-069](props/PR-069.webp)
+
+**PR-070 · Graves and memorials**
+
+![PR-070](props/PR-070.webp)
+
 
 ### Gadgets (GPT Image 2.5)
 
@@ -1987,8 +2225,324 @@ Each of these was made again. The version above is the second try.
 
 ![GD-001](gadgets/GD-001.webp)
 
+**GD-002 · GravBoots of every class**
+
+![GD-002](gadgets/GD-002.webp)
+
+**GD-003 · GhostCloak**
+
+![GD-003](gadgets/GD-003.webp)
+
+**GD-004 · JamField**
+
+![GD-004](gadgets/GD-004.webp)
+
+**GD-005 · NightOptics**
+
+![GD-005](gadgets/GD-005.webp)
+
+**GD-006 · MedBot**
+
+![GD-006](gadgets/GD-006.webp)
+
+**GD-007 · House rings with nanoCams**
+
+![GD-007](gadgets/GD-007.webp)
+
+
+### Inventory icons (GPT Image 2.5)
+
+**IC-001 · Weapons: Lykos and the city**
+
+![IC-001](icons/IC-001.webp)
+
+**IC-024 · Status effects: helpful states**
+
+![IC-024](icons/IC-024.webp)
+
+
+### Emblems and sigils (GPT Image 2.5)
+
+**EM-002 · The Red sigil**
+
+![EM-002](emblems/EM-002.webp)
+
+**EM-003 · The Gray sigil**
+
+![EM-003](emblems/EM-003.webp)
+
+**EM-004 · The Obsidian sigil**
+
+![EM-004](emblems/EM-004.webp)
+
+**EM-005 · The Copper sigil**
+
+![EM-005](emblems/EM-005.webp)
+
+**EM-006 · The Silver sigil**
+
+![EM-006](emblems/EM-006.webp)
+
+**EM-007 · The White sigil**
+
+![EM-007](emblems/EM-007.webp)
+
+**EM-008 · The Blue sigil**
+
+![EM-008](emblems/EM-008.webp)
+
+**EM-009 · The Yellow sigil**
+
+![EM-009](emblems/EM-009.webp)
+
+**EM-010 · The Green sigil**
+
+![EM-010](emblems/EM-010.webp)
+
+**EM-011 · The Violet sigil**
+
+![EM-011](emblems/EM-011.webp)
+
+**EM-012 · The Orange sigil**
+
+![EM-012](emblems/EM-012.webp)
+
+**EM-013 · The Brown sigil**
+
+![EM-013](emblems/EM-013.webp)
+
+**EM-022 · House Minerva banner and flag**
+
+![EM-022](emblems/EM-022.webp)
+
+**EM-023 · House Pluto emblem**
+
+![EM-023](emblems/EM-023.webp)
+
+**EM-024 · House Jupiter emblem**
+
+![EM-024](emblems/EM-024.webp)
+
+**EM-025 · House Apollo emblem**
+
+![EM-025](emblems/EM-025.webp)
+
+**EM-026 · House Ceres emblem**
+
+![EM-026](emblems/EM-026.webp)
+
+**EM-027 · House Diana emblem**
+
+![EM-027](emblems/EM-027.webp)
+
+**EM-029 · The Institute's star shield**
+
+![EM-029](emblems/EM-029.webp)
+
+**EM-030 · The House Mars ring**
+
+![EM-030](emblems/EM-030.webp)
+
+**EM-031 · The Augustus lion**
+
+![EM-031](emblems/EM-031.webp)
+
+**EM-032 · The Bellona emblem**
+
+![EM-032](emblems/EM-032.webp)
+
+**EM-033 · The Arcos emblem**
+
+![EM-033](emblems/EM-033.webp)
+
+**EM-035 · The Howlers' wolf emblem**
+
+![EM-035](emblems/EM-035.webp)
+
+**EM-036 · The wolf-pelt battle standard**
+
+![EM-036](emblems/EM-036.webp)
+
+**EM-037 · The Primus hand badge**
+
+![EM-037](emblems/EM-037.webp)
+
+**EM-038 · Merit bars**
+
+![EM-038](emblems/EM-038.webp)
+
+**EM-039 · The slave mark**
+
+![EM-039](emblems/EM-039.webp)
+
+**EM-040 · The haemanthus, Eo's flower**
+
+![EM-040](emblems/EM-040.webp)
+
+
+### Interface (GPT Image 2.5)
+
+**UI-004 · Save and load slots**
+
+![UI-004](ui/UI-004.webp)
+
+**UI-006 · Victory screen**
+
+![UI-006](ui/UI-006.webp)
+
+**UI-013 · Fear meter**
+
+![UI-013](ui/UI-013.webp)
+
+**UI-015 · Survival meters**
+
+![UI-015](ui/UI-015.webp)
+
+**UI-016 · Boss health bar**
+
+![UI-016](ui/UI-016.webp)
+
+**UI-017 · Army and followers panel**
+
+![UI-017](ui/UI-017.webp)
+
+**UI-020 · Map legend icons**
+
+![UI-020](ui/UI-020.webp)
+
+**UI-021 · Quest log**
+
+![UI-021](ui/UI-021.webp)
+
+**UI-022 · Minimap frame**
+
+![UI-022](ui/UI-022.webp)
+
+**UI-023 · House conquest tracker**
+
+![UI-023](ui/UI-023.webp)
+
+**UI-024 · Codex page frame**
+
+![UI-024](ui/UI-024.webp)
+
+**UI-026 · Button-prompt sheet**
+
+![UI-026](ui/UI-026.webp)
+
+**UI-027 · Selection markers**
+
+![UI-027](ui/UI-027.webp)
+
+**UI-028 · Notification banners**
+
+![UI-028](ui/UI-028.webp)
+
+
+### Maps (GPT Image 2.5)
+
+**MP-003 · Minerva's painted atlas**
+
+![MP-003](maps/MP-003.webp)
+
+**MP-004 · House Mars's highland territory**
+
+![MP-004](maps/MP-004.webp)
+
+**MP-006 · Lambda township**
+
+![MP-006](maps/MP-006.webp)
+
+**MP-007 · The Common**
+
+![MP-007](maps/MP-007.webp)
+
+**MP-008 · Yorkton's districts**
+
+![MP-008](maps/MP-008.webp)
+
+**MP-010 · The Society's solar system**
+
+![MP-010](maps/MP-010.webp)
+
+**MP-013 · Castle Apollo floor plan**
+
+![MP-013](maps/MP-013.webp)
+
+**MP-014 · Minimap icons**
+
+![MP-014](maps/MP-014.webp)
+
+**MP-015 · Map frame and legend**
+
+![MP-015](maps/MP-015.webp)
+
+
+### Effects (GPT Image 2.5)
+
+**FX-004 · Stun bolts**
+
+![FX-004](effects/FX-004.webp)
+
+**FX-005 · Purple pulse sparks**
+
+![FX-005](effects/FX-005.webp)
+
+**FX-006 · Ion-blade trails**
+
+![FX-006](effects/FX-006.webp)
+
+**FX-008 · Snow, rain and fog overlays**
+
+![FX-008](effects/FX-008.webp)
+
+**FX-009 · Dust and debris**
+
+![FX-009](effects/FX-009.webp)
+
+**FX-010 · Water splashes**
+
+![FX-010](effects/FX-010.webp)
+
+**FX-011 · Footprints and tracks**
+
+![FX-011](effects/FX-011.webp)
+
+**FX-012 · GhostCloak shimmer and jamField ripple**
+
+![FX-012](effects/FX-012.webp)
+
+**FX-013 · GravBoots thrust**
+
+![FX-013](effects/FX-013.webp)
+
+**FX-014 · Sonic-blast rings**
+
+![FX-014](effects/FX-014.webp)
+
+**FX-015 · MedBot rescue beam**
+
+![FX-015](effects/FX-015.webp)
+
+**FX-016 · Merit-earned flash**
+
+![FX-016](effects/FX-016.webp)
+
+
+### Animation frames (GPT Image 2.5)
+
+**AN-010 · Pitviper slithering**
+
+![AN-010](animation/AN-010.webp)
+
+**AN-011 · Wolf running**
+
+![AN-011](animation/AN-011.webp)
+
 
 ### Blocked by GPT Image 2.5's safety filter
 
+- **AN-012** · Horse galloping with a rider
 - **PR-037** · Snares and spike pits
 - **TD-012** · Act 2: Mickey's club
+- **UI-030** · Credits card
