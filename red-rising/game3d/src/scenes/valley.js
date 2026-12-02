@@ -103,7 +103,7 @@ export default async function (game) {
   // right-mouse drag turns the camera
   const canvas = game.renderer.r.domElement;
   const onDown = e => { if (e.button === 2) cam.drag = [e.clientX, e.clientY]; };
-  const onMove = e => { if (!cam.drag) return; cam.yaw -= (e.clientX - cam.drag[0]) * 0.006; cam.pitchOff = clamp(cam.pitchOff + (e.clientY - cam.drag[1]) * 0.004, -0.5, 0.6); cam.drag = [e.clientX, e.clientY]; };
+  const onMove = e => { if (!cam.drag) return; cam.yaw -= (e.clientX - cam.drag[0]) * 0.006; cam.pitchOff = clamp(cam.pitchOff + (e.clientY - cam.drag[1]) * 0.004, -0.9, 0.6); cam.drag = [e.clientX, e.clientY]; };
   const onUp = e => { if (e.button === 2) cam.drag = null; };
   const noMenu = e => e.preventDefault();
   canvas.addEventListener('pointerdown', onDown); addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); canvas.addEventListener('contextmenu', noMenu);
@@ -247,8 +247,8 @@ export default async function (game) {
     if (!st.done) {
       const turn = (input.down('KeyQ') ? 1 : 0) - (input.down('KeyE') ? 1 : 0);
       if (cam.mapOn) cam.mapYaw += turn * 0.9 * dt; else cam.yaw += turn * 1.7 * dt;
-      if (input.down('KeyR')) cam.pitchOff = clamp(cam.pitchOff + 0.8 * dt, -0.5, 0.6);
-      if (input.down('KeyF')) cam.pitchOff = clamp(cam.pitchOff - 0.8 * dt, -0.5, 0.6);
+      if (input.down('KeyR')) cam.pitchOff = clamp(cam.pitchOff + 0.8 * dt, -0.9, 0.6);
+      if (input.down('KeyF')) cam.pitchOff = clamp(cam.pitchOff - 0.8 * dt, -0.9, 0.6);
       const w = input.mouse.wheel;
       if (w) { if (cam.mapOn) cam.mapAlt = clamp(cam.mapAlt * Math.pow(1.15, w), 1500, 24000); else cam.dist = clamp(cam.dist * Math.pow(1.15, w), 6, 400); }
       if (input.pressed('Tab')) {
@@ -265,25 +265,31 @@ export default async function (game) {
     cam.target.lerp(look, 1 - Math.exp(-10 * dt));
     if (cam.target.distanceTo(look) > 30) cam.target.copy(look);
     const dist = cam.dist + it * 120;
-    const pitch = clamp(basePitch(cam.dist) + cam.pitchOff, -12 * DEG, 85 * DEG) * (1 - it) + 14 * DEG * it;
+    const rawPitch = basePitch(cam.dist) + cam.pitchOff;
+    const pitch = clamp(rawPitch, -6 * DEG, 85 * DEG) * (1 - it) + 14 * DEG * it;
     off.set(Math.sin(cam.yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(cam.yaw) * Math.cos(pitch)).multiplyScalar(dist);
     camPos.copy(cam.target).add(off);
     for (let k = 0; k < 6 && flora.inCrown(camPos); k++) { off.multiplyScalar(0.72); camPos.copy(cam.target).add(off); }
     // never under the ground, and lift over hills between the camera and the player
-    for (let k = 1; k <= 5; k++) {
-      const f = k / 5, x = cam.target.x + off.x * f, z = cam.target.z + off.z * f, need = groundAt(x, z, 1e5) + 1.2 - (cam.target.y + off.y * f);
-      if (need > 0) camPos.y += need / f;
+    let lift = 0;
+    for (let k = 1; k <= 6; k++) {
+      const f = k / 6, x = cam.target.x + off.x * f, z = cam.target.z + off.z * f, need = groundAt(x, z, 1e5) + (k === 6 ? 0.6 : 0.35) - (cam.target.y + off.y * f);
+      if (need > 0) lift = Math.max(lift, need / f);
     }
+    camPos.y += lift;
     // the map: rise about 6 km over the player and look down the valley
     const alt = cam.mapAlt, my = cam.mapYaw;
     mapPos.set(body.p.x + Math.sin(my) * alt * 0.9, body.p.y + alt, body.p.z + Math.cos(my) * alt * 0.9);
     mapLook.set(body.p.x - Math.sin(my) * alt * 1.1, body.p.y, body.p.z - Math.cos(my) * alt * 1.1);
     camera.position.lerpVectors(camPos, mapPos, m);
-    const gy = Math.max(groundAt(camera.position.x, camera.position.z, 1e5), world.waterLevel(camera.position.x, camera.position.z)) + 1.2;
+    const gy = Math.max(groundAt(camera.position.x, camera.position.z, 1e5), world.waterLevel(camera.position.x, camera.position.z)) + 0.6;
     if (camera.position.y < gy) camera.position.y = gy;
     lookAt.lerpVectors(cam.target, mapLook, m);
     if (cam.shake > 0) { camera.position.y += Math.sin(game.t * 60) * cam.shake * 0.15; cam.shake = Math.max(0, cam.shake - dt * 2.5); }
     camera.lookAt(lookAt);
+    // tilting further up than the camera can go low: turn the view up, the player drops to the bottom
+    const tilt = clamp(-rawPitch - 6 * DEG, 0, 24 * DEG) * (1 - it) * (1 - m);
+    if (tilt > 0) camera.rotateX(tilt);
     game.camLook.copy(lookAt);
     // depth range: tighter near plane when far out keeps the depth buffer precise
     const camDist = camera.position.distanceTo(lookAt);

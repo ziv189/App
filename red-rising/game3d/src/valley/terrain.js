@@ -82,8 +82,10 @@ vec3 cN = tex2(tSnow, p, 9.0, far), cD = tex2(tDirt, p, 6.0, far);
 vec4 w = vW; float wd = vX.x;
 w.x *= max(0.0, 1.0 - w.y - w.z - w.w - wd);
 float sum = w.x + w.y + w.z + w.w + wd + 1e-4;
-vec3 c = (cG * w.x + cF * w.y + cS * w.z + cN * w.w + cD * wd) / sum;
-c *= vT * (0.9 + 0.2 * var);
+// region tints colour the grass, forest floor and dirt; sand and snow keep their own colour
+vec3 cT = (cG * w.x + cF * w.y + cD * wd) / (w.x + w.y + wd + 1e-4) * vT;
+vec3 cU = (cS * w.z + cN * w.w) / (w.z + w.w + 1e-4);
+vec3 c = mix(cT, cU, (w.z + w.w) / sum) * (0.9 + 0.2 * var);
 // cliffs: by slope, and wherever the canyon walls rise
 float slope = 1.0 - nW.y;
 float rk = clamp(smoothstep(0.26, 0.42, slope + (var - 0.5) * 0.12) + vX.y * smoothstep(0.08, 0.22, slope), 0.0, 1.0);
@@ -348,12 +350,14 @@ float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
 void main() {
   float across = river > 0.5 ? abs(vUv.x) : 0.0;
-  vec2 q = river > 0.5 ? vec2(vUv.x * 6.0, vUv.y * 0.035 - time * 0.12 * flow) : vW.xz * 0.012 + vec2(time * 0.02, time * 0.013);
-  float n = vn(q * vec2(1.0, 1.0)) * 0.6 + vn(q * 2.7 + 3.1) * 0.4;
-  vec3 c = mix(deep, shallow, smoothstep(0.35, 1.0, across) * 0.8 + n * 0.2);
-  float streak = smoothstep(0.66, 0.72, n) * (1.0 - smoothstep(0.72, 0.8, n));
-  c = mix(c, foam, streak * 0.55);
-  c = mix(c, foam, smoothstep(0.8, 0.95, across) * 0.6);
+  // rivers: thin streaks drawn out along the current; flat water: slow ripples
+  vec2 q = river > 0.5 ? vec2(vUv.x * 45.0, vUv.y * 0.018 - time * 0.22 * flow) : vec2(vW.x * 0.05 + time * 0.08, vW.z * 0.02 + time * 0.03);
+  float n = vn(q) * 0.65 + vn(q * 2.3 + 3.1) * 0.35;
+  float m = vn(vW.xz * 0.004 + time * 0.01);
+  vec3 c = mix(deep, shallow, smoothstep(0.35, 1.0, across) * 0.7 + m * 0.3);
+  float streak = smoothstep(0.69, 0.73, n) * (1.0 - smoothstep(0.73, 0.79, n));
+  c = mix(c, foam, streak * 0.5);
+  c = mix(c, foam, smoothstep(0.86, 0.97, across) * 0.55);
   gl_FragColor = vec4(c, 1.0);
   #include <fog_fragment>
 }`;

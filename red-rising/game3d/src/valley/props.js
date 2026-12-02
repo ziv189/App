@@ -331,12 +331,12 @@ export class Places {
 const CELL = 200, R0 = 60, R1 = 700, R2 = 2500;
 // expected count per 200 m cell, by zone
 const DENSITY = {
-  greatwoods: { giant: 20, boulder: 1 }, autumn: { giant: 20, boulder: 1 },
+  greatwoods: { giant: 32, boulder: 1 }, autumn: { giant: 32, boulder: 1 },
   north: { pine: 24, boulder: 2 }, highlands: { pine: 3, boulder: 3 }, foothills: { pine: 6, boulder: 5 },
   hills: { olive: 9, boulder: 0.8 }, plains: { giant: 0.5, olive: 0.4, pine: 0.3, boulder: 0.4 },
   marsh: { giant: 0.8 }, south: { olive: 1.2, giant: 0.4, boulder: 0.3 },
 };
-const MAXD = { giant: 20, pine: 24, olive: 9, boulder: 5 };
+const MAXD = { giant: 32, pine: 24, olive: 9, boulder: 5 };
 const CLUMP = { pine: 0.0025, olive: 0.003, giant: 0.0015 };
 const CAP = { 0: 14, 1: 9000, 2: 26000 };
 
