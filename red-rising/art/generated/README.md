@@ -1467,14 +1467,15 @@ Each of these was made again. The version above is the second try.
 
 ## GPT Image 2.5 art (ElevenLabs)
 
-5 images made on 2026-12-02 with GPT Image 2.5 Sunburst on ElevenLabs (low quality, 2K; emblems and icons at 1K), from the same prompt library. Transparent-background props and interface pieces came out with real transparency.
+123 images made on 2026-12-02 with GPT Image 2.5 Sunburst on ElevenLabs (low quality, 2K; emblems and icons at 1K), from the same prompt library. Transparent-background props and interface pieces came out with real transparency.
 
 | Section | Images |
 |---|---|
 | [Cutscene panels](#cutscene-panels-gpt-image-25) | 1 |
 | [Environments](#environments-gpt-image-25) | 1 |
-| [Terrain tiles](#terrain-tiles-gpt-image-25) | 1 |
-| [Props](#props-gpt-image-25) | 1 |
+| [Top-down game views](#top-down-game-views-gpt-image-25) | 29 |
+| [Terrain tiles](#terrain-tiles-gpt-image-25) | 31 |
+| [Props](#props-gpt-image-25) | 60 |
 | [Gadgets](#gadgets-gpt-image-25) | 1 |
 
 ### Cutscene panels (GPT Image 2.5)
@@ -1491,11 +1492,250 @@ Each of these was made again. The version above is the second try.
 ![EN-007](environments/EN-007.webp)
 
 
+### Top-down game views (GPT Image 2.5)
+
+**TD-004 · Act 1: the old mines dance lesson (flashback)**
+
+![TD-004](topdown/TD-004.webp)
+
+**TD-006 · Act 1: the duct crawl**
+
+![TD-006](topdown/TD-006.webp)
+
+**TD-008 · Act 1: the night mission to the gallows**
+
+![TD-008](topdown/TD-008.webp)
+
+**TD-009 · Act 2: the Sons' hideout**
+
+![TD-009](topdown/TD-009.webp)
+
+**TD-013 · Act 2: the VR ravine run**
+
+![TD-013](topdown/TD-013.webp)
+
+**TD-014 · Act 2: the training gym**
+
+![TD-014](topdown/TD-014.webp)
+
+**TD-015 · Act 2: the testing center**
+
+![TD-015](topdown/TD-015.webp)
+
+**TD-017 · Act 2: the Draft hall**
+
+![TD-017](topdown/TD-017.webp)
+
+**TD-018 · Act 2: the dining hall**
+
+![TD-018](topdown/TD-018.webp)
+
+**TD-019 · Act 2: the dorm hall**
+
+![TD-019](topdown/TD-019.webp)
+
+**TD-020 · Act 2: the Passage cell**
+
+![TD-020](topdown/TD-020.webp)
+
+**TD-023 · Castle Mars war room**
+
+![TD-023](topdown/TD-023.webp)
+
+**TD-026 · Fog battle at the foot of the castle road**
+
+![TD-026](topdown/TD-026.webp)
+
+**TD-028 · The leaning northfort base**
+
+![TD-028](topdown/TD-028.webp)
+
+**TD-030 · The hill fort cache**
+
+![TD-030](topdown/TD-030.webp)
+
+**TD-031 · The gulch kitchen at night**
+
+![TD-031](topdown/TD-031.webp)
+
+**TD-032 · Mustang's loch**
+
+![TD-032](topdown/TD-032.webp)
+
+**TD-033 · The picnic plain**
+
+![TD-033](topdown/TD-033.webp)
+
+**TD-036 · The Greatwoods' edge**
+
+![TD-036](topdown/TD-036.webp)
+
+**TD-038 · Diana's tree fortress**
+
+![TD-038](topdown/TD-038.webp)
+
+**TD-039 · Titus's siege of Ceres**
+
+![TD-039](topdown/TD-039.webp)
+
+**TD-041 · Inside Ceres**
+
+![TD-041](topdown/TD-041.webp)
+
+**TD-042 · The Metas bridge in winter**
+
+![TD-042](topdown/TD-042.webp)
+
+**TD-044 · The winter Greatwoods bear pit**
+
+![TD-044](topdown/TD-044.webp)
+
+**TD-045 · Apollo's outer holdings**
+
+![TD-045](topdown/TD-045.webp)
+
+**TD-048 · Jupiter's feast hall**
+
+![TD-048](topdown/TD-048.webp)
+
+**TD-049 · The storm pass**
+
+![TD-049](topdown/TD-049.webp)
+
+**TD-053 · Castle Mars liberated**
+
+![TD-053](topdown/TD-053.webp)
+
+**TD-055 · The Olympus landing-pad courtyard**
+
+![TD-055](topdown/TD-055.webp)
+
+
 ### Terrain tiles (GPT Image 2.5)
 
 **TL-002 · Lykos rock walls**
 
 ![TL-002](tiles/TL-002.webp)
+
+**TL-003 · Mine metal grating**
+
+![TL-003](tiles/TL-003.webp)
+
+**TL-004 · Concrete floors and tunnel highway**
+
+![TL-004](tiles/TL-004.webp)
+
+**TL-006 · Silk-works floor**
+
+![TL-006](tiles/TL-006.webp)
+
+**TL-007 · Garden grass**
+
+![TL-007](tiles/TL-007.webp)
+
+**TL-008 · Yorkton pavement with the red stripe**
+
+![TL-008](tiles/TL-008.webp)
+
+**TL-009 · Yorkton lowColor streets and Bazaar alleys**
+
+![TL-009](tiles/TL-009.webp)
+
+**TL-013 · Woodland floor**
+
+![TL-013](tiles/TL-013.webp)
+
+**TL-017 · Wooden floors**
+
+![TL-017](tiles/TL-017.webp)
+
+**TL-018 · Stone floors**
+
+![TL-018](tiles/TL-018.webp)
+
+**TL-020 · River banks**
+
+![TL-020](tiles/TL-020.webp)
+
+**TL-021 · Loch shallows**
+
+![TL-021](tiles/TL-021.webp)
+
+**TL-024 · Snow-to-grass edges**
+
+![TL-024](tiles/TL-024.webp)
+
+**TL-025 · Marsh**
+
+![TL-025](tiles/TL-025.webp)
+
+**TL-027 · Olive-grove ground**
+
+![TL-027](tiles/TL-027.webp)
+
+**TL-028 · Wildflower meadow**
+
+![TL-028](tiles/TL-028.webp)
+
+**TL-029 · Crop fields**
+
+![TL-029](tiles/TL-029.webp)
+
+**TL-030 · Cliff edges**
+
+![TL-030](tiles/TL-030.webp)
+
+**TL-031 · Mountain crags and passes**
+
+![TL-031](tiles/TL-031.webp)
+
+**TL-032 · Rocks and boulders**
+
+![TL-032](tiles/TL-032.webp)
+
+**TL-034 · GodTree canopy**
+
+![TL-034](tiles/TL-034.webp)
+
+**TL-035 · Olive canopy**
+
+![TL-035](tiles/TL-035.webp)
+
+**TL-036 · Bushes**
+
+![TL-036](tiles/TL-036.webp)
+
+**TL-038 · Castle walls: warm sandstone**
+
+![TL-038](tiles/TL-038.webp)
+
+**TL-039 · Castle walls: white stone**
+
+![TL-039](tiles/TL-039.webp)
+
+**TL-040 · Castle walls: dark mountain stone**
+
+![TL-040](tiles/TL-040.webp)
+
+**TL-041 · Palisades and fences**
+
+![TL-041](tiles/TL-041.webp)
+
+**TL-042 · Camp ground**
+
+![TL-042](tiles/TL-042.webp)
+
+**TL-043 · Olympus white stone**
+
+![TL-043](tiles/TL-043.webp)
+
+**TL-044 · Cloud edge around Olympus**
+
+![TL-044](tiles/TL-044.webp)
+
+**TL-045 · Burnt ground and ruins**
+
+![TL-045](tiles/TL-045.webp)
 
 
 ### Props (GPT Image 2.5)
@@ -1504,9 +1744,251 @@ Each of these was made again. The version above is the second try.
 
 ![PR-001](props/PR-001.webp)
 
+**PR-002 · Lykos ore carts and rails**
+
+![PR-002](props/PR-002.webp)
+
+**PR-003 · Lykos home furniture**
+
+![PR-003](props/PR-003.webp)
+
+**PR-004 · Lykos kitchen and food**
+
+![PR-004](props/PR-004.webp)
+
+**PR-005 · Zithers and Narol's flask**
+
+![PR-005](props/PR-005.webp)
+
+**PR-006 · Swill jugs and burners**
+
+![PR-006](props/PR-006.webp)
+
+**PR-007 · Rope pulleys and cliff-path gear**
+
+![PR-007](props/PR-007.webp)
+
+**PR-008 · The Laurel and its prize boxes**
+
+![PR-008](props/PR-008.webp)
+
+**PR-009 · Laurel prizes**
+
+![PR-009](props/PR-009.webp)
+
+**PR-010 · The haemanthus flower and bulb**
+
+![PR-010](props/PR-010.webp)
+
+**PR-011 · Silk works reels and tools**
+
+![PR-011](props/PR-011.webp)
+
+**PR-012 · Silk bandages and Lykos medicine**
+
+![PR-012](props/PR-012.webp)
+
+**PR-013 · Gallows fixtures: stone gag, flogging block, trapdoor**
+
+![PR-013](props/PR-013.webp)
+
+**PR-014 · Dancer's card bowl and its two cards**
+
+![PR-014](props/PR-014.webp)
+
+**PR-015 · Lykos keepsakes**
+
+![PR-015](props/PR-015.webp)
+
+**PR-016 · The Common: tavern and market props**
+
+![PR-016](props/PR-016.webp)
+
+**PR-017 · Mickey's puzzle cube**
+
+![PR-017](props/PR-017.webp)
+
+**PR-018 · Gifts from the carveshop: zither, feather, sigils**
+
+![PR-018](props/PR-018.webp)
+
+**PR-019 · Matteo's gloves and grooming kit**
+
+![PR-019](props/PR-019.webp)
+
+**PR-020 · Gold tableware**
+
+![PR-020](props/PR-020.webp)
+
+**PR-021 · The Testing: stylus and exam things**
+
+![PR-021](props/PR-021.webp)
+
+**PR-022 · The Pegasus locket (hero sheet)**
+
+![PR-022](props/PR-022.webp)
+
+**PR-023 · The knifeRing gift box and the Pegasus package**
+
+![PR-023](props/PR-023.webp)
+
+**PR-024 · Sons' hideout and penthouse furniture**
+
+![PR-024](props/PR-024.webp)
+
+**PR-025 · House Mars standard (hero sheet)**
+
+![PR-025](props/PR-025.webp)
+
+**PR-026 · House Minerva standard (hero sheet)**
+
+![PR-026](props/PR-026.webp)
+
+**PR-027 · House standards: Jupiter, Juno, Neptune, Venus, Vulcan, Mercury**
+
+![PR-027](props/PR-027.webp)
+
+**PR-028 · House standards: Apollo, Diana, Ceres, Pluto, Bacchus**
+
+![PR-028](props/PR-028.webp)
+
+**PR-029 · Primus stone, Primus badge and merit bars**
+
+![PR-029](props/PR-029.webp)
+
+**PR-030 · The survival box and its contents**
+
+![PR-030](props/PR-030.webp)
+
+**PR-031 · Digislates, maps and war-table pieces**
+
+![PR-031](props/PR-031.webp)
+
+**PR-032 · Ceres's trap bread and needle apples**
+
+![PR-032](props/PR-032.webp)
+
+**PR-033 · War-paint pots**
+
+![PR-033](props/PR-033.webp)
+
+**PR-034 · Wolf pelts**
+
+![PR-034](props/PR-034.webp)
+
+**PR-035 · Camp gear**
+
+![PR-035](props/PR-035.webp)
+
+**PR-036 · Cooking and signal fires**
+
+![PR-036](props/PR-036.webp)
+
+**PR-038 · The log ramp, rams and climbing tools**
+
+![PR-038](props/PR-038.webp)
+
+**PR-039 · Siege gear: catapult and pitch jars**
+
+![PR-039](props/PR-039.webp)
+
+**PR-040 · Proctor gift crates**
+
+![PR-040](props/PR-040.webp)
+
+**PR-041 · The bag of students' rings**
+
+![PR-041](props/PR-041.webp)
+
+**PR-042 · Bacchus's grape juice barrels**
+
+![PR-042](props/PR-042.webp)
+
+**PR-043 · Wolf-pelt battle standards**
+
+![PR-043](props/PR-043.webp)
+
+**PR-044 · SlingBlade carvings in wood and stone**
+
+![PR-044](props/PR-044.webp)
+
+**PR-045 · The bedsheet flag and the old wolf flag**
+
+![PR-045](props/PR-045.webp)
+
+**PR-046 · Castle Mars siege kit**
+
+![PR-046](props/PR-046.webp)
+
+**PR-047 · The picnic trap**
+
+![PR-047](props/PR-047.webp)
+
+**PR-048 · Field medicine**
+
+![PR-048](props/PR-048.webp)
+
+**PR-049 · Stable and horse tack**
+
+![PR-049](props/PR-049.webp)
+
+**PR-050 · The Jackal's evidence**
+
+![PR-050](props/PR-050.webp)
+
+**PR-051 · Olympus holo screens**
+
+![PR-051](props/PR-051.webp)
+
+**PR-052 · Olympus bath fixtures**
+
+![PR-052](props/PR-052.webp)
+
+**PR-053 · The Proctors' floating banquet table**
+
+![PR-053](props/PR-053.webp)
+
+**PR-054 · Olympus armory racks**
+
+![PR-054](props/PR-054.webp)
+
+**PR-055 · The Director's badge (hero sheet)**
+
+![PR-055](props/PR-055.webp)
+
+**PR-056 · Olympus suite furniture**
+
+![PR-056](props/PR-056.webp)
+
+**PR-057 · Olympus hall decor**
+
+![PR-057](props/PR-057.webp)
+
+**PR-058 · Camp and castle food**
+
+![PR-058](props/PR-058.webp)
+
+**PR-059 · Feast food and drink**
+
+![PR-059](props/PR-059.webp)
+
+**PR-060 · Ceres's ovens and stores**
+
+![PR-060](props/PR-060.webp)
+
+**PR-061 · Books and scrolls**
+
+![PR-061](props/PR-061.webp)
+
 
 ### Gadgets (GPT Image 2.5)
 
 **GD-001 · GravBoots (Fitchner's golden pair)**
 
 ![GD-001](gadgets/GD-001.webp)
+
+
+### Blocked by GPT Image 2.5's safety filter
+
+- **PR-037** · Snares and spike pits
+- **TD-012** · Act 2: Mickey's club

@@ -2888,5 +2888,1193 @@
   "session_id": "KfVWQJmf1UEbKil4n78H",
   "credits": 39,
   "transparent": false
+ },
+ "TL-003": {
+  "title": "Mine metal grating",
+  "file": "tiles/TL-003.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "detyr64X3i58nV7W5JR7",
+  "session_id": "nh2udVVXD9bA3j2Z70k0",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-004": {
+  "title": "Concrete floors and tunnel highway",
+  "file": "tiles/TL-004.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "wPZQPr5zB4W9Jw1QmsYe",
+  "session_id": "kR90D8C1rcVvZqHq3zub",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-006": {
+  "title": "Silk-works floor",
+  "file": "tiles/TL-006.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "dUPE0oIvIgSuiKKVdZf4",
+  "session_id": "TS3Gw5BCTT2vSzu4t4Kd",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-007": {
+  "title": "Garden grass",
+  "file": "tiles/TL-007.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "zStnaX2feGF6QOzmQgxM",
+  "session_id": "ZxO5Iiswa1t15jGmBYZv",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-008": {
+  "title": "Yorkton pavement with the red stripe",
+  "file": "tiles/TL-008.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "8qEnM7B1lB6rJBJQmP1i",
+  "session_id": "IBGVAmEkEaD52t3FIhpZ",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-009": {
+  "title": "Yorkton lowColor streets and Bazaar alleys",
+  "file": "tiles/TL-009.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ee2spUyU78iXBbk8aNlc",
+  "session_id": "CbtyqqaiSJJo25PJ88EK",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-013": {
+  "title": "Woodland floor",
+  "file": "tiles/TL-013.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "rCXp60OEdylCCA1qjurT",
+  "session_id": "NKA4ioKE8WVDbnIIg9dY",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-017": {
+  "title": "Wooden floors",
+  "file": "tiles/TL-017.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "U74fFhsywdMcPFb3TRtM",
+  "session_id": "AkJXAhVUFuahrzoDXTzy",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-018": {
+  "title": "Stone floors",
+  "file": "tiles/TL-018.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "nEkWGROa2yUGDQFTWRz9",
+  "session_id": "0eT6BUEABUUYWhuDWwUO",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-020": {
+  "title": "River banks",
+  "file": "tiles/TL-020.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "9kL2YAlT1xVIXyjpibQz",
+  "session_id": "e5Es8w2Y4ewaRE0Po9AG",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-021": {
+  "title": "Loch shallows",
+  "file": "tiles/TL-021.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "CTqDPe1yY9RJLAout0Sb",
+  "session_id": "RytHQNTFIsxu2vX3GLD6",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-024": {
+  "title": "Snow-to-grass edges",
+  "file": "tiles/TL-024.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "NescAoJ83naabFs2RDEp",
+  "session_id": "6AF0iZh6Mik2KqOxw5nG",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-025": {
+  "title": "Marsh",
+  "file": "tiles/TL-025.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "fF85dvwdH8CONd7CsTk4",
+  "session_id": "KZ9zorYRJxfy0XT9rB6g",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-027": {
+  "title": "Olive-grove ground",
+  "file": "tiles/TL-027.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "kt0atPRZxgyPhWuUrGI2",
+  "session_id": "pSG2U2Uw4vFYy8M3obrb",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-028": {
+  "title": "Wildflower meadow",
+  "file": "tiles/TL-028.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "HOZcfVIMrqiH1I9pZPfJ",
+  "session_id": "cvp7jXgmBjOsngD6bPDR",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-029": {
+  "title": "Crop fields",
+  "file": "tiles/TL-029.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "xEmRIst1wHJWvbt4IJDO",
+  "session_id": "hG4fgPksXjVVXgCEfJ7p",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-030": {
+  "title": "Cliff edges",
+  "file": "tiles/TL-030.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "1omhxMLlXPxcEgbkrqIE",
+  "session_id": "4as1WExPC0QWMn3RcVYS",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-031": {
+  "title": "Mountain crags and passes",
+  "file": "tiles/TL-031.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "aGgSUAaeqFVQsrhMxNTx",
+  "session_id": "zasmgACgQoKrb1axbnPd",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-032": {
+  "title": "Rocks and boulders",
+  "file": "tiles/TL-032.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "CaydpMZbVM3S7h9A0XAj",
+  "session_id": "YGVAMxLrv7blpmYP5qPm",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-034": {
+  "title": "GodTree canopy",
+  "file": "tiles/TL-034.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "71VjWAo0cfEeahmAi3gu",
+  "session_id": "58cKSrCLc2gDB9Bv9LhV",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-035": {
+  "title": "Olive canopy",
+  "file": "tiles/TL-035.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "bTwkbbMWABl1Cn7n5C9U",
+  "session_id": "6E5ld7INVdSjg8NhcROo",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-036": {
+  "title": "Bushes",
+  "file": "tiles/TL-036.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "7hX6EJe307Bgr1sBLkxU",
+  "session_id": "bY92zK6PI4TfI1t7u0ZK",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-038": {
+  "title": "Castle walls: warm sandstone",
+  "file": "tiles/TL-038.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "8Sk3gbZUzA523c4WJ7DM",
+  "session_id": "StZCk6ic6B6sF8JzVah8",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-039": {
+  "title": "Castle walls: white stone",
+  "file": "tiles/TL-039.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "XGTnvjHKYA75EwB39EOt",
+  "session_id": "Czp2C2WbsCQqG2FWQAdH",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-040": {
+  "title": "Castle walls: dark mountain stone",
+  "file": "tiles/TL-040.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "RWZiCj3FFDyA8zaWJsAV",
+  "session_id": "o6g1WihRwR6RtK6reo00",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-041": {
+  "title": "Palisades and fences",
+  "file": "tiles/TL-041.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "pCDWclEPGGCzLnSNSzKC",
+  "session_id": "oI2Q7w6ot579GtZc0Be5",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-042": {
+  "title": "Camp ground",
+  "file": "tiles/TL-042.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Cftuc7RVMlRC16aXfT7t",
+  "session_id": "gBa69WFKu8oAeltXty1S",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-043": {
+  "title": "Olympus white stone",
+  "file": "tiles/TL-043.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "yyASk8vkKpQ64kCzTwve",
+  "session_id": "CcgA1IfkvLpykgPbRRt2",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-044": {
+  "title": "Cloud edge around Olympus",
+  "file": "tiles/TL-044.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "MUeo9qVJLgPCp7rvb1Y9",
+  "session_id": "kTiQ6kqAGqe2JghvpxCR",
+  "credits": 90,
+  "transparent": false
+ },
+ "TL-045": {
+  "title": "Burnt ground and ruins",
+  "file": "tiles/TL-045.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "e4F6OhtKUBlHHylMm7Lj",
+  "session_id": "FFl9Zes4XKo6Cp9wOTh8",
+  "credits": 90,
+  "transparent": false
+ },
+ "TD-004": {
+  "title": "Act 1: the old mines dance lesson (flashback)",
+  "file": "topdown/TD-004.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "fd4v78OPv242pohYkYNh",
+  "session_id": "nBuTD3WQDCT3b1BwnC8E",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-006": {
+  "title": "Act 1: the duct crawl",
+  "file": "topdown/TD-006.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "1VZnn4RcsLvEWpXvUPYQ",
+  "session_id": "SUCIgoEo7n1kgwhD0gdS",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-008": {
+  "title": "Act 1: the night mission to the gallows",
+  "file": "topdown/TD-008.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "jSYYt5cfUE9aePycbR9v",
+  "session_id": "rZvH0HjjuZ7lkFA3ORwJ",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-009": {
+  "title": "Act 2: the Sons' hideout",
+  "file": "topdown/TD-009.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "eQ63AZTmrwOM0h4Jws0F",
+  "session_id": "JU5sw3WxbU4lriWCmD8E",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-012": {
+  "title": "Act 2: Mickey's club",
+  "blocked": "GPT Image 2.5 on ElevenLabs: This generation may violate our Terms of Service and has been blocked."
+ },
+ "TD-013": {
+  "title": "Act 2: the VR ravine run",
+  "file": "topdown/TD-013.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Z4Hf8hXDThC9UbfppVcu",
+  "session_id": "OQmmQcOFSu4IGGREFTDK",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-014": {
+  "title": "Act 2: the training gym",
+  "file": "topdown/TD-014.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "NCzyQBTMWMjMWYGW76RP",
+  "session_id": "OGnoRsFXStnAQKmOfE0j",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-015": {
+  "title": "Act 2: the testing center",
+  "file": "topdown/TD-015.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "JoRFMWSS3nJfNS1fp9C9",
+  "session_id": "x32rYsIk9DrTSTmTmGgl",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-017": {
+  "title": "Act 2: the Draft hall",
+  "file": "topdown/TD-017.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "vC6exPc8cSdHAew78nuw",
+  "session_id": "9wMr8EMaou4GuqMk1ecF",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-018": {
+  "title": "Act 2: the dining hall",
+  "file": "topdown/TD-018.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "jLBsckmuIrJXCscqSFKL",
+  "session_id": "keY8a13VRImwggl82yry",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-022": {
+  "title": "The Pegasus locket (hero sheet)",
+  "file": "props/PR-022.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ytOw33qC9VGo5PGPK9eG",
+  "session_id": "TrQRGqDdlMKHZMaf7pzS",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-023": {
+  "title": "The knifeRing gift box and the Pegasus package",
+  "file": "props/PR-023.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "XtiDQ6marSsnIj5McI0d",
+  "session_id": "uHni6vkYJc4OpD3tzEHr",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-024": {
+  "title": "Sons' hideout and penthouse furniture",
+  "file": "props/PR-024.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "F6siUXGZ7UbgQKYODLhy",
+  "session_id": "WmJ4Q6pc0M4Fdv1sHeJ9",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-025": {
+  "title": "House Mars standard (hero sheet)",
+  "file": "props/PR-025.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "w81BT6oI9vPIgrwQyuWO",
+  "session_id": "K74bMWbQNrhM8INKg7oU",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-026": {
+  "title": "House Minerva standard (hero sheet)",
+  "file": "props/PR-026.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "6eOh7tg582clzbGvm6bB",
+  "session_id": "EMrDoUvTKuGu2fei8JtW",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-027": {
+  "title": "House standards: Jupiter, Juno, Neptune, Venus, Vulcan, Mercury",
+  "file": "props/PR-027.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "p5IAvsnenHTaOsnMTaXq",
+  "session_id": "1RZEq8bhHjIuw1fVlB9O",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-028": {
+  "title": "House standards: Apollo, Diana, Ceres, Pluto, Bacchus",
+  "file": "props/PR-028.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "eoV6cLf85SqcalzRQOtu",
+  "session_id": "64E7YWd3Q1vBdsp2yFoM",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-029": {
+  "title": "Primus stone, Primus badge and merit bars",
+  "file": "props/PR-029.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "9Bec3gTUQTmaLJyek29t",
+  "session_id": "CoHE3D8wPFbQEi13G2P4",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-030": {
+  "title": "The survival box and its contents",
+  "file": "props/PR-030.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ORsutJu4GxLVhM4iguOQ",
+  "session_id": "K0OE9s5Jmj4PAii7RBec",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-031": {
+  "title": "Digislates, maps and war-table pieces",
+  "file": "props/PR-031.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "V0GVRsViZD0Iw4iV4nnB",
+  "session_id": "FnPHJJWsnD8ocQcEuP79",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-032": {
+  "title": "Ceres's trap bread and needle apples",
+  "file": "props/PR-032.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "XqQ1LEmCPQ7EDYf9aduz",
+  "session_id": "HfWWuuBF6xSiaCdxmtwL",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-033": {
+  "title": "War-paint pots",
+  "file": "props/PR-033.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "qJkYuz3mPA7oShjxGFkV",
+  "session_id": "UOKSok5LKc7ykOGUJNIq",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-034": {
+  "title": "Wolf pelts",
+  "file": "props/PR-034.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "YDj1K9q807DIJdq860zU",
+  "session_id": "yoz4yS9FMSP9LgSHqmCL",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-035": {
+  "title": "Camp gear",
+  "file": "props/PR-035.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "lu7XwbLiueZe9wTpTui7",
+  "session_id": "vxYqDg0gpKFPnhVzOu7y",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-036": {
+  "title": "Cooking and signal fires",
+  "file": "props/PR-036.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "eKmME4qMi6Thy2kMV03d",
+  "session_id": "c5nlqPV4FlU1ziJHELfi",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-037": {
+  "title": "Snares and spike pits",
+  "blocked": "GPT Image 2.5 on ElevenLabs: This generation may violate our Terms of Service and has been blocked."
+ },
+ "PR-038": {
+  "title": "The log ramp, rams and climbing tools",
+  "file": "props/PR-038.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "6gk71uo64gae88lpJkx4",
+  "session_id": "MY8NlRySuSxay0XDt44N",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-039": {
+  "title": "Siege gear: catapult and pitch jars",
+  "file": "props/PR-039.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "6cxKoEKMHBxUSaXfSBwg",
+  "session_id": "1HS1V7GJi3OxyyTe7M8i",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-040": {
+  "title": "Proctor gift crates",
+  "file": "props/PR-040.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "kF9SQStqK3PaBUHjlzjJ",
+  "session_id": "Rb0N8yQcZ1KKzG9qVDcl",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-041": {
+  "title": "The bag of students' rings",
+  "file": "props/PR-041.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "B7hkZnvS1USLBWUZriaO",
+  "session_id": "7VqmTGOPTEwZkQzfbnu8",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-042": {
+  "title": "Bacchus's grape juice barrels",
+  "file": "props/PR-042.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ggKdj8XNCZRTV6ZcSIq6",
+  "session_id": "qIrdNJpTbaq6FDB0XKI2",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-043": {
+  "title": "Wolf-pelt battle standards",
+  "file": "props/PR-043.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ufWEvmVIYkrWP0nUbdpe",
+  "session_id": "4m2ThPmdMLfQLY4kyrkf",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-044": {
+  "title": "SlingBlade carvings in wood and stone",
+  "file": "props/PR-044.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "IbMhW6lmMjMHpp9BKPdT",
+  "session_id": "XuUbqmjnpkmdSbmlqx3V",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-045": {
+  "title": "The bedsheet flag and the old wolf flag",
+  "file": "props/PR-045.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "kE4eOVA3JCBHime4ctDv",
+  "session_id": "4P4WTxYcQWvSOgMnRTEB",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-046": {
+  "title": "Castle Mars siege kit",
+  "file": "props/PR-046.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Ck9dRsGrz18wQqTY8iQq",
+  "session_id": "ybDcrZEGvJEnHqh134bj",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-047": {
+  "title": "The picnic trap",
+  "file": "props/PR-047.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "JwdMLP6NbInoQy97y7ZZ",
+  "session_id": "rD9UnH1yiAyAARXa0tcZ",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-048": {
+  "title": "Field medicine",
+  "file": "props/PR-048.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "vANhh8JI3jlwW86Nvxxp",
+  "session_id": "OqSOQpMtxQPa5gIsMxU3",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-049": {
+  "title": "Stable and horse tack",
+  "file": "props/PR-049.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "V30PbiZugjnyjm37kk9c",
+  "session_id": "IHDfPfsvQvOc5fgGbjCE",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-050": {
+  "title": "The Jackal's evidence",
+  "file": "props/PR-050.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "5zniPUJwlcGDyaj6IUZf",
+  "session_id": "JXPdxPQLqgfZzeguoQrB",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-051": {
+  "title": "Olympus holo screens",
+  "file": "props/PR-051.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "wCoO2LMmUrkkfnGW32I2",
+  "session_id": "EV0GMaC3vWlqQf0MTSUk",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-052": {
+  "title": "Olympus bath fixtures",
+  "file": "props/PR-052.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "QmknWRlhmNfIyZ4qFtPJ",
+  "session_id": "YSQA5mABbIHijq7rbonG",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-053": {
+  "title": "The Proctors' floating banquet table",
+  "file": "props/PR-053.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "c5WIJuEQkQUTWwtVboZR",
+  "session_id": "36uOi3excJ7oCpIsi0bb",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-054": {
+  "title": "Olympus armory racks",
+  "file": "props/PR-054.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "jNNhEZs0zta1R4AHJ4cv",
+  "session_id": "tMrdsMRJysj5wpD2iAi6",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-055": {
+  "title": "The Director's badge (hero sheet)",
+  "file": "props/PR-055.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "jJ2YPRbtH9Tu7oMCKVMl",
+  "session_id": "qprvup9jcF0jBKv14FKB",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-056": {
+  "title": "Olympus suite furniture",
+  "file": "props/PR-056.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Jssmji0JSghUK6TrIKhT",
+  "session_id": "eiJerNaainADigAauXT9",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-057": {
+  "title": "Olympus hall decor",
+  "file": "props/PR-057.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "jTmYKOl17MSuA8pdn7m1",
+  "session_id": "TZClivu0NIyX9eSdiC4i",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-058": {
+  "title": "Camp and castle food",
+  "file": "props/PR-058.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "I5QxqpG6we4YtKpLrRY2",
+  "session_id": "Y8wfW3TpnBeG069WNkLr",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-059": {
+  "title": "Feast food and drink",
+  "file": "props/PR-059.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "t9o621AM4UMDzdXajeYK",
+  "session_id": "dziiKLAEcXIUbESjUF6S",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-060": {
+  "title": "Ceres's ovens and stores",
+  "file": "props/PR-060.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "dB6S5KyIVaDeVHPruhgn",
+  "session_id": "kcBJmqP0IosTjbF7aJP7",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-061": {
+  "title": "Books and scrolls",
+  "file": "props/PR-061.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "v4vOscw2QrolL0GtuTTf",
+  "session_id": "LHFoIkMyrVK8XyXO6Bjf",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-019": {
+  "title": "Act 2: the dorm hall",
+  "file": "topdown/TD-019.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "XbAUoLVaomtjjUqZFPDR",
+  "session_id": "FzKghBbVgCmffC0F67hA",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-020": {
+  "title": "Act 2: the Passage cell",
+  "file": "topdown/TD-020.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Jb5EuM5i7TcvXBSyvelz",
+  "session_id": "mCf4MlEloNokLt9rS6tt",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-023": {
+  "title": "Castle Mars war room",
+  "file": "topdown/TD-023.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "6MkL8tm1WY8FxkLRBO9A",
+  "session_id": "N3X71kzV4rT0DNwhuTjP",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-026": {
+  "title": "Fog battle at the foot of the castle road",
+  "file": "topdown/TD-026.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Yo9h4YqGiaZrU7lmRsyZ",
+  "session_id": "l3Lc6pq9PrfMduRksh20",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-028": {
+  "title": "The leaning northfort base",
+  "file": "topdown/TD-028.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Uxrd1eYJ42cNDsDDhRvO",
+  "session_id": "Yb1Er0POLmY3sME3ghRA",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-030": {
+  "title": "The hill fort cache",
+  "file": "topdown/TD-030.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Uq7VjDW1excuPcJyFqVV",
+  "session_id": "8Qa4dfHfkTEohVUJKKmu",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-031": {
+  "title": "The gulch kitchen at night",
+  "file": "topdown/TD-031.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "WXxcJaH0OkEiPvhWp3TZ",
+  "session_id": "H30aqil9LG0qLsme5346",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-032": {
+  "title": "Mustang's loch",
+  "file": "topdown/TD-032.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "lvkEsH3jh4pJgMP0FeUw",
+  "session_id": "2rTfugJ8xUR9bbgaO8hi",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-033": {
+  "title": "The picnic plain",
+  "file": "topdown/TD-033.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "tt2N2BP9AGpK69QVGOyW",
+  "session_id": "oBeLPar8JBPsQwa6D8Qe",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-036": {
+  "title": "The Greatwoods' edge",
+  "file": "topdown/TD-036.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "eUQzD2Fe0znDsmZ4i0TQ",
+  "session_id": "d0DbGLmCw1pCIiW9XY9Y",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-038": {
+  "title": "Diana's tree fortress",
+  "file": "topdown/TD-038.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "69gxwGMycpBp8xZr1awU",
+  "session_id": "KFqELUaHEvyAPcv0DO2p",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-039": {
+  "title": "Titus's siege of Ceres",
+  "file": "topdown/TD-039.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "OBaY9CrGaqiPIxQmcWIr",
+  "session_id": "5L4qxYypNZGuF3x3ZkwL",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-041": {
+  "title": "Inside Ceres",
+  "file": "topdown/TD-041.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "SreEY3UEVFHNW3Q04IP2",
+  "session_id": "yT4SYuwch2klpGS4Pdfj",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-042": {
+  "title": "The Metas bridge in winter",
+  "file": "topdown/TD-042.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "vXSmvQ4Nm9A5lTF6CTtA",
+  "session_id": "1RSfcTwtO3lAylqQFHlM",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-044": {
+  "title": "The winter Greatwoods bear pit",
+  "file": "topdown/TD-044.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "qklF99fHmwnhqKvpeRk4",
+  "session_id": "ehzGbSptLGk4KUe6smIy",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-045": {
+  "title": "Apollo's outer holdings",
+  "file": "topdown/TD-045.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "4Ng4zwB0viGtZPFfzc1C",
+  "session_id": "zI2dH8vN2xNQF7aHNn9N",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-048": {
+  "title": "Jupiter's feast hall",
+  "file": "topdown/TD-048.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "exdR9xag65ZGtwN6FBkO",
+  "session_id": "rJEprqGyXmDoo28DFc1I",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-049": {
+  "title": "The storm pass",
+  "file": "topdown/TD-049.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "LlMCRzAVJpfFk9OEfVTI",
+  "session_id": "sG0OFPLnvSqo4PxHa7RD",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-053": {
+  "title": "Castle Mars liberated",
+  "file": "topdown/TD-053.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "p7kmb4Wsg6Y4OasHzjuG",
+  "session_id": "VUi6FdZTZJgGEfZcj5ET",
+  "credits": 47,
+  "transparent": false
+ },
+ "TD-055": {
+  "title": "The Olympus landing-pad courtyard",
+  "file": "topdown/TD-055.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "2a9v64WLPXWD9hTXHyt9",
+  "session_id": "oK5BoHwEvcXFYN9CxHGX",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-002": {
+  "title": "Lykos ore carts and rails",
+  "file": "props/PR-002.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "g4if3L8nxwIkud457Pee",
+  "session_id": "R431rrr4S4RpZenGD4xx",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-003": {
+  "title": "Lykos home furniture",
+  "file": "props/PR-003.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "zO6cHxUqqcKebEODx8nv",
+  "session_id": "FN5NHHdnueqh3zGNfFbW",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-004": {
+  "title": "Lykos kitchen and food",
+  "file": "props/PR-004.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "aJotHmNv6mBh0FhH4hAU",
+  "session_id": "ZhGGKMfVuPYpekrVNeJn",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-005": {
+  "title": "Zithers and Narol's flask",
+  "file": "props/PR-005.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "WzgMSyclcZzBYKJggS05",
+  "session_id": "p8a3tJRyxTgh66PV1OAY",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-006": {
+  "title": "Swill jugs and burners",
+  "file": "props/PR-006.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "lfUdov9zmdzTEEtqbuQX",
+  "session_id": "XscqjkwaqkiKMT44kdLc",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-007": {
+  "title": "Rope pulleys and cliff-path gear",
+  "file": "props/PR-007.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "g2qakCL9aP1DYAi8bd6u",
+  "session_id": "hzltJ03u8wYGfkUEIjqN",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-008": {
+  "title": "The Laurel and its prize boxes",
+  "file": "props/PR-008.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "6EfFngeQY1fFybB0Xva1",
+  "session_id": "ar2ICgWeepMF75Kc48yf",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-009": {
+  "title": "Laurel prizes",
+  "file": "props/PR-009.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "5JHBWFLaSRDnJkyIGrMJ",
+  "session_id": "bN0k28v0X5dTsjauqsry",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-010": {
+  "title": "The haemanthus flower and bulb",
+  "file": "props/PR-010.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "HN8FhopIcTyLbHgqotLm",
+  "session_id": "7i6XFiI9DuWKEndM9FwW",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-011": {
+  "title": "Silk works reels and tools",
+  "file": "props/PR-011.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "0k4b3h2Ft3amS32H8Ef2",
+  "session_id": "g0KWiVUyFMBH83C8CHUs",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-012": {
+  "title": "Silk bandages and Lykos medicine",
+  "file": "props/PR-012.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "5vNqUINaDFDDgabNlYNa",
+  "session_id": "kbRCKn9RKUaVhs9Ti5E8",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-013": {
+  "title": "Gallows fixtures: stone gag, flogging block, trapdoor",
+  "file": "props/PR-013.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Ym3S0PTMB3JqNkokiQI9",
+  "session_id": "OlL5UWceKhB8r3XaqVjq",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-014": {
+  "title": "Dancer's card bowl and its two cards",
+  "file": "props/PR-014.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "HKGUv3WpgkC4cmAX14pS",
+  "session_id": "7R7f0u3LwTuClHQqKfoM",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-015": {
+  "title": "Lykos keepsakes",
+  "file": "props/PR-015.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "i8X4sQo0UFJjDRqqOJCU",
+  "session_id": "QJrFYZ6ytjN6ljoo7Eq7",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-016": {
+  "title": "The Common: tavern and market props",
+  "file": "props/PR-016.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "GYGWVcvUHR34VKm4vExf",
+  "session_id": "8NE1CvgddXp250Ym7FJ8",
+  "credits": 47,
+  "transparent": true
+ },
+ "PR-017": {
+  "title": "Mickey's puzzle cube",
+  "file": "props/PR-017.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Lxtkiuqb0DH6NKTZPjmX",
+  "session_id": "juDzQUotVfUmxFKTfvrp",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-018": {
+  "title": "Gifts from the carveshop: zither, feather, sigils",
+  "file": "props/PR-018.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "NHIn7v9YClHBP8yJYhTf",
+  "session_id": "RM5MIDvW81MkUkuXxoXG",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-019": {
+  "title": "Matteo's gloves and grooming kit",
+  "file": "props/PR-019.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "cV6zcQjISmt3JQPqWExF",
+  "session_id": "wGL9e3JDm8uW2HwhIkpV",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-020": {
+  "title": "Gold tableware",
+  "file": "props/PR-020.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "oeYVr89fLT8yAi1aKTcb",
+  "session_id": "tbOG2eAr8lBcqSK4CKGB",
+  "credits": 47,
+  "transparent": false
+ },
+ "PR-021": {
+  "title": "The Testing: stylus and exam things",
+  "file": "props/PR-021.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "CV4iZQ0tNARmMI1TllKv",
+  "session_id": "Crhq2PA10xFP0z64XpAi",
+  "credits": 47,
+  "transparent": false
  }
 }
