@@ -965,7 +965,7 @@ Each of these was made again. The version above is the second try.
 
 **CH-011 · Darrow in Proctor Apollo's golden recoilArmor (the finale)**
 
-> Needs a fix: the golden armor came out as a skin-tight bodysuit that reads like a superhero suit.
+> Fixed with a GPT Image 2.5 edit (was: the golden armor came out as a skin-tight bodysuit that reads like a superhero suit).
 
 ![CH-011](characters/CH-011.webp)
 
@@ -987,7 +987,7 @@ Each of these was made again. The version above is the second try.
 
 **CH-016 · Uncle Narol**
 
-> Needs a fix: his face came out chalk-white and cartoonish.
+> Fixed with a GPT Image 2.5 edit (was: his face came out chalk-white and cartoonish).
 
 ![CH-016](characters/CH-016.webp)
 
@@ -1001,7 +1001,7 @@ Each of these was made again. The version above is the second try.
 
 **CH-019 · Diona with the twins Reagan and Iro**
 
-> Needs a fix: Diona came out looking like a child herself.
+> Needs a fix: Diona came out looking like a child herself (ElevenLabs refused the sheet as a reference, so it couldn't be edited there).
 
 ![CH-019](characters/CH-019.webp)
 
@@ -1147,7 +1147,7 @@ Each of these was made again. The version above is the second try.
 
 **CH-056 · Young Darrow and little Eo, for flashbacks**
 
-> Needs a fix: the children came out with big chibi heads and eyes.
+> Fixed with a GPT Image 2.5 edit (was: the children came out with big chibi heads and eyes).
 
 ![CH-056](characters/CH-056.webp)
 
@@ -1173,7 +1173,7 @@ Each of these was made again. The version above is the second try.
 
 **CH-062 · Sevro, late (one eye, ghostCloak, gravBoots)**
 
-> Needs a fix: Sevro came out child-like, with a big belly.
+> Needs a fix: after the GPT Image 2.5 edit his close-up looks right, but the full-body views still look childlike, with a belly.
 
 ![CH-062](characters/CH-062.webp)
 
@@ -1187,7 +1187,7 @@ Each of these was made again. The version above is the second try.
 
 **CH-065 · Antonia au Severus**
 
-> Needs a fix: Antonia came out with pink, demon-like skin.
+> Fixed with a GPT Image 2.5 edit (was: Antonia came out with pink, demon-like skin).
 
 ![CH-065](characters/CH-065.webp)
 
@@ -1201,7 +1201,7 @@ Each of these was made again. The version above is the second try.
 
 **CH-068 · Arria**
 
-> Needs a fix: Arria came out looking like a child.
+> Fixed with a GPT Image 2.5 edit (was: Arria came out looking like a child).
 
 ![CH-068](characters/CH-068.webp)
 
@@ -1211,13 +1211,13 @@ Each of these was made again. The version above is the second try.
 
 **CH-070 · Quinn, later (short jagged hair, missing ear)**
 
-> Needs a fix: a spider-web pattern appeared inside her collar.
+> Fixed with a GPT Image 2.5 edit (was: a spider-web pattern appeared inside her collar).
 
 ![CH-070](characters/CH-070.webp)
 
 **CH-071 · Lea**
 
-> Needs a fix: Lea came out looking like a child.
+> Fixed with a GPT Image 2.5 edit (was: Lea came out looking like a child).
 
 ![CH-071](characters/CH-071.webp)
 
@@ -1245,7 +1245,7 @@ Each of these was made again. The version above is the second try.
 
 **CH-077 · June**
 
-> Needs a fix: a spider emblem appeared on her tunic instead of the owl.
+> Fixed with a GPT Image 2.5 edit (was: a spider emblem appeared on her tunic instead of the owl).
 
 ![CH-077](characters/CH-077.webp)
 
@@ -1259,7 +1259,7 @@ Each of these was made again. The version above is the second try.
 
 **CH-080 · Mustang in winter**
 
-> Needs a fix: her eyes came out glowing red.
+> Fixed with a GPT Image 2.5 edit (was: her eyes came out glowing red).
 
 ![CH-080](characters/CH-080.webp)
 
@@ -1269,7 +1269,7 @@ Each of these was made again. The version above is the second try.
 
 **CH-082 · Pax at Ceres (white horned hair, crimson armor, bear pelt)**
 
-> Needs a fix: Pax came out looking like a red horned demon.
+> Fixed with a GPT Image 2.5 edit (was: Pax came out looking like a red horned demon).
 
 ![CH-082](characters/CH-082.webp)
 
@@ -1297,7 +1297,7 @@ Each of these was made again. The version above is the second try.
 
 **CH-088 · Novas**
 
-> Needs a fix: a spider emblem appeared on his breastplate.
+> Fixed with a GPT Image 2.5 edit (was: a spider emblem appeared on his breastplate).
 
 ![CH-088](characters/CH-088.webp)
 
@@ -1391,7 +1391,7 @@ Each of these was made again. The version above is the second try.
 
 **CH-111 · Olympus servants**
 
-> Needs a fix: spider emblems appeared on the tray and the pitcher.
+> Fixed with a GPT Image 2.5 edit (was: spider emblems appeared on the tray and the pitcher).
 
 ![CH-111](characters/CH-111.webp)
 
@@ -1415,7 +1415,7 @@ Each of these was made again. The version above is the second try.
 
 **EX-004 · Uncle Narol expressions**
 
-> Needs a fix: Narol came out chalk-white and cartoonish, with scribbled signatures under the heads.
+> Fixed with a GPT Image 2.5 edit (was: Narol came out chalk-white and cartoonish, with scribbled signatures under the heads).
 
 ![EX-004](expressions/EX-004.webp)
 
@@ -1453,7 +1453,7 @@ Each of these was made again. The version above is the second try.
 
 **EX-013 · Pax expressions**
 
-> Needs a fix: Pax came out as a cartoon.
+> Fixed with a GPT Image 2.5 edit (was: Pax came out as a cartoon).
 
 ![EX-013](expressions/EX-013.webp)
 

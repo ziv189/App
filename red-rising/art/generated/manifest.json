@@ -1686,7 +1686,12 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091958_b8ef24a4-ac74-4b3c-86ac-80aa62680b67.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "the golden armor came out as a skin-tight bodysuit that reads like a superhero suit"
+  "fixed": {
+   "how": "GPT Image 2.5 edit on ElevenLabs, with the Soul Cinema sheet attached",
+   "was": "the golden armor came out as a skin-tight bodysuit that reads like a superhero suit",
+   "generation_id": "BKjy0O6mtKbsOlWNb6cW",
+   "credits": 282
+  }
  },
  "CH-012": {
   "title": "Eo",
@@ -1732,7 +1737,12 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_091959_2898e90b-a985-4631-a4f3-ee4cb2b5afd4.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "his face came out chalk-white and cartoonish"
+  "fixed": {
+   "how": "GPT Image 2.5 edit on ElevenLabs, with the Soul Cinema sheet attached",
+   "was": "his face came out chalk-white and cartoonish",
+   "generation_id": "QBPJZhebU8sqVOghJsSS",
+   "credits": 282
+  }
  },
  "CH-017": {
   "title": "Loran",
@@ -1760,7 +1770,7 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092118_8b4bca08-db7f-4541-a85b-aacff671b1eb.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "Diona came out looking like a child herself"
+  "needs_fix": "Diona came out looking like a child herself (ElevenLabs refused the sheet as a reference, so it couldn't be edited there)"
  },
  "CH-020": {
   "title": "Old Barlow",
@@ -2085,7 +2095,12 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092128_592144c9-6951-4b99-b6ec-33ca2e2c226d.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "the children came out with big chibi heads and eyes"
+  "fixed": {
+   "how": "GPT Image 2.5 edit on ElevenLabs, with the Soul Cinema sheet attached",
+   "was": "the children came out with big chibi heads and eyes",
+   "generation_id": "oEcqJO2Dquvs1k6icTvi",
+   "credits": 289
+  }
  },
  "CH-057": {
   "title": "Darrow's father, Dale, for flashbacks",
@@ -2146,7 +2161,13 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092025_6e978ad3-633c-4efa-a879-b99c76f32ed3.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "Sevro came out child-like, with a big belly"
+  "fixed": {
+   "how": "GPT Image 2.5 edit on ElevenLabs, with the Soul Cinema sheet attached",
+   "was": "Sevro came out child-like, with a big belly",
+   "generation_id": "UVNEBteqTPw7Bh0gA2ZJ",
+   "credits": 282
+  },
+  "needs_fix": "after the GPT Image 2.5 edit his close-up looks right, but the full-body views still look childlike, with a belly"
  },
  "CH-063": {
   "title": "Roque",
@@ -2174,7 +2195,12 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092025_935d3f30-7d9a-493b-bcdf-69d25ccb918e.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "Antonia came out with pink, demon-like skin"
+  "fixed": {
+   "how": "GPT Image 2.5 edit on ElevenLabs, with the Soul Cinema sheet attached",
+   "was": "Antonia came out with pink, demon-like skin",
+   "generation_id": "7TOUUiRxkdocambvE6Ig",
+   "credits": 282
+  }
  },
  "CH-066": {
   "title": "Titus au Ladros",
@@ -2202,7 +2228,12 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092026_e46f11c2-8ff0-414b-bec0-d246dd0d30d4.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "Arria came out looking like a child"
+  "fixed": {
+   "how": "GPT Image 2.5 edit on ElevenLabs, with the Soul Cinema sheet attached",
+   "was": "Arria came out looking like a child",
+   "generation_id": "Vf91YDRJDZzhbDXOxlm3",
+   "credits": 282
+  }
  },
  "CH-069": {
   "title": "Quinn (long ponytail)",
@@ -2221,7 +2252,12 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092022_3d3b262a-fa43-4b98-b0cc-2a1e94cf9c01.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "a spider-web pattern appeared inside her collar"
+  "fixed": {
+   "how": "GPT Image 2.5 edit on ElevenLabs, with the Soul Cinema sheet attached",
+   "was": "a spider-web pattern appeared inside her collar",
+   "generation_id": "owABVUmhWfOzoO0xcO07",
+   "credits": 282
+  }
  },
  "CH-071": {
   "title": "Lea",
@@ -2231,7 +2267,12 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092034_2475c2d6-d2e1-4495-ba31-1814eb4fb756.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "Lea came out looking like a child"
+  "fixed": {
+   "how": "GPT Image 2.5 edit on ElevenLabs, with the Soul Cinema sheet attached",
+   "was": "Lea came out looking like a child",
+   "generation_id": "rXo62nnm7wtBOpqPX1nP",
+   "credits": 282
+  }
  },
  "CH-072": {
   "title": "Pollux",
@@ -2292,7 +2333,12 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092035_c85165af-31b7-4bdc-b02e-38c5db27858a.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "a spider emblem appeared on her tunic instead of the owl"
+  "fixed": {
+   "how": "GPT Image 2.5 edit on ElevenLabs, with the Soul Cinema sheet attached",
+   "was": "a spider emblem appeared on her tunic instead of the owl",
+   "generation_id": "RrfhgqEeI9NYK9RMPMiW",
+   "credits": 282
+  }
  },
  "CH-078": {
   "title": "House Mars students",
@@ -2326,7 +2372,12 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092034_802243cb-0bac-46d3-bd96-a5fef403cc2a.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "her eyes came out glowing red"
+  "fixed": {
+   "how": "GPT Image 2.5 edit on ElevenLabs, with the Soul Cinema sheet attached",
+   "was": "her eyes came out glowing red",
+   "generation_id": "9YYkEcY43Ol0DjGBegOM",
+   "credits": 282
+  }
  },
  "CH-081": {
   "title": "Pax au Telemanus",
@@ -2345,7 +2396,12 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092031_6335c56c-47d3-4069-87f5-dcf03ae19e6d.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "Pax came out looking like a red horned demon"
+  "fixed": {
+   "how": "GPT Image 2.5 edit on ElevenLabs, with the Soul Cinema sheet attached",
+   "was": "Pax came out looking like a red horned demon",
+   "generation_id": "9VurM13gbbMuna16bLgW",
+   "credits": 282
+  }
  },
  "CH-083": {
   "title": "Tamara",
@@ -2406,7 +2462,12 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092104_5dc8ba12-83a0-439c-8968-ae756ed091a5.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "a spider emblem appeared on his breastplate"
+  "fixed": {
+   "how": "GPT Image 2.5 edit on ElevenLabs, with the Soul Cinema sheet attached",
+   "was": "a spider emblem appeared on his breastplate",
+   "generation_id": "yAeWKTJbS4McwMsNI4KX",
+   "credits": 282
+  }
  },
  "CH-089": {
   "title": "Lilath",
@@ -2614,7 +2675,13 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092129_2a063f96-b475-4e48-bad0-abf83449c21d.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "spider emblems appeared on the tray and the pitcher"
+  "fixed": {
+   "how": "GPT Image 2.5 edit on ElevenLabs, with the Soul Cinema sheet attached",
+   "was": "spider emblems appeared on the tray and the pitcher",
+   "generation_id": "L04PPCkoZHyoMRQKlui7",
+   "credits": 289,
+   "note": "a small blue mark on the man's hand still looks a little like a spider"
+  }
  },
  "CH-112": {
   "title": "Olympus Gray guards",
@@ -2666,7 +2733,12 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092257_7ee0167d-04ff-438f-9091-f8560c9a8e8b.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "Narol came out chalk-white and cartoonish, with scribbled signatures under the heads"
+  "fixed": {
+   "how": "GPT Image 2.5 edit on ElevenLabs, with the Soul Cinema sheet attached",
+   "was": "Narol came out chalk-white and cartoonish, with scribbled signatures under the heads",
+   "generation_id": "KCHl4lXKaoyhgFtTJXqN",
+   "credits": 299
+  }
  },
  "EX-005": {
   "title": "Dancer expressions",
@@ -2748,7 +2820,12 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092306_3724acfe-c8c3-4e82-8f68-c564dce5d833.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "Pax came out as a cartoon"
+  "fixed": {
+   "how": "GPT Image 2.5 edit on ElevenLabs, with the Soul Cinema sheet attached",
+   "was": "Pax came out as a cartoon",
+   "generation_id": "3DG07OZAiTxXGw7eqQq9",
+   "credits": 299
+  }
  },
  "EX-014": {
   "title": "Titus expressions",
