@@ -193,6 +193,25 @@ export class ModelCollider {
   }
 }
 
+// Remove the triangles above the deck within `depth` metres of either end of a bridge model (along x).
+function openEnds(root, deckY, depth) {
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), box = new THREE.Box3().setFromObject(root);
+  const cx = (box.min.x + box.max.x) / 2, half = (box.max.x - box.min.x) / 2, m = new THREE.Matrix4(), v = new THREE.Vector3();
+  root.traverse(o => {
+    if (!o.isMesh || !o.geometry.index) return;
+    m.multiplyMatrices(inv, o.matrixWorld);
+    const g = o.geometry.clone(), P = g.attributes.position, I = g.index, keep = [];
+    for (let t = 0; t < I.count; t += 3) {
+      let x = 0, y = 0;
+      for (let k = 0; k < 3; k++) { v.fromBufferAttribute(P, I.getX(t + k)).applyMatrix4(m); x += v.x / 3; y += v.y / 3; }
+      if (Math.abs(x - cx) > half - depth && y > deckY + 0.15) continue;
+      keep.push(I.getX(t), I.getX(t + 1), I.getX(t + 2));
+    }
+    g.setIndex(keep); o.geometry = g;
+  });
+}
+
 // ---- procedural stand-ins ---------------------------------------------------------------------------------
 function box(w, h, d, mat, x, y, z) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z); return m; }
 function towerMesh(r, h, mat, roof, x, z, y = 0) {
@@ -273,10 +292,12 @@ export class Places {
       entry.radius = Math.max(size.x, size.z) * 0.6; entry.height = size.y;
       if (def.kind === 'sky') y = def.alt;
       else if (def.kind === 'bridge' && world.bridge) {
-        // put the deck (the highest floor at the middle of the model) at the level of the gorge's banks
+        // put the deck (the highest floor at the middle of the model) at the level of the gorge's banks,
+        // and open the parapets that close its two ends so the road runs on
         const probe = new ModelCollider(obj, { cell: 1.5 });
-        const deck = probe.floorAt(0, 0, 1e5);
-        y = world.bridge.deck + 0.25 - (isFinite(deck) ? deck : size.y * 0.8);
+        let deck = probe.floorAt(0, 0, 1e5); if (!isFinite(deck)) deck = size.y * 0.8;
+        if (this.stats.models.includes(def.model)) openEnds(obj, deck, 3.5);
+        y = world.bridge.deck + 0.25 - deck;
       } else y = (p.ground != null ? p.ground : world.height(x, z)) - (def.sink || 0);
       g.position.set(x, y, z); g.rotation.y = yaw;
       g.add(obj); entry.full = obj; entry.group = g; entry.y = y; entry.base = y + (def.sink || 0);
