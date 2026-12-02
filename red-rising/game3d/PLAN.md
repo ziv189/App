@@ -48,10 +48,14 @@ A 3D Institute valley built from `../game/src/data.js` (castle positions, rivers
 | Service | Budget | Spent |
 |---|---|---|
 | Tripo | unlimited (HD v3.5) | see `assets/models/README.md` |
-| Higgsfield (Soul Cinema) | 30 credits | 1.2 (10 reference sheets) |
-| ElevenLabs | 30,000 credits | 0 |
+| Higgsfield (Soul Cinema) | 30 credits | about 2.4 (reference sheets and sprite sheets, 0.12 each) |
+| ElevenLabs | 30,000 credits | about 14,112 charged: 1,344 for textures and skies, 12,768 for audio (including 1,445 to re-record 12 rewritten lines). Account usage could not be read through the connector, so check the ElevenLabs usage page. |
+
+Charged rates seen on this account: `eleven_v4` speech 1 credit per character (direction tags count); sound effects about 3.3 credits a second; music about 15 credits a second; audio effects (radio filter, hall reverb) free. The pre-run estimates were higher (11 and 27.5 a second).
 
 ## Log
 
 - 2026-12-02: Tripo test on Red Darrow (multiview, rig, walk retarget) worked, then the user said Tripo is only for the environment; that test model is not used. Tripo models face +X and are about 1 unit tall; scale and rotate them in the engine.
 - 10 three-view A-pose reference sheets made in Soul Cinema: red-darrow-helmet, gold-darrow, augustus, gold-student, little-darrow, little-eo, kieran-boy, leanna-girl, darrow-mother, red-miner (`assets/chars/refs/`).
+- 2026-12-02: Chapter 1 audio done (`assets/audio/`, 50 voice lines, 34 effects, 6 music tracks; cast in `manifest.json`). Radio lines use the `old_radio` filter; the Gold speaker has hall reverb.
+- 2026-12-02: the 12 lines that quoted the novel were rewritten as original dialogue and re-recorded; the quote lists were removed from `red-rising/story/`.
