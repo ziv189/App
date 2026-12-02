@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Red Rising 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600&display=swap">
+<style>
+/* One full-bleed 3D view; paper-and-ink comic captions float over it. Single dark look by choice. */
+:root {
+  --ink: #15110e; --ink-soft: rgba(21, 17, 14, .82); --paper: #f1e9d8; --paper-dim: #d9cdb4;
+  --red: #a8281c; --gold: #e0a22a; --cyan: #27b9cc; --magenta: #d93a8c; --silver: #cfd6dc;
+  --display: 'Anton', 'Arial Narrow', Impact, sans-serif; --body: 'Barlow', 'Segoe UI', system-ui, sans-serif;
+  --label: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; margin: 0; }
+body { background: #000; color: var(--paper); font-family: var(--body); font-size: 16px; line-height: 1.45; overflow: hidden; }
+#app { position: fixed; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
+#view { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; background: #000; }
+[hidden] { display: none !important; }
+
+.fade { position: absolute; inset: 0; background: #000; opacity: 1; pointer-events: none; transition: opacity 0.6s linear; }
+
+/* buttons */
+.btn { font-family: var(--label); font-size: 1.15rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--paper);
+  border: 3px solid var(--ink); border-radius: 3px; padding: .55em 1.2em; cursor: pointer; box-shadow: 3px 3px 0 var(--cyan), -2px -2px 0 var(--magenta); }
+.btn:hover:not(:disabled) { background: var(--gold); }
+.btn:active:not(:disabled) { transform: translate(1px, 1px); }
+.btn:focus-visible, .link:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.btn:disabled { opacity: .65; cursor: default; }
+.btn.primary { background: var(--red); color: var(--paper); }
+.btn.primary:hover:not(:disabled) { background: var(--gold); color: var(--ink); }
+.link { background: none; border: 0; color: var(--paper); font: inherit; text-decoration: underline; cursor: pointer; padding: 2px 4px; }
+.link:disabled { opacity: .5; cursor: default; }
+
+/* screens */
+.screen { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px 16px; overflow-y: auto; }
+.title-screen { background: #0d0907; }
+.title-art { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 120%, rgba(168,40,28,.55), transparent 60%), linear-gradient(rgba(13,9,7,.35), rgba(13,9,7,.92)), url('assets/ui/title.webp') center / cover no-repeat; }
+.title-box { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 640px; text-align: center; }
+.kicker { margin: 0; font-family: var(--label); letter-spacing: .2em; text-transform: uppercase; color: var(--paper-dim); }
+.logo-text { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(3.2rem, 13vw, 7.5rem); line-height: .95; letter-spacing: .04em; color: var(--red);
+  text-shadow: 4px 4px 0 var(--ink), -3px -2px 0 var(--magenta), 6px 5px 0 var(--cyan); }
+.tagline { margin: 0; font-family: var(--display); font-size: clamp(1.3rem, 4vw, 2rem); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); text-shadow: 2px 2px 0 var(--ink); }
+.title-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 10px; }
+.chapter-pick { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; font-size: .95rem; color: var(--paper-dim); }
+.fine { margin: 4px 0 0; font-size: .82rem; color: var(--paper-dim); max-width: 52ch; }
+.end-screen { background: rgba(8, 5, 4, .9); }
+.end-title { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.6rem, 9vw, 5rem); color: var(--red); text-shadow: 3px 3px 0 var(--ink), 4px 4px 0 var(--cyan); text-transform: uppercase; }
+.end-stats { margin: 0; font-family: var(--label); letter-spacing: .06em; font-size: 1.1rem; }
+
+/* subtitles: a comic caption box */
+.sub { position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(820px, calc(100% - 32px));
+  display: flex; gap: 12px; align-items: stretch; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 3px;
+  box-shadow: 4px 4px 0 var(--cyan), -3px -3px 0 var(--magenta); padding: 10px 14px; pointer-events: none; }
+.sub.narration { background: #f4d98a; }
+.sub.radio { background: #dfe7e8; }
+.sub-portrait { flex: 0 0 72px; height: 72px; border: 3px solid var(--ink); background: var(--ink) center 12% / cover no-repeat; }
+.sub-body { min-width: 0; }
+.sub-name { font-family: var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--red); font-size: .95rem; }
+.sub-text { font-size: clamp(1rem, 2.3vw, 1.22rem); line-height: 1.35; }
+
+/* chapter cards */
+.card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; pointer-events: none; text-align: center; padding: 0 16px; }
+.card-kicker { font-family: var(--label); letter-spacing: .3em; text-transform: uppercase; color: var(--paper-dim); font-size: 1rem; }
+.card-title { font-family: var(--display); font-size: clamp(2.8rem, 10vw, 6rem); line-height: 1; color: var(--paper); text-shadow: 4px 4px 0 var(--red), -2px -2px 0 var(--magenta), 6px 6px 0 var(--cyan); text-transform: uppercase; letter-spacing: .04em; }
+.card-sub { font-family: var(--label); font-size: 1.2rem; letter-spacing: .12em; color: var(--gold); text-transform: uppercase; }
+
+/* HUD */
+.hud { position: absolute; inset: 0; pointer-events: none; }
+.hud-top { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 16px; right: 16px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.meter { background: var(--ink-soft); border: 2px solid var(--paper); border-radius: 3px; padding: 6px 10px; font-family: var(--label); letter-spacing: .06em; text-transform: uppercase; min-width: 150px; }
+.meter b { font-family: var(--display); font-weight: 400; font-size: 1.5rem; letter-spacing: .02em; display: block; line-height: 1.05; }
+.meter .bar { height: 8px; background: rgba(255,255,255,.15); margin-top: 4px; position: relative; overflow: hidden; }
+.meter .bar i { position: absolute; inset: 0 auto 0 0; background: var(--gold); width: 0; }
+.meter.hot .bar i { background: #ff5a1f; }
+.meter.bad b { color: #ff6b52; } .meter.good b { color: #9be07a; }
+.hud-panel { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(760px, calc(100% - 24px)); height: auto; }
+body.panel-on .sub { bottom: auto; top: 96px; }
+body.panel-on .help { bottom: auto; top: 96px; left: 16px; }
+body.panel-on .prompt { top: 40%; }
+.prompt { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); background: var(--paper); color: var(--ink); border: 3px solid var(--ink); padding: 6px 14px; font-family: var(--label); font-size: 1.25rem; letter-spacing: .08em; text-transform: uppercase; box-shadow: 3px 3px 0 var(--cyan), -2px -2px 0 var(--magenta); white-space: nowrap; }
+.prompt kbd { font-family: var(--display); font-weight: 400; background: var(--ink); color: var(--paper); padding: 0 .4em; border-radius: 2px; margin: 0 .15em; }
+.toast { position: absolute; left: 0; right: 0; top: 22%; text-align: center; font-family: var(--display); font-size: clamp(1.8rem, 6vw, 3.4rem); letter-spacing: .04em; text-transform: uppercase;
+  color: var(--paper); text-shadow: 3px 3px 0 var(--ink), -2px -2px 0 var(--magenta), 4px 4px 0 var(--cyan); opacity: 0; }
+.toast.show { animation: toast 2.6s ease-out both; }
+@keyframes toast { 0% { opacity: 0; transform: translateY(10px); } 12%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.skip-hint { position: absolute; right: 16px; bottom: 12px; font-family: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--paper-dim); font-size: .85rem; background: var(--ink-soft); padding: 3px 8px; }
+.help { position: absolute; left: 16px; bottom: 14px; max-width: min(520px, calc(100% - 32px)); background: var(--ink-soft); border: 2px solid var(--paper-dim); padding: 6px 10px; font-size: .9rem; pointer-events: none; }
+.help kbd { font-family: var(--label); background: var(--paper); color: var(--ink); padding: 0 .35em; border-radius: 2px; }
+@media (max-width: 560px) { .meter { min-width: 120px; } .meter b { font-size: 1.2rem; } .sub-portrait { flex-basis: 52px; height: 52px; } }
+@media (prefers-reduced-motion: reduce) { .toast.show { animation: none; opacity: 1; } }
+
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+
+
+<div id="app">
+  <canvas id="view" aria-label="The game"></canvas>
+
+  <div id="fade" class="fade"></div>
+
+  <div id="hud" class="hud" hidden>
+    <div id="hudTop" class="hud-top"></div>
+    <canvas id="hudPanel" class="hud-panel" hidden></canvas>
+    <div id="prompt" class="prompt" hidden></div>
+    <div id="toast" class="toast" aria-live="polite"></div>
+  </div>
+
+  <div id="sub" class="sub" hidden>
+    <div id="subPortrait" class="sub-portrait" hidden></div>
+    <div class="sub-body">
+      <div id="subName" class="sub-name"></div>
+      <div id="subText" class="sub-text"></div>
+    </div>
+  </div>
+
+  <div id="card" class="card" hidden>
+    <div id="cardKicker" class="card-kicker"></div>
+    <div id="cardTitle" class="card-title"></div>
+    <div id="cardSub" class="card-sub"></div>
+  </div>
+
+  <div id="skipHint" class="skip-hint" hidden>Hold Space to skip</div>
+
+  <section id="title" class="screen title-screen">
+    <div class="title-art" aria-hidden="true"></div>
+    <div class="title-box">
+      <p class="kicker">An unofficial fan game</p>
+      <h1 class="logo-text">RED RISING</h1>
+      <p class="tagline">Book One</p>
+      <div class="title-buttons">
+        <button id="btnPlay" class="btn primary" type="button" disabled>Loading…</button>
+        <button id="btnValley" class="btn" type="button" disabled>Walk the valley</button>
+      </div>
+      <div class="chapter-pick">
+        <span>Jump to:</span>
+        <button class="link" data-scene="prologue" type="button">Prologue</button>
+        <button class="link" data-scene="flashback" type="button">The hanging</button>
+        <button class="link" data-scene="shaft" type="button">The shaft</button>
+      </div>
+      <p id="loadNote" class="fine">Loading the world…</p>
+      <p class="fine">Based on the novel by Pierce Brown. Not affiliated with the author or publisher. Headphones recommended.</p>
+    </div>
+  </section>
+
+  <section id="endScreen" class="screen end-screen" hidden>
+    <div class="title-box">
+      <p class="kicker">End of Chapter 1</p>
+      <h2 class="end-title">Helldiver</h2>
+      <p id="endStats" class="end-stats"></p>
+      <div class="title-buttons">
+        <button id="btnNext" class="btn primary" type="button">Walk the valley</button>
+        <button id="btnAgain" class="btn" type="button">Play again</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="help" class="help" hidden></div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+
+</body>
+</html>

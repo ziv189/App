@@ -1,0 +1,593 @@
+{
+ "clawdrill_seat": {
+  "file": "assets/models/clawdrill_seat.glb",
+  "task_id": "01a23659-3e73-7e2a-a217-98856e3ff258",
+  "model_id": "01a2365a-8dc6-753f-9ec3-70075bd66eb0",
+  "method": "text",
+  "face_limit": 40000,
+  "real_size_m": 5,
+  "bytes": 1332800,
+  "bbox": [
+   0.8518,
+   0.814,
+   1.0
+  ],
+  "note": "Ch1: top of the clawDrill, Darrow's seat"
+ },
+ "clawdrill_arm": {
+  "file": "assets/models/clawdrill_arm.glb",
+  "task_id": "01a23659-61b1-7a3a-aafb-65bc1f9f1e99",
+  "model_id": "01a2365a-b804-7c18-8c8c-532ba0813629",
+  "method": "text",
+  "face_limit": 40000,
+  "real_size_m": 12,
+  "bytes": 1534524,
+  "bbox": [
+   0.5067,
+   1.0,
+   0.5276
+  ],
+  "note": "Ch1: stacked 7-8 times to make the 90 m drill body"
+ },
+ "clawdrill_palm": {
+  "file": "assets/models/clawdrill_palm.glb",
+  "task_id": "01a23659-7d3c-7030-aaef-d5271458e725",
+  "model_id": "01a2365a-d1e3-7ca1-bd4a-00bdacb7eb80",
+  "method": "text",
+  "face_limit": 40000,
+  "real_size_m": 8,
+  "bytes": 1290884,
+  "bbox": [
+   0.8354,
+   1.0,
+   0.9425
+  ],
+  "note": "Ch1: bottom of the clawDrill; fingers are made in code. Preview: came out as a tilted mechanical fist/gauntlet (knuckle segments and a stubby thumb), not a palm block pointing straight down; the sockets run along one edge instead of a ring on the underside. Needs a rotation in code or a redo."
+ },
+ "drill_gear": {
+  "file": "assets/models/drill_gear.glb",
+  "task_id": "01a23659-8d22-7c2e-be22-8277439ce977",
+  "model_id": "01a2365a-f365-7a1d-99c6-c431a3e83bca",
+  "method": "text",
+  "face_limit": 20000,
+  "real_size_m": 2,
+  "bytes": 1170072,
+  "bbox": [
+   0.4019,
+   0.9686,
+   1.0
+  ],
+  "note": "Ch1: the gear Darrow catches"
+ },
+ "he3_canister": {
+  "file": "assets/models/he3_canister.glb",
+  "task_id": "01a23659-a41f-758f-a3d0-c78094a49b81",
+  "model_id": "01a2365a-8a31-7e65-a5ab-028a5fd0816f",
+  "method": "text",
+  "face_limit": 20000,
+  "real_size_m": 1,
+  "bytes": 1179872,
+  "bbox": [
+   0.3732,
+   1.0,
+   0.4105
+  ],
+  "note": ""
+ },
+ "rock_cluster_a": {
+  "file": "assets/models/rock_cluster_a.glb",
+  "task_id": "01a23659-b82d-7672-b0b1-396333f3c3e3",
+  "model_id": "01a2365a-dad0-7a07-b350-8a86ff09ec3e",
+  "method": "text",
+  "face_limit": 20000,
+  "real_size_m": 2,
+  "bytes": 1170956,
+  "bbox": [
+   0.9366,
+   0.5729,
+   1.0
+  ],
+  "note": ""
+ },
+ "rock_cluster_b": {
+  "file": "assets/models/rock_cluster_b.glb",
+  "task_id": "01a23659-d3d0-7684-88d8-4c4bc6ec0f2b",
+  "model_id": "01a2365a-e89b-732f-a932-a79d7c8bd544",
+  "method": "text",
+  "face_limit": 20000,
+  "real_size_m": 3,
+  "bytes": 1130384,
+  "bbox": [
+   0.3172,
+   1.0,
+   0.5956
+  ],
+  "note": ""
+ },
+ "pitviper_nest": {
+  "file": "assets/models/pitviper_nest.glb",
+  "task_id": "01a23659-edd5-70f2-a34f-6f52eff60e0f",
+  "model_id": "01a2365b-26d8-7698-a204-c25cd42d77b4",
+  "method": "text",
+  "face_limit": 20000,
+  "real_size_m": 1.5,
+  "bytes": 1101916,
+  "bbox": [
+   1.0,
+   0.297,
+   0.9917
+  ],
+  "note": ""
+ },
+ "marble_column": {
+  "file": "assets/models/marble_column.glb",
+  "task_id": "01a2365a-0337-72fd-881a-3bf1d42516b7",
+  "model_id": "01a2365a-ad53-74f6-8859-c022baa08246",
+  "method": "text",
+  "face_limit": 20000,
+  "real_size_m": 30,
+  "bytes": 1291536,
+  "bbox": [
+   0.2502,
+   1.0,
+   0.2524
+  ],
+  "note": "Prologue: instanced in rows"
+ },
+ "rostrum": {
+  "file": "assets/models/rostrum.glb",
+  "task_id": "01a2365a-15e4-7614-9cec-b98debb273ca",
+  "model_id": "01a2365b-74e9-7d59-994b-89a8568f13b6",
+  "method": "text",
+  "face_limit": 40000,
+  "real_size_m": 5,
+  "bytes": 1154028,
+  "bbox": [
+   1.0,
+   0.8696,
+   0.8456
+  ],
+  "note": "Preview: reads more as a tall marble pedestal on a stepped semicircular base than a platform; lion panel is on the +X face."
+ },
+ "lion_statue": {
+  "file": "assets/models/lion_statue.glb",
+  "task_id": "01a2365a-4d91-79c1-a80d-57365064760e",
+  "model_id": "01a2365b-90f7-7f02-be79-09753d0635f6",
+  "method": "text",
+  "face_limit": 40000,
+  "real_size_m": 8,
+  "bytes": 1174924,
+  "bbox": [
+   0.8071,
+   1.0,
+   0.7021
+  ],
+  "note": ""
+ },
+ "brazier": {
+  "file": "assets/models/brazier.glb",
+  "task_id": "01a2365a-8e63-7831-aa83-e98adb12ac65",
+  "model_id": "01a2365b-a304-7239-937d-f089bbfe69f8",
+  "method": "text",
+  "face_limit": 20000,
+  "real_size_m": 2.5,
+  "bytes": 930584,
+  "bbox": [
+   0.5025,
+   1.0,
+   0.5028
+  ],
+  "note": ""
+ },
+ "gallows": {
+  "file": "assets/models/gallows.glb",
+  "task_id": "01a2365b-7008-7a63-b22a-78c78be9faeb",
+  "model_id": "01a2365c-a1d8-7dfb-a9a9-deeaa89887c4",
+  "method": "text",
+  "face_limit": 40000,
+  "real_size_m": 8,
+  "bytes": 1141280,
+  "bbox": [
+   0.7084,
+   1.0,
+   0.804
+  ],
+  "note": "Flashback: the hanging stays off-screen; only the structure and boots are seen. Preview: a single tall post with a short crossbeam and rope (a bit like a utility pole); platform, trapdoor, stairs and box are there."
+ },
+ "holocan": {
+  "file": "assets/models/holocan.glb",
+  "task_id": "01a2365b-d3d6-75aa-8dda-84b21db347b7",
+  "model_id": "01a2365d-7df2-7a5b-b734-729a500605eb",
+  "method": "text",
+  "face_limit": 30000,
+  "real_size_m": 10,
+  "bytes": 1086980,
+  "bbox": [
+   0.8696,
+   0.9702,
+   1.0
+  ],
+  "note": ""
+ },
+ "tavern_front": {
+  "file": "assets/models/tavern_front.glb",
+  "task_id": "01a2365c-432a-7523-a3e6-60dd98c6c970",
+  "model_id": "01a2365d-b10c-73cf-b0b4-4b9b340f80cf",
+  "method": "text",
+  "face_limit": 40000,
+  "real_size_m": 8,
+  "bytes": 1171068,
+  "bbox": [
+   0.4514,
+   0.8259,
+   1.0
+  ],
+  "note": ""
+ },
+ "vent_fan": {
+  "file": "assets/models/vent_fan.glb",
+  "task_id": "01a2365c-5634-73f8-81a8-fd3db8ac1e68",
+  "model_id": "01a2365e-2505-7184-b2d5-ea5e8f6db46c",
+  "method": "text",
+  "face_limit": 20000,
+  "real_size_m": 6,
+  "bytes": 1057632,
+  "bbox": [
+   0.2587,
+   0.9973,
+   1.0
+  ],
+  "note": ""
+ },
+ "tavern_table": {
+  "file": "assets/models/tavern_table.glb",
+  "task_id": "01a2365c-b6ac-74d5-816f-d988d8d2273f",
+  "model_id": "01a2365d-ea3a-78ff-b9a9-58e4ec1dd711",
+  "method": "text",
+  "face_limit": 20000,
+  "real_size_m": 3,
+  "bytes": 1198960,
+  "bbox": [
+   0.952,
+   0.4545,
+   1.0
+  ],
+  "note": ""
+ },
+ "castle_mars": {
+  "file": "assets/models/castle_mars.glb",
+  "task_id": "01a2365e-018b-7b10-b70b-b883289fb01a",
+  "model_id": "01a2365f-5021-7197-a5d4-6a2b1a1197c4",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 220,
+  "bytes": 1743496,
+  "bbox": [
+   1.0,
+   0.7677,
+   0.7048
+  ],
+  "note": "valley: BL-012"
+ },
+ "castle_minerva": {
+  "file": "assets/models/castle_minerva.glb",
+  "task_id": "01a2365e-2969-785c-94fb-ce441a1e34e0",
+  "model_id": "01a2365f-6680-7139-a1b5-592f5944490a",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 200,
+  "bytes": 2269272,
+  "bbox": [
+   1.0,
+   0.3997,
+   0.8008
+  ],
+  "note": "valley: BL-013"
+ },
+ "castle_diana": {
+  "file": "assets/models/castle_diana.glb",
+  "task_id": "01a2365e-5f1e-7961-8315-6e0de03b4553",
+  "model_id": "01a2365f-6537-7a74-b531-91ccf0a414a8",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 160,
+  "bytes": 2168932,
+  "bbox": [
+   0.5269,
+   1.0,
+   0.6555
+  ],
+  "note": "valley: BL-014. Preview: matches the source tree-fort, but the tree crown is a flat one-sided shell (a thin fin seen from the side or above)."
+ },
+ "castle_ceres": {
+  "file": "assets/models/castle_ceres.glb",
+  "task_id": "01a2365e-8dff-75d6-881f-02b9789b8ded",
+  "model_id": "01a2365f-e18b-7c8a-8905-c085a5accbc1",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 220,
+  "bytes": 2701564,
+  "bbox": [
+   0.8313,
+   0.3674,
+   1.0
+  ],
+  "note": "valley: BL-015"
+ },
+ "castle_apollo": {
+  "file": "assets/models/castle_apollo.glb",
+  "task_id": "01a2365f-1402-7ec4-bba9-ab55d2754b5b",
+  "model_id": "01a23660-6977-74bc-82ab-c5982deb743c",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 220,
+  "bytes": 2244644,
+  "bbox": [
+   0.9084,
+   1.0,
+   0.9364
+  ],
+  "note": "valley: BL-016"
+ },
+ "castle_jupiter": {
+  "file": "assets/models/castle_jupiter.glb",
+  "task_id": "01a2365f-3e9a-7ea9-b76c-0513b938a4f5",
+  "model_id": "01a23660-55c0-78c8-82b0-0211bfc4140f",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 200,
+  "bytes": 1970816,
+  "bbox": [
+   0.8996,
+   0.4062,
+   1.0
+  ],
+  "note": "valley: BL-017"
+ },
+ "castle_pluto": {
+  "file": "assets/models/castle_pluto.glb",
+  "task_id": "01a2365f-7132-7dc4-a514-9a1b16aa22ed",
+  "model_id": "01a23660-95b5-718d-8f95-b49c6ea6e746",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 160,
+  "bytes": 1274952,
+  "bbox": [
+   1.0,
+   0.5009,
+   0.6058
+  ],
+  "note": "valley: BL-018"
+ },
+ "castle_juno": {
+  "file": "assets/models/castle_juno.glb",
+  "task_id": "01a2365f-f169-78b2-b0e9-2dbb5b0fd459",
+  "model_id": "01a23661-9fb5-7bdf-ad9b-61470c2edf9e",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 170,
+  "bytes": 1654900,
+  "bbox": [
+   0.559,
+   0.84,
+   1.0
+  ],
+  "note": "valley: BL-019. Preview: matches the source, plus a long curved pipe-like tendril sticking out of one side, copied from a cut-off element at the edge of the source picture."
+ },
+ "castle_vulcan": {
+  "file": "assets/models/castle_vulcan.glb",
+  "task_id": "01a23660-209b-760e-ad6c-8690e00f71ab",
+  "model_id": "01a23661-5db8-7b08-a383-a93919e1537e",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 170,
+  "bytes": 1501776,
+  "bbox": [
+   0.6763,
+   0.7017,
+   1.0
+  ],
+  "note": "valley: BL-020. Preview: matches the source; the chimney smoke is modelled as solid lumps."
+ },
+ "castle_venus": {
+  "file": "assets/models/castle_venus.glb",
+  "task_id": "01a23660-4a97-7923-8142-0098457f6cdd",
+  "model_id": "01a23661-864c-7ee3-acca-78da45cce24d",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 190,
+  "bytes": 2018480,
+  "bbox": [
+   1.0,
+   0.7299,
+   0.9569
+  ],
+  "note": "valley: BL-021"
+ },
+ "castle_mercury": {
+  "file": "assets/models/castle_mercury.glb",
+  "task_id": "01a23660-c873-7d1b-ba58-17a331b3e596",
+  "model_id": "01a23662-09b6-7e64-a804-71c06b77adae",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 180,
+  "bytes": 1690576,
+  "bbox": [
+   0.9295,
+   0.6854,
+   1.0
+  ],
+  "note": "valley: BL-022"
+ },
+ "castle_bacchus": {
+  "file": "assets/models/castle_bacchus.glb",
+  "task_id": "01a23660-f3e5-7534-82ce-e10beff0fd1d",
+  "model_id": "01a23662-2f4b-7289-a6ca-2d3dcc4967f2",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 160,
+  "bytes": 2626072,
+  "bbox": [
+   0.5037,
+   0.9552,
+   1.0
+  ],
+  "note": "valley: BL-023. Preview: matches the source front, but shallow (depth about half the width), so it reads mostly as a facade facing +X."
+ },
+ "phobos_tower": {
+  "file": "assets/models/phobos_tower.glb",
+  "task_id": "01a23661-7751-72d9-b64a-03c601af1605",
+  "model_id": "01a23662-58a5-71fc-814c-38062956b344",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 40,
+  "bytes": 1623368,
+  "bbox": [
+   0.5148,
+   1.0,
+   0.5109
+  ],
+  "note": "valley: BL-024"
+ },
+ "deimos": {
+  "file": "assets/models/deimos.glb",
+  "task_id": "01a23661-a055-7148-bd96-0a52883077a9",
+  "model_id": "01a23663-017c-7102-9ebc-53ea44493fe5",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 80,
+  "bytes": 1187412,
+  "bbox": [
+   0.9746,
+   0.8852,
+   1.0
+  ],
+  "note": "valley: BL-025"
+ },
+ "northfort": {
+  "file": "assets/models/northfort.glb",
+  "task_id": "01a23661-cb48-74a1-b1ef-15fd27698cd1",
+  "model_id": "01a23663-0a4b-76d0-83ed-ea9d160f3715",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 70,
+  "bytes": 1730552,
+  "bbox": [
+   0.7265,
+   1.0,
+   0.7806
+  ],
+  "note": "valley: BL-026"
+ },
+ "hillfort": {
+  "file": "assets/models/hillfort.glb",
+  "task_id": "01a23661-f918-78a7-ab3e-f2ee50a81fd9",
+  "model_id": "01a23663-403d-7a2f-8d22-63f99ad97f67",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 110,
+  "bytes": 1874864,
+  "bbox": [
+   1.0,
+   0.3272,
+   0.9937
+  ],
+  "note": "valley: BL-027"
+ },
+ "bridge": {
+  "file": "assets/models/bridge.glb",
+  "task_id": "01a23662-205e-7a4f-8fce-5f2d5e7efca8",
+  "model_id": "01a23662-ddcb-7206-ba82-d342187d83f3",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 90,
+  "bytes": 1286108,
+  "bbox": [
+   1.0,
+   0.244,
+   0.365
+  ],
+  "note": "valley: BL-034"
+ },
+ "camp": {
+  "file": "assets/models/camp.glb",
+  "task_id": "01a23662-5a02-7c3e-9318-a2de63439116",
+  "model_id": "01a23663-723f-77c6-9420-371424874e2c",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 120,
+  "bytes": 2003884,
+  "bbox": [
+   0.8759,
+   0.3401,
+   1.0
+  ],
+  "note": "valley: BL-032"
+ },
+ "olympus": {
+  "file": "assets/models/olympus.glb",
+  "task_id": "01a23662-858c-739c-8cff-c294f24f38fd",
+  "model_id": "01a23663-9e24-79ea-937e-b7922c1ae673",
+  "method": "image",
+  "face_limit": 60000,
+  "real_size_m": 1600,
+  "bytes": 2168868,
+  "bbox": [
+   0.7534,
+   1.0,
+   0.721
+  ],
+  "note": "valley: BL-041"
+ },
+ "tree_pine": {
+  "file": "assets/models/tree_pine.glb",
+  "task_id": "01a2365c-c9c1-738b-b5db-221f652c891d",
+  "model_id": "01a2365d-e83f-7771-91d7-ebcbbabaa4a1",
+  "method": "text",
+  "face_limit": 20000,
+  "real_size_m": 20,
+  "bytes": 1311704,
+  "bbox": [
+   0.3568,
+   1.0,
+   0.3825
+  ],
+  "note": "valley: instanced"
+ },
+ "tree_olive": {
+  "file": "assets/models/tree_olive.glb",
+  "task_id": "01a23662-e6e4-7e98-86ff-0ef252ff19b3",
+  "model_id": "01a23664-6c03-73db-9f63-ee09e555e9b4",
+  "method": "text",
+  "face_limit": 20000,
+  "real_size_m": 6,
+  "bytes": 1554096,
+  "bbox": [
+   0.8352,
+   1.0,
+   0.9491
+  ],
+  "note": "valley: Minerva's hills. First attempt (rr-env-tree_olive-v1) failed; this is the retry rr-env-tree_olive-v2."
+ },
+ "boulder": {
+  "file": "assets/models/boulder.glb",
+  "task_id": "01a2365d-a3c4-7b76-90d0-2970af1876ce",
+  "model_id": "01a2365e-df94-78b8-8ca6-ef4b96f7352c",
+  "method": "text",
+  "face_limit": 20000,
+  "real_size_m": 4,
+  "bytes": 1415320,
+  "bbox": [
+   1.0,
+   0.4741,
+   0.7243
+  ],
+  "note": "valley: instanced"
+ },
+ "failed": [
+  {
+   "id": "tree_giant",
+   "reason": "Tripo task ended with status \"fail\" on both attempts (rr-env-tree_giant-v1 task 01a2365d-2d9f-746a-a9bd-148881f2368a, rr-env-tree_giant-v2 task 01a23662-d2e4-7ca2-92d3-b51d013c18df); no error reason was returned."
+  }
+ ]
+}

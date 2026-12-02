@@ -1,0 +1,78 @@
+<title>Red Rising 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600&display=swap">
+<style>
+/*CSS*/
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+
+<div id="app">
+  <canvas id="view" aria-label="The game"></canvas>
+
+  <div id="fade" class="fade"></div>
+
+  <div id="hud" class="hud" hidden>
+    <div id="hudTop" class="hud-top"></div>
+    <canvas id="hudPanel" class="hud-panel" hidden></canvas>
+    <div id="prompt" class="prompt" hidden></div>
+    <div id="toast" class="toast" aria-live="polite"></div>
+  </div>
+
+  <div id="sub" class="sub" hidden>
+    <div id="subPortrait" class="sub-portrait" hidden></div>
+    <div class="sub-body">
+      <div id="subName" class="sub-name"></div>
+      <div id="subText" class="sub-text"></div>
+    </div>
+  </div>
+
+  <div id="card" class="card" hidden>
+    <div id="cardKicker" class="card-kicker"></div>
+    <div id="cardTitle" class="card-title"></div>
+    <div id="cardSub" class="card-sub"></div>
+  </div>
+
+  <div id="skipHint" class="skip-hint" hidden>Hold Space to skip</div>
+
+  <section id="title" class="screen title-screen">
+    <div class="title-art" aria-hidden="true"></div>
+    <div class="title-box">
+      <p class="kicker">An unofficial fan game</p>
+      <h1 class="logo-text">RED RISING</h1>
+      <p class="tagline">Book One</p>
+      <div class="title-buttons">
+        <button id="btnPlay" class="btn primary" type="button" disabled>Loading…</button>
+        <button id="btnValley" class="btn" type="button" disabled>Walk the valley</button>
+      </div>
+      <div class="chapter-pick">
+        <span>Jump to:</span>
+        <button class="link" data-scene="prologue" type="button">Prologue</button>
+        <button class="link" data-scene="flashback" type="button">The hanging</button>
+        <button class="link" data-scene="shaft" type="button">The shaft</button>
+      </div>
+      <p id="loadNote" class="fine">Loading the world…</p>
+      <p class="fine">Based on the novel by Pierce Brown. Not affiliated with the author or publisher. Headphones recommended.</p>
+    </div>
+  </section>
+
+  <section id="endScreen" class="screen end-screen" hidden>
+    <div class="title-box">
+      <p class="kicker">End of Chapter 1</p>
+      <h2 class="end-title">Helldiver</h2>
+      <p id="endStats" class="end-stats"></p>
+      <div class="title-buttons">
+        <button id="btnNext" class="btn primary" type="button">Walk the valley</button>
+        <button id="btnAgain" class="btn" type="button">Play again</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="help" class="help" hidden></div>
+</div>
+
+<script type="module" src="src/main.js"></script>

@@ -1,0 +1,131 @@
+{
+ "shaft_rock": {
+  "file": "shaft_rock.webp",
+  "size": [
+   2048,
+   2048
+  ],
+  "credits": 90
+ },
+ "shaft_rock_hot": {
+  "file": "shaft_rock_hot.webp",
+  "size": [
+   2048,
+   2048
+  ],
+  "credits": 90
+ },
+ "he3_vein": {
+  "file": "he3_vein.webp",
+  "size": [
+   2048,
+   2048
+  ],
+  "credits": 90
+ },
+ "red_dirt": {
+  "file": "red_dirt.webp",
+  "size": [
+   2048,
+   2048
+  ],
+  "credits": 90
+ },
+ "worn_metal": {
+  "file": "worn_metal.webp",
+  "size": [
+   2048,
+   2048
+  ],
+  "credits": 90
+ },
+ "concrete": {
+  "file": "concrete.webp",
+  "size": [
+   2048,
+   2048
+  ],
+  "credits": 90
+ },
+ "marble_white": {
+  "file": "marble_white.webp",
+  "size": [
+   2048,
+   2048
+  ],
+  "credits": 90
+ },
+ "marble_floor": {
+  "file": "marble_floor.webp",
+  "size": [
+   2048,
+   2048
+  ],
+  "credits": 90
+ },
+ "grass": {
+  "file": "grass.webp",
+  "size": [
+   2048,
+   2048
+  ],
+  "credits": 90
+ },
+ "dirt_path": {
+  "file": "dirt_path.webp",
+  "size": [
+   2048,
+   2048
+  ],
+  "credits": 90
+ },
+ "cliff_rock": {
+  "file": "cliff_rock.webp",
+  "size": [
+   2048,
+   2048
+  ],
+  "credits": 90
+ },
+ "snow": {
+  "file": "snow.webp",
+  "size": [
+   2048,
+   2048
+  ],
+  "credits": 90
+ },
+ "forest_floor": {
+  "file": "forest_floor.webp",
+  "size": [
+   2048,
+   2048
+  ],
+  "credits": 90
+ },
+ "sand": {
+  "file": "sand.webp",
+  "size": [
+   2048,
+   2048
+  ],
+  "credits": 90
+ },
+ "sky_day": {
+  "file": "sky_day.webp",
+  "size": [
+   2048,
+   1024
+  ],
+  "credits": 42
+ },
+ "sky_night": {
+  "file": "sky_night.webp",
+  "size": [
+   2048,
+   1024
+  ],
+  "credits": 42
+ },
+ "credits_spent": 1344
+}

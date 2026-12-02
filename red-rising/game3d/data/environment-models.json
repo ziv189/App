@@ -1,0 +1,322 @@
+[
+ {
+  "id": "clawdrill_seat",
+  "method": "text",
+  "prompt": "The operator station at the top of a colossal vertical mining drill: a round armored steel elbow joint about four metres across, with a tilted pilot's holster seat built into its top, a padded harness, two forearm-length control gloves on swivel arms, a small control display, and a ring of eight caged sulfur-yellow work lamps around the seat. Heavy bolts, hydraulic hoses, rust-red paint worn to bare steel. Industrial, brutal, well used. A single object, no ground.",
+  "real_size_m": 5,
+  "face_limit": 40000,
+  "note": "Ch1: top of the clawDrill, Darrow's seat"
+ },
+ {
+  "id": "clawdrill_arm",
+  "method": "text",
+  "prompt": "One cylindrical section of the forearm of a colossal mining machine, made to stack end to end, about twelve metres tall and six metres across: thick ribbed armor plates, exposed pistons, bundles of hydraulic hoses and cables running lengthwise, rungs and maintenance hatches, rust-red paint worn to bare steel, soot and oil stains. A single upright cylinder, flat top and bottom, no ground.",
+  "real_size_m": 12,
+  "face_limit": 40000,
+  "note": "Ch1: stacked 7-8 times to make the 90 m drill body"
+ },
+ {
+  "id": "clawdrill_palm",
+  "method": "text",
+  "prompt": "The palm block of a colossal mechanical mining hand pointing straight down: a massive armored steel knuckle housing about eight metres across, with ten round heavy-duty sockets in a ring on its underside where tentacle drill fingers attach (no fingers). Huge gears and pistons on its sides, rust-red paint worn to steel, heat-blackened underside. A single object, no ground.",
+  "real_size_m": 8,
+  "face_limit": 40000,
+  "note": "Ch1: bottom of the clawDrill; fingers are made in code"
+ },
+ {
+  "id": "drill_gear",
+  "method": "text",
+  "prompt": "A single huge steel cog wheel about two metres across on a short axle bracket, worn teeth, grease and soot. A single object, no ground.",
+  "real_size_m": 2,
+  "face_limit": 20000,
+  "note": "Ch1: the gear Darrow catches"
+ },
+ {
+  "id": "he3_canister",
+  "method": "text",
+  "prompt": "A waist-high helium-3 canister: a ribbed steel cylinder with a valve cap, a dented carry handle and bands of rust-red paint. A single object, no ground.",
+  "real_size_m": 1,
+  "face_limit": 20000,
+  "note": ""
+ },
+ {
+  "id": "rock_cluster_a",
+  "method": "text",
+  "prompt": "A cluster of jagged rust-red Martian rocks with sharp broken faces and a few thin silver ore veins, about two metres across. A single object, no ground.",
+  "real_size_m": 2,
+  "face_limit": 20000,
+  "note": ""
+ },
+ {
+  "id": "rock_cluster_b",
+  "method": "text",
+  "prompt": "A tall broken slab of dark red volcanic rock with crumbling edges and a seam of glinting silver ore, about three metres tall. A single object, no ground.",
+  "real_size_m": 3,
+  "face_limit": 20000,
+  "note": ""
+ },
+ {
+  "id": "pitviper_nest",
+  "method": "text",
+  "prompt": "A snake nest wedged into a crack in rust-red rock: a tangle of shed black snakeskins around a clutch of leathery gray eggs, crusted with soot. A single object, no ground.",
+  "real_size_m": 1.5,
+  "face_limit": 20000,
+  "note": ""
+ },
+ {
+  "id": "marble_column",
+  "method": "text",
+  "prompt": "A colossal white marble column with a fluted shaft, an ornate Corinthian capital touched with gold leaf, and a square stepped base. Classical, imperial, immaculate. Tall and slender, a single object, no ground.",
+  "real_size_m": 30,
+  "face_limit": 20000,
+  "note": "Prologue: instanced in rows"
+ },
+ {
+  "id": "rostrum",
+  "method": "text",
+  "prompt": "A tall white marble speaker's rostrum fit for an emperor: a raised semicircular platform with a carved front panel showing a roaring golden lion, a short flight of marble steps at the back, gold trim. A single object, no ground.",
+  "real_size_m": 5,
+  "face_limit": 40000,
+  "note": ""
+ },
+ {
+  "id": "lion_statue",
+  "method": "text",
+  "prompt": "A huge golden statue of a roaring lion sitting upright on a white marble plinth, regal and severe. A single object, no ground.",
+  "real_size_m": 8,
+  "face_limit": 40000,
+  "note": ""
+ },
+ {
+  "id": "brazier",
+  "method": "text",
+  "prompt": "A tall bronze standing brazier on three ornate legs with a wide shallow bowl. A single object, no ground.",
+  "real_size_m": 2.5,
+  "face_limit": 20000,
+  "note": ""
+ },
+ {
+  "id": "gallows",
+  "method": "text",
+  "prompt": "A tall, cold industrial metal gallows on a raised steel platform in an underground colony: rusted, stained metal stairs on one side, a trapdoor in the platform floor, a tall steel crossbeam with a single rope, and a heavy steel box on the platform. A single object, no ground.",
+  "real_size_m": 8,
+  "face_limit": 40000,
+  "note": "Flashback: the hanging stays off-screen; only the structure and boots are seen"
+ },
+ {
+  "id": "holocan",
+  "method": "text",
+  "prompt": "A giant square screen box hanging from cables: four large flat screens facing outward on the four sides of a dented metal frame, worn, cables and brackets on top. A single object.",
+  "real_size_m": 10,
+  "face_limit": 30000,
+  "note": ""
+ },
+ {
+  "id": "tavern_front",
+  "method": "text",
+  "prompt": "The front of a cramped underground tavern built into a rust-red rock wall: a dented metal door, two small grimy lit windows, a hanging tin sign without text, pipes and wires running across the rock, a bench outside. A single object, no ground.",
+  "real_size_m": 8,
+  "face_limit": 40000,
+  "note": ""
+ },
+ {
+  "id": "vent_fan",
+  "method": "text",
+  "prompt": "A huge rusty round ventilation fan in a riveted steel housing with a protective grille. A single object.",
+  "real_size_m": 6,
+  "face_limit": 20000,
+  "note": ""
+ },
+ {
+  "id": "tavern_table",
+  "method": "text",
+  "prompt": "A long battered metal table with two benches, from a miners' tavern. A single object, no ground.",
+  "real_size_m": 3,
+  "face_limit": 20000,
+  "note": ""
+ },
+ {
+  "id": "castle_mars",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-012.webp",
+  "real_size_m": 220,
+  "face_limit": 60000,
+  "note": "valley: BL-012"
+ },
+ {
+  "id": "castle_minerva",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-013.webp",
+  "real_size_m": 200,
+  "face_limit": 60000,
+  "note": "valley: BL-013"
+ },
+ {
+  "id": "castle_diana",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-014.webp",
+  "real_size_m": 160,
+  "face_limit": 60000,
+  "note": "valley: BL-014"
+ },
+ {
+  "id": "castle_ceres",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-015.webp",
+  "real_size_m": 220,
+  "face_limit": 60000,
+  "note": "valley: BL-015"
+ },
+ {
+  "id": "castle_apollo",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-016.webp",
+  "real_size_m": 220,
+  "face_limit": 60000,
+  "note": "valley: BL-016"
+ },
+ {
+  "id": "castle_jupiter",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-017.webp",
+  "real_size_m": 200,
+  "face_limit": 60000,
+  "note": "valley: BL-017"
+ },
+ {
+  "id": "castle_pluto",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-018.webp",
+  "real_size_m": 160,
+  "face_limit": 60000,
+  "note": "valley: BL-018"
+ },
+ {
+  "id": "castle_juno",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-019.webp",
+  "real_size_m": 170,
+  "face_limit": 60000,
+  "note": "valley: BL-019"
+ },
+ {
+  "id": "castle_vulcan",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-020.webp",
+  "real_size_m": 170,
+  "face_limit": 60000,
+  "note": "valley: BL-020"
+ },
+ {
+  "id": "castle_venus",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-021.webp",
+  "real_size_m": 190,
+  "face_limit": 60000,
+  "note": "valley: BL-021"
+ },
+ {
+  "id": "castle_mercury",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-022.webp",
+  "real_size_m": 180,
+  "face_limit": 60000,
+  "note": "valley: BL-022"
+ },
+ {
+  "id": "castle_bacchus",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-023.webp",
+  "real_size_m": 160,
+  "face_limit": 60000,
+  "note": "valley: BL-023"
+ },
+ {
+  "id": "phobos_tower",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-024.webp",
+  "real_size_m": 40,
+  "face_limit": 60000,
+  "note": "valley: BL-024"
+ },
+ {
+  "id": "deimos",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-025.webp",
+  "real_size_m": 80,
+  "face_limit": 60000,
+  "note": "valley: BL-025"
+ },
+ {
+  "id": "northfort",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-026.webp",
+  "real_size_m": 70,
+  "face_limit": 60000,
+  "note": "valley: BL-026"
+ },
+ {
+  "id": "hillfort",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-027.webp",
+  "real_size_m": 110,
+  "face_limit": 60000,
+  "note": "valley: BL-027"
+ },
+ {
+  "id": "bridge",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-034.webp",
+  "real_size_m": 90,
+  "face_limit": 60000,
+  "note": "valley: BL-034"
+ },
+ {
+  "id": "camp",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-032.webp",
+  "real_size_m": 120,
+  "face_limit": 60000,
+  "note": "valley: BL-032"
+ },
+ {
+  "id": "olympus",
+  "method": "image",
+  "image": "/home/user/App/red-rising/game/assets/b_BL-041.webp",
+  "real_size_m": 1600,
+  "face_limit": 60000,
+  "note": "valley: BL-041"
+ },
+ {
+  "id": "tree_pine",
+  "method": "text",
+  "prompt": "A tall Martian pine tree with a straight trunk and dense dark green needles, about twenty metres tall. A single object, no ground.",
+  "real_size_m": 20,
+  "face_limit": 20000,
+  "note": "valley: instanced"
+ },
+ {
+  "id": "tree_giant",
+  "method": "text",
+  "prompt": "A giant ancient broadleaf tree with a massive gnarled trunk and a wide crown of green leaves, about forty metres tall. A single object, no ground.",
+  "real_size_m": 40,
+  "face_limit": 20000,
+  "note": "valley: the Greatwoods"
+ },
+ {
+  "id": "tree_olive",
+  "method": "text",
+  "prompt": "A twisted silver-green olive tree with a gnarled trunk, about six metres tall. A single object, no ground.",
+  "real_size_m": 6,
+  "face_limit": 20000,
+  "note": "valley: Minerva's hills"
+ },
+ {
+  "id": "boulder",
+  "method": "text",
+  "prompt": "A large weathered granite boulder with moss in the cracks, about four metres across. A single object, no ground.",
+  "real_size_m": 4,
+  "face_limit": 20000,
+  "note": "valley: instanced"
+ }
+]
