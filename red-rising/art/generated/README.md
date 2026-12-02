@@ -1235,7 +1235,7 @@ Each of these was made again. The version above is the second try.
 
 **CH-075 · Cipio**
 
-> Needs a fix: a spider emblem appeared on his jacket instead of the wolf.
+> Fixed with a GPT Image 2.5 edit (was: a spider emblem appeared on his jacket instead of the wolf).
 
 ![CH-075](characters/CH-075.webp)
 
@@ -1287,7 +1287,7 @@ Each of these was made again. The version above is the second try.
 
 **CH-086 · Dax**
 
-> Needs a fix: his skin came out purple.
+> Fixed with a GPT Image 2.5 edit (was: his skin came out purple).
 
 ![CH-086](characters/CH-086.webp)
 
@@ -1464,3 +1464,49 @@ Each of these was made again. The version above is the second try.
 **EX-015 · Antonia expressions**
 
 ![EX-015](expressions/EX-015.webp)
+
+## GPT Image 2.5 art (ElevenLabs)
+
+5 images made on 2026-12-02 with GPT Image 2.5 Sunburst on ElevenLabs (low quality, 2K; emblems and icons at 1K), from the same prompt library. Transparent-background props and interface pieces came out with real transparency.
+
+| Section | Images |
+|---|---|
+| [Cutscene panels](#cutscene-panels-gpt-image-25) | 1 |
+| [Environments](#environments-gpt-image-25) | 1 |
+| [Terrain tiles](#terrain-tiles-gpt-image-25) | 1 |
+| [Props](#props-gpt-image-25) | 1 |
+| [Gadgets](#gadgets-gpt-image-25) | 1 |
+
+### Cutscene panels (GPT Image 2.5)
+
+**CS-001 · Prologue · The marble hall**
+
+![CS-001](cutscenes/CS-001.webp)
+
+
+### Environments (GPT Image 2.5)
+
+**EN-007 · Lykos: Lambda's township**
+
+![EN-007](environments/EN-007.webp)
+
+
+### Terrain tiles (GPT Image 2.5)
+
+**TL-002 · Lykos rock walls**
+
+![TL-002](tiles/TL-002.webp)
+
+
+### Props (GPT Image 2.5)
+
+**PR-001 · Lykos mining gear: helium-3 and drill fingers**
+
+![PR-001](props/PR-001.webp)
+
+
+### Gadgets (GPT Image 2.5)
+
+**GD-001 · GravBoots (Fitchner's golden pair)**
+
+![GD-001](gadgets/GD-001.webp)

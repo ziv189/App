@@ -443,9 +443,12 @@
  "EN-007": {
   "title": "Lykos: Lambda's township",
   "file": "environments/EN-007.webp",
-  "try": 1,
-  "job_id": "88d73b81-cd80-4a08-92ca-2420f783dd3b",
-  "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261201_220957_88d73b81-cd80-4a08-92ca-2420f783dd3b.png"
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "KyQFttbH5G6gVWJBVOPs",
+  "session_id": "dfnqlqeYC0qV24LCZUZB",
+  "credits": 39,
+  "transparent": false
  },
  "EN-009": {
   "title": "Lykos: Darrow's family home",
@@ -2265,7 +2268,12 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092032_a0bde734-dd18-478c-baf6-f31f021e807f.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "a spider emblem appeared on his jacket instead of the wolf"
+  "fixed": {
+   "how": "two edits: wolf on the back, then the spider removed from the chest",
+   "was": "a spider emblem appeared on his jacket instead of the wolf",
+   "generation_id": "G5mhndQ2R74YUqlaQWHO",
+   "credits": 564
+  }
  },
  "CH-076": {
   "title": "The Howlers: Thistle, Clown, Pebble, Screwface, Weed",
@@ -2374,7 +2382,12 @@
   "original": "https://d8j0ntlcm91z4.cloudfront.net/user_3HcgkiL5CwoLSMFAIBscrN2QuLl/hf_20261202_092102_720886d9-5d61-47a5-8bf2-b8489f335f7f.png",
   "model": "Soul Cinema",
   "made": "2026-12-02",
-  "needs_fix": "his skin came out purple"
+  "fixed": {
+   "how": "skin made natural, white clay war paint added",
+   "was": "his skin came out purple",
+   "generation_id": "ddsIPS8lfD5dWuUTsvzK",
+   "credits": 282
+  }
  },
  "CH-087": {
   "title": "Nyla",
@@ -2758,5 +2771,45 @@
  "CH-053": {
   "title": "Mickey's Carved dancers",
   "blocked": "Soul Cinema's safety filter blocked it (job 4fa3b0f6-8821-4fed-a8c4-ab7447dec45b); no image"
+ },
+ "PR-001": {
+  "title": "Lykos mining gear: helium-3 and drill fingers",
+  "file": "props/PR-001.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "QDtUjubqvYWaCrb5pQCr",
+  "session_id": "mE2IDKnHHHEIo4uclzkg",
+  "credits": 47,
+  "transparent": false
+ },
+ "TL-002": {
+  "title": "Lykos rock walls",
+  "file": "tiles/TL-002.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "Um6o1EsrG7Msb9K9nSVN",
+  "session_id": "5tfQig3oBTDrtk7MiU2q",
+  "credits": 90,
+  "transparent": false
+ },
+ "GD-001": {
+  "title": "GravBoots (Fitchner's golden pair)",
+  "file": "gadgets/GD-001.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "gFmc2VxCBr9BXebn2ruE",
+  "session_id": "OSisDSa3lMnaeFdQUwZf",
+  "credits": 47,
+  "transparent": false
+ },
+ "CS-001": {
+  "title": "Prologue · The marble hall",
+  "file": "cutscenes/CS-001.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ecwfrlVALJKvs8bB0t8N",
+  "session_id": "KfVWQJmf1UEbKil4n78H",
+  "credits": 39,
+  "transparent": false
  }
 }
