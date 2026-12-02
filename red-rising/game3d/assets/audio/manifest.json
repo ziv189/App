@@ -1,0 +1,486 @@
+{
+  "voices": {
+    "darrow": {
+      "voice_id": "B5jEZPqk2OJ2vkPw3wBM",
+      "name": "Cillian"
+    },
+    "augustus": {
+      "voice_id": "Qnp3tqhQHIbPOCt45v0T",
+      "name": "Giles - Aristocratic British Narrator"
+    },
+    "narol": {
+      "voice_id": "tEo3d4j7gzVojBL5Z4Pt",
+      "name": "Seamus - Irish Folklore & Fantasy Teller"
+    },
+    "barlow": {
+      "voice_id": "1yDXKNtyiAtDljYHKmZy",
+      "name": "Paddy Irishman"
+    },
+    "kieran": {
+      "voice_id": "N5OEakgvy8bwbFcXZzJ8",
+      "name": "Jeremy - calm, natural, friendly Irish narrator"
+    },
+    "loran": {
+      "voice_id": "MjEQaRiSe6jP1b0vagRU",
+      "name": "Fin - energetic, fun Irish character"
+    }
+  },
+  "vo": {
+    "P01": {
+      "file": "vo/P01.mp3",
+      "seconds": 8.986,
+      "speaker": "darrow"
+    },
+    "P02": {
+      "file": "vo/P02.mp3",
+      "seconds": 7.967,
+      "speaker": "augustus"
+    },
+    "P03": {
+      "file": "vo/P03.mp3",
+      "seconds": 8.725,
+      "speaker": "augustus"
+    },
+    "P04": {
+      "file": "vo/P04.mp3",
+      "seconds": 9.404,
+      "speaker": "augustus"
+    },
+    "P05": {
+      "file": "vo/P05.mp3",
+      "seconds": 9.091,
+      "speaker": "augustus"
+    },
+    "P06": {
+      "file": "vo/P06.mp3",
+      "seconds": 10.841,
+      "speaker": "augustus"
+    },
+    "P07": {
+      "file": "vo/P07.mp3",
+      "seconds": 6.322,
+      "speaker": "augustus"
+    },
+    "P08": {
+      "file": "vo/P08.mp3",
+      "seconds": 4.493,
+      "speaker": "darrow"
+    },
+    "P09": {
+      "file": "vo/P09.mp3",
+      "seconds": 10.266,
+      "speaker": "darrow"
+    },
+    "P10": {
+      "file": "vo/P10.mp3",
+      "seconds": 4.754,
+      "speaker": "darrow"
+    },
+    "F01": {
+      "file": "vo/F01.mp3",
+      "seconds": 2.9,
+      "speaker": "darrow"
+    },
+    "F02": {
+      "file": "vo/F02.mp3",
+      "seconds": 8.568,
+      "speaker": "darrow"
+    },
+    "F03": {
+      "file": "vo/F03.mp3",
+      "seconds": 5.982,
+      "speaker": "darrow"
+    },
+    "F04": {
+      "file": "vo/F04.mp3",
+      "seconds": 6.687,
+      "speaker": "darrow"
+    },
+    "F05": {
+      "file": "vo/F05.mp3",
+      "seconds": 4.963,
+      "speaker": "darrow"
+    },
+    "F06": {
+      "file": "vo/F06.mp3",
+      "seconds": 6.687,
+      "speaker": "darrow"
+    },
+    "F07": {
+      "file": "vo/F07.mp3",
+      "seconds": 8.699,
+      "speaker": "darrow"
+    },
+    "S02": {
+      "file": "vo/S02.mp3",
+      "seconds": 7.131,
+      "speaker": "darrow"
+    },
+    "S03": {
+      "file": "vo/S03.mp3",
+      "seconds": 8.15,
+      "speaker": "narol"
+    },
+    "S04": {
+      "file": "vo/S04.mp3",
+      "seconds": 4.467,
+      "speaker": "kieran"
+    },
+    "S05": {
+      "file": "vo/S05.mp3",
+      "seconds": 4.65,
+      "speaker": "loran"
+    },
+    "S06": {
+      "file": "vo/S06.mp3",
+      "seconds": 4.937,
+      "speaker": "barlow"
+    },
+    "S07": {
+      "file": "vo/S07.mp3",
+      "seconds": 5.773,
+      "speaker": "narol"
+    },
+    "S08": {
+      "file": "vo/S08.mp3",
+      "seconds": 5.068,
+      "speaker": "darrow"
+    },
+    "S09": {
+      "file": "vo/S09.mp3",
+      "seconds": 3.396,
+      "speaker": "narol"
+    },
+    "S10": {
+      "file": "vo/S10.mp3",
+      "seconds": 6.922,
+      "speaker": "barlow"
+    },
+    "S11": {
+      "file": "vo/S11.mp3",
+      "seconds": 6.452,
+      "speaker": "barlow"
+    },
+    "S12": {
+      "file": "vo/S12.mp3",
+      "seconds": 3.605,
+      "speaker": "kieran"
+    },
+    "S13": {
+      "file": "vo/S13.mp3",
+      "seconds": 1.855,
+      "speaker": "darrow"
+    },
+    "S14": {
+      "file": "vo/S14.mp3",
+      "seconds": 5.094,
+      "speaker": "loran"
+    },
+    "S15": {
+      "file": "vo/S15.mp3",
+      "seconds": 3.474,
+      "speaker": "narol"
+    },
+    "S16": {
+      "file": "vo/S16.mp3",
+      "seconds": 2.9,
+      "speaker": "darrow"
+    },
+    "S17": {
+      "file": "vo/S17.mp3",
+      "seconds": 9.874,
+      "speaker": "darrow"
+    },
+    "S18": {
+      "file": "vo/S18.mp3",
+      "seconds": 8.725,
+      "speaker": "darrow"
+    },
+    "S19": {
+      "file": "vo/S19.mp3",
+      "seconds": 7.471,
+      "speaker": "darrow"
+    },
+    "S20": {
+      "file": "vo/S20.mp3",
+      "seconds": 2.011,
+      "speaker": "kieran"
+    },
+    "S21": {
+      "file": "vo/S21.mp3",
+      "seconds": 3.03,
+      "speaker": "narol"
+    },
+    "S22": {
+      "file": "vo/S22.mp3",
+      "seconds": 2.9,
+      "speaker": "barlow"
+    },
+    "S23": {
+      "file": "vo/S23.mp3",
+      "seconds": 2.299,
+      "speaker": "loran"
+    },
+    "S24": {
+      "file": "vo/S24.mp3",
+      "seconds": 2.09,
+      "speaker": "darrow"
+    },
+    "S25": {
+      "file": "vo/S25.mp3",
+      "seconds": 7.001,
+      "speaker": "darrow"
+    },
+    "S26": {
+      "file": "vo/S26.mp3",
+      "seconds": 4.206,
+      "speaker": "darrow"
+    },
+    "B01": {
+      "file": "vo/B01.mp3",
+      "seconds": 2.586,
+      "speaker": "loran"
+    },
+    "B02": {
+      "file": "vo/B02.mp3",
+      "seconds": 2.9,
+      "speaker": "kieran"
+    },
+    "B03": {
+      "file": "vo/B03.mp3",
+      "seconds": 1.776,
+      "speaker": "barlow"
+    },
+    "B04": {
+      "file": "vo/B04.mp3",
+      "seconds": 1.384,
+      "speaker": "narol"
+    },
+    "B05": {
+      "file": "vo/B05.mp3",
+      "seconds": 2.168,
+      "speaker": "kieran"
+    },
+    "B06": {
+      "file": "vo/B06.mp3",
+      "seconds": 2.142,
+      "speaker": "darrow"
+    },
+    "B07": {
+      "file": "vo/B07.mp3",
+      "seconds": 1.985,
+      "speaker": "kieran"
+    },
+    "B08": {
+      "file": "vo/B08.mp3",
+      "seconds": 2.482,
+      "speaker": "narol"
+    }
+  },
+  "sfx": {
+    "amb_shaft": {
+      "file": "sfx/amb_shaft.mp3",
+      "seconds": 22.047,
+      "loop": true
+    },
+    "drill_loop": {
+      "file": "sfx/drill_loop.mp3",
+      "seconds": 10.031,
+      "loop": true
+    },
+    "finger_melt": {
+      "file": "sfx/finger_melt.mp3",
+      "seconds": 2.508,
+      "loop": false
+    },
+    "vein_crack": {
+      "file": "sfx/vein_crack.mp3",
+      "seconds": 1.28,
+      "loop": false
+    },
+    "vein_pull": {
+      "file": "sfx/vein_pull.mp3",
+      "seconds": 1.698,
+      "loop": false
+    },
+    "heat_alarm": {
+      "file": "sfx/heat_alarm.mp3",
+      "seconds": 3.03,
+      "loop": true
+    },
+    "radio_on": {
+      "file": "sfx/radio_on.mp3",
+      "seconds": 0.627,
+      "loop": false
+    },
+    "radio_off": {
+      "file": "sfx/radio_off.mp3",
+      "seconds": 0.627,
+      "loop": false
+    },
+    "radio_static": {
+      "file": "sfx/radio_static.mp3",
+      "seconds": 6.034,
+      "loop": true
+    },
+    "viper_hiss": {
+      "file": "sfx/viper_hiss.mp3",
+      "seconds": 1.75,
+      "loop": false
+    },
+    "viper_slither": {
+      "file": "sfx/viper_slither.mp3",
+      "seconds": 4.049,
+      "loop": true
+    },
+    "viper_bite": {
+      "file": "sfx/viper_bite.mp3",
+      "seconds": 1.045,
+      "loop": false
+    },
+    "blade_swing": {
+      "file": "sfx/blade_swing.mp3",
+      "seconds": 0.496,
+      "loop": false
+    },
+    "blade_hit": {
+      "file": "sfx/blade_hit.mp3",
+      "seconds": 0.836,
+      "loop": false
+    },
+    "harness_unbuckle": {
+      "file": "sfx/harness_unbuckle.mp3",
+      "seconds": 1.411,
+      "loop": false
+    },
+    "wind_fall": {
+      "file": "sfx/wind_fall.mp3",
+      "seconds": 6.034,
+      "loop": true
+    },
+    "kick_metal": {
+      "file": "sfx/kick_metal.mp3",
+      "seconds": 0.731,
+      "loop": false
+    },
+    "kick_rock": {
+      "file": "sfx/kick_rock.mp3",
+      "seconds": 0.731,
+      "loop": false
+    },
+    "gear_grab": {
+      "file": "sfx/gear_grab.mp3",
+      "seconds": 1.071,
+      "loop": false
+    },
+    "suit_bubble": {
+      "file": "sfx/suit_bubble.mp3",
+      "seconds": 5.042,
+      "loop": true
+    },
+    "heartbeat": {
+      "file": "sfx/heartbeat.mp3",
+      "seconds": 4.049,
+      "loop": true
+    },
+    "crew_laugh": {
+      "file": "sfx/crew_laugh.mp3",
+      "seconds": 4.049,
+      "loop": false
+    },
+    "amb_hall": {
+      "file": "sfx/amb_hall.mp3",
+      "seconds": 20.036,
+      "loop": true
+    },
+    "crowd_hush": {
+      "file": "sfx/crowd_hush.mp3",
+      "seconds": 3.03,
+      "loop": false
+    },
+    "amb_common": {
+      "file": "sfx/amb_common.mp3",
+      "seconds": 20.036,
+      "loop": true
+    },
+    "step_rock": {
+      "file": "sfx/step_rock.mp3",
+      "seconds": 0.235,
+      "loop": false
+    },
+    "step_metal": {
+      "file": "sfx/step_metal.mp3",
+      "seconds": 0.522,
+      "loop": false
+    },
+    "step_marble": {
+      "file": "sfx/step_marble.mp3",
+      "seconds": 0.522,
+      "loop": false
+    },
+    "jump_land": {
+      "file": "sfx/jump_land.mp3",
+      "seconds": 0.444,
+      "loop": false
+    },
+    "title_hit": {
+      "file": "sfx/title_hit.mp3",
+      "seconds": 2.795,
+      "loop": false
+    },
+    "amb_valley": {
+      "file": "sfx/amb_valley.mp3",
+      "seconds": 25.051,
+      "loop": true
+    },
+    "amb_forest": {
+      "file": "sfx/amb_forest.mp3",
+      "seconds": 20.036,
+      "loop": true
+    },
+    "step_grass": {
+      "file": "sfx/step_grass.mp3",
+      "seconds": 0.522,
+      "loop": false
+    },
+    "water_river": {
+      "file": "sfx/water_river.mp3",
+      "seconds": 15.047,
+      "loop": true
+    }
+  },
+  "music": {
+    "mus_title": {
+      "file": "music/mus_title.mp3",
+      "seconds": 70.032,
+      "loop": true
+    },
+    "mus_prologue": {
+      "file": "music/mus_prologue.mp3",
+      "seconds": 75.024,
+      "loop": false
+    },
+    "mus_lament": {
+      "file": "music/mus_lament.mp3",
+      "seconds": 50.04,
+      "loop": false
+    },
+    "mus_shaft": {
+      "file": "music/mus_shaft.mp3",
+      "seconds": 90.024,
+      "loop": true
+    },
+    "mus_leap": {
+      "file": "music/mus_leap.mp3",
+      "seconds": 40.032,
+      "loop": false
+    },
+    "mus_valley": {
+      "file": "music/mus_valley.mp3",
+      "seconds": 120.024,
+      "loop": true
+    }
+  },
+  "credits_spent": 12768,
+  "failed": []
+}
