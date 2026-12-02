@@ -40,8 +40,8 @@ export async function loadTerrainTextures(aniso) {
 
 // ---- material --------------------------------------------------------------------------------------
 const VERT_HEAD = /* glsl */`
-attribute vec4 aW; attribute vec2 aX; attribute vec3 aT;
-varying vec4 vW; varying vec2 vX; varying vec3 vT; varying vec3 vWPos; varying vec3 vWN;`;
+attribute vec4 aW; attribute vec3 aX; attribute vec3 aT;
+varying vec4 vW; varying vec3 vX; varying vec3 vT; varying vec3 vWPos; varying vec3 vWN;`;
 const VERT_BODY = /* glsl */`
 vW = aW; vX = aX; vT = aT;
 vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
@@ -49,7 +49,7 @@ vWN = normalize(mat3(modelMatrix) * objectNormal);`;
 const FRAG_HEAD = /* glsl */`
 uniform sampler2D tGrass, tForest, tSand, tSnow, tDirt, tRock;
 uniform vec4 uHole; uniform float uSnowLine;
-varying vec4 vW; varying vec2 vX; varying vec3 vT; varying vec3 vWPos; varying vec3 vWN;
+varying vec4 vW; varying vec3 vX; varying vec3 vT; varying vec3 vWPos; varying vec3 vWN;
 float vhash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(vhash(i), vhash(i + vec2(1, 0)), f.x), mix(vhash(i + vec2(0, 1)), vhash(i + vec2(1, 1)), f.x), f.y); }
@@ -93,6 +93,11 @@ c = mix(c, rockc, rk);
 // snow on the high ledges and the tops of the walls
 float sn = smoothstep(uSnowLine, uSnowLine + 900.0, vWPos.y + (var - 0.5) * 500.0) * (1.0 - smoothstep(0.42, 0.68, slope));
 c = mix(c, cN * vec3(0.98, 1.0, 1.04), sn);
+// forests seen from afar (the trees themselves stop at 2.5 km): the colour of the canopy
+float autumn = clamp(vX.z - 1.0, 0.0, 1.0), dens = min(vX.z, 1.0);
+float canF = dens * smoothstep(1600.0, 2600.0, dist) * (1.0 - rk);
+vec3 canopyC = mix(vec3(0.19, 0.31, 0.14), vec3(0.55, 0.36, 0.14), autumn) * (0.7 + 0.6 * vnoise(p * 0.011)) * mix(vec3(1.0), vec3(1.25, 1.3, 1.35), vW.w);
+c = mix(c, canopyC, canF);
 diffuseColor.rgb *= c;`;
 
 export function makeTerrainMaterial(tex) {
@@ -107,7 +112,7 @@ export function makeTerrainMaterial(tex) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_HEAD).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VERT_BODY);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_HEAD).replace('#include <map_fragment>', FRAG_BODY);
   };
-  m.customProgramCacheKey = () => 'valley-terrain-v1';
+  m.customProgramCacheKey = () => 'valley-terrain-v2';
   return m;
 }
 
@@ -124,14 +129,14 @@ function makeGeometry(nVerts, index) {
   const g = new THREE.BufferGeometry();
   const mk = (n, k) => { const a = new THREE.BufferAttribute(new Float32Array(n * k), k); a.setUsage(THREE.DynamicDrawUsage); return a; };
   g.setAttribute('position', mk(nVerts, 3)); g.setAttribute('normal', mk(nVerts, 3));
-  g.setAttribute('aW', mk(nVerts, 4)); g.setAttribute('aX', mk(nVerts, 2)); g.setAttribute('aT', mk(nVerts, 3));
+  g.setAttribute('aW', mk(nVerts, 4)); g.setAttribute('aX', mk(nVerts, 3)); g.setAttribute('aT', mk(nVerts, 3));
   g.setIndex(new THREE.BufferAttribute(index, 1));
   return g;
 }
 function writeAttrs(g, v, A, k) {   // A: attribute array, k: offset
   const w = g.attributes.aW.array, x = g.attributes.aX.array, t = g.attributes.aT.array;
   w[v * 4] = A[k]; w[v * 4 + 1] = A[k + 1]; w[v * 4 + 2] = A[k + 2]; w[v * 4 + 3] = A[k + 3];
-  x[v * 2] = A[k + 4]; x[v * 2 + 1] = A[k + 5];
+  x[v * 3] = A[k + 4]; x[v * 3 + 1] = A[k + 5]; x[v * 3 + 2] = A[k + 9];
   t[v * 3] = A[k + 6]; t[v * 3 + 1] = A[k + 7]; t[v * 3 + 2] = A[k + 8];
 }
 function flag(g) { for (const k of ['position', 'normal', 'aW', 'aX', 'aT']) g.attributes[k].needsUpdate = true; }
@@ -252,11 +257,11 @@ export class ClipLevel {
         const l = Math.hypot(n0, n1, n2); n0 /= l; n1 /= l; n2 /= l;
         const pa = Pp.a;
         W[v * 4] = pa[0] + (A[ka] - pa[0]) * t; W[v * 4 + 1] = pa[1] + (A[ka + 1] - pa[1]) * t; W[v * 4 + 2] = pa[2] + (A[ka + 2] - pa[2]) * t; W[v * 4 + 3] = pa[3] + (A[ka + 3] - pa[3]) * t;
-        X[v * 2] = pa[4] + (A[ka + 4] - pa[4]) * t; X[v * 2 + 1] = pa[5] + (A[ka + 5] - pa[5]) * t;
+        X[v * 3] = pa[4] + (A[ka + 4] - pa[4]) * t; X[v * 3 + 1] = pa[5] + (A[ka + 5] - pa[5]) * t; X[v * 3 + 2] = pa[9] + (A[ka + 9] - pa[9]) * t;
         T[v * 3] = pa[6] + (A[ka + 6] - pa[6]) * t; T[v * 3 + 1] = pa[7] + (A[ka + 7] - pa[7]) * t; T[v * 3 + 2] = pa[8] + (A[ka + 8] - pa[8]) * t;
       } else {
         W[v * 4] = A[ka]; W[v * 4 + 1] = A[ka + 1]; W[v * 4 + 2] = A[ka + 2]; W[v * 4 + 3] = A[ka + 3];
-        X[v * 2] = A[ka + 4]; X[v * 2 + 1] = A[ka + 5]; T[v * 3] = A[ka + 6]; T[v * 3 + 1] = A[ka + 7]; T[v * 3 + 2] = A[ka + 8];
+        X[v * 3] = A[ka + 4]; X[v * 3 + 1] = A[ka + 5]; X[v * 3 + 2] = A[ka + 9]; T[v * 3] = A[ka + 6]; T[v * 3 + 1] = A[ka + 7]; T[v * 3 + 2] = A[ka + 8];
       }
       P[v * 3] = wx; P[v * 3 + 1] = h; P[v * 3 + 2] = wz; this.H[v] = h;
       Nn[v * 3] = n0; Nn[v * 3 + 1] = n1; Nn[v * 3 + 2] = n2;

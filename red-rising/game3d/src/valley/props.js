@@ -283,7 +283,7 @@ export class Places {
       // a cheap copy for distance (not for small things)
       if (def.kind !== 'cairn' && def.kind !== 'sky') {
         const lod = new THREE.Mesh(cluster(bakeTriangles(obj), def.size > 150 ? 40 : 30), new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GRAD, side: THREE.DoubleSide }));
-        lod.visible = false; g.add(lod); entry.lod = lod;
+        lod.visible = false; lod.layers.set(LAYER_SPRITES); g.add(lod); entry.lod = lod;
       }
       this.scene.add(g);
       g.updateMatrixWorld(true);
@@ -326,7 +326,9 @@ export class Places {
 }
 
 // ---- trees and rocks ------------------------------------------------------------------------------------------
-const CELL = 200, R0 = 140, R1 = 650, R2 = 2500;
+// Up close the Tripo model itself; in the middle distance a lathe fitted to the model's outline and
+// coloured from its texture; far away a billboard painted from the model (no depth, so no ink specks).
+const CELL = 200, R0 = 60, R1 = 700, R2 = 2500;
 // expected count per 200 m cell, by zone
 const DENSITY = {
   greatwoods: { giant: 20, boulder: 1 }, autumn: { giant: 20, boulder: 1 },
@@ -336,7 +338,7 @@ const DENSITY = {
 };
 const MAXD = { giant: 20, pine: 24, olive: 9, boulder: 5 };
 const CLUMP = { pine: 0.0025, olive: 0.003, giant: 0.0015 };
-const CAP = { 0: 700, 1: 7000, 2: 26000 };
+const CAP = { 0: 14, 1: 9000, 2: 26000 };
 
 function fallbackFlora(kind, detail) {
   const parts = [];
@@ -346,15 +348,19 @@ function fallbackFlora(kind, detail) {
     for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
     geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); geo.deleteAttribute('uv'); parts.push(geo);
   };
-  const seg = detail ? 8 : 5;
+  const seg = detail ? 9 : 6;
   if (kind === 'pine') {
     add(new THREE.CylinderGeometry(0.018, 0.03, 0.3, seg), 0x5a3d26, 0, 0.15, 0);
     add(new THREE.ConeGeometry(0.17, 0.42, seg), 0x2f5a2e, 0, 0.38, 0); add(new THREE.ConeGeometry(0.13, 0.36, seg), 0x33652f, 0, 0.6, 0);
-    if (detail) add(new THREE.ConeGeometry(0.08, 0.26, seg), 0x3a7034, 0, 0.84, 0);
+    add(new THREE.ConeGeometry(0.08, 0.26, seg), 0x3a7034, 0, 0.84, 0);
   } else if (kind === 'broadleaf') {
-    add(new THREE.CylinderGeometry(0.035, 0.065, 0.55, seg), 0x5b4029, 0, 0.27, 0);
-    add(new THREE.IcosahedronGeometry(0.3, detail ? 1 : 0), 0x3f7a35, 0, 0.7, 0, 1, 0.75, 1);
-    if (detail) { add(new THREE.IcosahedronGeometry(0.18, 1), 0x4a8a3a, 0.2, 0.62, 0.08); add(new THREE.IcosahedronGeometry(0.17, 1), 0x3a7232, -0.18, 0.64, -0.1); }
+    add(new THREE.CylinderGeometry(0.03, 0.06, 0.55, seg), 0x5b4029, 0, 0.27, 0);
+    add(new THREE.IcosahedronGeometry(0.3, detail ? 1 : 0), 0x3f7a35, 0, 0.7, 0, 1.1, 0.72, 1.1);
+    if (detail) {
+      add(new THREE.IcosahedronGeometry(0.19, 1), 0x4a8a3a, 0.24, 0.6, 0.08); add(new THREE.IcosahedronGeometry(0.18, 1), 0x3a7232, -0.22, 0.62, -0.12);
+      add(new THREE.IcosahedronGeometry(0.17, 1), 0x427d36, 0.02, 0.62, 0.26); add(new THREE.IcosahedronGeometry(0.15, 1), 0x4d8f3d, -0.05, 0.86, -0.04);
+      add(new THREE.CylinderGeometry(0.012, 0.022, 0.32, 5), 0x5b4029, 0.12, 0.5, 0, 1, 1, 1);
+    }
   } else if (kind === 'olive') {
     add(new THREE.CylinderGeometry(0.05, 0.085, 0.45, seg), 0x6b5a46, 0, 0.22, 0);
     add(new THREE.IcosahedronGeometry(0.34, detail ? 1 : 0), 0x7f9468, 0, 0.66, 0, 1.25, 0.7, 1.25);
@@ -365,7 +371,45 @@ function fallbackFlora(kind, detail) {
   }
   const g = mergeGeometries(parts); g.computeVertexNormals(); return g;
 }
-// normalise a geometry: centred on x/z, base at y = 0, largest side 1 (trees: height 1)
+// plain float copies of a mesh's attributes (Tripo GLBs store quantised integers), baked into root space
+function floatGeometry(o, rootInv) {
+  const src = o.geometry, g = new THREE.BufferGeometry(), m = new THREE.Matrix4().multiplyMatrices(rootInv, o.matrixWorld);
+  for (const name of ['position', 'normal', 'uv']) {
+    const a = src.attributes[name]; if (!a) continue;
+    const n = a.count, k = a.itemSize, arr = new Float32Array(n * k);
+    for (let i = 0; i < n; i++) { arr[i * k] = a.getX(i); if (k > 1) arr[i * k + 1] = a.getY(i); if (k > 2) arr[i * k + 2] = a.getZ(i); }
+    g.setAttribute(name, new THREE.BufferAttribute(arr, k));
+  }
+  if (src.index) g.setIndex(Array.from(src.index.array));
+  g.applyMatrix4(m);
+  if (!g.attributes.normal) g.computeVertexNormals();
+  return g;
+}
+// a lathe that follows the model's outline slice by slice, with the colours of each slice
+function latheImpostor(soup, slices = 11, sides = 7) {
+  const P = soup.pos, C = soup.col, nv = P.length / 3;
+  let y1 = 0; for (let i = 0; i < nv; i++) y1 = Math.max(y1, P[i * 3 + 1]);
+  const rs = Array.from({ length: slices }, () => []), cs = Array.from({ length: slices }, () => [0, 0, 0, 0]);
+  for (let i = 0; i < nv; i++) {
+    const y = P[i * 3 + 1], k = Math.min(slices - 1, Math.max(0, Math.floor(y / y1 * slices)));
+    rs[k].push(Math.hypot(P[i * 3], P[i * 3 + 2])); const c = cs[k]; c[0] += C[i * 3]; c[1] += C[i * 3 + 1]; c[2] += C[i * 3 + 2]; c[3]++;
+  }
+  const rad = rs.map(a => { if (!a.length) return 0.01; a.sort((p, q) => p - q); return Math.max(0.008, a[Math.floor(a.length * 0.82)]); });
+  const cols = cs.map(c => c[3] ? [Math.min(1, c[0] / c[3] * 1.3), Math.min(1, c[1] / c[3] * 1.3), Math.min(1, c[2] / c[3] * 1.3)] : [0.3, 0.3, 0.25]);
+  const pts = [new THREE.Vector2(0.001, 0)];
+  for (let k = 0; k < slices; k++) pts.push(new THREE.Vector2(rad[k], (k + 0.5) / slices * y1));
+  pts.push(new THREE.Vector2(0.001, y1));
+  const g = new THREE.LatheGeometry(pts, sides);
+  const p = g.attributes.position, a = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const u = clamp01(p.getY(i) / y1) * slices - 0.5, k = Math.max(0, Math.min(slices - 1, Math.floor(u))), k2 = Math.min(slices - 1, k + 1), f = Math.max(0, Math.min(1, u - k));
+    for (let c = 0; c < 3; c++) a[i * 3 + c] = cols[k][c] + (cols[k2][c] - cols[k][c]) * f;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); g.computeVertexNormals();
+  return g;
+}
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+// centre on x/z, base at y = 0, height 1 (trees) or largest side 1 (rocks)
 function normalise(g, byHeight) {
   g.computeBoundingBox(); const b = g.boundingBox, s = byHeight ? b.max.y - b.min.y : Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z);
   g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); g.scale(1 / s, 1 / s, 1 / s); g.computeBoundingSphere(); return g;
@@ -397,46 +441,62 @@ export class Flora {
     this.game = game; this.world = world; this.scene = scene; this.cells = new Map(); this.types = {};
     this.group = new THREE.Group(); this.group.name = 'flora'; scene.add(this.group);
     this.last = null; this.colliders = []; this.stats = { models: [], fallbacks: [] };
-    this.m4 = new THREE.Matrix4();
   }
   async init() {
     const r = this.game.renderer.r;
     await Promise.all(Object.entries(FLORA).map(async ([type, def]) => {
       const tree = type !== 'boulder';
-      let g0, g1;
+      const T = { type, def, tree, parts: [], geos: [], mats: [] };
+      const lodMat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GRAD });
+      T.mats.push(lodMat);
       const proto = await this.game.assets.model(def.model, { size: 1 });
+      let bakeRoot, g1;
       if (proto) {
         rawColours(proto); this.stats.models.push(def.model);
-        const soup = bakeTriangles(proto);
-        g0 = normalise(cluster(soup, tree ? 26 : 14), tree); g1 = normalise(cluster(soup, tree ? 8 : 5), tree);
-      } else { this.stats.fallbacks.push(def.model); g0 = normalise(fallbackFlora(def.fallback, 1), tree); g1 = normalise(fallbackFlora(def.fallback, 0), tree); }
-      const mat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GRAD, side: THREE.DoubleSide });
+        proto.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(proto), s = 1 / (tree ? box.max.y - box.min.y : Math.max(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z));
+        const inv = new THREE.Matrix4().copy(proto.matrixWorld).invert(), norm = new THREE.Matrix4().makeScale(s, s, s);
+        proto.traverse(o => { if (o.isMesh) { const g = floatGeometry(o, inv).applyMatrix4(norm); g.computeBoundingSphere(); T.parts.push({ geo: g, mat: o.material }); T.geos.push(g); } });
+        const soup = bakeTriangles(proto); for (let i = 0; i < soup.pos.length; i++) soup.pos[i] *= s;
+        g1 = latheImpostor(soup, tree ? 11 : 6, tree ? 7 : 8);
+        bakeRoot = new THREE.Group(); for (const pt of T.parts) bakeRoot.add(new THREE.Mesh(pt.geo, pt.mat));
+      } else {
+        this.stats.fallbacks.push(def.model);
+        const g0 = normalise(fallbackFlora(def.fallback, 1), tree), mat0 = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GRAD });
+        T.parts.push({ geo: g0, mat: mat0 }); T.geos.push(g0); T.mats.push(mat0);
+        g1 = normalise(fallbackFlora(def.fallback, 0), tree);
+        bakeRoot = new THREE.Group(); bakeRoot.add(new THREE.Mesh(g0, mat0));
+      }
+      T.geos.push(g1);
       const mk = (geo, m, cap, layer) => {
         const im = new THREE.InstancedMesh(geo, m, cap); im.count = 0; im.frustumCulled = false;
         im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.setColorAt(0, new THREE.Color(1, 1, 1)); im.instanceColor.setUsage(THREE.DynamicDrawUsage);
         if (layer) im.layers.set(layer); this.group.add(im); return im;
       };
-      const T = { type, def, tree, g0, g1, mat, tris0: g0.index ? g0.index.count / 3 : 0, tris1: g1.index ? g1.index.count / 3 : 0 };
-      T.lod0 = mk(g0, mat, CAP[0]); T.lod1 = mk(g1, mat, CAP[1], tree ? 0 : LAYER_SPRITES);
+      T.lod0 = T.parts.map(pt => mk(pt.geo, pt.mat, CAP[0]));
+      T.lod1 = mk(g1, lodMat, CAP[1], LAYER_SPRITES);
+      T.tris0 = T.parts.reduce((n, pt) => n + (pt.geo.index ? pt.geo.index.count : pt.geo.attributes.position.count) / 3, 0);
+      T.tris1 = g1.index ? g1.index.count / 3 : g1.attributes.position.count / 3;
       if (tree) {
-        const { tex, aspect } = this._bake(r, g0, mat);
-        T.bbTex = tex;
-        T.bbMat = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: tex }, aspect: { value: aspect } }]), vertexShader: BB_VERT, fragmentShader: BB_FRAG, fog: true });
-        T.bbMat.uniforms.map.value = tex;
-        T.lod2 = mk(new THREE.PlaneGeometry(1, 1), T.bbMat, CAP[2], LAYER_SPRITES);
+        const { tex, aspect } = this._bake(r, bakeRoot);
+        T.bbMat = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: null }, aspect: { value: aspect } }]), vertexShader: BB_VERT, fragmentShader: BB_FRAG, fog: true, depthWrite: false });
+        T.bbMat.uniforms.map.value = tex; T.mats.push(T.bbMat);
+        const quad = new THREE.PlaneGeometry(1, 1); T.geos.push(quad);
+        T.lod2 = mk(quad, T.bbMat, CAP[2], LAYER_SPRITES);
       }
       this.types[type] = T;
     }));
   }
-  // paint a tree from the side into a texture, for the far billboards
-  _bake(r, geo, mat) {
-    geo.computeBoundingBox(); const b = geo.boundingBox, w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * 1.05, aspect = Math.min(1, w);
+  // paint a tree from the side (a little above) into a texture, for the far billboards
+  _bake(r, root) {
+    const box = new THREE.Box3().setFromObject(root), w = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * 1.08, aspect = Math.min(1.2, w);
     const W = 128, H = 256, rt = new THREE.WebGLRenderTarget(W, H, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
-    const sc = new THREE.Scene(); sc.add(new THREE.AmbientLight(0xffffff, 1.45)); const d = new THREE.DirectionalLight(0xffffff, 2.3); d.position.set(0.6, 1.0, 0.8); sc.add(d);
-    sc.add(new THREE.Mesh(geo, mat));
-    const cam = new THREE.OrthographicCamera(-aspect / 2, aspect / 2, 1.02, -0.02, -10, 10); cam.position.set(0, 0, 2); cam.lookAt(0, 0, 0);
+    const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(col(0xcfe0ee), col(0x9a8466), 1.45)); const d = new THREE.DirectionalLight(col(0xfff1dc), 2.35); d.position.set(0.5, 0.8, 0.9); sc.add(d);
+    sc.add(root);
+    const cam = new THREE.OrthographicCamera(-aspect / 2, aspect / 2, 1.03, -0.03, -10, 10); cam.position.set(0, 0.1, 2); cam.lookAt(0, 0.1, 0);
     const prevT = r.getRenderTarget(), prevC = r.getClearColor(new THREE.Color()), prevA = r.getClearAlpha();
     r.setRenderTarget(rt); r.setClearColor(0x000000, 0); r.clear(); r.render(sc, cam); r.setRenderTarget(prevT); r.setClearColor(prevC, prevA);
+    sc.remove(root);
     this._rts = (this._rts || []).concat(rt);
     return { tex: rt.texture, aspect };
   }
@@ -458,7 +518,7 @@ export class Flora {
         const y = this._spot(x, z, type); if (y === null) continue;
         const def = this.types[type].def, h = def.h[0] + (def.h[1] - def.h[0]) * v;
         let tr = 0.9 + tv * 0.2, tg = tr, tb = tr;
-        if (type === 'giant' && W.sd.autumn.sample(x, z) > -200) { tr *= 1.9; tg *= 0.95; tb *= 0.4; }
+        if (type === 'giant' && W.sd.autumn.sample(x, z) > -200) { tr *= 1.12; tg *= 0.98; tb *= 0.78; }
         if (type === 'pine' && W.zone(x, z) === 'north') { tr *= 0.92; tg *= 0.98; tb *= 1.06; }
         items.push({ type, x, y: y - (type === 'boulder' ? h * 0.12 : 0.4), z, yaw, s: h, tr, tg, tb });
       }
@@ -477,10 +537,17 @@ export class Flora {
     if (this.keepClear && Math.hypot(x - this.keepClear[0], z - this.keepClear[1]) < 16) return null;
     return h;
   }
+  _put(im, i, it, billboard) {
+    const a = im.instanceMatrix.array, o = i * 16, s = it.s;
+    if (billboard) { a[o] = s; a[o + 1] = 0; a[o + 2] = 0; a[o + 4] = 0; a[o + 5] = s; a[o + 6] = 0; a[o + 8] = 0; a[o + 9] = 0; a[o + 10] = s; }
+    else { const c = Math.cos(it.yaw) * s, sn = Math.sin(it.yaw) * s; a[o] = c; a[o + 1] = 0; a[o + 2] = -sn; a[o + 4] = 0; a[o + 5] = s; a[o + 6] = 0; a[o + 8] = sn; a[o + 9] = 0; a[o + 10] = c; }
+    a[o + 3] = 0; a[o + 7] = 0; a[o + 11] = 0; a[o + 12] = it.x; a[o + 13] = it.y; a[o + 14] = it.z; a[o + 15] = 1;
+    const ca = im.instanceColor.array; ca[i * 3] = it.tr; ca[i * 3 + 1] = it.tg; ca[i * 3 + 2] = it.tb;
+  }
   /** Re-populate around (x, z) when the player has moved far enough. Returns true if rebuilt. */
   update(x, z, force = false, skipNear = false) {
-    if (!force && this.last && Math.hypot(x - this.last[0], z - this.last[1]) < 30) return false;
-    this.last = [x, z];
+    if (!force && this.last && Math.hypot(x - this.last[0], z - this.last[1]) < 25 && this.lastSkip === skipNear) return false;
+    this.last = [x, z]; this.lastSkip = skipNear;
     const ci0 = Math.floor((x - R2) / CELL), ci1 = Math.floor((x + R2) / CELL), cj0 = Math.floor((z - R2) / CELL), cj1 = Math.floor((z + R2) / CELL);
     const counts = {};
     for (const t in this.types) counts[t] = [0, 0, 0];
@@ -489,26 +556,21 @@ export class Flora {
       const dx = Math.max(0, Math.abs((ci + 0.5) * CELL - x) - CELL / 2), dz = Math.max(0, Math.abs((cj + 0.5) * CELL - z) - CELL / 2);
       if (dx * dx + dz * dz > R2 * R2) continue;
       for (const it of this._cell(ci, cj).items) {
-        const T = this.types[it.type], d2 = (it.x - x) ** 2 + (it.z - z) ** 2;
-        let lod = d2 < R0 * R0 && !skipNear ? 0 : d2 < R1 * R1 ? 1 : d2 < R2 * R2 ? 2 : -1;
-        if (lod === 2 && !T.lod2) lod = d2 < 1100 * 1100 ? 1 : -1;
-        if (lod < 0) continue;
-        const im = lod === 0 ? T.lod0 : lod === 1 ? T.lod1 : T.lod2, i = counts[it.type][lod];
-        if (i >= CAP[lod]) continue;
-        counts[it.type][lod]++;
-        const a = im.instanceMatrix.array, o = i * 16, s = it.s, c = Math.cos(it.yaw) * s, sn = Math.sin(it.yaw) * s;
-        if (lod === 2) { a[o] = s; a[o + 1] = 0; a[o + 2] = 0; a[o + 4] = 0; a[o + 5] = s; a[o + 6] = 0; a[o + 8] = 0; a[o + 9] = 0; a[o + 10] = s; }
-        else { a[o] = c; a[o + 1] = 0; a[o + 2] = -sn; a[o + 4] = 0; a[o + 5] = s; a[o + 6] = 0; a[o + 8] = sn; a[o + 9] = 0; a[o + 10] = c; }
-        a[o + 3] = 0; a[o + 7] = 0; a[o + 11] = 0; a[o + 12] = it.x; a[o + 13] = it.y; a[o + 14] = it.z; a[o + 15] = 1;
-        const ca = im.instanceColor.array; ca[i * 3] = it.tr; ca[i * 3 + 1] = it.tg; ca[i * 3 + 2] = it.tb;
+        const T = this.types[it.type], d2 = (it.x - x) ** 2 + (it.z - z) ** 2, cn = counts[it.type];
+        if (d2 > R2 * R2) continue;
         if (d2 < 45 * 45) near.push(it);
+        if (d2 < R0 * R0 && !skipNear && cn[0] < CAP[0]) { for (const im of T.lod0) this._put(im, cn[0], it, false); cn[0]++; continue; }
+        if (d2 < R1 * R1 || !T.lod2) { if (!T.lod2 && d2 > 1200 * 1200) continue; if (cn[1] < CAP[1]) { this._put(T.lod1, cn[1], it, false); cn[1]++; } continue; }
+        if (cn[2] < CAP[2]) { this._put(T.lod2, cn[2], it, true); cn[2]++; }
       }
     }
     for (const t in this.types) {
-      const T = this.types[t];
-      [T.lod0, T.lod1, T.lod2].forEach((im, l) => { if (!im) return; im.count = counts[t][l]; im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; });
+      const T = this.types[t], c = counts[t];
+      for (const im of T.lod0) { im.count = c[0]; im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; }
+      for (const [im, l] of [[T.lod1, 1], [T.lod2, 2]]) if (im) { im.count = c[l]; im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; }
     }
     this.counts = counts;
+    this.near = near;
     // trunks and rocks near the player become solid
     for (const c of this.colliders) this.game.physics.remove(c);
     this.colliders = near.map(it => {
@@ -519,12 +581,21 @@ export class Flora {
     if (this.cells.size > 2600) for (const k of this.cells.keys()) { const ci = Math.round(k / 4096), cj = k - ci * 4096; if (Math.abs(ci * CELL - x) > R2 * 1.6 || Math.abs(cj * CELL - z) > R2 * 1.6) this.cells.delete(k); }
     return true;
   }
+  /** Is point p inside the crown of a tree near the player? */
+  inCrown(p) {
+    for (const it of this.near || []) {
+      if (it.type === 'boulder') { if (Math.hypot(p.x - it.x, p.z - it.z) < it.s * 0.6 && p.y < it.y + it.s * 0.6) return true; continue; }
+      const rr = it.type === 'pine' ? 0.2 : 0.42, dy = p.y - it.y;
+      if (dy > it.s * 0.15 && dy < it.s * 1.02 && Math.hypot(p.x - it.x, p.z - it.z) < it.s * rr + 0.8) return true;
+    }
+    return false;
+  }
   get triangles() {
-    let n = 0; for (const t in this.types) { const T = this.types[t]; n += T.lod0.count * T.tris0 + T.lod1.count * T.tris1 + (T.lod2 ? T.lod2.count * 2 : 0); } return n;
+    let n = 0; for (const t in this.types) { const T = this.types[t], c = this.counts ? this.counts[t] : [0, 0, 0]; n += c[0] * T.tris0 + c[1] * T.tris1 + c[2] * 2; } return n;
   }
   dispose() {
     for (const c of this.colliders) this.game.physics.remove(c);
-    for (const t in this.types) { const T = this.types[t]; T.g0.dispose(); T.g1.dispose(); T.mat.dispose(); if (T.bbMat) T.bbMat.dispose(); for (const im of [T.lod0, T.lod1, T.lod2]) if (im) im.dispose(); }
+    for (const t in this.types) { const T = this.types[t]; for (const g of T.geos) g.dispose(); for (const m of T.mats) m.dispose(); for (const im of [...T.lod0, T.lod1, T.lod2]) if (im) im.dispose(); }
     for (const rt of this._rts || []) rt.dispose();
     this.scene.remove(this.group);
   }

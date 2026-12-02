@@ -92,7 +92,8 @@ export const START = [46, 30.6];
 
 // How each place is built in 3D. model: a Tripo id (assets/models); size: largest dimension in metres;
 // face: a map point the gate (the model's +X side) turns toward; pad: flatten the ground (r, blend in m,
-// raise: metres above the local ground, or alt: an absolute height); sink: metres pushed into the ground.
+// raise: metres above the local ground, or alt: an absolute height); sink: metres pushed into the ground;
+// at: a moved position (the Hill Fort sits beside the Furor in 3D, not on it).
 export const PLACES_3D = {
   mars: { model: 'castle_mars', size: 220, face: [45.7, 32.5], pad: { r: 125, blend: 420, raise: 24 }, sink: 10, kind: 'castle', color: 0x8b8f96, banner: 0x1a1a1a },
   minerva: { model: 'castle_minerva', size: 200, face: [68, 35], pad: { r: 120, blend: 500 }, sink: 3, kind: 'castle', color: 0xc9a36a, banner: 0xd8b13a },
@@ -109,7 +110,7 @@ export const PLACES_3D = {
   phobos: { model: 'phobos_tower', size: 40, face: [40.2, 38.6], pad: { r: 26, blend: 520, raise: 85 }, sink: 2, kind: 'tower', color: 0x8d8a86, banner: 0x1a1a1a },
   deimos: { model: 'deimos', size: 80, face: [36, 25], pad: { r: 45, blend: 380, raise: 40 }, sink: 3, kind: 'tower', color: 0x8d8a86, banner: 0x1a1a1a },
   northfort: { model: 'northfort', size: 70, face: [52, 20], pad: { r: 40, blend: 260, raise: 6 }, sink: 3, kind: 'tower', color: 0x7f8a78, banner: 0x1a1a1a },
-  hillfort: { model: 'hillfort', size: 110, face: [60, 26], pad: { r: 65, blend: 300, raise: 8 }, sink: 2, kind: 'fort', color: 0x8f8a80 },
+  hillfort: { model: 'hillfort', size: 110, at: [60.6, 22.2], face: [58, 26], pad: { r: 65, blend: 300, raise: 8 }, sink: 2, kind: 'fort', color: 0x8f8a80 },
   camp: { model: 'camp', size: 120, face: [55, 47], pad: { r: 70, blend: 260 }, sink: 0.5, kind: 'camp', color: 0x9a8064 },
   bridge: { model: 'bridge', size: 90, kind: 'bridge', color: 0x8d8880 },
   cairn: { kind: 'cairn', pad: { r: 8, blend: 40 }, color: 0x8a8580 },

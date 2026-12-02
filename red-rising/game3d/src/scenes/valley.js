@@ -67,7 +67,7 @@ export default async function (game) {
   const sunDir = new THREE.Vector3(0.42, 0.74, 0.52).normalize();
   const sun = new THREE.DirectionalLight(col(0xfff1dc), 2.35); sun.position.copy(sunDir).multiplyScalar(1000); scene.add(sun, sun.target);
   const hemi = new THREE.HemisphereLight(col(0xcfe0ee), col(0x9a8466), 1.45); scene.add(hemi);
-  scene.fog = new THREE.FogExp2(col(HAZE), 4.2e-5);
+  scene.fog = new THREE.FogExp2(col(HAZE), 5e-5);
   scene.background = col(HAZE);
   const sky = makeSky(skyTex, sunDir); scene.add(sky);
 
@@ -97,13 +97,13 @@ export default async function (game) {
     face: 'down', stepAcc: 0, zone: '', hudT: 0, audT: 0, done: false, frames: 0, ms: 0, fps: 0, lastNow: performance.now(), tris: 0,
     intro: 1,
   };
-  const cam = { yaw: 0, pitchOff: 0, dist: 14, target: body.p.clone().add(new THREE.Vector3(0, 1.2, 0)), map: 0, mapOn: false, mapAlt: 6000, shake: 0, drag: null };
+  const cam = { yaw: 0, mapYaw: 0, pitchOff: 0, dist: 14, target: body.p.clone().add(new THREE.Vector3(0, 1.2, 0)), map: 0, mapOn: false, mapAlt: 6000, shake: 0, drag: null };
   const v3 = new THREE.Vector3(), fwd = new THREE.Vector3(), right = new THREE.Vector3(), wish = new THREE.Vector3();
 
   // right-mouse drag turns the camera
   const canvas = game.renderer.r.domElement;
   const onDown = e => { if (e.button === 2) cam.drag = [e.clientX, e.clientY]; };
-  const onMove = e => { if (!cam.drag) return; cam.yaw -= (e.clientX - cam.drag[0]) * 0.006; cam.pitchOff = clamp(cam.pitchOff + (e.clientY - cam.drag[1]) * 0.004, -0.8, 0.6); cam.drag = [e.clientX, e.clientY]; };
+  const onMove = e => { if (!cam.drag) return; cam.yaw -= (e.clientX - cam.drag[0]) * 0.006; cam.pitchOff = clamp(cam.pitchOff + (e.clientY - cam.drag[1]) * 0.004, -0.5, 0.6); cam.drag = [e.clientX, e.clientY]; };
   const onUp = e => { if (e.button === 2) cam.drag = null; };
   const noMenu = e => e.preventDefault();
   canvas.addEventListener('pointerdown', onDown); addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); canvas.addEventListener('contextmenu', noMenu);
@@ -241,17 +241,20 @@ export default async function (game) {
   }
 
   // ---- the camera ------------------------------------------------------------------------------------
-  const camPos = new THREE.Vector3(), mapPos = new THREE.Vector3(), lookAt = new THREE.Vector3(), off = new THREE.Vector3();
-  function basePitch(d) { return (20 + 34 * smooth((d - 6) / 9) + 8 * smooth((d - 30) / 200)) * DEG; }
+  const camPos = new THREE.Vector3(), mapPos = new THREE.Vector3(), mapLook = new THREE.Vector3(), lookAt = new THREE.Vector3(), off = new THREE.Vector3();
+  function basePitch(d) { return (5 + 47 * smooth((d - 6) / 8) + 10 * smooth((d - 30) / 300)) * DEG; }
   function updateCamera(dt) {
     if (!st.done) {
-      if (input.down('KeyQ')) cam.yaw += 1.7 * dt;
-      if (input.down('KeyE')) cam.yaw -= 1.7 * dt;
-      if (input.down('KeyR')) cam.pitchOff = clamp(cam.pitchOff + 0.8 * dt, -0.8, 0.6);
-      if (input.down('KeyF')) cam.pitchOff = clamp(cam.pitchOff - 0.8 * dt, -0.8, 0.6);
+      const turn = (input.down('KeyQ') ? 1 : 0) - (input.down('KeyE') ? 1 : 0);
+      if (cam.mapOn) cam.mapYaw += turn * 0.9 * dt; else cam.yaw += turn * 1.7 * dt;
+      if (input.down('KeyR')) cam.pitchOff = clamp(cam.pitchOff + 0.8 * dt, -0.5, 0.6);
+      if (input.down('KeyF')) cam.pitchOff = clamp(cam.pitchOff - 0.8 * dt, -0.5, 0.6);
       const w = input.mouse.wheel;
       if (w) { if (cam.mapOn) cam.mapAlt = clamp(cam.mapAlt * Math.pow(1.15, w), 1500, 24000); else cam.dist = clamp(cam.dist * Math.pow(1.15, w), 6, 400); }
-      if (input.pressed('Tab')) cam.mapOn = !cam.mapOn;
+      if (input.pressed('Tab')) {
+        cam.mapOn = !cam.mapOn;
+        if (cam.mapOn) cam.mapYaw = Math.hypot(body.p.x, body.p.z) > 6000 ? Math.atan2(body.p.x, body.p.z) : cam.yaw;
+      }
     }
     cam.map += ((cam.mapOn ? 1 : 0) - cam.map) * (1 - Math.exp(-2.2 * dt));
     const m = smooth(cam.map);
@@ -262,21 +265,23 @@ export default async function (game) {
     cam.target.lerp(look, 1 - Math.exp(-10 * dt));
     if (cam.target.distanceTo(look) > 30) cam.target.copy(look);
     const dist = cam.dist + it * 120;
-    const pitch = clamp(basePitch(cam.dist) + cam.pitchOff, 6 * DEG, 85 * DEG) * (1 - it) + 14 * DEG * it;
+    const pitch = clamp(basePitch(cam.dist) + cam.pitchOff, -12 * DEG, 85 * DEG) * (1 - it) + 14 * DEG * it;
     off.set(Math.sin(cam.yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(cam.yaw) * Math.cos(pitch)).multiplyScalar(dist);
     camPos.copy(cam.target).add(off);
+    for (let k = 0; k < 6 && flora.inCrown(camPos); k++) { off.multiplyScalar(0.72); camPos.copy(cam.target).add(off); }
     // never under the ground, and lift over hills between the camera and the player
     for (let k = 1; k <= 5; k++) {
       const f = k / 5, x = cam.target.x + off.x * f, z = cam.target.z + off.z * f, need = groundAt(x, z, 1e5) + 1.2 - (cam.target.y + off.y * f);
       if (need > 0) camPos.y += need / f;
     }
     // the map: rise about 6 km over the player and look down the valley
-    const mp = 50 * DEG, alt = cam.mapAlt;
-    mapPos.set(body.p.x + Math.sin(cam.yaw) * alt / Math.tan(mp), body.p.y + alt, body.p.z + Math.cos(cam.yaw) * alt / Math.tan(mp));
+    const alt = cam.mapAlt, my = cam.mapYaw;
+    mapPos.set(body.p.x + Math.sin(my) * alt * 0.9, body.p.y + alt, body.p.z + Math.cos(my) * alt * 0.9);
+    mapLook.set(body.p.x - Math.sin(my) * alt * 1.1, body.p.y, body.p.z - Math.cos(my) * alt * 1.1);
     camera.position.lerpVectors(camPos, mapPos, m);
-    const gy = groundAt(camera.position.x, camera.position.z, 1e5) + 1.2;
+    const gy = Math.max(groundAt(camera.position.x, camera.position.z, 1e5), world.waterLevel(camera.position.x, camera.position.z)) + 1.2;
     if (camera.position.y < gy) camera.position.y = gy;
-    lookAt.lerpVectors(cam.target, body.p, m);
+    lookAt.lerpVectors(cam.target, mapLook, m);
     if (cam.shake > 0) { camera.position.y += Math.sin(game.t * 60) * cam.shake * 0.15; cam.shake = Math.max(0, cam.shake - dt * 2.5); }
     camera.lookAt(lookAt);
     game.camLook.copy(lookAt);
@@ -284,7 +289,7 @@ export default async function (game) {
     const camDist = camera.position.distanceTo(lookAt);
     const near = clamp(camDist * 0.06, 0.5, 40), far = 60000;
     if (Math.abs(camera.near - near) > 0.01 || camera.far !== far) { camera.near = near; camera.far = far; camera.updateProjectionMatrix(); }
-    scene.fog.density = 4.2e-5 * (1 - m * 0.72);
+    scene.fog.density = 5e-5 * (1 - m * 0.75);
     sky.position.copy(camera.position);
     // labels
     labels.style.opacity = m > 0.05 ? String(m) : '0';
@@ -323,7 +328,7 @@ export default async function (game) {
   // ---- per frame -------------------------------------------------------------------------------------------
   function update(dt, t) {
     const now = performance.now(); st.frames++; st.ms = st.ms * 0.95 + (now - st.lastNow) * 0.05; st.lastNow = now;
-    st.tris = info.render.triangles; info.reset();
+    if (info.render.triangles > 0) { st.tris = info.render.triangles; info.reset(); }
     if (!st.done && input.pressed('Escape')) { st.done = true; ui.showHud(false); ui.setHelp(null); if (resolveRun) resolveRun('title'); }
     const vyBefore = body.v.y;
     control(dt);

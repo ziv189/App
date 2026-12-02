@@ -185,7 +185,7 @@ class IndexGrid {
 
 // ---- the world ----------------------------------------------------------------------------------------
 const wpt = p => toWorld(p[0], p[1]);
-const ATTRS = 9;   // grass, forest, sand, snow, dirt, rock, tint r, g, b
+const ATTRS = 10;  // grass, forest, sand, snow, dirt, rock, tint r, g, b, canopy (forest seen from afar; +1 = autumn)
 
 export class ValleyWorld {
   constructor() {
@@ -241,7 +241,7 @@ export class ValleyWorld {
     const px = x / 360 + 50, py = z / 456 + 50;
     let h = 9 + 15 * fbm(x * 0.00032, z * 0.00032, 4) + 3.5 * fbm(x * 0.0021 + 11.3, z * 0.0021 - 4.1, 3)
       + 0.35 * N1.noise(x * 0.07, z * 0.07) + 0.15 * N2.noise(x * 0.21, z * 0.21);
-    let wForest = 0, wSand = 0, wSnow = 0, wDirt = 0, rock = 0, tr = 1, tg = 1, tb = 0.94;
+    let wForest = 0, wSand = 0, wSnow = 0, wDirt = 0, rock = 0, tr = 1, tg = 1, tb = 0.94, canopy = 0;
     if (py > 86) { tr = 1.06; tg = 1.02; tb = 0.82; }          // the drier south
     // highlands: a plateau 120-300 m with rolling hills
     const sH = this.sd.highlands.sample(x, z) + 380 * N1.noise(x * 0.00042 + 5.2, z * 0.00042 - 1.7);
@@ -250,7 +250,8 @@ export class ValleyWorld {
       const plateau = 120 + 180 * (0.5 + 0.5 * fbm(x * 0.00011 + 3.3, z * 0.00011 - 4.4, 3));
       const roll = 48 * fbm(x * 0.0007 - 7.7, z * 0.0007 + 2.2, 4) + 10 * fbm(x * 0.0031, z * 0.0031 + 9, 2);
       h += (plateau + roll - h) * wH;
-      tr = lerp(tr, 0.98, wH); tg = lerp(tg, 0.86, wH); tb = lerp(tb, 0.86, wH); wDirt += 0.12 * wH;
+      const heath = smooth(0.5 + 1.6 * fbm(x * 0.0011 + 2.9, z * 0.0011 - 6.3, 3));
+      tr = lerp(tr, lerp(0.96, 1.02, heath), wH); tg = lerp(tg, lerp(0.9, 0.74, heath), wH); tb = lerp(tb, lerp(0.78, 0.86, heath), wH); wDirt += (0.08 + 0.25 * heath) * wH;
     }
     // the olive and wildflower hills of Minerva (east)
     const sW = this.sd.greatwoods.sample(x, z);
@@ -259,7 +260,7 @@ export class ValleyWorld {
     if (wM > 0) {
       const hill = 40 + 80 * (0.5 + 0.5 * fbm(x * 0.00045 + 1.1, z * 0.00045 + 7.7, 4));
       h += (hill - h) * wM;
-      tr = lerp(tr, 1.12, wM); tg = lerp(tg, 1.03, wM); tb = lerp(tb, 0.7, wM);
+      tr = lerp(tr, 1.12, wM); tg = lerp(tg, 1.03, wM); tb = lerp(tb, 0.7, wM); canopy = Math.max(canopy, 0.22 * wM);
     }
     // the western mountains: ridges rising to 1.5-2.5 km toward the wall
     const sF = this.sd.foothills.sample(x, z) + 450 * N2.noise(x * 0.00033 - 9.1, z * 0.00033 + 1.3);
@@ -269,13 +270,14 @@ export class ValleyWorld {
       const west = smooth((-x - 7500) / 6500);
       const peak = 200 + (700 + 1550 * west) * Math.pow(r, 1.35) + 90 * fbm(x * 0.0019 + 4, z * 0.0019, 3);
       h += (peak - h) * wF;
-      wDirt += 0.35 * wF; tr = lerp(tr, 0.96, wF); tg = lerp(tg, 0.9, wF); tb = lerp(tb, 0.84, wF);
+      wDirt += 0.35 * wF; tr = lerp(tr, 0.96, wF); tg = lerp(tg, 0.9, wF); tb = lerp(tb, 0.84, wF); canopy = Math.max(canopy, 0.14 * wF);
     }
     // the Greatwoods: forest floor
     if (wWoods > 0) {
       wForest = 0.92 * wWoods;
       const wA = smooth((this.sd.autumn.sample(x, z) + 300) / 900);
-      tr = lerp(tr, 0.86 + 0.36 * wA, wWoods); tg = lerp(tg, 0.92 - 0.06 * wA, wWoods); tb = lerp(tb, 0.8 - 0.25 * wA, wWoods);
+      tr = lerp(tr, 0.88 + 0.16 * wA, wWoods); tg = lerp(tg, 0.92 - 0.02 * wA, wWoods); tb = lerp(tb, 0.82 - 0.1 * wA, wWoods);
+      canopy = Math.max(canopy, 0.95 * wWoods + wA);
       h += 6 * fbm(x * 0.0012, z * 0.0012, 2) * wWoods;
     }
     // the north: snowy pine country rising to 600-1,500 m toward the north wall
@@ -286,7 +288,7 @@ export class ValleyWorld {
       const top = 600 + 900 * (0.5 + 0.5 * fbm(x * 0.00007 + 2.2, 0.37, 2));
       const nh = 70 + (top - 70) * Math.pow(t, 1.6) + 55 * fbm(x * 0.0009 + 8.8, z * 0.0009 - 2, 4) * (0.35 + t);
       h += (nh - h) * wN;
-      wSnow = wN * (0.35 + 0.65 * smooth(t)); tr = lerp(tr, 0.95, wN); tg = lerp(tg, 0.98, wN); tb = lerp(tb, 1.05, wN);
+      wSnow = wN * (0.35 + 0.65 * smooth(t)); tr = lerp(tr, 0.95, wN); tg = lerp(tg, 0.98, wN); tb = lerp(tb, 1.05, wN); canopy = Math.max(canopy, 0.6 * wN * (1 - smooth((t - 0.9) / 0.3)));
     }
     // the southern marshes: low, wet ground with pools
     const sMa = this.sd.marsh.sample(x, z) + 200 * N0.noise(x * 0.0007, z * 0.0007 + 3);
@@ -298,9 +300,7 @@ export class ValleyWorld {
     }
     // mud of Minerva's killing field and the cobbled yard below Castle Mars
     const wK = smooth((this.sd.killingfield.sample(x, z) + 120) / 260);
-    if (wK > 0) { wDirt += 1.2 * wK; tr = lerp(tr, 0.62, wK); tg = lerp(tg, 0.5, wK); tb = lerp(tb, 0.42, wK); }
-    const wY = smooth((this.sd.marsyard.sample(x, z) + 60) / 160);
-    if (wY > 0) { wDirt += 0.8 * wY; tr = lerp(tr, 0.86, wY); tg = lerp(tg, 0.86, wY); tb = lerp(tb, 0.9, wY); }
+    if (wK > 0) { const mud = smooth(0.5 + 1.4 * fbm(x * 0.004, z * 0.004, 2)) * wK; wDirt += 1.1 * mud; tr = lerp(tr, 0.8, mud); tg = lerp(tg, 0.66, mud); tb = lerp(tb, 0.55, mud); }
     // the sea in the south
     const sS = z - this.seaEdge.at(x) + 160 * N0.noise(x * 0.0006, 3.3);
     const wS = smooth((sS + 700) / 1100);
@@ -317,7 +317,8 @@ export class ValleyWorld {
     if (A) {
       if (h < 4 && wS > 0.05) wSand = Math.max(wSand, (1 - smooth((h + 3) / 7)) * smooth((sS + 1400) / 900));
       wSnow = Math.max(wSnow, smooth((h - 4800) / 900), smooth((h - 1700) / 900) * wF);
-      A[0] = 1; A[1] = wForest; A[2] = wSand; A[3] = wSnow; A[4] = wDirt; A[5] = rock; A[6] = tr; A[7] = tg; A[8] = tb;
+      if (wH > 0) canopy = Math.max(canopy, 0.05 * wH);
+      A[0] = 1; A[1] = wForest; A[2] = wSand; A[3] = wSnow; A[4] = wDirt; A[5] = rock; A[6] = tr; A[7] = tg; A[8] = tb; A[9] = canopy * (1 - rock);
     }
     return h;
   }
@@ -329,7 +330,7 @@ export class ValleyWorld {
       if (dx > p.reach || dx < -p.reach || dz > p.reach || dz < -p.reach) continue;
       const u = (dx * p.c + dz * p.s) / p.stretch, v = -dx * p.s + dz * p.c, d = Math.sqrt(u * u + v * v);
       const t = d <= p.r ? 1 : 1 - smooth((d - p.r) / p.blend);
-      if (t > 0) { h += (p.target - h) * t; if (A && p.dirt) A[4] += p.dirt * t * t; }
+      if (t > 0) { h += (p.target - h) * t; if (A && p.dirt) A[4] += p.dirt * (1 - smooth((d - p.r * 0.7) / (p.r * 0.5))); }
     }
     return h;
   }
@@ -351,7 +352,7 @@ export class ValleyWorld {
     }
     if (A) {
       const rd = this.roadDist(x, z);
-      if (rd < 12) A[4] = Math.max(A[4], 1.3 * (1 - smooth((rd - 3.5) / 4.5)));
+      if (rd < 9) { A[4] = Math.max(A[4], 1.4 * (1 - smooth((rd - 2.4) / 3.2))); A[9] *= smooth((rd - 3) / 5); }
     }
     return h;
   }
@@ -366,7 +367,7 @@ export class ValleyWorld {
     const out = [];
     for (const L of LANDMARKS) {
       const def = PLACES_3D[L.place] || null;
-      const [x, z] = wpt(L.at);
+      const [x, z] = wpt(def && def.at ? def.at : L.at);
       let yaw = 0;
       if (def && def.face) { const [fx, fz] = wpt(def.face); yaw = Math.atan2(-(fz - z), fx - x); }
       out.push({ id: L.place, x, z, yaw, def, sky: !!L.sky });
