@@ -1,5 +1,16 @@
 # Notes and What's Next
 
+## GPT Image 2.5 run on ElevenLabs (2026-12-02)
+
+The user chose GPT Image 2.5 (Sunburst) on ElevenLabs for everything that isn't a character, and for fixing the Soul Cinema sheets, with a budget of up to 25,000 ElevenLabs credits. About 23,902 were used (that figure counts blocked images as charged; ElevenLabs may have refunded them).
+
+- **Made:** 352 new images at low quality, 2K (low quality looked clean, and cost 39 credits for 21:9, 47 for 16:9, 90 for a square image; a 1K square image costs 54, so 2K is the better buy).
+- **Fixed:** 16 Soul Cinema character sheets, by editing each sheet with it attached (about 282 credits per edit).
+- **Still need a fix:** CH-019, CH-062. ElevenLabs refused CH-019's sheet as a reference (it shows small children), and the edit only half fixed CH-062's full-body views.
+- **Blocked by the safety filter (13):** AN-012, PR-037, TD-012, UI-030, WP-001, WP-006, WP-010, WP-014, WP-016, WP-017, WP-021, WP-028, WP-033. Mostly weapons; also Mickey's club (TD-012), the traps sheet (PR-037), the end-credits card that names the book and author (UI-030), and Darrow galloping (AN-012).
+- **Not made yet (189):** the cutscene panels, armor and clothing, vehicles and the promo art: AR 22, CH 1, CS 134, PM 20, VH 12. At about 40 to 47 credits each they need roughly 8,600 more ElevenLabs credits.
+- **Look:** GPT Image 2.5 comes out a bit more painterly and less "printed comic" than Soul Cinema, but clean and consistent across sheets.
+
 ## Character run (2026-12-02)
 
 All 110 character sheets and lineups and all 15 expression sheets were made in Soul Cinema (2k), shown in the [Characters](README.md#characters) and [Expression sheets](README.md#expression-sheets) sections of the gallery.

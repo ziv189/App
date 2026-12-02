@@ -1467,7 +1467,7 @@ Each of these was made again. The version above is the second try.
 
 ## GPT Image 2.5 art (ElevenLabs)
 
-321 images made on 2026-12-02 with GPT Image 2.5 Sunburst on ElevenLabs (low quality, 2K; emblems and icons at 1K), from the same prompt library. Transparent-background props and interface pieces came out with real transparency.
+352 images made on 2026-12-02 with GPT Image 2.5 Sunburst on ElevenLabs (low quality, 2K; emblems and icons at 1K), from the same prompt library. Transparent-background props and interface pieces came out with real transparency. About 23,902 ElevenLabs credits in all, including 16 edits that fixed character sheets.
 
 | Section | Images |
 |---|---|
@@ -1476,8 +1476,9 @@ Each of these was made again. The version above is the second try.
 | [Top-down game views](#top-down-game-views-gpt-image-25) | 29 |
 | [Terrain tiles](#terrain-tiles-gpt-image-25) | 31 |
 | [Props](#props-gpt-image-25) | 69 |
+| [Weapons](#weapons-gpt-image-25) | 26 |
 | [Gadgets](#gadgets-gpt-image-25) | 28 |
-| [Creatures](#creatures-gpt-image-25) | 19 |
+| [Creatures](#creatures-gpt-image-25) | 24 |
 | [Inventory icons](#inventory-icons-gpt-image-25) | 24 |
 | [Emblems and sigils](#emblems-and-sigils-gpt-image-25) | 33 |
 | [Interface](#interface-gpt-image-25) | 14 |
@@ -2220,6 +2221,113 @@ Each of these was made again. The version above is the second try.
 ![PR-070](props/PR-070.webp)
 
 
+### Weapons (GPT Image 2.5)
+
+**WP-002 · Darrow's slingBlade (approved design)**
+
+![WP-002](weapons/WP-002.webp)
+
+**WP-003 · SlingBlade back harness**
+
+![WP-003](weapons/WP-003.webp)
+
+**WP-004 · Razor: whip form**
+
+![WP-004](weapons/WP-004.webp)
+
+**WP-005 · Razor: sword form**
+
+![WP-005](weapons/WP-005.webp)
+
+**WP-007 · Ion sword: uncharged and charged**
+
+![WP-007](weapons/WP-007.webp)
+
+**WP-008 · IonLance (Apollo cavalry)**
+
+![WP-008](weapons/WP-008.webp)
+
+**WP-009 · Stunpikes: long and shortened**
+
+![WP-009](weapons/WP-009.webp)
+
+**WP-011 · PulseSpear**
+
+![WP-011](weapons/WP-011.webp)
+
+**WP-012 · Jupiter's crooked pulseShaft**
+
+![WP-012](weapons/WP-012.webp)
+
+**WP-013 · PulseFist**
+
+![WP-013](weapons/WP-013.webp)
+
+**WP-015 · Thumper (Gray stun baton)**
+
+![WP-015](weapons/WP-015.webp)
+
+**WP-018 · Pax's notched war axe**
+
+![WP-018](weapons/WP-018.webp)
+
+**WP-019 · Pax's club**
+
+![WP-019](weapons/WP-019.webp)
+
+**WP-020 · Pax's Medusa shield**
+
+![WP-020](weapons/WP-020.webp)
+
+**WP-022 · Bows, arrows and a crossbow**
+
+![WP-022](weapons/WP-022.webp)
+
+**WP-023 · Spears and round shields**
+
+![WP-023](weapons/WP-023.webp)
+
+**WP-024 · Cassius's pitchfork**
+
+![WP-024](weapons/WP-024.webp)
+
+**WP-025 · Table-leg clubs**
+
+![WP-025](weapons/WP-025.webp)
+
+**WP-026 · Cassandra's axe**
+
+![WP-026](weapons/WP-026.webp)
+
+**WP-027 · Nets and lassos**
+
+![WP-027](weapons/WP-027.webp)
+
+**WP-029 · Practice weapons**
+
+![WP-029](weapons/WP-029.webp)
+
+**WP-030 · Darrow's weapons through the game**
+
+![WP-030](weapons/WP-030.webp)
+
+**WP-031 · Proctors' razors: Mercury, Jupiter and Apollo**
+
+![WP-031](weapons/WP-031.webp)
+
+**WP-032 · Knives**
+
+![WP-032](weapons/WP-032.webp)
+
+**WP-034 · PulseBlades (Olympus armory)**
+
+![WP-034](weapons/WP-034.webp)
+
+**WP-035 · Darrow's slingBlade: wear through the story**
+
+![WP-035](weapons/WP-035.webp)
+
+
 ### Gadgets (GPT Image 2.5)
 
 **GD-001 · GravBoots (Fitchner's golden pair)**
@@ -2412,6 +2520,26 @@ Each of these was made again. The version above is the second try.
 **CR-019 · Goats, sheep and livestock**
 
 ![CR-019](creatures/CR-019.webp)
+
+**CR-020 · VR training panther**
+
+![CR-020](creatures/CR-020.webp)
+
+**CR-021 · Rats and weevils**
+
+![CR-021](creatures/CR-021.webp)
+
+**CR-022 · Brown bear**
+
+![CR-022](creatures/CR-022.webp)
+
+**CR-023 · Black autumn wolf**
+
+![CR-023](creatures/CR-023.webp)
+
+**CR-024 · Ishtar stable horses: the black stallion and the pony**
+
+![CR-024](creatures/CR-024.webp)
 
 
 ### Inventory icons (GPT Image 2.5)
@@ -2814,3 +2942,12 @@ Each of these was made again. The version above is the second try.
 - **PR-037** · Snares and spike pits
 - **TD-012** · Act 2: Mickey's club
 - **UI-030** · Credits card
+- **WP-001** · Mining slingBlade (Lykos)
+- **WP-006** · Fitchner's whip-razor
+- **WP-010** · Stunfist
+- **WP-014** · Scorchers
+- **WP-016** · KnifeRing (Dancer's L)
+- **WP-017** · Sevro's curved knives
+- **WP-021** · Durosteel swords
+- **WP-028** · Sonic detonator
+- **WP-033** · Improvised weapons

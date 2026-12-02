@@ -6064,5 +6064,351 @@
   "session_id": "sjStmHeOtHDGhzLiF9P6",
   "credits": 47,
   "transparent": false
+ },
+ "CR-020": {
+  "title": "VR training panther",
+  "file": "creatures/CR-020.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "CpSDws02cC42JqFLgfSc",
+  "session_id": "p7qAsYaU7ap9DF7zpp7I",
+  "credits": 39,
+  "transparent": false
+ },
+ "CR-021": {
+  "title": "Rats and weevils",
+  "file": "creatures/CR-021.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "n5mhrnj4sZCPBbIVwmqX",
+  "session_id": "huoEM2mqYqapW9l46ei6",
+  "credits": 47,
+  "transparent": false
+ },
+ "CR-022": {
+  "title": "Brown bear",
+  "file": "creatures/CR-022.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "oOffssrvP0TDuLKPgjFE",
+  "session_id": "uAYqfyNtSn2cDbk4ZRJI",
+  "credits": 39,
+  "transparent": false
+ },
+ "CR-023": {
+  "title": "Black autumn wolf",
+  "file": "creatures/CR-023.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "v16Ev8jxwXvMSf95EY5u",
+  "session_id": "tPBlX26BbSRSQfHzBZQV",
+  "credits": 39,
+  "transparent": false
+ },
+ "CR-024": {
+  "title": "Ishtar stable horses: the black stallion and the pony",
+  "file": "creatures/CR-024.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "HtrPcecOpTSqSBA4tbdh",
+  "session_id": "o2ef9UrH9KpJx6EvAmWv",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-001": {
+  "title": "Mining slingBlade (Lykos)",
+  "blocked": "GPT Image 2.5 on ElevenLabs: This generation may violate our Terms of Service and has been blocked."
+ },
+ "WP-002": {
+  "title": "Darrow's slingBlade (approved design)",
+  "file": "weapons/WP-002.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ivfbNK96F8rBeXCtu8nC",
+  "session_id": "IfVZI9y3GjpJkO3cOVoF",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-003": {
+  "title": "SlingBlade back harness",
+  "file": "weapons/WP-003.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "TX3vp9jo9zDMptdrQjZj",
+  "session_id": "ekgOD7xDOA7UpWuGK7nx",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-004": {
+  "title": "Razor: whip form",
+  "file": "weapons/WP-004.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "8OMA3AQm8YoTvct7rY6s",
+  "session_id": "ngjgnQKrsB0JY7EyzNe2",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-005": {
+  "title": "Razor: sword form",
+  "file": "weapons/WP-005.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "4AusTCvxMEdezOIsJ3DQ",
+  "session_id": "siy30HGF1YKn6BVcv1ix",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-006": {
+  "title": "Fitchner's whip-razor",
+  "blocked": "GPT Image 2.5 on ElevenLabs: This generation may violate our Terms of Service and has been blocked."
+ },
+ "WP-007": {
+  "title": "Ion sword: uncharged and charged",
+  "file": "weapons/WP-007.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "txWOVgDZmQ6wBHJjmq6o",
+  "session_id": "yUFOtBE8t0mkPP4ccJiQ",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-008": {
+  "title": "IonLance (Apollo cavalry)",
+  "file": "weapons/WP-008.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "OLPktUUgcKL4mlKBncFF",
+  "session_id": "4nR7xyJ7fkbwy7rdoqbt",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-009": {
+  "title": "Stunpikes: long and shortened",
+  "file": "weapons/WP-009.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "OIiBtJzSgjECUkbOf6uJ",
+  "session_id": "2LELmoNlNYIgpQ2ssMIV",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-010": {
+  "title": "Stunfist",
+  "blocked": "GPT Image 2.5 on ElevenLabs: This generation may violate our Terms of Service and has been blocked."
+ },
+ "WP-011": {
+  "title": "PulseSpear",
+  "file": "weapons/WP-011.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "l4cHNhwz8qxQDAniDAWM",
+  "session_id": "D1rKxExWXK7GzWJGFDQo",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-012": {
+  "title": "Jupiter's crooked pulseShaft",
+  "file": "weapons/WP-012.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "141RCGVbTD2DaCdS5ewV",
+  "session_id": "YWAVYyDzMxmXbbeCE1Oa",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-013": {
+  "title": "PulseFist",
+  "file": "weapons/WP-013.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "PQ1ET0tHdbJcx59HeSVI",
+  "session_id": "HUtV6v8dRpFpSE07E96u",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-014": {
+  "title": "Scorchers",
+  "blocked": "GPT Image 2.5 on ElevenLabs: This generation may violate our Terms of Service and has been blocked."
+ },
+ "WP-015": {
+  "title": "Thumper (Gray stun baton)",
+  "file": "weapons/WP-015.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "hOqg4JUiwSuwscqAHX4o",
+  "session_id": "1nYdZ6cPYaeErRrk6FmH",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-016": {
+  "title": "KnifeRing (Dancer's L)",
+  "blocked": "GPT Image 2.5 on ElevenLabs: This generation may violate our Terms of Service and has been blocked."
+ },
+ "WP-017": {
+  "title": "Sevro's curved knives",
+  "blocked": "GPT Image 2.5 on ElevenLabs: This generation may violate our Terms of Service and has been blocked."
+ },
+ "WP-018": {
+  "title": "Pax's notched war axe",
+  "file": "weapons/WP-018.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "KtP2WmHRoSzXWgyXdhPP",
+  "session_id": "MeunXbU5Qt8FOFr03yzw",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-019": {
+  "title": "Pax's club",
+  "file": "weapons/WP-019.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "GI2QL3L6fp4sKV3jiaZK",
+  "session_id": "yYL8lUkUdXBbNERxtvDn",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-020": {
+  "title": "Pax's Medusa shield",
+  "file": "weapons/WP-020.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "0MgeqvF868ewwy96ex94",
+  "session_id": "j0txuBunCAIiTUegZFd3",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-021": {
+  "title": "Durosteel swords",
+  "blocked": "GPT Image 2.5 on ElevenLabs: This generation may violate our Terms of Service and has been blocked."
+ },
+ "WP-022": {
+  "title": "Bows, arrows and a crossbow",
+  "file": "weapons/WP-022.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "CiGZkSQQn2HkQWaAKf25",
+  "session_id": "fRhYZFAGGU7FP2G06LIt",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-023": {
+  "title": "Spears and round shields",
+  "file": "weapons/WP-023.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "DHszKvypKP0V00xJA99b",
+  "session_id": "vppIX5vyLHreFe08cW4n",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-024": {
+  "title": "Cassius's pitchfork",
+  "file": "weapons/WP-024.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "XTduSaH5iL7CFeVYpmb9",
+  "session_id": "WVwkR52tebUFL545hNgS",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-025": {
+  "title": "Table-leg clubs",
+  "file": "weapons/WP-025.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "6V2iT8tTLY1Lbl7BKQdf",
+  "session_id": "nRt5xZipIqAXDfG5WQO0",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-026": {
+  "title": "Cassandra's axe",
+  "file": "weapons/WP-026.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "QS1pksSg46hEnPdkzk9Q",
+  "session_id": "zpXvQAerIO93NmKONzJO",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-027": {
+  "title": "Nets and lassos",
+  "file": "weapons/WP-027.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "oVBnV7NL6Owts6kqgAHJ",
+  "session_id": "4fxjuek0e4CHUAwHZwfn",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-028": {
+  "title": "Sonic detonator",
+  "blocked": "GPT Image 2.5 on ElevenLabs: This generation may violate our Terms of Service and has been blocked."
+ },
+ "WP-029": {
+  "title": "Practice weapons",
+  "file": "weapons/WP-029.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "cvJtPR0h6jU615dgoy4M",
+  "session_id": "sfsKOacLW67adhSfxL0E",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-030": {
+  "title": "Darrow's weapons through the game",
+  "file": "weapons/WP-030.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "KSoUAuJA3ivIlk3r5KxQ",
+  "session_id": "XDmTdQLxJIdTsZjQDthn",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-031": {
+  "title": "Proctors' razors: Mercury, Jupiter and Apollo",
+  "file": "weapons/WP-031.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ITsIQFiexyfwcC1o2Lxq",
+  "session_id": "5Jf5h05uwFnJttlGOqNA",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-032": {
+  "title": "Knives",
+  "file": "weapons/WP-032.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "eqBWuX8jWjlDei8fpsJX",
+  "session_id": "sBlzFRBcSNVjlosQWUFG",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-033": {
+  "title": "Improvised weapons",
+  "blocked": "GPT Image 2.5 on ElevenLabs: This generation may violate our Terms of Service and has been blocked."
+ },
+ "WP-034": {
+  "title": "PulseBlades (Olympus armory)",
+  "file": "weapons/WP-034.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ly2EfRjcjQvviHU6rIbs",
+  "session_id": "p8agUZDg6rmSCxqVr4xo",
+  "credits": 47,
+  "transparent": false
+ },
+ "WP-035": {
+  "title": "Darrow's slingBlade: wear through the story",
+  "file": "weapons/WP-035.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "jsTfXaRKDAt7aZbWAE2g",
+  "session_id": "DsNRkpAfUINecMTUCKpl",
+  "credits": 47,
+  "transparent": false
  }
 }
