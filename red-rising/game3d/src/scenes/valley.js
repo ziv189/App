@@ -25,7 +25,7 @@ function makeSky(tex, sunDir) {
         vec3 d = normalize(vDir);
         float el = asin(clamp(d.y, -1.0, 1.0));
         vec3 c;
-        if (hasTex > 0.5) { float u = atan(d.z, d.x) / 6.2831853 + 0.5 + rot; float v = 0.5 + max(el, 0.0) / 3.14159265; c = texture2D(tSky, vec2(fract(u), clamp(v, 0.52, 0.995))).rgb; }
+        if (hasTex > 0.5) { float u = abs(fract(atan(d.z, d.x) / 6.2831853 + 0.5 + rot) * 2.0 - 1.0); float v = 0.5 + max(el, 0.0) / 3.14159265; c = texture2D(tSky, vec2(u, clamp(v, 0.52, 0.995))).rgb; }
         else c = mix(haze, zen, smoothstep(0.0, 0.7, d.y));
         c = mix(haze, c, smoothstep(0.03, 0.34, d.y));
         c = moon(d, vec3(-0.32, 0.55, -0.77), 0.016, vec3(0.93, 0.9, 0.86), c);
@@ -391,6 +391,7 @@ export default async function (game) {
     teleport(px, py) { const [x, z] = toWorld(px, py); terrain.update(x, z, true); body.p.set(x, terrain.heightAt(x, z) + 0.05, z); body.v.set(0, 0, 0); cam.target.copy(body.p); flora.update(x, z, true); st.intro = 0; },
     camera(o) { Object.assign(cam, o); if (o.intro === 0) st.intro = 0; },
     skipIntro() { st.intro = 0; },
+    look(px, py) { const [x, z] = toWorld(px, py); cam.yaw = Math.atan2(body.p.x - x, body.p.z - z); },
   };
 
   return { scene, camera, update, run, dispose, debug, world, terrain, places, flora, body };
