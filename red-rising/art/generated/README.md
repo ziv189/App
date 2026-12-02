@@ -1467,7 +1467,7 @@ Each of these was made again. The version above is the second try.
 
 ## GPT Image 2.5 art (ElevenLabs)
 
-281 images made on 2026-12-02 with GPT Image 2.5 Sunburst on ElevenLabs (low quality, 2K; emblems and icons at 1K), from the same prompt library. Transparent-background props and interface pieces came out with real transparency.
+321 images made on 2026-12-02 with GPT Image 2.5 Sunburst on ElevenLabs (low quality, 2K; emblems and icons at 1K), from the same prompt library. Transparent-background props and interface pieces came out with real transparency.
 
 | Section | Images |
 |---|---|
@@ -1476,7 +1476,8 @@ Each of these was made again. The version above is the second try.
 | [Top-down game views](#top-down-game-views-gpt-image-25) | 29 |
 | [Terrain tiles](#terrain-tiles-gpt-image-25) | 31 |
 | [Props](#props-gpt-image-25) | 69 |
-| [Gadgets](#gadgets-gpt-image-25) | 7 |
+| [Gadgets](#gadgets-gpt-image-25) | 28 |
+| [Creatures](#creatures-gpt-image-25) | 19 |
 | [Inventory icons](#inventory-icons-gpt-image-25) | 24 |
 | [Emblems and sigils](#emblems-and-sigils-gpt-image-25) | 33 |
 | [Interface](#interface-gpt-image-25) | 14 |
@@ -2248,6 +2249,169 @@ Each of these was made again. The version above is the second try.
 **GD-007 · House rings with nanoCams**
 
 ![GD-007](gadgets/GD-007.webp)
+
+**GD-008 · HoloCube**
+
+![GD-008](gadgets/GD-008.webp)
+
+**GD-009 · HoloTransmitter (Olympus)**
+
+![GD-009](gadgets/GD-009.webp)
+
+**GD-010 · Forearm datapad**
+
+![GD-010](gadgets/GD-010.webp)
+
+**GD-011 · CommUnit earpieces**
+
+![GD-011](gadgets/GD-011.webp)
+
+**GD-012 · Gas scanner**
+
+![GD-012](gadgets/GD-012.webp)
+
+**GD-013 · The Sons' jammer**
+
+![GD-013](gadgets/GD-013.webp)
+
+**GD-014 · The clawDrill**
+
+![GD-014](gadgets/GD-014.webp)
+
+**GD-015 · ClawDrill controls**
+
+![GD-015](gadgets/GD-015.webp)
+
+**GD-016 · HoloCan**
+
+![GD-016](gadgets/GD-016.webp)
+
+**GD-017 · Concentraction machine**
+
+![GD-017](gadgets/GD-017.webp)
+
+**GD-018 · HighGrav training gear**
+
+![GD-018](gadgets/GD-018.webp)
+
+**GD-019 · Speed-learning tonic**
+
+![GD-019](gadgets/GD-019.webp)
+
+**GD-020 · Lie-detector glasses and finger sensor**
+
+![GD-020](gadgets/GD-020.webp)
+
+**GD-021 · Draft wall panel**
+
+![GD-021](gadgets/GD-021.webp)
+
+**GD-022 · Carving tools**
+
+![GD-022](gadgets/GD-022.webp)
+
+**GD-023 · Gravfloor plates**
+
+![GD-023](gadgets/GD-023.webp)
+
+**GD-024 · NoiseBubble generator**
+
+![GD-024](gadgets/GD-024.webp)
+
+**GD-025 · Proctor gifts: cookers, heaters, rations, thermal cloak**
+
+![GD-025](gadgets/GD-025.webp)
+
+**GD-026 · Holomirror**
+
+![GD-026](gadgets/GD-026.webp)
+
+**GD-027 · Testing gear: biometric suit and ball cannon**
+
+![GD-027](gadgets/GD-027.webp)
+
+**GD-028 · Proctor gadgets: analyzerMod and ring-feed datapad**
+
+![GD-028](gadgets/GD-028.webp)
+
+
+### Creatures (GPT Image 2.5)
+
+**CR-001 · Pitviper**
+
+![CR-001](creatures/CR-001.webp)
+
+**CR-002 · Baby pitvipers with eggs**
+
+![CR-002](creatures/CR-002.webp)
+
+**CR-003 · Furry silk worm**
+
+![CR-003](creatures/CR-003.webp)
+
+**CR-004 · The bloodback bear**
+
+![CR-004](creatures/CR-004.webp)
+
+**CR-005 · Gray wolf**
+
+![CR-005](creatures/CR-005.webp)
+
+**CR-006 · The white alpha wolf**
+
+![CR-006](creatures/CR-006.webp)
+
+**CR-007 · Deerling**
+
+![CR-007](creatures/CR-007.webp)
+
+**CR-008 · Quietus**
+
+![CR-008](creatures/CR-008.webp)
+
+**CR-009 · Mustang's dappled mustang**
+
+![CR-009](creatures/CR-009.webp)
+
+**CR-010 · House horses**
+
+![CR-010](creatures/CR-010.webp)
+
+**CR-011 · Pluto's black horses and Lilath's silver horse**
+
+![CR-011](creatures/CR-011.webp)
+
+**CR-012 · Caribou**
+
+![CR-012](creatures/CR-012.webp)
+
+**CR-013 · Boar**
+
+![CR-013](creatures/CR-013.webp)
+
+**CR-014 · Hares and small game**
+
+![CR-014](creatures/CR-014.webp)
+
+**CR-015 · Crows and ravens**
+
+![CR-015](creatures/CR-015.webp)
+
+**CR-016 · Owls**
+
+![CR-016](creatures/CR-016.webp)
+
+**CR-017 · Woodpeckers and vultures**
+
+![CR-017](creatures/CR-017.webp)
+
+**CR-018 · Ceres guard dog**
+
+![CR-018](creatures/CR-018.webp)
+
+**CR-019 · Goats, sheep and livestock**
+
+![CR-019](creatures/CR-019.webp)
 
 
 ### Inventory icons (GPT Image 2.5)

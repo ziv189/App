@@ -5664,5 +5664,405 @@
   "session_id": "a4gFcKu0SOWMJedAdnLl",
   "credits": 54,
   "transparent": true
+ },
+ "GD-008": {
+  "title": "HoloCube",
+  "file": "gadgets/GD-008.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "7coAMVUVi5EmpZQeQTO1",
+  "session_id": "kZ0Pguj0q7rpevJG093t",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-009": {
+  "title": "HoloTransmitter (Olympus)",
+  "file": "gadgets/GD-009.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "RxNMEeLxh64B5hcaHrQN",
+  "session_id": "XjqoBdkYfLBuUsHa9FY1",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-010": {
+  "title": "Forearm datapad",
+  "file": "gadgets/GD-010.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "0DESwkMYBUqNJpSceZfF",
+  "session_id": "SwIY40LgkXRMvdokjQ6l",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-011": {
+  "title": "CommUnit earpieces",
+  "file": "gadgets/GD-011.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "VFuDDnA6LqAy2bt3XE3A",
+  "session_id": "WsBULbmfeQIqfZiseP1P",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-012": {
+  "title": "Gas scanner",
+  "file": "gadgets/GD-012.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "4HMwlqAz2WGAQ6e7XF64",
+  "session_id": "IONpdsiDpxx69hSmwNHs",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-013": {
+  "title": "The Sons' jammer",
+  "file": "gadgets/GD-013.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "lrUKOFPJy1IqSaC5XrV3",
+  "session_id": "kjid2IgceUt6DXMudWou",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-014": {
+  "title": "The clawDrill",
+  "file": "gadgets/GD-014.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "uVJOjdoT9paAXOcDFppp",
+  "session_id": "AIwhIO82YCK9fjykjB50",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-015": {
+  "title": "ClawDrill controls",
+  "file": "gadgets/GD-015.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "8FTXy9wppPdjWzKtoxxG",
+  "session_id": "eme8mts3YJQDfeT7J3mH",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-016": {
+  "title": "HoloCan",
+  "file": "gadgets/GD-016.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "t6MWjvpYfxrhDP7BpKPr",
+  "session_id": "Tn3TK1WPjzUi12M7qCPl",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-017": {
+  "title": "Concentraction machine",
+  "file": "gadgets/GD-017.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "JYZNybzQno0riUo2ux51",
+  "session_id": "KAhd4In8oEwe43ET83VV",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-018": {
+  "title": "HighGrav training gear",
+  "file": "gadgets/GD-018.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "DOIM8tVGx0Wu5tyJUmni",
+  "session_id": "xsdJPIexGoSTFlkYtYqC",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-019": {
+  "title": "Speed-learning tonic",
+  "file": "gadgets/GD-019.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "P3k94sHhq2U9MdGwwcZe",
+  "session_id": "QQq9zHxWI91fgyugMlU4",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-020": {
+  "title": "Lie-detector glasses and finger sensor",
+  "file": "gadgets/GD-020.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "FPZqjDqCpqgY6ozFO7nI",
+  "session_id": "vCaL5clewaW7Z0vTQk1E",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-021": {
+  "title": "Draft wall panel",
+  "file": "gadgets/GD-021.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "TUrSxaHfzWwHp1Z3c4I9",
+  "session_id": "57lnW0qbHoKsfgU2LpJD",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-022": {
+  "title": "Carving tools",
+  "file": "gadgets/GD-022.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "O20g80Q9j3UMtZLKq6BA",
+  "session_id": "fmpLGiK90C01dDm7I5i7",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-023": {
+  "title": "Gravfloor plates",
+  "file": "gadgets/GD-023.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "q3A8EObvs7HhzcWQLDT2",
+  "session_id": "NmYTmsxiRWxSS0Lt4h1p",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-024": {
+  "title": "NoiseBubble generator",
+  "file": "gadgets/GD-024.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ptywCdM9n3aCkFyE1bHk",
+  "session_id": "jWnoa0qm0C8xFiisH2j5",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-025": {
+  "title": "Proctor gifts: cookers, heaters, rations, thermal cloak",
+  "file": "gadgets/GD-025.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "45gcl2Dx64ZJ9Kd3PUyg",
+  "session_id": "8gigKWUVfOf7gi2XXZhQ",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-026": {
+  "title": "Holomirror",
+  "file": "gadgets/GD-026.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "LJShit74DMoSnCi9bPNn",
+  "session_id": "Goj5bmtkSXzzcOAlJHkZ",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-027": {
+  "title": "Testing gear: biometric suit and ball cannon",
+  "file": "gadgets/GD-027.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "L2IDj2BfZjJjPwgcnMBy",
+  "session_id": "nvTayXcRZ30nwW0LDsJ8",
+  "credits": 47,
+  "transparent": false
+ },
+ "GD-028": {
+  "title": "Proctor gadgets: analyzerMod and ring-feed datapad",
+  "file": "gadgets/GD-028.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "UWOYTKdzjm2U47V4YUIs",
+  "session_id": "6bGQueodfXYxdbrRIKdu",
+  "credits": 47,
+  "transparent": false
+ },
+ "CR-001": {
+  "title": "Pitviper",
+  "file": "creatures/CR-001.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "jWopXLYUBiPOu7CDMMsN",
+  "session_id": "TmCMsT4LF2bC9WnOVmc0",
+  "credits": 39,
+  "transparent": false
+ },
+ "CR-002": {
+  "title": "Baby pitvipers with eggs",
+  "file": "creatures/CR-002.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "JOnB6lcRCzwS2j7Ugrds",
+  "session_id": "lG8hdExSBXi3FRWxMDvA",
+  "credits": 47,
+  "transparent": false
+ },
+ "CR-003": {
+  "title": "Furry silk worm",
+  "file": "creatures/CR-003.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "zpWHxdmf8tchrr7ExG4J",
+  "session_id": "ORejpPLjbxyDMN8gAQSZ",
+  "credits": 39,
+  "transparent": false
+ },
+ "CR-004": {
+  "title": "The bloodback bear",
+  "file": "creatures/CR-004.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "uULdJSdNj6QltB5b4Nyw",
+  "session_id": "kDDr85Jl1zLeeUh26ley",
+  "credits": 39,
+  "transparent": false
+ },
+ "CR-005": {
+  "title": "Gray wolf",
+  "file": "creatures/CR-005.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "5nbyWnhfEjiMVbF51HqI",
+  "session_id": "weiaB92uVWb5MdPiIkmc",
+  "credits": 39,
+  "transparent": false
+ },
+ "CR-006": {
+  "title": "The white alpha wolf",
+  "file": "creatures/CR-006.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "ptuAoR8VqWaEd6EFhTxt",
+  "session_id": "IZducW2reFxStMIaYyAw",
+  "credits": 39,
+  "transparent": false
+ },
+ "CR-007": {
+  "title": "Deerling",
+  "file": "creatures/CR-007.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "e0Qce3vRRd2Y9TYjLn0H",
+  "session_id": "Wik5jHJjFwp8g8jVozV1",
+  "credits": 39,
+  "transparent": false
+ },
+ "CR-008": {
+  "title": "Quietus",
+  "file": "creatures/CR-008.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "p3GlzBIEn64nJQQhHJYA",
+  "session_id": "8Va2lZPCx4BXmVue5uzB",
+  "credits": 39,
+  "transparent": false
+ },
+ "CR-009": {
+  "title": "Mustang's dappled mustang",
+  "file": "creatures/CR-009.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "RyQbGUaSHjodMv52EtXr",
+  "session_id": "dns6gTBnIODzNLgx8l93",
+  "credits": 39,
+  "transparent": false
+ },
+ "CR-010": {
+  "title": "House horses",
+  "file": "creatures/CR-010.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "DhZ2BxPoiaK4FbsswuB1",
+  "session_id": "jVYCm5Tsev3U19xBCaYH",
+  "credits": 47,
+  "transparent": false
+ },
+ "CR-011": {
+  "title": "Pluto's black horses and Lilath's silver horse",
+  "file": "creatures/CR-011.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "fksxgGagdHcrfwKX3n5c",
+  "session_id": "6gO2BwTdy7R5NUIIBmZO",
+  "credits": 47,
+  "transparent": false
+ },
+ "CR-012": {
+  "title": "Caribou",
+  "file": "creatures/CR-012.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "PWRehl6gQKMxxZxUt0dC",
+  "session_id": "eoGvhRYq8uQpLLWZAIRs",
+  "credits": 39,
+  "transparent": false
+ },
+ "CR-013": {
+  "title": "Boar",
+  "file": "creatures/CR-013.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "VcpjZZGE6iQK8haZdHls",
+  "session_id": "MBQ7qmYDeNFwodDyKfGd",
+  "credits": 39,
+  "transparent": false
+ },
+ "CR-014": {
+  "title": "Hares and small game",
+  "file": "creatures/CR-014.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "qgNMZ4BS2MJgWgwdOjRD",
+  "session_id": "YT9OANYH0HxhZAuXCM2Z",
+  "credits": 47,
+  "transparent": false
+ },
+ "CR-015": {
+  "title": "Crows and ravens",
+  "file": "creatures/CR-015.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "kAkFH7VJMrrqwkn1Q0hF",
+  "session_id": "bMILPRoiAZJZqQtPQFPQ",
+  "credits": 47,
+  "transparent": false
+ },
+ "CR-016": {
+  "title": "Owls",
+  "file": "creatures/CR-016.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "7hjSramFQFLz3NCibTES",
+  "session_id": "2fz1fPsJSMHP8YvKniWl",
+  "credits": 47,
+  "transparent": false
+ },
+ "CR-017": {
+  "title": "Woodpeckers and vultures",
+  "file": "creatures/CR-017.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "byNCUqKWBkhiwZO900Ap",
+  "session_id": "LDBaQQzbq8N9I6nsGMHl",
+  "credits": 47,
+  "transparent": false
+ },
+ "CR-018": {
+  "title": "Ceres guard dog",
+  "file": "creatures/CR-018.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "X9XULj5mJKvpXC9iGRbw",
+  "session_id": "uc2mw6VKE33wrGbohwog",
+  "credits": 39,
+  "transparent": false
+ },
+ "CR-019": {
+  "title": "Goats, sheep and livestock",
+  "file": "creatures/CR-019.webp",
+  "model": "GPT Image 2.5 Sunburst (ElevenLabs), low quality",
+  "made": "2026-12-02",
+  "generation_id": "fAKhU05JctWuMGD2JnqJ",
+  "session_id": "sjStmHeOtHDGhzLiF9P6",
+  "credits": 47,
+  "transparent": false
  }
 }
