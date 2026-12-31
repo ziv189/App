@@ -39,6 +39,7 @@ async function boot() {
   const stage = await makeStage(document.querySelector('#game'), lost);
   play = makePlay(stage);
   play.place('pour');
+  document.body.dataset.side = play.side;
   play.fit();
   addEventListener('resize', () => {
     play.fit();
