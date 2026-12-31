@@ -53,8 +53,8 @@ function add(g, pair, left, right) {
   g[pair[1]] += right;
 }
 
-/** Small corrections that never stop (p.13). `k` 1 is a calm ride, 3 is hanging on. */
-function alive(g, m, k, sway) {
+/** Small corrections that never stop (p.13). `k` 1 is a calm ride, 3 is hanging on. `busy` is for the arms. */
+function alive(g, m, k, sway, busy = 1) {
   const t = m.clock;
   const d = RAD * k;
   g[AT.pitch] += d * 1.7 * wave(t, 1.9, 3.1, 0.4);
@@ -67,10 +67,11 @@ function alive(g, m, k, sway) {
   g[AT.look] += d * 3 * wave(t, 0.7, 1.3, 1.2);
   g[AT.nod] += d * 1.2 * wave(t, 0.9, 1.9, 2.2);
   // The arms do most of the balancing, each one on its own.
-  add(g, AT.swing, d * 5.5 * wave(t, 1.7, 3.3, 0.7), d * 6 * wave(t, 1.45, 2.9, 3.9));
-  add(g, AT.out, d * 4.5 * wave(t, 1.9, 3.7, 2.4), d * 4.5 * wave(t, 2.1, 3.4, 5.6));
-  add(g, AT.bend, d * 5 * wave(t, 1.3, 2.9, 4.4), d * 5 * wave(t, 1.6, 3.1, 1.5));
-  add(g, AT.wrist, d * 5 * wave(t, 2.3, 3.9, 0.2), d * 5 * wave(t, 2.0, 4.3, 2.9));
+  const e = d * busy;
+  add(g, AT.swing, e * 5.5 * wave(t, 1.7, 3.3, 0.7), e * 6 * wave(t, 1.45, 2.9, 3.9));
+  add(g, AT.out, e * 4.5 * wave(t, 1.9, 3.7, 2.4), e * 4.5 * wave(t, 2.1, 3.4, 5.6));
+  add(g, AT.bend, e * 5 * wave(t, 1.3, 2.9, 4.4), e * 5 * wave(t, 1.6, 3.1, 1.5));
+  add(g, AT.wrist, e * 5 * wave(t, 2.3, 3.9, 0.2), e * 5 * wave(t, 2.0, 4.3, 2.9));
   add(g, AT.knee, d * 2.6 * wave(t, 1.8, 3.5, 6.1), d * 2.6 * wave(t, 2.2, 3.2, 3.1));
   add(g, AT.footZ, 0.007 * k * wave(t, 1.1, 1.9, 1.1), 0.007 * k * wave(t, 1.2, 2.2, 4.0));
 }
@@ -185,8 +186,11 @@ export function onGround(g, s, m) {
   landing(g, s, m);
 
   // A hand on the snow. The trunk has to come down to it; pose.js finishes the job.
-  if (m.combL > 0.01) mixUpper(g, COMB[1], m.combL * 0.85);
-  if (m.combR > 0.01) mixUpper(g, COMB[0], m.combR * 0.85);
+  // Both hands down means sitting right back (p.55, Layback).
+  const lay = Math.min(m.combL, m.combR);
+  if (m.combL - lay > 0.01) mixUpper(g, COMB[1], (m.combL - lay) * 0.85);
+  if (m.combR - lay > 0.01) mixUpper(g, COMB[0], (m.combR - lay) * 0.85);
+  mixIn(g, P.LAYBACK, lay);
 
   letGo(g, m, 0.75);
 
@@ -206,7 +210,13 @@ export function onGround(g, s, m) {
   const slab = ramp(s.slab, 0, 0.4);
   const tired = ramp(s.windTime, 1.1, 1.7);
   const k = 0.45 + 0.6 * ramp(speed, 1, 14) + 0.5 * ramp(speed, 14, 26) + rough + 0.9 * loose + 0.9 * slab + 1.2 * s.dig + 0.8 * tired;
-  alive(g, m, k * (1 - 0.35 * s.setting), 1);
+  // "Arms are never still. They swing, reach and balance, and the two of them do different things" (p.12). On
+  // sand most of all: in Video 3 they are somewhere else every fifth of a second.
+  const busy = 1 + rolling * mix(2.4, 5.2, m.sand) * (1 - 0.45 * s.crouch) * (1 - 0.5 * s.setting);
+  alive(g, m, k * (1 - 0.35 * s.setting), 1, busy);
+  // Now one hand leads, now the other.
+  const ahead = clamp(2.2 * wave(m.clock, 1.9, 3.1, 1.2), -1, 1) * rolling * mix(7, 15, m.sand) * RAD * (1 - 0.7 * low);
+  add(g, AT.swing, ahead, -ahead);
   if (loose > 0.05) {
     // That ski chatters before it goes (p.46).
     const b = m.clock * 47;
@@ -354,14 +364,17 @@ export function inAir(g, s, m) {
   const big = ramp(all, 0.4, 1.25);
   const up = ramp(t, 0.19 * all, 0.19 * all + 0.14 + 0.09 * all);
   const down = ramp(t, 0.64 * all, 0.95 * all);
-  const float = up * (1 - down) * big;
+  // Whatever the feet are asked to do goes before the pretty things they do by themselves (p.43).
+  const { feet } = s;
+  const asked = Math.min(1, 1.4 * Math.max(Math.abs(feet.lx), Math.abs(feet.ly), Math.abs(feet.rx), Math.abs(feet.ry)));
+  const float = up * (1 - down) * big * (1 - 0.8 * asked);
   m.fold = float * (1 - 0.75 * flipping) * (1 - 0.35 * spinning);
   copyIn(g, P.LONG);
   if (m.lead) mixIn(g, LONG_M, 1);
   mixIn(g, FLOATS[m.lead], float);
   mixIn(g, WINGS[m.lead], float * m.wide);
   mixIn(g, P.REACH, down);
-  g[AT.skew] *= m.shifty;
+  g[AT.skew] *= m.shifty * (1 - asked);
   circles(g, s, m, up * (1 - down) * (1 - turning), big);
 
   // Turning over or round: long when open.

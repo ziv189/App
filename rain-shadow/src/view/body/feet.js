@@ -106,6 +106,7 @@ function keepAbove(foot, bare) {
 }
 
 const _up = vec();
+const _rel = vec();
 const _flat = makeFrame();
 const _side = makeFrame();
 
@@ -129,6 +130,20 @@ function letDrop(foot, b, s, dt) {
   }
 }
 
+/** A leg only folds so far: in a tumble the boot stays in front of the body, below the hips, on its own side. */
+function foldRight(foot, b) {
+  const { r, u, a } = b.body;
+  const { at, side } = foot;
+  const { weight } = b.at;
+  set(_rel, at.x - weight.x, at.y - weight.y, at.z - weight.z);
+  const high = Math.max(0, dot(_rel, u) + 0.42);
+  const back = Math.max(0, -0.05 - dot(_rel, a));
+  const across = Math.max(0, 0.08 - side * dot(_rel, r));
+  addScaled(at, u, -high);
+  addScaled(at, a, back);
+  addScaled(at, r, side * across);
+}
+
 // ------------------------------------------------------------------------------------- both of them
 
 const _air = vec();
@@ -146,6 +161,8 @@ export function placeSkis(b, s, dt) {
     const pop = m.popSize * (1 - ramp(m.pop, 0.2, 0.5));
     want = mix(want + 0.04 * (1 - s.tuck) * (1 - b.near), 1.0, pop);
     want -= m.fold * 0.31 + 0.04 * s.tuck;
+    // "Stretch, fold, stretch" (p.12): going over and not small, the legs are as long as they get.
+    want = mix(want, 1.0, ramp(Math.abs(m.flip), 0.9, 2.4) * (1 - s.tuck));
     want = mix(want, b.deep, b.deepK);
   } else if (s.mode === 2) want = 0.55 + 0.1 * Math.sin(m.clock * 6.1);
   if (air) {
@@ -176,7 +193,10 @@ export function placeSkis(b, s, dt) {
       aim(foot.ski, b.body, yaw, x[AT.tip[i]], foot.roll);
       foot.tip += (0.02 - foot.tip) * share(dt, 0.05);
       foot.tail += (0.015 - foot.tail) * share(dt, 0.05);
-      if (s.mode === 2) letDrop(foot, b, s, dt);
+      if (s.mode === 2) {
+        letDrop(foot, b, s, dt);
+        foldRight(foot, b);
+      }
     }
     if (c > 0) {
       copy(_air, foot.at);
@@ -217,7 +237,6 @@ export function moveFoot(foot, x, y, z) {
   foot.ankle.z += z;
 }
 
-const _rel = vec();
 const _look = { left: 0, up: 0 };
 
 /** The moment the skis leave the snow, the springs of the legs take over from where the skis are. */

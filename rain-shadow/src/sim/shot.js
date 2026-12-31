@@ -29,6 +29,7 @@ export function makeShot() {
   s.off = 0;
   s.butter = 0;
   s.plant = 0;
+  s.vault = false;
   s.going = 0;
   s.cuts = 0;
   s.surface = 0;
@@ -51,6 +52,7 @@ export function takeShot(shot, skier) {
   shot.surface = skier.surface.id;
   shot.shoulder = skier.flight.shoulder;
   shot.plant = skier.mode === AIR ? skier.flight.plant : 0;
+  shot.vault = skier.mode === AIR && skier.flight.vault;
   shot.grabL = skier.grab[0].what;
   shot.holdL = skier.grab[0].hold;
   shot.slideL = skier.grab[0].slide;
@@ -82,6 +84,7 @@ export function blendShots(out, a, b, k) {
   out.slideR = b.slideR;
   out.surface = b.surface;
   out.plant = b.plant;
+  out.vault = b.vault;
   out.grabL = b.grabL;
   out.grabR = b.grabR;
   return out;

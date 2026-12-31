@@ -9,6 +9,7 @@ import * as V from '../sim/vec.js';
 import * as W from '../sim/world.js';
 import { makeBits } from './spray/bits.js';
 import { makeLumps } from './spray/lumps.js';
+import { handReach } from './tracks.js';
 
 const WEDGE = 0.38; // how far the tips point in, in a full snowplow (sim/snow.js)
 const FOOT = 0.15; // half the distance between the skis
@@ -155,11 +156,14 @@ export function makeSpray(scene) {
   function hand(s, side, drag, dt) {
     const much = drag * V.ramp(s.speed, 1, 7);
     if (much < 0.02) return;
-    sum(jet.from, s.base, 1, s.r, side * (0.95 - 0.2 * Math.abs(s.lean)), s.n, 0.03);
-    sum(jet.go, s.v, 0.4, s.n, 0.5 + 0.09 * s.speed, s.r, side * 0.08 * s.speed);
-    nozzle(0.12 * s.speed, 0, 0, 0.6);
+    // Sitting right back, both hands dig in, "and snow flies over the camera" (p.55).
+    const both = Math.min(s.dragL, s.dragR);
+    sum(jet.from, s.base, 1, s.r, side * handReach(s), s.n, 0.03, s.f, -0.4 * both);
+    sum(jet.go, s.v, 0.4 - 0.06 * both, s.n, 0.5 + 0.09 * s.speed + both * (1.6 + 0.25 * s.speed), s.r, side * 0.08 * s.speed * (1 - 0.7 * both));
+    nozzle(0.12 * s.speed, 0, 0, 0.6 + 0.4 * both);
     along(s.r, 0.04, s.v, dt);
-    blow(much * 170 * dt, much * 26 * dt, much * 2 * dt);
+    const more = much * (1 + 2.2 * both) * dt;
+    blow(more * 170, more * 26, more * 2);
   }
 
   /** Just off the ground, what was lying on the skis streams off their tails and stays hanging there. */

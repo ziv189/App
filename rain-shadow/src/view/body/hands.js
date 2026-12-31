@@ -16,6 +16,7 @@ const ARM = SIZE.upperArm + SIZE.forearm + SIZE.palm;
 const GLOVE = 0.05; // from the middle of the fist to the snow under it
 const IN = 0.13; // seconds into a push that the poles are in the snow, or more if they come from far back...
 const OUT = 0.42; // ...and out again
+const ROUNDS = 6; // guesses until a hand and a ski have met
 const ROUND = 13; // radians a second: how fast an elbow swings round in a fall
 
 export function makeHands() {
@@ -60,7 +61,8 @@ export function takeHold(b, s, dt) {
   const { wish, m } = b;
   for (let i = 0; i < 2; i++) {
     const what = i === 0 ? s.grabL : s.grabR;
-    const goal = what ? (i === 0 ? s.holdL : s.holdR) : 0;
+    const other = what && kept[i] && what !== kept[i] && holding[i] > 0.08; // a different grab: let go first (p.53)
+    const goal = what && !other ? (i === 0 ? s.holdL : s.holdR) : 0;
     // A weight on a spring that never overshoots: hand and ski start toward each other gently.
     const w = goal > holding[i] ? 30 : 24;
     const off = holding[i] - goal;
@@ -69,7 +71,7 @@ export function takeHold(b, s, dt) {
     holding[i] = clamp(goal + (off + r * dt) * e, 0, 1);
     closing[i] = (closing[i] - r * w * dt) * e;
     if (goal === 0 && holding[i] < 0.002) holding[i] = closing[i] = 0;
-    if (what) {
+    if (what && !other) {
       kept[i] = what;
       slide[i] = i === 0 ? s.slideL : s.slideR;
     }
@@ -97,8 +99,9 @@ export function takeHold(b, s, dt) {
 export function bendDown(b, s, dt) {
   const { m, hands, arms, wish } = b;
   const right = m.combR >= m.combL;
-  const k = right ? m.combR : m.combL;
-  if (k === 0) {
+  // With both hands down there is no side to bend to. That is the layback in layers.js.
+  const k = (right ? m.combR : m.combL) - Math.min(m.combL, m.combR);
+  if (k < 0.01) {
     hands.dip[0] *= Math.exp(-dt * 6);
     return;
   }
@@ -136,7 +139,7 @@ export function grabSkis(b) {
   const { hands, arms, feet } = b;
   const { holding, kept, goals, slide } = hands;
   if (holding[0] === 0 && holding[1] === 0) return;
-  for (let n = 0; n < 6; n++) {
+  for (let n = 0; n < ROUNDS; n++) {
     let most = 0;
     for (let i = 0; i < 2; i++) {
       const k = holding[i];
@@ -151,7 +154,7 @@ export function grabSkis(b) {
       const far = length(_p);
       const over = far - ARM * 0.985;
       if (over <= 0) continue;
-      const by = (over / far) * k;
+      const by = (over / far) * (1 - Math.pow(1 - k * k * (3 - 2 * k), 1 / ROUNDS)); // all rounds together: eased
       moveFoot(feet[on], _p.x * by, _p.y * by, _p.z * by);
       addScaled(goal, _p, by);
       most = Math.max(most, over);
@@ -275,8 +278,30 @@ function plantPoles(b, s) {
   const { plants } = hands;
   const again = m.pushes !== hands.pushed;
   hands.pushed = m.pushes;
+  // "Both skis leave the snow while you hang on one pole" (p.55). It goes in well ahead, and you swing past it.
+  const vaulting = m.left && s.vault;
   for (let i = 0; i < 2; i++) {
     const p = plants[i];
+    if (vaulting && i === 1) {
+      p.on = true;
+      p.in = 0;
+      copy(p.from, cloth.poles[i].dir);
+      p.time = 0.08;
+    }
+    if (s.vault && i === 1) {
+      if (s.airTime > 0.55) p.on = false;
+      if (!p.on || p.in === 1) continue;
+      p.in = Math.min(1, s.airTime / p.time);
+      if (vaulting) {
+        copy(_touch, s.base);
+        addScaled(_touch, s.f, 0.5 + 0.13 * s.speed);
+        addScaled(_touch, s.r, 0.34);
+        p.x = _touch.x;
+        p.z = _touch.z;
+        p.y = W.height(p.x, p.z);
+      }
+      continue;
+    }
     if (again && s.mode === 0) {
       p.on = true;
       p.in = 0;

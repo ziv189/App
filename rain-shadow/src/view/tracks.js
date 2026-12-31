@@ -227,12 +227,16 @@ export function makeTracks(scene) {
       lift(leftSki);
       lift(rightSki);
     }
+    const both = drag > 0 && Math.min(s.dragL, s.dragR) > 0.3;
     if (drag > 0.3) {
-      const o = (s.dragR > s.dragL ? 1 : -1) * handReach(s);
+      const o = (!both && s.dragR > s.dragL ? 1 : -1) * handReach(s);
       drawTo(glove, base.x + r.x * o, base.z + r.z * o, 0.02, 0.8 * drag, 0, 0);
     } else lift(glove);
-    // A fallen skier leaves a trough where they slide, and nothing where they bounce.
-    if (s.mode === 2 && moving && (s.p.y - W.height(s.p.x, s.p.z)) * n.y < 0.42) {
+    if (both) {
+      const o = handReach(s);
+      drawTo(spare, base.x + r.x * o, base.z + r.z * o, 0.02, 0.8 * drag, 0, 0);
+    } else if (s.mode === 2 && moving && (s.p.y - W.height(s.p.x, s.p.z)) * n.y < 0.42) {
+      // A fallen skier leaves a trough where they slide, and nothing where they bounce.
       runs(v.x, v.y, v.z, n);
       drawTo(spare, s.p.x, s.p.z, 0.24, 0.6, 0, 0);
     } else lift(spare);
@@ -284,7 +288,8 @@ export function makeTracks(scene) {
 }
 
 /** How far to the side a dragging glove reaches: leaning further over, a little less. */
-const handReach = (s) => 0.95 - 0.2 * Math.abs(s.lean);
+/** How far out to the side a dragging hand is. In a layback both are close to the hips. */
+export const handReach = (s) => V.mix(0.95 - 0.2 * Math.abs(s.lean), 0.42, Math.min(s.dragL, s.dragR));
 
 /** Put something flat on the ground: drawn right after it, and under everything that stands on it. */
 function lay(scene, geometry, material, name) {

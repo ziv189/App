@@ -172,8 +172,17 @@ export function makeGlide(camera) {
     const w1 = Math.sin(clock * 2.7) * calm;
     const w2 = Math.sin(clock * 4.46 + 1.3) * calm;
     const side = FEEL.side + 0.07 * w1 + 0.03 * w2;
-    const cx = at.x - dir.z * side;
-    const cz = at.z + dir.x * side;
+    let cx = at.x - dir.z * side;
+    let cz = at.z + dir.x * side;
+    const down = s.mode === 2;
+    if (down) {
+      // Thrown back by a tree: wait there, don't ski into the skier.
+      const away = Math.hypot(cx - px, cz - pz) || 1;
+      if (away < 3.2) {
+        cx = px + ((cx - px) / away) * 3.2;
+        cz = pz + ((cz - pz) / away) * 3.2;
+      }
+    }
 
     // How high. Low over the snow, a share of the jump, and at the end whatever it takes to see
     // the landing over the knuckle.
@@ -232,7 +241,8 @@ export function makeGlide(camera) {
     pull(roll, clamp(lean, -FEEL.leanMost, FEEL.leanMost) + 0.018 * w1, 4.6, dt);
 
     // Toed in toward you, so you sit a little off center and what comes next has room.
-    const yaw = Math.atan2(-(px - cx + dir.x * 1.6), -(pz - cz + dir.z * 1.6));
+    const beyond = down ? 0 : 1.6;
+    const yaw = Math.atan2(-(px - cx + dir.x * beyond), -(pz - cz + dir.z * beyond));
     camera.position.set(cx, eyeY, cz);
     camera.rotation.set(pitch.x, yaw, -roll.x, 'YXZ');
     camera.updateMatrixWorld();
