@@ -85,7 +85,7 @@ export function flyStep(s, a, h, dt) {
   if (left < 0.3) small = clamp((h.squeeze - 0.6) * 2.5, 0, 1);
   if (soft && h.squeeze > 0.15 && Math.abs(a.L.y) > total * 0.9) small = s.tuck;
   s.tuck = toward(s.tuck, small, dt * (small > s.tuck ? FOLD : UNFOLD));
-  if (small > 0.4 && t > 0.25) a.smallAt = t; // what is left of the run-in crouch doesn't count
+  if (small > 0.4 && t > 0.3) a.smallAt = t; // what is left of the run-in crouch doesn't count
   const quick = a.half ? 1 : 1 + (TUCK - 1) * s.tuck; // the half turn of a hop is exact, whatever your size
 
   if (a.thrown) {

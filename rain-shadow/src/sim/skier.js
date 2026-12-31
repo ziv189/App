@@ -101,7 +101,9 @@ export class Skier {
     this.aside = 0; // how long the stick has been held hard to one side
     this.goes = 0; // and how long forward
     this.tapped = false; // the crouch that was a tap at the edge
-    this.trips = 0; // back to the marker without a single landing in between
+    this.trips = 0; // back to the marker without a single flight in between
+    this.flown = false; // whether there was one
+    this.onMarker = false; // came back to this marker at least once
 
     this.airTime = 0;
     this.landIn = 0;
@@ -269,13 +271,13 @@ export class Skier {
     // Somebody who has never played finds out what this is by doing nothing.
     this.rest = h.busy ? 0 : this.rest + dt;
     const still = this.mode === GROUND && this.speed < 0.5 && !h.busy && this.going <= 0;
-    const below = this.p.x < (this.sand ? W.SHIFT.brinkX : W.POUR.lipX);
-    const poling = this.mode === GROUND && this.speed < CRAWL && below && this.goes > 0 && Math.abs(h.leanX) < 0.3 && this.going <= 0;
+    if (this.mode === AIR && this.airTime > 0.42) this.flown = true;
+    const poling = this.mode === GROUND && this.speed < CRAWL && W.below(this.p.x) && this.goes > 0 && Math.abs(h.leanX) < 0.3 && this.going <= 0;
     const { pickGrab } = HELP[this.help];
     this.idle = still && pickGrab ? this.idle + dt : 0;
     this.poling = poling && pickGrab ? this.poling + dt : 0;
     if (this.idle > (this.rest > HANDS_OFF ? DONE : IDLE) || this.poling > POLING) {
-      if (Math.abs(this.p.x - m.x) + Math.abs(this.p.z - m.z) > 25) backToMarker(this, 1);
+      if (Math.abs(this.p.x - m.x) + Math.abs(this.p.z - m.z) > 25 || W.below(m.x)) backToMarker(this, 1);
     }
   }
 

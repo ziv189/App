@@ -1,7 +1,7 @@
 // The marker (p.29): "The one place where a jump is the same twice." Drop it, and from then on you are
 // always a second and a half away from trying again.
 
-import { AIR } from './legs.js';
+import { AIR, DOWN } from './legs.js';
 import { HELP, MARKER_TIME } from './numbers.js';
 import * as W from './world.js';
 
@@ -32,6 +32,7 @@ export function dropMarker(s, rolling) {
   Object.assign(m, s.seen);
   m.rolling = rolling && s.seen.rolling;
   s.dropHeld = -1;
+  s.onMarker = false;
   s.on('marker', m.rolling ? 1 : 0);
 }
 
@@ -54,12 +55,18 @@ export function travel(s, place) {
 /** `alone` is 1 when nobody asked for it. */
 export function backToMarker(s, alone = 0) {
   if (!s.marker.set || s.going > 0) return;
-  // Three trips back and not one landing: on Cruise that marker is in a silly place. Start above the jump again.
-  s.trips = s.landedAt > s.cameAt && s.last.air > 0.42 ? 0 : s.trips + 1;
-  if (s.trips > 3 && HELP[s.help].pickGrab) {
+  const m = s.marker;
+  const below = W.below(m.x);
+  // You came back, did nothing, and want back again. With the jump above you that means back up:
+  // "You are never more than two button presses from your next try" (p.29).
+  const nothing = s.onMarker && s.rest > s.time - s.cameAt;
+  // And on Cruise it is enough to come back three times without a single flight.
+  const lost = !s.flown && (below || (nothing && s.mode === DOWN));
+  s.trips = lost ? s.trips + 1 : 0;
+  if (s.mode !== AIR && ((nothing && below) || (s.trips > 3 && HELP[s.help].pickGrab))) {
     s.trips = 0;
-    travel(s, W.isSand(s.p.x) ? 'shift' : 'pour');
-    if (s.going > 0) return;
+    travel(s, W.isSand(m.x) ? 'shift' : 'pour');
+    return;
   }
   s.next = s.booked = '';
   s.going = FADE;
@@ -71,6 +78,7 @@ export function arrive(s) {
   if (s.next) {
     s.goTo(s.next, true);
     s.next = '';
+    s.onMarker = false;
     if (s.prev.push > 0.5 && s.speed < ROLLING) {
       // "Hold push during the cut and you arrive rolling."
       s.roll(s.f.x * ROLLING, s.f.y * ROLLING, s.f.z * ROLLING);
@@ -81,7 +89,9 @@ export function arrive(s) {
     const m = s.marker;
     s.stand(m.x, m.z, m.fx, m.fz);
     if (m.rolling) s.roll(m.vx, m.vy, m.vz);
+    s.onMarker = true;
   }
+  s.flown = false;
   s.cameAt = s.time;
   s.on('arrive');
 }

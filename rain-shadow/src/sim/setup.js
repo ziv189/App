@@ -66,12 +66,12 @@ export function setUp(s, h, dt) {
   }
 
   // Leaning sets the axis of a trick, but the same stick steers. Back or forward is always
-  // meant. Sideways only counts with a wind-up, or held hard on purpose, and never on Cruise.
+  // meant. Sideways only counts with a wind-up, or held hard with both sticks, and never on Cruise.
   // Forward that has been held all the way in means "go", not "flip": only the last moments throw (p.44, step 3).
   s.goes = h.leanY > 0.35 ? s.goes + dt : 0;
   let x = h.leanX;
   const y = Math.abs(h.leanY) < 0.35 || justGoing(s) ? 0 : h.leanY;
-  s.aside = y === 0 && h.wind === 0 && Math.abs(x) > 0.8 ? s.aside + dt : 0;
+  s.aside = y === 0 && h.wind === 0 && h.both && Math.abs(x) > 0.8 ? s.aside + dt : 0;
   if (y === 0 && h.wind === 0) {
     if (HELP[s.help].pickGrab || s.aside < 0.2) x = 0;
   } else if (Math.abs(x) < (y === 0 ? 0.6 : 0.3)) x = 0;

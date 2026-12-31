@@ -3,7 +3,9 @@
 
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkWords, dice, GROUND, HELPS, hit, HZ, over, ride, round, startAt, under } from './coach.js';
+import {
+  checkWords, dice, GROUND, HELPS, hit, HZ, over, ride, rolling, round, runIn, startAt, under,
+} from './coach.js';
 import { makeKeys } from '../src/input/keys.js';
 import { makePad } from '../src/sim/hands.js';
 import { Skier } from '../src/sim/skier.js';
@@ -109,6 +111,62 @@ describe('Beginners', () => {
     const [best, long] = [Math.max(spun(0.8), spun(1.1)), spun(2)];
     t.diagnostic(`${round(best, 0)} degrees after about a second, ${round(long, 0)} after two`);
     under(long, best * 0.85, 'degrees of spin after winding up for two seconds');
+  });
+
+  test('p.44 a flip to the side takes both sticks. One stick pushed hard is steering, however late', () => {
+    for (const help of ['cruise', 'session']) {
+      for (const side of [-1, 1]) {
+        for (const long of [0.35, 0.5]) {
+          const from = rolling('pour', 1.6);
+          const { lip, crouchAt } = runIn('pour', from, { help });
+          const r = ride({
+            help,
+            seconds: lip + 6,
+            setup: (s) => startAt(s, from),
+            player: (pad, t) => {
+              if (t > crouchAt && t < lip) pad.lt = pad.rt = 1;
+              if (t > lip - long && t < lip + 0.05) pad.lx = side;
+            },
+            until: (s, t, told) => told.some((e) => e.type === 'fall' || (e.type === 'land' && e.b)),
+          });
+          const [land] = r.heard('land').filter((e) => e.b);
+          assert.ok(land, `${help}, left stick hard over for the last ${long} s: ${r.s.why}`);
+          assert.match(land.c, /straight air/i);
+        }
+      }
+    }
+  });
+
+  test('p.29 "never more than two button presses from your next try", even from a marker below the jump', () => {
+    for (const help of HELPS) {
+      for (const x of [POUR.lipX - 40, POUR.lipX - 90, -480]) {
+        const r = ride({
+          help,
+          seconds: 12,
+          setup: (s) => startAt(s, { x, speed: 0 }),
+          player: (pad, t) => (pad.back = (t > 1 && t < 1.1) || (t > 3 && t < 3.1) ? 1 : 0),
+          until: (s) => s.base.x > POUR.lipX && s.going === 0,
+        });
+        over(r.s.base.x, POUR.lipX, `${help}, marker at ${x}: back above the jump, x`);
+      }
+    }
+  });
+
+  test('p.29 a marker above the jump is yours: no number of crashes and trips takes it away', () => {
+    for (const help of HELPS) {
+      const r = ride({
+        help,
+        seconds: 60,
+        setup: (s) => startAt(s, { x: POUR.lipX + 70, speed: 9 }),
+        player: (pad, t, s) => {
+          pad.back = t % 4 > 3.8 && t % 4 < 3.9 ? 1 : 0;
+          pad.bail = t % 8 > 2 && t % 8 < 2.1 ? 1 : 0;
+          pad.lx = s.mode === GROUND ? 0.3 * Math.sin(t * 5) : 0;
+        },
+      });
+      over(r.heard('arrive').length, 10, `${help}: trips`);
+      assert.equal(Math.round(r.s.marker.x), Math.round(POUR.lipX + 70), `${help}: the marker is where you put it`);
+    }
   });
 
   test('p.29 on Cruise a marker in a silly place gives you back to the jump after three tries', () => {

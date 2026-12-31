@@ -65,6 +65,14 @@ export function offTheMap(x, z) {
   return x > 30 || x < -(Pour.RUN_END + 40) || Math.abs(z) > 120;
 }
 
+/** Past the lip, or down off the dune: from here the only way to another try is back up. */
+export const below = (x) => x < (isSand(x) ? SHIFT.brinkX : POUR.lipX);
+
+/** Down next to the landing instead of on it. */
+export function beside(x, z) {
+  return !isSand(x) && x < POUR.lipX && x > POUR.softEndX && Math.abs(z) > Pour.jumpHalf(-x).half;
+}
+
 /** Is this the crumbly edge at the top of the dune? */
 export function onBrink(x, z) {
   if (x <= BORDER_X) return false;

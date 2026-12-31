@@ -30,6 +30,7 @@ export function makeHands() {
     weightL: 0, weightR: 0,
     // The stick the skier leans with, for setting the axis of a trick.
     leanX: 0, leanY: 0,
+    both: false, // both sticks to the same side. "Pull both sticks back and to the left" is a throw, one is steering
     // Where each foot wants to be in the air. x to the right, y forward.
     footLX: 0, footLY: 0, footRX: 0, footRY: 0,
     left: 0, right: 0, // squeeze of each hand
@@ -70,6 +71,8 @@ export function readHands(out, pad, helpName, autoCrouch, flying) {
     out.leanY = y;
     out.slow = Math.max(-y, apart * 0.85, 0);
   }
+
+  out.both = pad.lx * pad.rx > 0.4;
 
   // Two sticks are two feet. With one, both feet follow it, unless you pull them apart.
   const split = apart > 0.3 || pad.ly * pad.ry < -0.1;

@@ -68,6 +68,12 @@ function round(s, a, off, how, short) {
   return because('', `went ${how}`);
 }
 
+/** Left at the lip and came down next to the landing: then that is the reason, not the body and not the pop. */
+function offTheSide(s, a) {
+  if (Math.abs(a.x - W.POUR.lipX) > 2 || !W.beside(s.p.x, s.p.z)) return '';
+  return `Came down ${meters(Math.abs(s.p.z))} to the ${s.p.z > 0 ? 'left' : 'right'}, off the side of the jump.`;
+}
+
 /** Came down in the wrong place: how far short of the landing, or how far past it. */
 function wrongPlace(s, a, drop) {
   const speed = kmh(a.lipSpeed);
@@ -76,6 +82,8 @@ function wrongPlace(s, a, drop) {
   const before = a.x - W.POUR.lipX; // meters before the lip that you left the snow
   if (before > 2 && before < 14 && Math.abs(a.z) > 2.5) return `Rode off the ${a.z > 0 ? 'left' : 'right'} side of the jump, not the end.`;
   if (Math.abs(before) > 2) return drop; // some other hop
+  const side = offTheSide(s, a);
+  if (side) return side;
   if (short > 0.3) {
     const how = `came up ${meters(short)} short`;
     if (pop) return because(pop, how);
@@ -114,6 +122,8 @@ export function whyYouFell(kind, s, a, m) {
         return because(a.smallAt < 0 ? 'Never got small' : '', `upside down after ${(Math.round(a.dips / 180) / 2).toFixed(1)} flips`);
       }
       if (flipping && m.short !== 0) return round(s, a, off, `${off} degrees ${m.short > 0 ? 'short' : 'too far'}`, m.short);
+      const side = offTheSide(s, a);
+      if (side) return side;
       const pitch = landing.pitch;
       if (Math.abs(pitch) >= Math.abs(m.roll)) {
         const pop = blame(a, tipped(a), Math.abs(pitch));
