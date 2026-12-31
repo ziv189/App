@@ -32,7 +32,7 @@ export async function withGame({ width, height, sharp = 1 }, work) {
   const server = await createServer({
     root,
     logLevel: 'error',
-    server: { port: number('port', 5200 + Math.floor(Math.random() * 3000)), hmr: false },
+    server: { port: number('port', 5200 + Math.floor(Math.random() * 700)), hmr: false }, // browsers refuse some ports above
     optimizeDeps: { noDiscovery: true, include: [] },
   });
   await server.listen();
