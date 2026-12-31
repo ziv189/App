@@ -237,10 +237,12 @@ function pretendChip(costs) {
     const look = () => (performance.now() > t() ? done() : setTimeout(look, 4));
     look();
   });
+  let answers = Promise.resolve(); // one after the other, the way three.js reads them back
   backend.beginTimer = () => (timer = { start: null, end: null });
   backend.endTimer = ({ start, end }) => {
     timer = null;
-    return when(() => end + 3).then(() => ({ start: round(start), end: round(end), delta: round(end) - round(start) }));
+    answers = answers.then(() => when(() => end + 3));
+    return answers.then(() => ({ start: round(start), end: round(end), delta: round(end) - round(start) }));
   };
   backend.device.queue.onSubmittedWorkDone = () => when(() => window.chipBusyTo);
 }

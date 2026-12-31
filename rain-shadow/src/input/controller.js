@@ -10,6 +10,7 @@ const BUTTON = { push: 0, bail: 1, lb: 4, rb: 5, lt: 6, rt: 7, start: 9, up: 12,
 
 export function makeController() {
   const rumble = makeRumble();
+  navigator.getGamepads?.(); // browsers only start listening at the first call, and swallow a press right after it
   let feeling = false;
   const was = new Uint8Array(20);
   const c = { touched: 0, connected: false, menu: '', step: 0, pick: false };

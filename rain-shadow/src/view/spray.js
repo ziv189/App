@@ -274,9 +274,11 @@ export function makeSpray(scene) {
 
   function tell(type, a, b) {
     if (type === 'pop') {
-      // Perfect is a plume, near enough is a puff, and too late is nothing at all.
+      // Perfect is a plume, near enough is a puff, and too late is nothing at all. A hop with no lip
+      // under it comes as exactly 0.1 (`judgedPop` in sim/skier.js), and gets its puff too.
       const off = Math.abs(b) || 0;
-      due.pop = a * (off <= POP_PERFECT ? 1 : b < 0 ? 0.55 : 0.5 * (1 - V.ramp(off, POP_PERFECT, 0.15)));
+      const late = 0.5 * (1 - V.ramp(off, POP_PERFECT, 0.15));
+      due.pop = a * (off <= POP_PERFECT ? 1 : b < 0 || b === 0.1 ? 0.55 : late);
     } else if (type === 'land') due.land = Math.max(due.land, a, 0.02);
     else if (type === 'fall' || type === 'thump') due.thump = Math.max(due.thump, a, 1.5);
     else if (type === 'slab') due.slab = 0.5; // half a second's worth when it breaks loose, and when it breaks up
@@ -341,8 +343,8 @@ function makeBits(scene, random) {
   const data = new Float32Array((DUST + GRAINS) * WIDE);
   const buffer = new THREE.InstancedInterleavedBuffer(data, WIDE, 1);
   const geometry = new THREE.InstancedBufferGeometry();
-  const corners = []; // eight of them, because the corners of a square would be a sixth more to draw for nothing
-  for (let i = 0; i < 8; i++) corners.push(Math.cos((i + 0.5) * 0.7854) * 1.083, Math.sin((i + 0.5) * 0.7854) * 1.083, 0);
+  const corners = []; // eight, because the corners of a square are a sixth more to draw, and nothing is in them
+  for (let a = 0.3927; a < 6.28; a += 0.7854) corners.push(Math.cos(a) * 1.083, Math.sin(a) * 1.083, 0);
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(corners, 3));
   geometry.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 6, 0, 6, 7]);
   ['born', 'thrown', 'shape', 'floor'].forEach((name, i) => {
@@ -518,6 +520,21 @@ function flown(look) {
   return { at, speed, size, solid, grain, trail: shape.y.mul(grain), above, slope: floor.yz, own: floor.w };
 }
 
+/**
+ * How much of a bit you may see, 0 to 1. It is gone before it could fill the lens, and thinner between
+ * the camera and the skier, because "you can always see yourself" (p.24).
+ */
+function allowed(look, { at, size, trail }) {
+  const from = at.sub(cameraPosition).toVar();
+  const far = from.dot(cameraWorldMatrix.element(2).xyz).negate().toVar();
+  const near = trail.greaterThan(0).select(2, 1); // silk goes earlier, close up it looks like petals
+  const room = smoothstep(near.mul(0.3), near.mul(1.1), far).mul(smoothstep(0.95, 0.4, size.div(max(far, 0.01))));
+  const view = look.skier.sub(cameraPosition).toVar();
+  const share = from.dot(view).div(view.dot(view)).toVar();
+  const beside = from.sub(view.mul(share)).length();
+  return room.mul(mix(0.3, 1, max(smoothstep(0.25, 0.85, beside), step(0.95, share))));
+}
+
 /** One soft dot, flat to the camera. */
 function dotLook(look, light) {
   const vAt = varyingProperty('vec2', 'vAt'); // place in the dot, -1 to 1
@@ -535,8 +552,7 @@ function dotLook(look, light) {
   m.positionNode = Fn(() => {
     const bit = flown(look);
     const { at, size } = bit;
-    const from = at.sub(cameraPosition).toVar();
-    const far = from.dot(back).negate().toVar();
+    const far = at.sub(cameraPosition).dot(back).negate().toVar();
     const pixel = far.mul(2).div(cameraProjectionMatrix.element(1).y.mul(screenSize.y));
     const wide = max(size, pixel.mul(0.7)).toVar(); // never thinner than a pixel, only fainter
 
@@ -550,15 +566,7 @@ function dotLook(look, light) {
     const o = along.mul(positionGeometry.x.mul(long)).add(across.mul(positionGeometry.y.mul(wide))).toVar();
     const here = at.add(right.mul(o.x)).add(up.mul(o.y)).toVar();
 
-    // Gone before it could fill the lens. And thinner between the camera and the skier, because
-    // "you can always see yourself" (p.24).
-    const near = bit.trail.greaterThan(0).select(2, 1); // silk goes earlier, close up it looks like petals
-    const room = smoothstep(near.mul(0.3), near.mul(1.1), far).mul(smoothstep(0.95, 0.4, size.div(max(far, 0.01))));
-    const view = look.skier.sub(cameraPosition).toVar();
-    const share = from.dot(view).div(view.dot(view)).toVar();
-    const beside = from.sub(view.mul(share)).length();
-    const clear = mix(0.3, 1, max(smoothstep(0.25, 0.85, beside), step(0.95, share)));
-    const solid = bit.solid.mul(clear).mul(room).mul(size.div(wide)).mul(sqrt(wide.div(long))).toVar();
+    const solid = bit.solid.mul(allowed(look, bit)).mul(size.div(wide)).mul(sqrt(wide.div(long))).toVar();
 
     vAt.assign(positionGeometry.xy);
     vSolid.assign(solid);
@@ -580,7 +588,7 @@ function dotLook(look, light) {
   const crisp = smoothstep(0.03, 0.016, vSoft); // only the finest grains have an edge
   m.opacityNode = vSolid.mul(mix(ball.pow(1.6), sqrt(ball), crisp)).mul(rim).mul(saturate(vHigh.div(vSoft)));
   const facing = vec3(bent, sqrt(ball)).dot(vSun);
-  const round = smoothstep(0.08, 0.35, vSoft).mul(loose).mul(0.6); // small puffs run together, big ones have a dark side
+  const round = smoothstep(0.08, 0.35, vSoft).mul(loose).mul(0.6); // small puffs run together, big ones have a side
   const lit = mix(float(0.82), saturate(facing.mul(0.5).add(0.5)).pow(1.4), round);
   const low = mix(0.62, 1, smoothstep(0, 1.2, vHigh)); // the bottom of a cloud stands in its own shade
   const own = vKind.y.mul(0.16).add(0.88); // no two puffs quite the same
@@ -598,13 +606,14 @@ function shadeLook(look, light) {
   m.polygonOffsetUnits = -8;
   m.positionNode = Fn(() => {
     // Down the sun's ray to the ground. The higher the puff, the wider and fainter.
-    const { at, size, solid, above, slope } = flown(look);
+    const bit = flown(look);
+    const { at, size, above, slope } = bit;
     const high = max(above(at), 0).toVar();
     const steep = light.toSun.y.sub(slope.dot(light.toSun.xz));
     const wide = size.mul(1.3).add(high.mul(0.15)).toVar();
     const o = vec3(positionGeometry.x, 0, positionGeometry.y).mul(wide);
     const foot = at.sub(light.toSun.mul(high.div(max(steep, 0.2)))).add(o).toVar();
-    const dark = solid.mul(size.div(wide)).mul(look.shade).toVar();
+    const dark = bit.solid.mul(allowed(look, bit)).mul(size.div(wide)).mul(look.shade).toVar();
     vAt.assign(positionGeometry.xy);
     vDark.assign(dark);
     return mix(cameraPosition, foot.sub(vec3(0, above(foot).sub(0.02), 0)), step(0.008, dark));
