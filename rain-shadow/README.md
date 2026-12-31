@@ -27,10 +27,13 @@ Click **Ski**. You are already rolling at Pour.
 | Wind up your shoulders, let go to spin | Q, E | Bumpers |
 | Push | Shift | A or Cross |
 | Bail | B | B or Circle |
-| Marker, back to it | 1, 2 (or R) | D-pad up, down |
+| Drop a marker (hold: it keeps your speed) | 1 | D-pad up |
+| Back to the marker | 2 or R | D-pad down |
 | Go, Map, Quit | Esc or P | Menu or Options |
 
-Lean back or forward as you let go and it is a flip. Lean and wind up and it is a cork. Hold 1 for a moment and the marker keeps your speed. Help level, legs, sound and the 60-second speed test are in the margin of the map.
+Lean back or forward as you let go and it is a flip. Lean and wind up and it is a cork. Help level, legs, sound and the 60-second speed test are in the margin of the map.
+
+On flat ground (p.55): lean and squeeze that hand to drag it, wind up while it drags for a hand spin, tap Push as you pop for a pole vault, pull everything back with both hands down for a layback. On the crest of the dune (p.51, p.52): come slowly, press forward and wind up to spin on your tips until it gives way, or lean and squeeze one hand just before the edge to swing over your arm. At the bottom of the face, push both tips in for a trip flip.
 
 ## Find your way in the code
 
@@ -49,7 +52,8 @@ src/sim/                   the skiing. No three.js, no browser: it runs in Node 
   tricks.js, fall.js       names for what you did, reasons for what went wrong
   brink.js                 two tricks that only a dune's crest can do
   pour.js, shortshift.js   the shape of the jump and the dune. world.js puts them side by side
-src/view/                  everything you see. ground.js draws the same height the skis ride on
+src/view/                  everything you see. ground.js draws the same height the skis ride on, slump.js sinks it with the crest
+  glide.js                 the camera. body.js and body/ are the skier, spray.js and tracks.js what the skis throw and leave
 src/audio/                 every sound, made on the spot from noise and waves
 src/input/                 keys, controller, rumble
 src/ui/                    the few words, Odile's map, settings

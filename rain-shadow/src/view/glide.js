@@ -178,9 +178,10 @@ export function makeGlide(camera) {
     if (down) {
       // Thrown back by a tree: wait there, don't ski into the skier.
       const away = Math.hypot(cx - px, cz - pz) || 1;
-      if (away < 3.2) {
-        cx = px + ((cx - px) / away) * 3.2;
-        cz = pz + ((cz - pz) / away) * 3.2;
+      const room = 3.2 * ramp(s.downTime, 0, 0.5);
+      if (away < room) {
+        cx = px + ((cx - px) / away) * room;
+        cz = pz + ((cz - pz) / away) * room;
       }
     }
 
