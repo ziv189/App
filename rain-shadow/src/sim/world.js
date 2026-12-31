@@ -59,6 +59,12 @@ function finish(out, y, ds, dt, surface) {
   return out;
 }
 
+/** Past the end of what is drawn there is nothing to ski on. */
+export function offTheMap(x, z) {
+  if (x > BORDER_X) return Math.hypot(x - DUNE_X, z - DUNE_Z) > 900;
+  return x > 30 || x < -(Pour.RUN_END + 40) || Math.abs(z) > 120;
+}
+
 /** Is this the crumbly edge at the top of the dune? */
 export function onBrink(x, z) {
   if (x <= BORDER_X) return false;

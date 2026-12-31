@@ -13,6 +13,7 @@ import { makeNumbers } from './ui/numbers.js';
 import { makePace } from './perf/pace.js';
 import { makeSpeedTest } from './perf/speedtest.js';
 import { makeSound } from './audio/sound.js';
+import { copyPad } from './sim/hands.js';
 
 const lab = location.hash.startsWith('#lab'); // the filming tool drives the game itself
 const settings = loadSettings();
@@ -25,7 +26,10 @@ const screens = makeScreens({
 let play = null;
 let speed = null; // the 60-second test, while it runs
 
-boot();
+boot().catch((e) => {
+  console.error(e);
+  screens.sorry('The graphics chip didn’t start. Close a few tabs, reload the page and try again.');
+});
 
 async function boot() {
   if (!navigator.gpu || !(await navigator.gpu.requestAdapter().catch(() => null))) {
@@ -64,6 +68,7 @@ async function boot() {
     numbers.tell(type, a, b, c);
     hints.tell(type);
     if (type === 'place') document.body.dataset.side = play.side;
+    if (speed) return; // nobody is learning anything from a test
     if (type === 'land') screens.say(c);
     else if (type === 'fall') screens.say(play.skier.why, 2.6); // the replay will say this one day
   });
@@ -81,6 +86,7 @@ async function boot() {
     if (speed) {
       if (speed.frame(t, dt)) measured();
       else sound.update(play.now, dt);
+      screens.update(dt, play.now.veil);
       return;
     }
     if (!settings.helpChosen) follow();
@@ -118,6 +124,9 @@ function ski() {
 }
 
 function go() {
+  // The button that closed the menu is still down. It has done its job, so it isn't a push or a bail as well.
+  copyPad(play.skier.prev, play.pad);
+  if (play.pad.push > 0.5) play.skier.lastPush = play.skier.time;
   screens.show('play');
   devices.playing = true;
   sound.hush(false);
@@ -150,6 +159,7 @@ function place(name) {
 function test() {
   if (!play || speed) return;
   go();
+  screens.setNumbers('');
   speed = makeSpeedTest(play);
   speed.start();
 }
@@ -162,7 +172,10 @@ function measured() {
 function menus() {
   const { menu, step, pick } = devices;
   const at = screens.screen;
-  if (menu === 'toggle') {
+  if (at === 'results') {
+    screens.scroll(-(play.pad.ry || play.pad.ly) * 24);
+    if (menu) quit();
+  } else if (menu === 'toggle') {
     if (at === 'play') stop('pause');
     else if (at === 'pause' || at === 'map') go();
   } else if (menu === 'back' && (at === 'pause' || at === 'map')) {

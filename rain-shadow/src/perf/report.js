@@ -1,5 +1,5 @@
-// The words for the speed test. The first half is for somebody who doesn't write code, and ends with one
-// sentence that says what it means. The technical detail is below it.
+// The words for the speed test. It begins with one sentence that says what it all means. The first half is
+// for somebody who doesn't write code, the technical detail is below it.
 //
 // The page shows it in a normal font and it gets pasted into a message, so there are no columns that only
 // line up in a code font: one fact on each line.
@@ -20,7 +20,7 @@ const PARTS = [
 
 export function writeReport(f) {
   const sums = addUp(f);
-  return [...warnings(f), ...fourNumbers(f, sums), ...howBig(f, sums), verdict(f, sums), '', '', ...detail(f, sums)].join('\n');
+  return [title(f), '', ...warnings(f), verdict(f, sums), '', ...fourNumbers(f, sums), ...howBig(f, sums), '', ...detail(f, sums)].join('\n');
 }
 
 /** Everything the sentences need to know. */
@@ -40,6 +40,8 @@ function addUp(f) {
 }
 
 // ------------------------------------------------------------------------------ for anybody
+
+const title = (f) => `RAIN SHADOW, SPEED TEST\n${when(f.date)}`;
 
 /** Whatever makes the numbers worthless comes first. */
 function warnings(f) {
@@ -64,7 +66,6 @@ function fourNumbers(f, { screen, work, chip, late, answers, slowest }) {
   const tooLate = late === 0 ? `None of the ${big(f.frames)} frames` : `${big(late)} of the ${big(f.frames)} frames`;
   const heap = f.memory.at(-1);
   return [
-    'RAIN SHADOW, SPEED TEST', when(f.date), '',
     'The four numbers. A ms is a thousandth of a second. At 60 frames a second, each frame has 16.7 of them.', '',
     `1. The usual frame: ${ms(screen.usual)} ms on the screen, which is ${rate} a second. ${took('usual')}`, '',
     `2. The slowest 1 in 100: ${ms(screen.slow)} ms on the screen. ${took('slow')} ${tooLate} came too late for 60 a second.`, '',

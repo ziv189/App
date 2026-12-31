@@ -37,8 +37,14 @@ export function makeKeys(target) {
     if (e.metaKey) letGo();
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (MENU[e.code]) {
-      if (!e.repeat) keys.menu = MENU[e.code];
+      // Held down it counts once. With the keyboard locked, Chrome doesn't say that a key repeats.
+      if (!e.repeat && !down[e.code]) keys.menu = MENU[e.code];
+      down[e.code] = true;
       if (keys.playing) e.preventDefault();
+      return;
+    }
+    if (e.code === 'Tab' && keys.playing) {
+      e.preventDefault(); // right next to Q, and it would hand the keyboard to the browser
       return;
     }
     if (!USED.has(e.code) || !keys.playing) return;

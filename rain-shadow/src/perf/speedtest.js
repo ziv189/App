@@ -112,7 +112,7 @@ export function makeSpeedTest(play, short = {}) {
     };
     play.scale = 1;
     play.fit();
-    play.clear?.(); // no tracks from before, so there is the same to draw every time
+    play.clear(); // no tracks from before, so there is the same to draw every time
     end = last;
     fromTheTop();
     stage.draw();
@@ -257,7 +257,7 @@ export function makeSpeedTest(play, short = {}) {
 
     const { cuts } = skier;
     skier.on = saved.tell;
-    play.clear?.();
+    play.clear();
     play.place(saved.sand ? 'shift' : 'pour'); // for the light and the clothes on that side
     putBack(saved.skier);
     Object.assign(W.slump, saved.slump);

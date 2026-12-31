@@ -12,6 +12,7 @@ export function makeScreens({ settings, on }) {
   const numbers = $('#numbers');
   const veil = $('#veil');
   const margin = $('#margin');
+  const report = $('#report');
   let screen = 'title';
   let lineLeft = 0;
   let veiled = 0;
@@ -22,7 +23,6 @@ export function makeScreens({ settings, on }) {
   $('#test').addEventListener('click', () => on.test());
   $('#done').addEventListener('click', () => on.quit());
   $('#copy').addEventListener('click', async () => {
-    const report = $('#report');
     try {
       await navigator.clipboard.writeText(report.textContent);
       $('#copy').textContent = 'Copied';
@@ -31,6 +31,14 @@ export function makeScreens({ settings, on }) {
       getSelection().selectAllChildren(report);
       $('#copy').textContent = 'Selected, now copy';
     }
+  });
+  // Copy has the focus, so the keys that move a page have to be told what to move.
+  $('#results').addEventListener('keydown', (e) => {
+    const page = report.clientHeight * 0.85;
+    const by = { ArrowDown: 60, ArrowUp: -60, PageDown: page, PageUp: -page, End: 1e6, Home: -1e6 }[e.key];
+    if (by === undefined) return;
+    e.preventDefault();
+    scroll(by);
   });
   margin.addEventListener('submit', (e) => e.preventDefault());
   margin.addEventListener('change', (e) => {
@@ -84,6 +92,10 @@ export function makeScreens({ settings, on }) {
     }
   }
 
+  function scroll(by) {
+    if (by !== 0) report.scrollTop += by;
+  }
+
   /** With a controller in your hands, the stick walks through the words and A picks one. */
   function walk(step) {
     const places = [...document.querySelectorAll(`#${screen} button, #${screen} input`)].filter((e) => !e.disabled);
@@ -93,7 +105,7 @@ export function makeScreens({ settings, on }) {
   }
 
   return {
-    show, fill, say, quiet, update, walk,
+    show, fill, say, quiet, update, walk, scroll,
     get screen() {
       return screen;
     },
@@ -112,7 +124,8 @@ export function makeScreens({ settings, on }) {
       if (numbers.textContent !== text) numbers.textContent = text;
     },
     report(text) {
-      $('#report').textContent = text;
+      report.textContent = text;
+      report.scrollTop = 0;
       $('#copy').textContent = 'Copy';
     },
   };

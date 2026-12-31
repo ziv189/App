@@ -75,6 +75,12 @@ export function makePlay(stage) {
       left = 0;
     },
 
+    /** Fresh ground, nothing in the air. */
+    clear() {
+      tracks.clear();
+      spray.clear();
+    },
+
     /** Run the skiing forward. */
     advance(dt) {
       left += Math.min(dt, LONGEST);

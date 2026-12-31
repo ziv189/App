@@ -35,7 +35,8 @@ body[data-side='sand'] { --haze: rgb(196 188 181); }
 
 section { position: fixed; inset: 0; visibility: hidden; opacity: 0; }
 body[data-screen='title'] #title, body[data-screen='pause'] #pause, body[data-screen='map'] #map, body[data-screen='results'] #results { visibility: visible; opacity: 1; }
-#title { transition: opacity 0.5s, visibility 0.5s; }
+#title { transition: opacity 0.5s, visibility 0s 0.5s; } /* on its way out it stays until it has faded */
+body[data-screen='title'] #title { transition: opacity 0.5s; } /* and coming back it is there at once, or it can't take the focus */
 
 #title img { width: 100%; height: 100%; object-fit: cover; display: block; }
 #ski { position: absolute; left: 4.5vw; bottom: 3vh; color: var(--snow); font-weight: 800; font-size: clamp(110px, 25vw, 380px); line-height: 0.8; letter-spacing: -0.03em; transition: opacity 0.4s, color 0.15s; }

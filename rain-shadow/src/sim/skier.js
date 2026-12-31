@@ -250,6 +250,8 @@ export class Skier {
     if (this.mode === GROUND && pad.push > 0.5 && (prev.push <= 0.5 || this.time - this.lastPush > STROKE)) push(this);
     if (pad.bail > 0.5 && prev.bail <= 0.5 && this.mode !== DOWN && this.going <= 0) fall(this, 'bail');
 
+    if ((this.tick & 31) === 0 && this.mode !== AIR && W.offTheMap(this.p.x, this.p.z)) backToMarker(this);
+
     // Somebody who has never played finds out what this is by doing nothing.
     const still = this.mode === GROUND && this.speed < 0.5 && !h.busy && this.going <= 0;
     this.idle = still && HELP[this.help].pickGrab ? this.idle + dt : 0;

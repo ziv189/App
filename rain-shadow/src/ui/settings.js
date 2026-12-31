@@ -1,7 +1,10 @@
 // What you chose last time. Browsers may refuse to store anything, and some throw away what
 // they stored (p.23), so everything here works without it.
 
+import { HELP, LIMITS } from '../sim/numbers.js';
+
 const KEY = 'rain-shadow';
+const KNOWN = { help: HELP, limit: LIMITS }; // what a word may be. An old save can have words that are gone
 
 export function loadSettings() {
   const settings = {
@@ -15,7 +18,9 @@ export function loadSettings() {
   };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-    for (const k in settings) if (typeof saved[k] === typeof settings[k]) settings[k] = saved[k];
+    for (const k in settings) {
+      if (typeof saved[k] === typeof settings[k] && (!KNOWN[k] || Object.hasOwn(KNOWN[k], saved[k]))) settings[k] = saved[k];
+    }
   } catch {}
   return settings;
 }
