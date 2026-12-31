@@ -17,8 +17,8 @@
 import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, HELP, LIMITS, RAD } from './numbers.js';
 import { aimPath, forecast } from './throw.js';
 import {
-  clamp, cross, dot, length, mix, qaxis, qconj, qcopy, qmul, qnormalize, qrotate, qset, qslerp, quat, set, smooth,
-  toward, vec,
+  clamp, cross, dot, length, mix, qaxis, qconj, qcopy, qmul, qnormalize, qrotate, qset, qslerp, qtoward, quat, set,
+  smooth, toward, vec,
 } from './vec.js';
 
 export const TUCK = 2.4; // p.46: a full tuck turns a flip more than twice as fast
@@ -28,6 +28,7 @@ const SNAP_TIME = 0.14; // how soon a wind-up is all the way out
 const ARMS = 0.22; // how much faster or slower your arms can make a twist
 const FOLD = 5.5; // how fast you get small...
 const UNFOLD = 4.4; // ...and how fast you open up again, in tucks a second
+const FOLLOW = 5; // rad/s: how fast a body follows the curve of its flight, at most
 
 const UP = vec(0, 1, 0);
 const AHEAD = vec(0, 0, -1);
@@ -72,7 +73,8 @@ export function flyStep(s, a, h, dt) {
   }
   const left = Math.max(0, a.lands - t);
   s.landIn = left;
-  qslerp(a.path, a.path0, a.path1, smooth(t / Math.max(0.05, a.lands)));
+  // In the smallest hops nobody knows where they end, so don't follow every new guess at once.
+  qtoward(a.path, qslerp(_q, a.path0, a.path1, smooth(t / Math.max(0.05, a.lands))), FOLLOW * dt);
 
   // Shape. Getting small takes a fifth of a second, opening up a little longer. A gentle squeeze
   // just before touchdown is soft knees, not a tuck: the legs go down and the arms stay as they
@@ -84,7 +86,7 @@ export function flyStep(s, a, h, dt) {
   if (soft && h.squeeze > 0.15 && Math.abs(a.L.y) > total * 0.9) small = s.tuck;
   s.tuck = toward(s.tuck, small, dt * (small > s.tuck ? FOLD : UNFOLD));
   if (small > 0.4) a.smallAt = t;
-  const quick = 1 + (TUCK - 1) * s.tuck;
+  const quick = a.half ? 1 : 1 + (TUCK - 1) * s.tuck; // the half turn of a hop is exact, whatever your size
 
   if (a.thrown) {
     dropShoulder(s, a, h, qrotate(_a, a.trick, UP), total, dt);

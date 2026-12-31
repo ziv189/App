@@ -185,6 +185,12 @@ export function qslerp(o, a, b, k) {
   return qnormalize(o);
 }
 
+/** Turn the orientation `o` toward `to`, by this many radians at most. */
+export function qtoward(o, to, most) {
+  const off = 2 * Math.acos(Math.min(1, Math.abs(o.x * to.x + o.y * to.y + o.z * to.z + o.w * to.w)));
+  return off <= most ? qcopy(o, to) : qslerp(o, o, to, most / off);
+}
+
 export const clamp = (x, lo, hi) => (x < lo ? lo : x > hi ? hi : x);
 export const mix = (a, b, k) => a + (b - a) * k;
 export const smooth = (x) => {

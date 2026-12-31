@@ -45,7 +45,7 @@ export function makeFlight() {
     window: 0.05, // seconds around the lip that counted as perfect
     throw: { wind: 0, x: 0, y: 0, set: 0 }, // what the hands did at the lip
     dir: 1, wind: 0, leanX: 0, leanY: 0,
-    bailed: false, trip: false, vault: false, switched: false,
+    bailed: false, trip: false, vault: false, half: false, switched: false,
     popError: 0, popped: false, lipSpeed: 0, x: 0, z: 0, high: 0,
   };
 }
@@ -140,10 +140,11 @@ function throwTrick(s, a) {
   const spinMost = top / (SLIM * TUCK);
   const flipMost = (top * FLIP_SHARE) / TUCK;
   const way = s.switched ? -1 : 1;
-  const time = Math.max(0.2, a.lands - s.airTime);
+  const time = Math.max(0.24, a.lands - s.airTime); // a half turn takes legs at least that long
   const hop = time < ROOM && !a.trip;
   a.since = s.airTime;
   a.snap = 0;
+  a.half = false;
   // Rolled off a small edge still crouched: whether this becomes a trick depends on the pop.
   a.waiting = hop && !a.popped && s.primed;
   if (a.waiting) {
@@ -175,7 +176,7 @@ function throwTrick(s, a) {
     if (hop && help.landing > 0) {
       // A little hop on the flat has room for exactly one half turn, if you wound up for it.
       y = wind > 0.45 ? (a.dir * Math.PI) / (SLIM * time) : 0;
-      a.thrown = y !== 0;
+      a.thrown = a.half = y !== 0;
     } else a.snap = a.dir * wind * SNAP;
   } else {
     a.snap = -a.ahead; // a flip starts from square feet
