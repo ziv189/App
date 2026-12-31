@@ -14,7 +14,7 @@ const TIP = 18; // degrees the tips lift when both feet go forward
 
 export const landing = {
   grade: '', kind: '', off: 0, load: 0, heading: 0, pitch: 0, takes: 0,
-  knees: false, folded: false, fromFeet: false, holding: false, crossed: false, almost: false,
+  knees: false, folded: false, fromFeet: false, feetPushed: 0, holding: false, crossed: false, almost: false,
 };
 
 const UP = vec(0, 1, 0);
@@ -86,6 +86,7 @@ export function judge(s, m, surface) {
   out.heading = m.heading + aside;
   out.pitch = m.pitch + lift;
   out.fromFeet = Math.abs(aside) > Math.abs(m.heading) + 4;
+  out.feetPushed = Math.abs(lift) > Math.abs(m.pitch) + 4 ? -Math.sign(lift) : 0; // 1 forward, -1 back
   const tilt = Math.hypot(out.pitch, m.roll);
 
   // Knees.

@@ -11,7 +11,7 @@ import { COME_ROUND } from './setup.js';
 import { length } from './vec.js';
 
 const ms = (seconds) => Math.round(Math.abs(seconds) * 100) * 10;
-const deg = (d) => Math.round(Math.abs(d) / 5) * 5;
+const deg = (d) => Math.min(180, Math.round(Math.abs(d) / 5) * 5);
 const kmh = (v) => Math.round(v * 3.6);
 const meters = (m) => `${m.toFixed(1)} meters`;
 
@@ -103,6 +103,10 @@ export function whyYouFell(kind, s, a, m) {
       return round(s, a, off, `${off} degrees ${m.short > 0 ? 'short' : 'too far'}`, m.short);
     }
     case 'tilt': {
+      if (landing.feetPushed) {
+        const way = landing.feetPushed > 0 ? ['forward', 'tails'] : ['back', 'tips'];
+        return `Feet still pushed ${way[0]} at touchdown, ${way[1]} first, ${deg(landing.pitch)} degrees off.`;
+      }
       const last = dropped(s, a);
       if (last) return last;
       const off = deg(m.tilt);

@@ -363,7 +363,10 @@ export function checkWords(t) {
   for (const why of reasons.keys()) {
     assert.ok(why && !why.includes('\n') && why.length <= 90, `"${why}"`);
     assert.doesNotMatch(why, /NaN|undefined|null|Infinity|\[object/, why);
-    for (const [, n] of why.matchAll(/(\d+) degrees/g)) under(+n, 180, `degrees in "${why}"`);
+    for (const [, n] of why.matchAll(/(\d+) degrees/g)) {
+      under(+n, 180, `degrees in "${why}"`);
+      over(+n, 1, `degrees in "${why}"`);
+    }
   }
   // p.58: takeoff, direction, flips, axis, degrees, grab.
   const word = '(double|triple|quad|quint|sextuple|septuple|octuple|\\d+x)';
