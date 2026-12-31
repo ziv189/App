@@ -15,7 +15,7 @@ export function drawProfile(startS, startY, startAngle) {
   let a = startAngle * RAD;
 
   const pen = {
-    /** Straight on for this many metres, measured along the surface. */
+    /** Straight on for this many meters, measured along the surface. */
     line(length, angle) {
       if (angle !== undefined) a = angle * RAD;
       const dx = length * Math.cos(a);
@@ -70,14 +70,14 @@ function makeProfile(parts, marks) {
   const startS = first.s0;
   const endS = last.s1;
   const cells = Math.ceil(endS - startS) + 1;
-  // One bin per metre holding the first part that can cover it, so lookups never search far.
+  // One bin per meter holding the first part that can cover it, so lookups never search far.
   const bin = new Uint16Array(cells);
   for (let i = 0, p = 0; i < cells; i++) {
     while (p < parts.length - 1 && parts[p].s1 < startS + i) p++;
     bin[i] = p;
   }
 
-  /** out.y and out.slope (rise per metre) at horizontal position s. */
+  /** out.y and out.slope (rise per meter) at horizontal position s. */
   function at(s, out) {
     if (s <= startS) {
       const slope = slopeOf(first, startS);

@@ -42,11 +42,12 @@ export function makePlay(stage) {
     // Black on snow, white on sand. That is why you can always see yourself (p.24).
     const sand = isSand(skier.p.x);
     const side = sand ? 'sand' : 'snow';
+    play.side = side;
     stage.setMood(side);
     spray.setMood(side);
     tracks.setMood(side);
     body.setOutfit(sand ? 'white' : 'black');
-    // The other side is two and a half kilometres off, behind the haze. Don't draw it.
+    // The other side is two and a half kilometers off, behind the haze. Don't draw it.
     ground.sandSide.visible = sand;
     ground.snowSide.visible = forest.visible = props.visible = !sand;
   }
@@ -59,7 +60,7 @@ export function makePlay(stage) {
   };
 
   const play = {
-    skier, pad, now, stage, body, glide, scale: 1,
+    skier, pad, now, stage, body, glide, scale: 1, side: 'snow',
     /** What belongs to what, for the speed test. */
     parts: { ground: ground.group, trees: [forest, props], skier: body.group, marks },
 

@@ -59,7 +59,7 @@ describe('Trick names', () => {
     opens.map((open) => ({ close: true, after: 0.1, wind, lean, air: air(open) })))));
 
   test('p.44 one trick from start to finish: a left double cork 1080 mute, by the book', (t) => {
-    // A full wind-up, both sticks back and to the left for the last metre or two, let go of everything at the
+    // A full wind-up, both sticks back and to the left for the last meter or two, let go of everything at the
     // lip, cross the sticks, right trigger, open up near the end, soft knees.
     const leans = [[-0.7, -0.7], [-0.5, -0.5], [-0.35, -0.6], [-0.9, -0.4], [-0.25, -0.9]];
     const ways = grid([0.75], leans, list(0.15, 1.15, 0.05), (open) => mute(open));

@@ -99,7 +99,7 @@ export function bendDown(b, s, dt) {
   }
   const shoulder = arms[right ? 1 : 0].root;
   const high = shoulder.y - W.height(shoulder.x, shoulder.z);
-  // About half a metre up, the arm hangs into the snow nearly straight.
+  // About half a meter up, the arm hangs into the snow nearly straight.
   const off = high - 0.52;
   hands.dip[0] = clamp(hands.dip[0] + off * dt * (off > 0 ? 17 : 8), -1.1, 2);
   const dip = clamp(hands.dip[0] + off * 1.8, -1.2, 2.2) * k;

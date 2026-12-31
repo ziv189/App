@@ -11,7 +11,7 @@ export function makeMemory() {
     touched: false, // true for the one picture in which the skis meet the snow
     left: false, // and the one in which they leave it
     landed: 9, // seconds since touchdown
-    hit: 0, // how hard that was: 1 is a drop of about two metres
+    hit: 0, // how hard that was: 1 is a drop of about two meters
     offPitch: 0, offSway: 0, bad: 0, // how crooked it was, and how much of a fight that will be, 0 to 1
     pop: 9, popSize: 0, // seconds since the legs were let go, and how much of a jump that was
     early: 0, late: 0, // let go too soon or too late for the lip, 0 to 1
@@ -90,7 +90,7 @@ export function remember(m, s, body, dt) {
     m.bad = ramp(Math.max(Math.abs(s.pitch), Math.abs(s.sway), s.speed > 2 ? aside : 0), 0.06, 0.3) * ramp(m.hit, 0.15, 0.5);
   }
   if (s.wind > 0) m.windDir = s.windDir;
-  // On the last metres of the lip the skis already swing round. The shoulders go first.
+  // On the last meters of the lip the skis already swing round. The shoulders go first.
   m.loose = s.mode === 0 && s.wind > 0.05 ? ramp(m.spin * m.windDir, 1.2, 4) : 0;
   if (m.loose > 0.5 && m.whip > 0.6) startWhip(m, s.wind);
   m.wind = s.wind;

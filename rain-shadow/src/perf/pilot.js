@@ -21,10 +21,10 @@ import { clamp, length, ramp } from '../sim/vec.js';
 
 export const RUN = 60; // seconds
 
-const LIP = Pour.LIP.s; // metres down the hill from Button Shack
+const LIP = Pour.LIP.s; // meters down the hill from Button Shack
 const GATE = Pour.GATE.s;
 const LONG = Math.ceil(LIP) + 2;
-const TREES = W.TREES.filter((t) => -t.x > 5 && -t.x < GATE && Math.abs(-t.z - Pour.centre(-t.x)) < Pour.GROOMED_HALF - 2);
+const TREES = W.TREES.filter((t) => -t.x > 5 && -t.x < GATE && Math.abs(-t.z - Pour.center(-t.x)) < Pour.GROOMED_HALF - 2);
 const TREES_FROM = Math.min(...TREES.map((t) => -t.x)) - 6;
 const TREES_TO = Math.max(...TREES.map((t) => -t.x)) + 4;
 
@@ -242,7 +242,7 @@ export function makePilot(s) {
 // ---------------------------------------------------------------------------- the line it follows
 
 /**
- * One number per metre down the hill: how far to the right the line runs. It wants to swing from
+ * One number per meter down the hill: how far to the right the line runs. It wants to swing from
  * side to side, trees push it away, and it settles as smoothly as it can between the two.
  */
 function drawLine() {
@@ -252,10 +252,10 @@ function drawLine() {
     // Turns above the trees and below them, and none on the way into them or down to the gate.
     const above = ramp(q, 22, 45) * ramp(q, TREES_FROM - 20, TREES_FROM - 36);
     const swing = above + ramp(q, TREES_TO + 2, TREES_TO + 18) * ramp(q, 212, 196);
-    line[q] = wish[q] = Pour.centre(q) + swing * 2.6 * Math.sin((q * 2 * Math.PI) / 46);
+    line[q] = wish[q] = Pour.center(q) + swing * 2.6 * Math.sin((q * 2 * Math.PI) / 46);
   }
-  const ROOM = 2.1; // metres beside a trunk
-  const REACH = 11; // metres before and after it
+  const ROOM = 2.1; // meters beside a trunk
+  const REACH = 11; // meters before and after it
   for (let i = 0; i < 600; i++) {
     for (let q = 1; q < LONG - 1; q++) {
       line[q] += ((line[q - 1] + line[q + 1]) / 2 - line[q]) * 0.5 + (wish[q] - line[q]) * 0.02;
@@ -273,7 +273,7 @@ function drawLine() {
   return line;
 }
 
-/** How fast you want to be at every metre above the lip, to leave it at the right speed. */
+/** How fast you want to be at every meter above the lip, to leave it at the right speed. */
 function findSpeeds() {
   const speeds = new Float64Array(LONG).fill(AT_LIP);
   const high = (q) => W.height(-Math.min(q, LIP), 0);

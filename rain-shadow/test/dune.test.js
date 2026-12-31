@@ -25,7 +25,7 @@ describe('Short Shift', () => {
       t.diagnostic(`opening up anywhere from ${round(first)} to ${round(last)} s lands it (${grades})`);
       over(good.length * 0.02, least, 'seconds of room to open up in');
       assert.ok(good.some((g) => /stomped|clean/.test(g.grade)), 'never lands clean');
-      under(Math.max(...good.map((g) => g.drop)), 2.5, 'a soft landing, metres onto flat');
+      under(Math.max(...good.map((g) => g.drop)), 2.5, 'a soft landing, meters onto flat');
     });
   }
 
@@ -149,8 +149,8 @@ describe('Short Shift', () => {
     const ok = Math.max(0, ...rows.filter((r) => !r.fell).map((r) => r.real));
     const bad = Math.min(Infinity, ...rows.filter((r) => r.fell).map((r) => r.real));
     t.diagnostic(`${rows.length} landings on the face: ${round(ok, 1)} m is fine, ${round(bad, 1)} m is a crash`);
-    over(ok, 4.2, 'hardest drop the face takes, metres');
-    over(bad, 4.2, 'mildest drop that throws you, metres');
+    over(ok, 4.2, 'hardest drop the face takes, meters');
+    over(bad, 4.2, 'mildest drop that throws you, meters');
   });
 });
 

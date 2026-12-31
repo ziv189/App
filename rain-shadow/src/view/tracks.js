@@ -1,5 +1,5 @@
 // "The ground remembers" (p.3, p.20). Every line you ski stays where you left it, for longer than a
-// kilometre, so the next run shows you your last one: where you turned, where you popped, where you landed.
+// kilometer, so the next run shows you your last one: where you turned, where you popped, where you landed.
 //
 // "Make a track look like a track. Two grooves about 10 cm wide, a bank pushed up on the outside of the
 // turn, and broken lumps on top" (p.20). A track is a ribbon of short flat pieces laid on the real ground.
@@ -16,11 +16,11 @@ import {
 import * as V from '../sim/vec.js';
 import * as W from '../sim/world.js';
 
-const PIECES = 12288; // for two skis, a quarter of a metre each: about 1.4 km
+const PIECES = 12288; // for two skis, a quarter of a meter each: about 1.4 km
 const STEP = 0.25;
 const WIDE = 12; // numbers for each corner: place, normal, and six about the track itself
 const PIECE = WIDE * 4;
-const RIM = 0.1; // metres of ribbon beside the groove, for the banks
+const RIM = 0.1; // meters of ribbon beside the groove, for the banks
 
 const WEDGE = 0.38; // tips together in a full snowplow (sim/snow.js)
 const FOOT = 0.15; // half the distance between the skis
@@ -87,7 +87,7 @@ export function makeTracks(scene) {
     out[3] = ground.nx;
     out[4] = ground.ny;
     out[5] = ground.nz;
-    out[6] = across; // metres from the middle of the groove
+    out[6] = across; // meters from the middle of the groove
     out[7] = half; // half its width
     out[8] = depth;
     out[9] = bank; // -1 to 1: all of it on the left, all of it on the right
@@ -321,7 +321,7 @@ function tipped(height) {
   return n.mul(abs(det)).sub(slope).normalize();
 }
 
-/** Metres across one pixel, for something measured in metres. */
+/** Meters across one pixel, for something measured in meters. */
 const across = (x) => length(vec2(dFdx(x), dFdy(x)));
 
 function trackLook({ clock, oldest, fill, banks, floor, bank }) {
@@ -356,7 +356,7 @@ function trackLook({ clock, oldest, fill, banks, floor, bank }) {
   const dug = inside.mul(depth).mul(scratch.mul(0.35).add(1)).mul(mix(0.62, 0.32, patch));
   const pushed = min(ridge, 1).mul(depth.mul(0.7).add(0.2)).mul(inside.oneMinus());
   const edge = smoothstep(groove.y.add(RIM), groove.y.add(RIM - 0.025), at); // nothing left at the ribbon's edge
-  const going = smoothstep(oldest, oldest.add(4), laid.x); // the oldest metres fade before they go
+  const going = smoothstep(oldest, oldest.add(4), laid.x); // the oldest meters fade before they go
   m.colorNode = mix(floor, bank, saturate(pushed.div(max(dug.add(pushed), 0.001))));
   m.opacityNode = saturate(dug.add(pushed)).mul(edge).mul(going);
   return m;
@@ -366,8 +366,8 @@ function trackLook({ clock, oldest, fill, banks, floor, bank }) {
 
 const COLS = 11;
 const ROWS = 19;
-const HALF = 2.3; // metres to each side of you
-const ABOVE = 3.4; // metres up the hill
+const HALF = 2.3; // meters to each side of you
+const ABOVE = 3.4; // meters up the hill
 const BELOW = 3; // and down it
 
 /**
@@ -375,14 +375,14 @@ const BELOW = 3; // and down it
  * little faster than you do, and breaks into pieces that slow down and lie still when the ride is over.
  */
 function makeLooseSand(scene) {
-  const flow = uniform(0); // metres it has slid past you
+  const flow = uniform(0); // meters it has slid past you
   const here = uniform(0); // 0 nothing, 1 all of it
   const whole = uniform(1); // 0 broken into crumbs
 
   const count = COLS * ROWS;
   const position = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
   const normal = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
-  const spot = new Float32Array(count * 2); // metres across the sheet and down it
+  const spot = new Float32Array(count * 2); // meters across the sheet and down it
   const index = [];
   for (let i = 0; i < ROWS; i++) {
     for (let j = 0; j < COLS; j++) {

@@ -37,7 +37,7 @@ export function makeBody(scene) {
 
   // "Cloth ripples from chest to hem at speed, goes quiet at the top of a jump and slaps on landing"
   // (p.25). Two waves run down the clothes, wherever they hang loose, and tilt the light with them.
-  const flap = uniform(0); // metres
+  const flap = uniform(0); // meters
   const first = uniform(0);
   const second = uniform(0);
   material.positionNode = Fn(() => {

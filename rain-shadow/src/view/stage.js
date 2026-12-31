@@ -12,7 +12,7 @@ export const MOODS = {
   sand: { zenith: 0xa9aeb4, horizon: 0xd0cbc6, near: 10, far: 210, sun: 0xfff0dd, sunPower: 2.3, sky: 0xd2d3d6, bounce: 0x9a8f84, fill: 1.2 },
 };
 
-const SHADOW_HALF = 12; // metres around the skier that get shadows
+const SHADOW_HALF = 12; // meters around the skier that get shadows
 const SHADOW_MAP = 2048;
 const SHADOW_DEPTH = 110;
 const TEXEL = (2 * SHADOW_HALF) / SHADOW_MAP; // 12 mm: any coarser and a ski just off the snow loses its shadow

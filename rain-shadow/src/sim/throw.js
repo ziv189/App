@@ -11,7 +11,7 @@ import * as W from './world.js';
 const FLIP_SHARE = 0.69; // tucked flips top out at this share of the top spin speed
 const SKI_WEIGHT = 0.13; // how much a kilo more on each foot slows you down (p.46)
 const SNAP = 50 * RAD; // what is left of a full wind-up after the lip. air.js lets it out
-const STANDS = 0.97; // metres from the skis to your middle as they touch down
+const STANDS = 0.97; // meters from the skis to your middle as they touch down
 const ROOM = 0.55; // seconds of air it takes before leaning means a flip. Less is just a hop
 
 const UP = vec(0, 1, 0);

@@ -38,7 +38,7 @@ export function makeSnow(rig, r) {
 
     // Under it the hiss of the base. When the ski slides sideways that turns into a scrape. But
     // skis that swing round flat only brush the snow: in a half turn, or coming round for a spin
-    // on the last metres before a lip.
+    // on the last meters before a lip.
     const free = r.riding ? Math.max(ramp(Math.abs(s.pivot), 0, 0.3), s.setting * ramp(s.wind, 0, 0.2)) : 0;
     const wide = Math.pow(Math.min(1.3, slip / 8), 0.7) * (1 - 0.75 * free);
     const hiss = 0.01 * run * load * (r.on[0] + 1.35 * salted) * (1 - skid);

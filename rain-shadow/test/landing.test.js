@@ -123,9 +123,9 @@ describe('Landing', () => {
       const stiff = hardest(plan, 0);
       t.diagnostic(`soft knees: ${round(soft.ok)} m is fine, ${round(soft.bad)} m is a crash`);
       t.diagnostic(`stiff legs: ${round(stiff.ok)} m is fine, ${round(stiff.bad)} m is a crash`);
-      near(soft.ok, wanted, wanted * 0.15, 'hardest drop with soft knees, metres');
-      over(soft.bad, soft.ok, 'nothing softer than that may crash, metres');
-      under(stiff.ok, soft.ok + 1e-6, 'p.44 "squeeze gently": stiff legs must not take more than soft ones, metres');
+      near(soft.ok, wanted, wanted * 0.15, 'hardest drop with soft knees, meters');
+      over(soft.bad, soft.ok, 'nothing softer than that may crash, meters');
+      under(stiff.ok, soft.ok + 1e-6, 'p.44 "squeeze gently": stiff legs must not take more than soft ones, meters');
       const landed = soft.rows.filter((r) => !r.fell);
       for (const r of landed) near(r.told, r.real, 0.12 * r.real + 0.05, 'drop the game says, measured onto flat');
     });
@@ -135,7 +135,7 @@ describe('Landing', () => {
     const r = hit({ limit: 'unreal' });
     const fallen = r.high + POUR.lipY - r.s.p.y;
     t.diagnostic(`fell ${round(fallen, 1)} m, felt like ${round(r.drop, 1)} m`);
-    under(r.drop / fallen, 0.6, 'drop you feel against metres you fell');
+    under(r.drop / fallen, 0.6, 'drop you feel against meters you fell');
   });
 });
 
@@ -207,7 +207,7 @@ describe('Crashing', () => {
     assert.doesNotMatch(good, /late|early/i, 'a perfect pop must not be blamed');
   });
 
-  test('p.68 too big a drop is called that, with the metres', (t) => {
+  test('p.68 too big a drop is called that, with the meters', (t) => {
     let given = false;
     const r = hit({ flat: true, from: { x: -462, speed: 4 }, after: 0.3, gust: (s, now) => {
       if (given || now < 0.12) return;
@@ -218,8 +218,8 @@ describe('Crashing', () => {
     assert.ok(r.fell, 'a 5 m drop onto flat snow has to throw you on Real');
     oneLine(r.why);
     assert.doesNotMatch(r.why, /past|short/i, 'this was a hop on level ground, 120 m after the jump');
-    const metres = +(r.why.match(/(\d+(\.\d+)?) ?m/) ?? [])[1];
-    near(metres, (r.impact * r.impact) / (2 * G), 0.6, 'metres in the reason');
+    const meters = +(r.why.match(/(\d+(\.\d+)?) ?m/) ?? [])[1];
+    near(meters, (r.impact * r.impact) / (2 * G), 0.6, 'meters in the reason');
   });
 
   test('p.68 you are back at your marker in 1.5 seconds, every time, without pressing anything', (t) => {

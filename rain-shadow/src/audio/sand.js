@@ -8,7 +8,7 @@
 
 import { clamp, mix, ramp, share } from '../sim/vec.js';
 
-const RIPPLE = 0.12; // metres from one ripple to the next
+const RIPPLE = 0.12; // meters from one ripple to the next
 
 export function makeSand(rig, r) {
   const m = {

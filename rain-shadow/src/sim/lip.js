@@ -1,7 +1,7 @@
 // The edge, and the pop. "Within 50 milliseconds is perfect. Late costs height, early costs
 // direction." (p.44) Everything about when you let go is in this file.
 
-import { GRAVITY, HELP, LIMITS, POP_EARLY, POP_LATE, POP_PERFECT, POP_REACH, RAD } from './numbers.js';
+import { GRAVITY, LIMITS, POP_EARLY, POP_LATE, POP_PERFECT, POP_REACH, RAD } from './numbers.js';
 import { lateThrow } from './throw.js';
 import * as W from './world.js';
 import { ramp } from './vec.js';
@@ -59,11 +59,6 @@ export function popWindow(s) {
   return Math.max(POP_PERFECT, POP_REACH / Math.max(2, s.speed));
 }
 
-/** On Cruise thumbs that miss the lip by a bit still get half a pop out of it. */
-export function popFloor(s) {
-  return HELP[s.help].pickGrab ? 0.5 * popStrength(s) : 0;
-}
-
 export function popStrength(s) {
   return 0.25 + 0.75 * ramp(s.deepest, 0.05, 0.85); // even a quick tap gives something
 }
@@ -76,12 +71,11 @@ export function letGoOfCrouch(s) {
   const strength = popStrength(s);
   const ahead = lip + s.lag; // by the picture they saw, the lip was this far off
   const early = ahead - popWindow(s);
-  const calm = HELP[s.help].pickGrab; // Cruise doesn't hop about on the way up to a lip
-  if (early <= POP_EARLY || (calm && lip < 1.2)) {
-    // Early costs direction (p.44): legs that straighten before the last, steepest metre of the
+  if (early <= POP_EARLY) {
+    // Early costs direction (p.44): legs that straighten before the last, steepest meter of the
     // kicker push you flat instead of up.
     const worth = early <= 0 ? 1 : Math.max(0, 0.95 - 0.91 * (early / POP_EARLY));
-    s.popReady = Math.max(popFloor(s), strength * worth);
+    s.popReady = strength * worth;
     s.popError = -ahead;
     return 0;
   }
@@ -98,7 +92,7 @@ export function popLate(s) {
   const late = t - a.window;
   if (a.popped || a.trip || late > POP_LATE) return;
   const worth = late <= 0 ? 1 : 0.94 * (1 - late / POP_LATE);
-  const strength = Math.max(popFloor(s), popStrength(s) * worth);
+  const strength = popStrength(s) * worth;
   s.v.y += LIMITS[s.limit].pop * strength;
   a.popped = true;
   a.popError = t;

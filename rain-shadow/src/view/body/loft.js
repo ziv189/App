@@ -77,8 +77,8 @@ export function makeSolid() {
 
   /** A bar with crisp corners along z: a ski, a binding, a boot. section: { z, half, low, high, hold, x, soft } */
   function bar(sections, paint, topPaint = paint) {
-    const face = (corner, colour, flip) => {
-      const rows = sections.map((s) => corner(s).map(([x, y]) => point((s.x ?? 0) + x, y, s.z, s.hold, colour)));
+    const face = (corner, color, flip) => {
+      const rows = sections.map((s) => corner(s).map(([x, y]) => point((s.x ?? 0) + x, y, s.z, s.hold, color)));
       for (let j = 0; j < rows.length - 1; j++) {
         for (let i = 0; i < rows[j].length - 1; i++) {
           const a = rows[j][i];

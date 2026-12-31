@@ -8,7 +8,7 @@ import * as THREE from 'three/webgpu';
 import * as W from '../sim/world.js';
 import { clamp, ramp, set } from '../sim/vec.js';
 
-const BESIDE = 0.95; // metres to the right of the line
+const BESIDE = 1.15; // meters to the left of the line. The camera rides a little to the right of it
 const AHEAD = 0.4;
 const DROP = 0.6; // it falls in from this high
 const FALL = 0.09; // this fast
@@ -33,11 +33,11 @@ export function makeMarker(scene) {
     was.x = m.x;
     was.z = m.z;
     was.rolling = m.rolling;
-    // To the right of the line, or to the left if the right is a wall or a hole.
-    let side = 1;
+    // To the left of the line, or to the right if the left is a wall or a hole.
+    let side = -1;
     const x = m.x + m.fx * AHEAD;
     const z = m.z + m.fz * AHEAD;
-    if (Math.abs(W.height(x - m.fz * BESIDE, z + m.fx * BESIDE) - m.y) > 0.6) side = -1;
+    if (Math.abs(W.height(x + m.fz * BESIDE, z - m.fx * BESIDE) - m.y) > 0.6) side = 1;
     const rx = -m.fz * side;
     const rz = m.fx * side;
     set(at, x + rx * BESIDE, 0, z + rz * BESIDE);

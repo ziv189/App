@@ -11,6 +11,7 @@
   --snow: #f1f4f6;
   --orange: #d9531e; /* orange belongs to Hollis, pink to Dry Hollis (p.71) */
   --pink: #cf3f7a;
+  --haze: rgb(184 190 196); /* what is far away melts into this */
   --paper: #efe7d6;
   --pencil: #3c4650;
 }
@@ -24,8 +25,12 @@ button:disabled { cursor: default; }
 #veil { position: fixed; inset: 0; background: var(--cloud); opacity: 0; pointer-events: none; }
 body[data-screen='play'] { cursor: none; }
 
-#line { position: fixed; left: 5vw; top: 15vh; max-width: 46vw; margin: 0; font-weight: 800; font-size: clamp(22px, 3.4vw, 46px); line-height: 1.08; opacity: 0; transition: opacity 0.12s; pointer-events: none; text-wrap: balance; }
+#line { position: fixed; left: 5vw; top: 15vh; max-width: 46vw; margin: 0; font-weight: 800; font-size: clamp(22px, 3.4vw, 46px); line-height: 1.08; opacity: 0; transition: opacity 0.12s; pointer-events: none; text-wrap: balance;
+  /* a little haze behind the letters: you never see it over snow or sky, and over dark trees you can still read */
+  text-shadow: 0 0 0.06em var(--haze), 0 0 0.12em var(--haze), 0 0 0.22em var(--haze), 0 0 0.38em var(--haze), 0 0 0.38em var(--haze), 0 0 0.6em var(--haze), 0 0 0.6em var(--haze), 0 0 0.9em var(--haze); }
 #line.on { opacity: 1; }
+#line.long { font-size: clamp(18px, 2.35vw, 32px); line-height: 1.14; } /* a sentence, not a name */
+body[data-side='sand'] { --haze: rgb(196 188 181); }
 #numbers { position: fixed; left: 5vw; bottom: 5vh; margin: 0; font-variant-numeric: tabular-nums; white-space: pre; pointer-events: none; }
 
 section { position: fixed; inset: 0; visibility: hidden; opacity: 0; }

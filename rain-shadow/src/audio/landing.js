@@ -7,7 +7,7 @@
 import { clamp, mix } from '../sim/vec.js';
 import { ANY, under } from './recipes.js';
 
-const SKI = 1.8; // metres from tip to tail
+const SKI = 1.8; // meters from tip to tail
 
 // `weight` and `slap` are how much of the deep and of the hard part, `dark` and `bright` where
 // each of them stops (Hz). `apart` is how far the four ends of the skis may come apart, and

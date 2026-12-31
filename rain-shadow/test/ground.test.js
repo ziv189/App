@@ -15,6 +15,7 @@ describe('The marker', () => {
     if (t >= at && t < at + long) pad[key] = 1;
   };
   const LIMIT_BACK = 1.5 + 1.5 / HZ;
+  const FLAT = { x: -462 }; // level snow at the end of Pour
 
   test('p.29 tap: back on the same spot in 1.5 seconds, standing', () => {
     const spot = [];
@@ -114,6 +115,32 @@ describe('The marker', () => {
     under(first - 0.5, LIMIT_BACK + 0.01, 'seconds to the marker while hammering the button');
   });
 
+  test('p.30 fast travel: from anywhere except mid-air, in under three seconds, and rolling if you hold push', () => {
+    for (const hold of [false, true]) {
+      let asked = false;
+      const r = ride({
+        seconds: 6,
+        setup: (s) => startAt(s, { ...FLAT, speed: 8 }),
+        player: (pad, t, s) => {
+          if (t > 0.1 && t < 0.4) pad.lt = pad.rt = 1; // a hop, and the map opens in the middle of it
+          if (s.mode === AIR && !asked) {
+            asked = true;
+            s.travel('shift');
+          }
+          if (hold) pad.push = 1;
+        },
+        until: (s, t, told) => told.some((e) => e.type === 'clear'),
+      });
+      const [down, back, there] = ['land', 'back', 'arrive'].map((type) => r.heard(type)[0]);
+      assert.ok(asked && down && back && there, 'hopped, landed and travelled');
+      over(back.t, down.t - 1 / HZ, 'it lets you land first, s');
+      under(there.t - back.t, 3, 'seconds on the way');
+      assert.equal(r.s.sand, true, 'on the sand side');
+      if (hold) over(r.s.speed, 3, 'arrives rolling, m/s');
+      else under(r.s.speed, 0.5, 'arrives standing, m/s');
+    }
+  });
+
   test('a marker dropped in a silly place never traps you', () => {
     // Mid-air, mid-crash and on the way back. Afterwards one tap of the button has to give you a skier you can use.
     for (const place of PLACES) {
@@ -183,7 +210,7 @@ describe('The marker', () => {
     t.diagnostic(`20 laps: ${round(laps[0].rolled, 2)} s of run-in, ${round(laps[0].air, 3)} s of air`);
     t.diagnostic(`they differ by ${round(spread('air'), 4)} s and ${round(spread('x'), 4)} m`);
     under(spread('air'), 1.1 / HZ, 'spread of the air time, seconds');
-    under(spread('x'), 0.02, 'spread of the landing spot, metres');
+    under(spread('x'), 0.02, 'spread of the landing spot, meters');
   });
 });
 
@@ -244,11 +271,11 @@ describe('On the ground', () => {
     // The 175 m belong to the "about 3 degrees" row above them: snow with a friction of 0.05 (p.47).
     // Salt Lick Park is salted, 0.035 on p.47, so it runs further. Check that number, then the 175.
     const { friction, drag } = slowing('pour', FLAT_SNOW.x);
-    const [salted, plain] = [stopping(friction, drag), stopping(0.05, drag)].map((metres) => round(metres, 0));
+    const [salted, plain] = [stopping(friction, drag), stopping(0.05, drag)].map((meters) => round(meters, 0));
     t.diagnostic(`salted snow: friction ${round(friction, 4)}, drag ${round(drag, 5)}, ${salted} m to stop`);
     t.diagnostic(`snow with a friction of 0.05: ${plain} m`);
     near(friction, SURFACES.salted.friction, 0.004, 'friction of salted snow (p.47)');
-    near(stopping(0.05, drag), 175, 12, 'metres to stop on snow at 0.05');
+    near(stopping(0.05, drag), 175, 12, 'meters to stop on snow at 0.05');
   });
 
   test('p.49 from 60 km/h on the flat: 35 m to stop on sand', (t) => {
@@ -262,9 +289,9 @@ describe('On the ground', () => {
       },
       until: (s) => len(s.v) < 0.05,
     });
-    const metres = start - r.s.base.x;
-    t.diagnostic(`${round(metres, 1)} m`);
-    near(metres, 35, 3, 'metres to stop on sand');
+    const meters = start - r.s.base.x;
+    t.diagnostic(`${round(meters, 1)} m`);
+    near(meters, 35, 3, 'meters to stop on sand');
   });
 
   test('p.49 sand needs about 21 degrees to keep you sliding, snow about 3', (t) => {

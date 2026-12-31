@@ -90,7 +90,7 @@ export function moveCuff(cuff, i, shin, knee, speed, clock, dt) {
   stand(cuff.frame, _up, shin.a);
 }
 
-/** The hood behind the helmet: a soft lump that arrives late. Fills hood.move, metres in the world. */
+/** The hood behind the helmet: a soft lump that arrives late. Fills hood.move, meters in the world. */
 export function moveHood(hood, chest, nape, dt) {
   copy(_rest, nape);
   step(_rest, chest, 0, 0.04, -0.12);

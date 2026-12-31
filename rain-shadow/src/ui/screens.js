@@ -53,6 +53,11 @@ export function makeScreens({ settings, on }) {
     for (const input of margin.elements) {
       if (input.type === 'radio') input.checked = settings[input.name] === input.value;
       else if (input.type === 'checkbox') input.checked = Boolean(settings[input.name]);
+      // Cruise always bends your knees when you wind up, and the box says so.
+      if (input.name === 'autoCrouch') {
+        input.disabled = settings.help === 'cruise';
+        input.checked ||= input.disabled;
+      }
     }
   }
   fill();
@@ -61,18 +66,18 @@ export function makeScreens({ settings, on }) {
   function say(text, seconds = 1.5) {
     if (!text) return;
     line.textContent = text;
-    line.className = 'on';
+    line.className = text.length > 32 ? 'on long' : 'on'; // a reason is longer than a name
     lineLeft = seconds;
   }
 
   function quiet() {
-    line.className = '';
+    line.classList.remove('on');
     lineLeft = 0;
   }
 
   /** Once per frame while skiing. */
   function update(dt, cover) {
-    if (lineLeft > 0 && (lineLeft -= dt) <= 0) line.className = '';
+    if (lineLeft > 0 && (lineLeft -= dt) <= 0) line.classList.remove('on');
     if (cover !== veiled) {
       veiled = cover;
       veil.style.opacity = cover;

@@ -7,7 +7,7 @@ import { RAD, WIND_SLIP } from './numbers.js';
 import { clamp, dot, ramp } from './vec.js';
 
 export const EDGE_MAX = 62 * RAD;
-const TIGHTEST = 6.8; // metres of turn radius with the ski all the way over
+const TIGHTEST = 6.8; // meters of turn radius with the ski all the way over
 const GRIP = 0.195; // sideways hold, in g, for each point on the bible's ten-point grip scale
 const WEDGE = 22 * RAD;
 
@@ -40,7 +40,7 @@ export function onSnow(s, h, help, dt, out) {
   s.spread += (spread - s.spread) * Math.min(1, dt / 0.25);
   s.hard = hard * ramp(speed, 0.3, 2);
 
-  // On the last metres of a kicker the feet go quiet, so leaning for a trick can't steer you off.
+  // On the last meters of a kicker the feet go quiet, so leaning for a trick can't steer you off.
   const quiet = 1 - 0.85 * s.setting;
   const roll = Math.min(1, dt / 0.07);
   s.edgeL += (h.rollL * quiet + s.plow * 0.5 * way - s.edgeL) * roll;

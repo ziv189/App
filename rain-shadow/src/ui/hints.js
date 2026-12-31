@@ -7,7 +7,7 @@ const STUCK = 60; // seconds
 
 export function makeHints(skier, devices) {
   const SAY = {
-    push: { keys: 'Tap Shift to push off.', pad: 'Tap A to push off.', said: false },
+    push: { keys: 'Tap Shift to push off.', pad: 'Tap A or Cross to push off.', said: false },
     back: { keys: 'Press 2 to go back to your marker.', pad: 'D-pad down takes you back to your marker.', said: false },
     pop: { keys: 'Hold Space on the way in. Let go at the edge.', pad: 'Squeeze the triggers on the way in. Let go at the edge.', said: false },
   };

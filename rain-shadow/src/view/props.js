@@ -8,8 +8,8 @@ import * as THREE from 'three/webgpu';
 import * as W from '../sim/world.js';
 import * as Pour from '../sim/pour.js';
 
-const POLE = 2.2; // metres
-const MARKS = [0, 4, 8, 12, 16]; // metres past the knuckle
+const POLE = 2.2; // meters
+const MARKS = [0, 4, 8, 12, 16]; // meters past the knuckle
 
 export function makeProps(scene) {
   const group = new THREE.Group();
@@ -53,7 +53,7 @@ function shack() {
   const snow = new THREE.MeshLambertNodeMaterial({ color: 0xc4cad1 });
   const box = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.7, 4.2), wall);
   box.position.y = 1.2;
-  // A roof with a metre of old snow on it, steeper than it needs to be.
+  // A roof with a meter of old snow on it, steeper than it needs to be.
   const gable = new THREE.Shape([new THREE.Vector2(-3.1, 0), new THREE.Vector2(3.1, 0), new THREE.Vector2(0, 1.9)]);
   const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(gable, { depth: 5, bevelEnabled: false }).translate(0, 0, -2.5), snow);
   roof.position.y = 2.5;

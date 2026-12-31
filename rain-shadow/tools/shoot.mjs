@@ -5,7 +5,7 @@
 //   node tools/shoot.mjs --bot hit --options '{"y":-1}' --place shift --help cruise
 //
 // Bots live in test/bots.js. --eye '{"from":[6,-2,4],"at":[0,0,0],"fov":40}' films from somewhere
-// else: metres in front of the skier, up and to the right.
+// else: meters in front of the skier, up and to the right.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';

@@ -1,5 +1,5 @@
 // "Tricks are poses. The game moves between them with springs, and the physics does the spinning."
-// (p.25). This file is the poses: plain tables, in degrees and metres, set by eye against the four
+// (p.25). This file is the poses: plain tables, in degrees and meters, set by eye against the four
 // reference videos. layers.js decides how much of each one there is right now.
 //
 // The trunk:  hipPitch, pitch   how far hips and chest tip forward      hipRoll, roll   to the right

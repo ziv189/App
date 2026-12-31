@@ -136,7 +136,7 @@ describe('The pop', () => {
     assert.deepEqual(wrong, []);
   });
 
-  test('p.46 the legs push you off at 1.5 / 3 / 5.5 metres a second', (t) => {
+  test('p.46 the legs push you off at 1.5 / 3 / 5.5 meters a second', (t) => {
     for (const limit of LIMITS) {
       const speeds = [0, 9].map((letGo) => {
         let v = null;

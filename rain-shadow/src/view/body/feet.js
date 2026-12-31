@@ -11,7 +11,7 @@ import { drag, makeWeight } from './springs.js';
 
 const HALF = 0.05; // half the width of a ski
 const HEEL = 0.045; // the ankle sits this far behind the middle of the boot
-const FEEL = [0.24, 0.48, 0.72]; // metres from the boot where the snow is felt
+const FEEL = [0.24, 0.48, 0.72]; // meters from the boot where the snow is felt
 
 export function makeFoot(side) {
   return {

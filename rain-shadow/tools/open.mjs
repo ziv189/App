@@ -100,7 +100,7 @@ async function putBotOn({ bot, options, place, help, limit }) {
   lab.photo = async (until, eye) => {
     while (lab.t < until - 1e-6) lab.frame();
     if (eye) {
-      // A camera of its own, placed from the skier: metres in front, up and to the right.
+      // A camera of its own, placed from the skier: meters in front, up and to the right.
       const { p, v } = lab.now;
       const l = Math.hypot(v.x, v.z) || 1;
       const put = ([ahead, up, right]) => [p.x + (v.x * ahead - v.z * right) / l, p.y + up, p.z + (v.z * ahead + v.x * right) / l];

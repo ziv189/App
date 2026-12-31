@@ -18,7 +18,10 @@ import * as W from './world.js';
 
 export { AIR, DOWN, GROUND };
 
-const IDLE = 1.4; // on Cruise, this long stopped at the bottom takes you back by itself
+// On Cruise, this long stopped with your hands still takes you back to the marker by itself: soon after a
+// jump, because that run is over, and later if you are just looking around.
+const DONE = 3;
+const IDLE = 10;
 
 const _g = W.makeSample();
 
@@ -67,7 +70,7 @@ export class Skier {
     this.speed = 0;
     this.dragL = this.dragR = 0; // hands on the snow
     this.pivot = 0; // radians of a turn on the spot still to go
-    this.ahead = 0; // radians the skis have come round on the last metres before a spin
+    this.ahead = 0; // radians the skis have come round on the last meters before a spin
     this.tired = 0; // edges slipping because the wind-up went on too long
     this.slab = 0; // seconds left on a loose sheet of sand
     this.slabbed = -9;
@@ -110,8 +113,10 @@ export class Skier {
     this.veil = 0; // 1 while the picture is covered on the way back to the marker
     this.going = 0; // seconds left of that trip
     this.next = ''; // where to, if it isn't the marker
+    this.booked = ''; // where to, once you have landed
     this.toRolling = false;
     this.idle = 0; // seconds stopped with hands still
+    this.cameAt = 0; // when you last came to the marker
 
     this.hands = makeHands();
     this.prev = makePad();
@@ -216,6 +221,7 @@ export class Skier {
     if (this.mode === GROUND) groundStep(this, h, dt);
     else if (this.mode === AIR) airStep(this, h, dt);
     else downStep(this, h, pad, dt);
+    if (this.booked && this.mode !== AIR) travel(this, this.booked);
     copyPad(this.prev, pad);
   }
 
@@ -237,11 +243,10 @@ export class Skier {
     if (this.mode === GROUND && pad.push > 0.5 && (prev.push <= 0.5 || this.time - this.lastPush > STROKE)) push(this);
     if (pad.bail > 0.5 && prev.bail <= 0.5 && this.mode !== DOWN && this.going <= 0) fall(this, 'bail');
 
-    // Stopped at the bottom, hands still: on Cruise you go round again by yourself. Somebody who
-    // has never played finds out what this is by doing nothing.
+    // Somebody who has never played finds out what this is by doing nothing.
     const still = this.mode === GROUND && this.speed < 0.5 && !h.busy && this.going <= 0;
     this.idle = still && HELP[this.help].pickGrab ? this.idle + dt : 0;
-    if (this.idle > IDLE) {
+    if (this.idle > (this.landedAt > this.cameAt ? DONE : IDLE)) {
       const m = this.marker;
       if (Math.abs(this.p.x - m.x) + Math.abs(this.p.z - m.z) > 25) backToMarker(this);
     }

@@ -11,7 +11,7 @@ const _s = vec();
 /**
  * Bend a limb from `root` so that its end gets to `goal`. `toward` is roughly where the knee or
  * elbow points. Fills `limb.mid` (the joint), `limb.end`, and `limb.out` (the way the joint points).
- * Returns the metres that were missing.
+ * Returns the meters that were missing.
  */
 export function reach(limb, root, goal, toward) {
   const { one, two, mid, end, out } = limb;

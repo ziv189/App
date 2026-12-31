@@ -1,6 +1,6 @@
 // Glide, the default camera (p.7 and p.8): a good skier following you with a small camera.
 //
-//   About 4 m behind and under a metre above the snow, with a 100 degree lens, so you fill about
+//   About 4 m behind and under a meter above the snow, with a 100 degree lens, so you fill about
 //   a fifth of the picture's height. It follows your path, not your body, so the picture stays
 //   the right way up when you flip. It leans into turns with you, usually about 10 degrees and
 //   never more than 20: little sways, no shaking. On a big jump it stays low and looks up, so
@@ -17,19 +17,19 @@ const RAD = Math.PI / 180;
 const LENS = 100; // degrees, side to side
 
 const FEEL = {
-  behind: 4.2, fast: 0.6, flying: 1.3, crouched: -0.25, landed: -0.7, // metres back
-  height: 0.85, side: 0.4, // metres above the snow, and off to one side
+  behind: 4.2, fast: 0.6, flying: 1.3, crouched: -0.25, landed: -0.7, // meters back
+  height: 0.85, side: 0.4, // meters above the snow, and off to one side
   rides: 0.3, // share of the jump the camera goes up with you
   // Where your middle sits in the picture: 0 is the top edge, 1 the bottom.
   flat: 0.53, slope: 0.62, rising: 0.45, falling: 0.38,
   skyMin: 0.12, skyMax: 0.83, // the horizon stays between these: always some sky, always some ground
   lead: 0.14, // seconds it looks ahead of you
   lean: 0.33, leanMost: 20 * RAD,
-  knees: 0.1, kneesMost: 0.22, // how far the camera sinks on your landings, per metre of drop
+  knees: 0.1, kneesMost: 0.22, // how far the camera sinks on your landings, per meter of drop
 };
 
 const TRAIL = 200; // points of path to remember
-const SPACING = 0.12; // metres between them
+const SPACING = 0.12; // meters between them
 
 /** A value pulled to its target like a weight on a damped spring. Exact at any frame rate. */
 function pull(o, target, speed, dt) {
@@ -77,7 +77,7 @@ export function makeGlide(camera) {
     if (count < TRAIL) count++;
   }
 
-  /** The point on your path this many metres back from where you are now. */
+  /** The point on your path this many meters back from where you are now. */
   function behind(x, z, distance) {
     let left = distance;
     for (let i = 0; i < count; i++) {
@@ -145,7 +145,7 @@ export function makeGlide(camera) {
     settle = Math.max(0, settle - dt / 1.1);
 
     // Which way you are going, and the path you took to get here.
-    // Always the middle of your body: on a steep landing your boots are half a metre away from it.
+    // Always the middle of your body: on a steep landing your boots are half a meter away from it.
     const px = s.p.x;
     const pz = s.p.z;
     remember(px, pz);
@@ -231,7 +231,7 @@ export function makeGlide(camera) {
     const lean = s.mode === 0 && !glide.steady ? (s.switched ? -s.lean : s.lean) * FEEL.lean : 0;
     pull(roll, clamp(lean, -FEEL.leanMost, FEEL.leanMost) + 0.018 * w1, 4.6, dt);
 
-    // Toed in toward you, so you sit a little off centre and what comes next has room.
+    // Toed in toward you, so you sit a little off center and what comes next has room.
     const yaw = Math.atan2(-(px - cx + dir.x * 1.6), -(pz - cz + dir.z * 1.6));
     camera.position.set(cx, eyeY, cz);
     camera.rotation.set(pitch.x, yaw, -roll.x, 'YXZ');

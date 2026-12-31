@@ -11,7 +11,7 @@ import { length } from './vec.js';
 const ms = (seconds) => Math.round(Math.abs(seconds) * 100) * 10;
 const deg = (d) => Math.round(Math.abs(d) / 5) * 5;
 const kmh = (v) => Math.round(v * 3.6);
-const metres = (m) => `${m.toFixed(1)} metres`;
+const meters = (m) => `${m.toFixed(1)} meters`;
 
 function popped(a) {
   if (Number.isNaN(a.popError) || Math.abs(a.popError) <= a.window + 0.005) return '';
@@ -50,17 +50,17 @@ function wrongPlace(s, a, drop) {
   const speed = kmh(a.lipSpeed);
   const short = s.p.x - W.POUR.knuckleX;
   const pop = popped(a) || slipped(a);
-  const before = a.x - W.POUR.lipX; // metres before the lip that you left the snow
+  const before = a.x - W.POUR.lipX; // meters before the lip that you left the snow
   if (before > 2 && before < 14 && Math.abs(a.z) > 2.5) return `Rode off the ${a.z > 0 ? 'left' : 'right'} side of the jump, not the end.`;
   if (Math.abs(before) > 2) return drop; // some other hop
   if (short > 0.3) {
-    const how = `came up ${metres(short)} short`;
+    const how = `came up ${meters(short)} short`;
     if (pop) return because(pop, how);
-    if (!a.popped) return because('Never let go, so no pop', how);
+    if (!a.popped) return because(a.throw.set > 0 ? 'Never let go, so no pop' : 'Never got small, so no pop', how);
     return because(`Hit the lip at ${speed} km/h`, how);
   }
   const past = W.POUR.softEndX - s.p.x;
-  if (past > 0) return `Hit the lip at ${speed} km/h, flew ${metres(past)} past the soft part.`;
+  if (past > 0) return `Hit the lip at ${speed} km/h, flew ${meters(past)} past the soft part.`;
   return drop;
 }
 
@@ -97,8 +97,8 @@ export function whyYouFell(kind, s, a, m) {
     case 'drop': {
       let line;
       if (landing.folded) line = 'Legs already folded at touchdown. Nothing left to bend.';
-      else if (!landing.knees && m.drop < landing.takes * 1.2) line = `Fell ${metres(m.drop)} onto straight legs.`;
-      else line = `Fell ${metres(m.drop)}. ${LIMITS[s.limit].name} legs take ${landing.takes.toFixed(1)} here.`;
+      else if (!landing.knees && m.drop < landing.takes * 1.2) line = `Fell ${meters(m.drop)} onto straight legs.`;
+      else line = `Fell ${meters(m.drop)}. ${LIMITS[s.limit].name} legs take ${landing.takes.toFixed(1)} here.`;
       return W.isSand(s.p.x) || landing.folded ? line : wrongPlace(s, a, line);
     }
     case 'tree':

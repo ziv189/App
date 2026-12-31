@@ -7,7 +7,7 @@ export const MASS = 85; // skier, clothes, boots, skis. Fits the 5 kW heating fi
 
 export const RAD = Math.PI / 180;
 
-// Air drag per metre travelled. 0.0025 reproduces p.49: 175 m to stop on snow, 35 m on sand,
+// Air drag per meter travelled. 0.0025 reproduces p.49: 175 m to stop on snow, 35 m on sand,
 // and 100 km/h straight down the Foreman (p.42). A crouch is a smaller hole in the air.
 export const DRAG_STANDING = 0.0025;
 export const DRAG_CROUCHED = 0.0015;
@@ -39,8 +39,8 @@ export const SURFACE_BY_ID = Object.values(SURFACES).sort((a, b) => a.id - b.id)
 // p.44, "One trick from start to finish".
 export const WIND_FULL = 0.7; // seconds to a full wind-up
 export const WIND_SLIP = 1.2; // past this your edges start to slip
-// Within 50 ms of the lip is perfect. In metres that is about 0.72 at Pour's speed: a ski is
-// 1.8 m long, so part of it really is still on the lip. Slower, the same metres take longer.
+// Within 50 ms of the lip is perfect. In meters that is about 0.72 at Pour's speed: a ski is
+// 1.8 m long, so part of it really is still on the lip. Slower, the same meters take longer.
 export const POP_PERFECT = 0.05;
 export const POP_REACH = 0.72;
 export const POP_LATE = 0.25; // this long after the perfect moment a pop is worth nothing

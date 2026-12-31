@@ -1,7 +1,7 @@
 // The ground. Physics and drawing both ask this file, so skis never sink or float (p.20:
 // "One height for everything").
 //
-// World axes: x east, y up, z south, in metres. Both spots face west, like on the map.
+// World axes: x east, y up, z south, in meters. Both spots face west, like on the map.
 // Button Shack's doorstep is the origin. Short Shift sits where the map puts it.
 
 import * as Pour from './pour.js';
@@ -143,7 +143,7 @@ function plantTrees() {
       for (let row = 0; row < 7; row++) {
         const thin = row < 2 ? 0.42 : 0.62;
         if (random() > thin) continue;
-        const t = Pour.centre(s) + side * (Pour.TREE_LINE + row * 4.4 + random() * 3.6);
+        const t = Pour.center(s) + side * (Pour.TREE_LINE + row * 4.4 + random() * 3.6);
         plant(s + random() * 2, t, 6 + random() * 7 + row * 0.5);
       }
     }
@@ -153,7 +153,7 @@ function plantTrees() {
     [122, -1.5], [128, 3.8], [131, -5.2], [137, -0.4], [141, 5.6], [146, -4.6],
     [150, 1.4], [156, -2.2], [160, 4.4], [166, -0.8],
   ];
-  for (const [s, off] of island) plant(s, Pour.centre(s) + off, 7 + random() * 4);
+  for (const [s, off] of island) plant(s, Pour.center(s) + off, 7 + random() * 4);
   return trees;
 }
 

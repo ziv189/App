@@ -72,8 +72,8 @@ function allowed(look, { at, size, trail }) {
 export function dotLook(look, light) {
   const vAt = varyingProperty('vec2', 'vAt'); // place in the dot, -1 to 1
   const vSolid = varyingProperty('float', 'vSolid');
-  const vHigh = varyingProperty('float', 'vHigh'); // metres above the ground
-  const vSoft = varyingProperty('float', 'vSoft'); // over how many metres it melts into the ground
+  const vHigh = varyingProperty('float', 'vHigh'); // meters above the ground
+  const vSoft = varyingProperty('float', 'vSoft'); // over how many meters it melts into the ground
   const vSun = varyingProperty('vec3', 'vSun'); // where the sun is, seen from the dot
   const vKind = varyingProperty('vec2', 'vKind'); // dust or grain, and its own number
 

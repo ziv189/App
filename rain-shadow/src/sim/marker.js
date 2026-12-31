@@ -1,9 +1,11 @@
 // The marker (p.29): "The one place where a jump is the same twice." Drop it, and from then on you are
 // always a second and a half away from trying again.
 
+import { AIR } from './legs.js';
 import { MARKER_TIME } from './numbers.js';
 import * as W from './world.js';
 
+const ROLLING = 4; // m/s, about two good pushes
 export const DOWN_TIME = 1.04; // how long you get to watch yourself fall
 export const FADE = MARKER_TIME - DOWN_TIME - 0.01; // then this long to be back on the marker, with a hair to spare
 
@@ -33,8 +35,16 @@ export function dropMarker(s, rolling) {
   s.on('marker', m.rolling ? 1 : 0);
 }
 
-/** Fast travel (p.30): covered, moved and standing there, all in under half a second. */
+/**
+ * Fast travel (p.30): covered, moved and standing there, all in under half a second. "You can leave from
+ * anywhere except mid-air", so in the middle of a jump you land first.
+ */
 export function travel(s, place) {
+  if (s.mode === AIR) {
+    s.booked = place;
+    return;
+  }
+  s.booked = '';
   s.next = place;
   s.going = FADE;
   s.toRolling = Boolean(W.PLACES[place].rolling);
@@ -43,7 +53,7 @@ export function travel(s, place) {
 
 export function backToMarker(s) {
   if (!s.marker.set || s.going > 0) return;
-  s.next = '';
+  s.next = s.booked = '';
   s.going = FADE;
   s.toRolling = s.marker.rolling;
   s.on('back');
@@ -53,11 +63,17 @@ export function arrive(s) {
   if (s.next) {
     s.goTo(s.next, true);
     s.next = '';
+    if (s.prev.push > 0.5 && s.speed < ROLLING) {
+      // "Hold push during the cut and you arrive rolling."
+      s.roll(s.f.x * ROLLING, s.f.y * ROLLING, s.f.z * ROLLING);
+      s.toRolling = true;
+    }
   } else {
     W.mendBrink();
     const m = s.marker;
     s.stand(m.x, m.z, m.fx, m.fz);
     if (m.rolling) s.roll(m.vx, m.vy, m.vz);
   }
+  s.cameAt = s.time;
   s.on('arrive');
 }

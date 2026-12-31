@@ -75,7 +75,7 @@ export function windUp(s, h, dt) {
 
 /**
  * A big spin starts on the snow: wound right up and right down, the skis come round under you
- * on the last metres of the ramp. It is half of the bible's "plus 180 degrees for the wind-up before the
+ * on the last meters of the ramp. It is half of the bible's "plus 180 degrees for the wind-up before the
  * lip" (p.47). Lean for a flip, or let go early, and they come back.
  */
 export function comeRound(s, dt) {

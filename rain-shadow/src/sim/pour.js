@@ -10,7 +10,7 @@ import { SURFACES } from './numbers.js';
 export const LIP_ANGLE = 31;
 export const GAP = 22;
 
-const RUN_IN = 45.8; // metres of 20 degree run-in: 52 km/h at the lip from one push and a crouch
+const RUN_IN = 45.8; // meters of 20 degree run-in: 52 km/h at the lip from one push and a crouch
 const KICKER_R = 16;
 
 const hill = drawProfile(0, 0, -2)
@@ -60,7 +60,7 @@ export const GATE = hill.marks.gate;
 export const KNUCKLE_S = LIP.s + GAP; // halfway round the roll, where flat becomes landing
 export const RUN_END = hill.endS;
 
-// Half widths, in metres.
+// Half widths, in meters.
 const LIP_HALF = 3.2;
 const DECK_HALF = 5;
 const LANDING_HALF = 8;
@@ -71,7 +71,7 @@ const a = { y: 0, slope: 0 };
 const b = { y: 0, slope: 0 };
 
 /** The run wanders a little on its way down, then lines up with the jump. */
-export function centre(s) {
+export function center(s) {
   if (s <= 20 || s >= 250) return 0;
   const u = (s - 20) / 230;
   return 9 * Math.sin(u * Math.PI * 2) * Math.sin(u * Math.PI);
@@ -126,7 +126,7 @@ export function height(s, t) {
     }
   }
   // Beyond the corduroy the ground banks up on both sides, so the hill always leads you back.
-  const off = Math.abs(t - centre(s));
+  const off = Math.abs(t - center(s));
   if (off > GROOMED_HALF) {
     const o = off - GROOMED_HALF;
     y += o < 2 ? 0.035 * o * o : 0.14 + 0.14 * (o - 2) + 0.0011 * (o - 2) * (o - 2);
@@ -140,7 +140,7 @@ export function height(s, t) {
 }
 
 export function surface(s, t) {
-  const off = Math.abs(t - centre(s));
+  const off = Math.abs(t - center(s));
   if (off > GROOMED_HALF + 1) return SURFACES.powder;
   return s > GATE.s ? SURFACES.salted : SURFACES.groomed;
 }

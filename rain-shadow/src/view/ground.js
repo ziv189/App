@@ -168,7 +168,7 @@ function pourPieces() {
     let t;
     let nudge = 0;
     const m = Pour.jumpHalf(s);
-    const middle = Pour.centre(s);
+    const middle = Pour.center(s);
     if (j < n) t = -(m.edge + wide[n - 1 - j]);
     else if (j >= n + cols.length) t = m.edge + wide[j - n - cols.length];
     else {

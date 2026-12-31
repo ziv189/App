@@ -63,6 +63,7 @@ async function boot() {
     sound.tell(type, a, b, c, play.now);
     numbers.tell(type, a, b, c);
     hints.tell(type);
+    if (type === 'place') document.body.dataset.side = play.side;
     if (type === 'land') screens.say(c);
     else if (type === 'fall') screens.say(play.skier.why, 2.6); // the replay will say this one day
   });
@@ -177,6 +178,7 @@ function setting(name, value) {
   settings[name] = value;
   if (name === 'help') settings.helpChosen = true;
   saveSettings(settings);
+  screens.fill();
   obey();
 }
 
