@@ -3,8 +3,8 @@
 
 import * as THREE from 'three/webgpu';
 import {
-  Fn, attribute, cameraPosition, cameraWorldMatrix, clamp, dot, length, mix, modelWorldMatrix, normalize, positionLocal,
-  smoothstep, vec3, vec4,
+  Fn, abs, attribute, cameraPosition, cameraWorldMatrix, clamp, dot, hash, length, mix, modelWorldMatrix, normalize,
+  screenCoordinate, smoothstep, varying, vec4,
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TREES } from '../sim/world.js';
@@ -30,7 +30,7 @@ function spruce() {
 
 /**
  * "You can always see yourself" (p.24). The camera follows your track, so no trunk is ever in its way, but a
- * wide crown can be. A tree that hangs between the lens and the skier pulls its branches in.
+ * wide crown can be. A tree that hangs between the lens and the skier dissolves down to its trunk.
  */
 function thinOut() {
   const trunk = attribute('trunk', 'vec2');
@@ -38,15 +38,15 @@ function thinOut() {
   const ahead = normalize(cameraWorldMatrix.element(2).xz.negate());
   const from = at.sub(cameraPosition.xz).toVar();
   const beside = length(from.sub(ahead.mul(clamp(dot(from, ahead), 0, SKIER_AT))));
-  const wide = mix(0.1, 1, smoothstep(0.6, 2.8, beside));
-  const p = positionLocal;
-  return vec3(trunk.x.add(p.x.sub(trunk.x).mul(wide)), p.y, trunk.y.add(p.z.sub(trunk.y).mul(wide)));
+  return mix(0.06, 1, smoothstep(1.2, 3.4, beside)); // how much of its branches is left. The trunk stays: you can hit it
 }
 
 export function makeForest(scene) {
   const spruceShape = spruce();
   const material = new THREE.MeshLambertNodeMaterial({ vertexColors: true });
-  material.positionNode = Fn(thinOut)();
+  const left = varying(Fn(thinOut)());
+  const wood = abs(attribute('color', 'vec3').x.sub(0.06)).lessThan(0.001);
+  material.maskNode = wood.or(hash(screenCoordinate.x.add(screenCoordinate.y.mul(1931))).lessThan(left));
   const patches = new Map();
   for (const tree of TREES) {
     const key = `${Math.floor(tree.x / PATCH)},${Math.floor(tree.z / PATCH)}`;

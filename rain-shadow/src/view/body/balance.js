@@ -3,9 +3,9 @@
 // that come up push the hips back, arms that go up push the rest down, and a flip turns about the
 // right point (p.13: "Bodies move from physics").
 
-import * as W from '../../sim/world.js';
+import { snowAt } from './here.js';
 import {
-  addScaled, clamp, copy, cross, dot, length, normalize, ramp, scale, set, share, vec,
+  addScaled, clamp, copy, cross, dot, length, normalize, ramp, scale, set, share, tilt, vec,
 } from '../../sim/vec.js';
 import { swingArm } from './arms.js';
 import { moveFoot, softer } from './feet.js';
@@ -112,6 +112,11 @@ export function kneesUp(b, dt) {
       foot.up += 0.12;
       bendLeg(b, i, foot.up);
     }
+    // Like the elbows in hands.js: a knee comes round, it never flips to the other side.
+    const leg = b.legs[i];
+    if (foot.knows && dt > 0) reach(leg, b.hipJoint[i], foot.ankle, tilt(foot.points, leg.out, 13 * dt));
+    foot.knows = true;
+    copy(foot.points, leg.out);
   }
 }
 
@@ -190,13 +195,13 @@ export function fitFeet(b) {
   }
 }
 
-const under = (p, thick) => W.height(p.x, p.z) + thick - p.y;
+const under = (p, thick) => snowAt(p.x, p.z) + thick - p.y;
 
 /** Head, shoulders and seat stay on top of the snow, however you come down. */
 export function keepOut(b, s, dt) {
   const { lift, at, arms } = b;
   let need = 0;
-  if (s.mode !== 0 && s.p.y - W.height(s.p.x, s.p.z) < 1.6) {
+  if (s.mode !== 0 && s.p.y - snowAt(s.p.x, s.p.z) < 1.6) {
     need = Math.max(under(at.head, 0.16), under(at.hips, 0.17), under(at.back, 0.17));
     for (let i = 0; i < 2; i++) need = Math.max(need, under(arms[i].root, 0.11));
   }

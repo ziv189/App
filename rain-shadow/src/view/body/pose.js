@@ -8,7 +8,7 @@
 //
 // No three.js in here, so all of it can be checked without a browser. Nothing is made after makePose().
 
-import { clamp, ramp, set, vec } from '../../sim/vec.js';
+import { clamp, copy, ramp, set, vec } from '../../sim/vec.js';
 import { dressArm, makeArm, restPole } from './arms.js';
 import {
   balance, bendLeg, fitFeet, keepOut, kneesUp, placeTrunk, placeWeight, pointKnees,
@@ -20,6 +20,7 @@ import { fromQuat, makeFrame } from './frame.js';
 import { dropGear, makeGear, packGear } from './gear.js';
 import { bendDown, emptyHands, grabSkis, makeHands, placeHands, takeHold } from './hands.js';
 import { fallen, inAir, onGround } from './layers.js';
+import { standAt } from './here.js';
 import { makeLimb } from './limbs.js';
 import { lookAhead } from './look.js';
 import { forget, makeMemory, remember } from './memory.js';
@@ -87,6 +88,7 @@ export function makePose() {
 
   function update(s, dt) {
     const { m, body, wish, quick } = b;
+    standAt(s);
     fromQuat(body, s.q);
     const fresh = s.cuts !== m.cuts;
     if (fresh) forget(m, s);
@@ -132,6 +134,7 @@ export function makePose() {
     }
     bendLeg(b, 0);
     bendLeg(b, 1);
+    if (s.mode !== 2) for (let i = 0; i < 2; i++) { copy(b.feet[i].points, b.legs[i].out); b.feet[i].knows = true; }
     if (s.mode === 2) {
       kneesUp(b, step);
       dropGear(b, s, step);

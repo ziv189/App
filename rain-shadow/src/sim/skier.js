@@ -112,6 +112,7 @@ export class Skier {
 
     this.downTime = 0;
     this.off = 0; // skis that came off in a fall
+    this.bailed = false; // let yourself fall
     this.tumble = vec();
     this.why = '';
     this.cuts = 0; // counts every jump to somewhere else, so nothing is drawn in between

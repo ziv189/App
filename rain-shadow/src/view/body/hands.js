@@ -2,7 +2,7 @@
 // whole turn"), or a pole that is planted. When a hand has to be somewhere, it really gets there: a ski comes
 // up to meet it, and for the snow the whole trunk comes down.
 
-import * as W from '../../sim/world.js';
+import { snowAt } from './here.js';
 import { addScaled, clamp, copy, dot, length, scale, set, tilt, vec } from '../../sim/vec.js';
 import { reachArm, swingArm } from './arms.js';
 import { fitFeet } from './balance.js';
@@ -106,7 +106,7 @@ export function bendDown(b, s, dt) {
     return;
   }
   const shoulder = arms[right ? 1 : 0].root;
-  const high = shoulder.y - W.height(shoulder.x, shoulder.z);
+  const high = shoulder.y - snowAt(shoulder.x, shoulder.z);
   // About half a meter up, the arm hangs into the snow nearly straight.
   const off = high - 0.52;
   hands.dip[0] = clamp(hands.dip[0] + off * dt * (off > 0 ? 17 : 8), -1.1, 2);
@@ -217,13 +217,13 @@ function combSnow(b, arm, k) {
   copy(_p, arm.root);
   step(_p, b.body, 0, 0, -0.05);
   // Straight down is too close when the body is lying in the turn already. Then the hand goes further out.
-  const high = Math.max(0.05, _p.y - W.height(_p.x, _p.z));
+  const high = Math.max(0.05, _p.y - snowAt(_p.x, _p.z));
   const out = Math.sqrt(Math.max(0.01, 0.34 - high * high));
   const { r } = b.body;
   const flat = Math.hypot(r.x, r.z) || 1;
   _p.x += (r.x / flat) * arm.side * out;
   _p.z += (r.z / flat) * arm.side * out;
-  _p.y = W.height(_p.x, _p.z) + GLOVE;
+  _p.y = snowAt(_p.x, _p.z) + GLOVE;
   go(arm, _p, k * k * (3 - 2 * k));
 }
 
@@ -236,7 +236,7 @@ function crestArm(b, s, arm, dt) {
     copy(crest, s.base);
     addScaled(crest, s.f, 0.45);
     addScaled(crest, s.r, arm.side * 0.5);
-    crest.y = W.height(crest.x, crest.z) - 0.2;
+    crest.y = snowAt(crest.x, crest.z) - 0.2;
   } else crest.k = Math.max(0, crest.k - (s.airTime > 0.3 ? dt / 0.12 : 0));
   if (crest.k === 0) return false;
   go(arm, crest, crest.k * crest.k * (3 - 2 * crest.k));
@@ -249,7 +249,7 @@ const _out = vec();
 /** Neither a fist nor an elbow goes into the ground. The elbow remembers how far it was lifted, so it doesn't jump. */
 function outOfTheSnow(s, arm, dt) {
   const { fist, elbow } = arm;
-  const low = W.height(fist.x, fist.z) + 0.04 - fist.y;
+  const low = snowAt(fist.x, fist.z) + 0.04 - fist.y;
   if (low > 0) {
     copy(_touch, fist);
     _touch.y += low;
@@ -264,7 +264,7 @@ function outOfTheSnow(s, arm, dt) {
       addScaled(_hint, s.n, arm.up);
       reachArm(arm, _touch, _hint);
     }
-    if (elbow.y - W.height(elbow.x, elbow.z) > 0.05) return;
+    if (elbow.y - snowAt(elbow.x, elbow.z) > 0.05) return;
     arm.up += 0.14;
     if (n > 5) _touch.y += 0.03;
   }
@@ -294,11 +294,11 @@ function plantPoles(b, s) {
       p.in = Math.min(1, s.airTime / p.time);
       if (vaulting) {
         copy(_touch, s.base);
-        addScaled(_touch, s.f, 0.5 + 0.13 * s.speed);
+        addScaled(_touch, s.f, 0.75 + 0.08 * s.speed);
         addScaled(_touch, s.r, 0.34);
         p.x = _touch.x;
         p.z = _touch.z;
-        p.y = W.height(p.x, p.z);
+        p.y = snowAt(p.x, p.z);
       }
       continue;
     }
@@ -318,20 +318,28 @@ function plantPoles(b, s) {
     addScaled(_touch, s.v, Math.max(0, p.time - m.push));
     p.x = _touch.x;
     p.z = _touch.z;
-    p.y = W.height(p.x, p.z);
+    p.y = snowAt(p.x, p.z);
   }
 }
 
 /** The fist is always one pole away from the tip. Pushed together, the tip scrapes back. Pulled apart, it holds. */
 function leanOnPole(s, arm, p) {
-  const { fist } = arm;
+  const { fist, root } = arm;
   const k = p.in * p.in * (3 - 2 * p.in);
+  if (s.vault) {
+    // Hanging on it: the hand is on the straight line from the shoulder to the tip, the arm pushes down along the pole.
+    const l = SIZE.pole / Math.hypot(root.x - p.x, root.y - p.y, root.z - p.z);
+    set(_touch, p.x + (root.x - p.x) * l, p.y + (root.y - p.y) * l, p.z + (root.z - p.z) * l);
+    set(_touch, fist.x + (_touch.x - fist.x) * k, fist.y + (_touch.y - fist.y) * k, fist.z + (_touch.z - fist.z) * k);
+    if (reachArm(arm, _touch) > 0.03 && p.in === 1) p.on = false;
+    return;
+  }
   let far = Math.hypot(fist.x - p.x, fist.y - p.y, fist.z - p.z);
   for (let n = 0; n < 3 && far < SIZE.pole - 0.002; n++) {
     const by = (SIZE.pole - far) * 1.3;
     p.x -= s.f.x * by;
     p.z -= s.f.z * by;
-    p.y = W.height(p.x, p.z);
+    p.y = snowAt(p.x, p.z);
     far = Math.hypot(fist.x - p.x, fist.y - p.y, fist.z - p.z);
   }
   const l = (SIZE.pole / far - 1) * k;

@@ -196,7 +196,9 @@ export function makeGlide(camera) {
       }
     } else {
       // Never lose your feet behind a knuckle or the crest of a dune.
-      yT = Math.max(yT, Math.min(clears(s.base.x, s.base.y + 0.05, s.base.z, cx, cz, 0.5), f + 2.6));
+      // Tumbling, the boots can point into the snow, so there it is the body that has to stay in sight. From a little higher, over the spray.
+      const see = s.mode === 2 ? s.p : s.base;
+      yT = Math.max(yT, Math.min(clears(see.x, see.y + 0.05, see.z, cx, cz, 0.5), f + 2.6)) + 0.9 * fell;
     }
     if (fresh) {
       wantY = y = yT;

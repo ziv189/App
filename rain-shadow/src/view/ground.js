@@ -171,8 +171,10 @@ function pourPieces() {
     let nudge = 0;
     const m = Pour.jumpHalf(s);
     const middle = Pour.center(s);
-    if (j < n) t = -(m.edge + wide[n - 1 - j]);
-    else if (j >= n + cols.length) t = m.edge + wide[j - n - cols.length];
+    // The jump gets wider on its way down, the groomed part doesn't: its edge has to fall on a row of points everywhere.
+    const beyond = (w) => (w < 9.85 ? m.edge + ((Pour.GROOMED_HALF - m.edge) * w) / 9.85 : Pour.GROOMED_HALF + w - 9.85);
+    if (j < n) t = -beyond(wide[n - 1 - j]);
+    else if (j >= n + cols.length) t = beyond(wide[j - n - cols.length]);
     else {
       const [side, [across, down, face]] = cols[j - n];
       t = side * (m.half * across + m.wall * down);

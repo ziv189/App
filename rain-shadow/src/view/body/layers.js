@@ -409,7 +409,7 @@ export function inAir(g, s, m) {
   // Feet first, arms out, eyes on the snow.
   mixIn(g, P.REACH, ramp(left, 0.36, 0.1) * (1 - 0.85 * ramp(tuck, 0.3, 0.8)) * ramp(all, 0.3, 0.7));
   alive(g, m, 0.9 + 0.5 * float, 1);
-  sticks(g, s);
+  sticks(g, s, ramp(all, 0.42, 0.75)); // in a little hop there is neither the time nor the leg for it
 }
 const LONG_M = P.mirror(P.LONG);
 const THROWN_M = P.mirror(P.THROWN);
@@ -439,10 +439,10 @@ function circles(g, s, m, k, big) {
 }
 
 /** In the air each stick is a foot: x to the right, y ahead (p.43). */
-function sticks(g, s) {
+function sticks(g, s, k) {
   const { feet } = s;
-  foot(g, 0, -1, feet.lx, feet.ly, feet.rx);
-  foot(g, 1, 1, feet.rx, feet.ry, feet.lx);
+  foot(g, 0, -1, feet.lx * k, feet.ly * k, feet.rx * k);
+  foot(g, 1, 1, feet.rx * k, feet.ry * k, feet.lx * k);
 }
 
 function foot(g, i, side, x, y, other) {

@@ -46,13 +46,16 @@ export function fall(s, kind, m) {
   clearHands(s);
   s.wind = s.windTime = s.setting = s.tuck = s.shaky = 0;
   s.off = 0;
-  wrench(s, Math.max(0, -into), WRENCH[kind] ?? 0.35);
+  s.bailed = kind === 'bail';
+  // Nearly landed it? Then it is mostly the hit, and one ski often stays on.
+  wrench(s, Math.max(0, -into), WRENCH[kind] ?? 0.35 * clamp(s.last.off / 2.5, 0.3, 1));
   s.on('fall', Math.max(0, -into), kind, s.off);
 }
 
 /** One ski comes off, or both. */
 function wrench(s, hit, part) {
-  const force = hit + part * length(s.v);
+  // s.speed is still what you came in with. A trunk or a wall has turned s.v round by now.
+  const force = hit + part * Math.max(length(s.v), s.speed);
   s.off = Math.max(s.off, force > BINDING * 1.25 ? 2 : force > BINDING ? 1 : 0);
 }
 
@@ -75,7 +78,7 @@ export function downStep(s, h, pad, dt) {
     if (into < 0) {
       // Bounce a little, then grind along.
       const back = into < -3 ? 1.22 : 1;
-      if (into < -2.5) wrench(s, -into, 0.2);
+      if (into < -2.5) wrench(s, -into, s.bailed ? 0 : 0.1); // you let yourself fall, so only a real drop opens the bindings
       v.x -= g.nx * into * back;
       v.y -= g.ny * into * back;
       v.z -= g.nz * into * back;

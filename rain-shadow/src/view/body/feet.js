@@ -2,7 +2,7 @@
 // and is only ever lifted, never pushed in (p.20: "One height for everything", so skis don't sink or
 // float). In the air they hang where the legs put them.
 
-import * as W from '../../sim/world.js';
+import { snowAt } from './here.js';
 import { addScaled, clamp, copy, dot, mix, ramp, set, share, turn, vec } from '../../sim/vec.js';
 import { aim, along, between, copyFrame, makeFrame, seen, stand, step } from './frame.js';
 import { AT } from './poses.js';
@@ -22,6 +22,7 @@ export function makeFoot(side) {
     tip: 0, tail: 0, // how far each end is bent up, radians
     roll: 0,
     splay: 0.01, up: 0.01, // how far the knee above it leans out to the right, and is held off the snow
+    points: vec(0, 0, -1), knows: false, // which way the knee above it pointed in the last picture of a fall
     weight: makeWeight(), // the boot when nobody controls it any more
   };
 }
@@ -48,7 +49,7 @@ function follow(foot, sign, n, sand) {
   let bend = -1;
   for (let i = 0; i < 3; i++) {
     const t = sign * FEEL[i];
-    const gap = (W.height(at.x + h.x * t, at.z + h.z * t) - at.y - h.y * t) * n.y;
+    const gap = (snowAt(at.x + h.x * t, at.z + h.z * t) - at.y - h.y * t) * n.y;
     _gap[i] = gap;
     const k = (2 * gap) / (t * t);
     if (k > bend) bend = k;
@@ -74,7 +75,7 @@ function layOnSnow(foot, s, out, ahead, yaw, roll, up, press) {
   copy(at, s.base);
   addScaled(at, s.r, side * (SIZE.footHalf + out));
   addScaled(at, _h, ahead - HEEL);
-  at.y = W.height(at.x, at.z);
+  at.y = snowAt(at.x, at.z);
   stand(ski, n, _h);
   const lift = Math.max(follow(foot, 1, n, s.sand), follow(foot, -1, n, s.sand));
   // On its edge the ski stands on that edge, a finger deep in the snow. `up` picks the whole ski up.
@@ -93,13 +94,13 @@ const TURNUP = [0.045, 0, 0, 0, 0.055];
 function keepAbove(foot, bare) {
   const { at, ski } = foot;
   const long = bare ? 0.24 : 1; // a boot without its ski is much shorter
-  if (at.y - W.height(at.x, at.z) > 1.3) return;
+  if (at.y - snowAt(at.x, at.z) > 1.3) return;
   let most = 0;
   for (let i = 0; i < 5; i++) {
     const t = ENDS[i] * long;
     const x = at.x + ski.a.x * t + ski.u.x * TURNUP[i];
     const z = at.z + ski.a.z * t + ski.u.z * TURNUP[i];
-    const under = W.height(x, z) - (at.y + ski.a.y * t + ski.u.y * TURNUP[i]);
+    const under = snowAt(x, z) - (at.y + ski.a.y * t + ski.u.y * TURNUP[i]);
     if (under > most) most = under;
   }
   at.y += most;
@@ -114,7 +115,7 @@ const _side = makeFrame();
 function letDrop(foot, b, s, dt) {
   const wild = ramp(Math.abs(b.m.flip) + Math.abs(b.m.spin), 1.5, 6);
   const w = drag(foot.weight, foot.at, mix(4.2, 11, wild), 0.4, 1, 0.3, dt);
-  const ground = W.height(w.x, w.z) + 0.02;
+  const ground = snowAt(w.x, w.z) + 0.02;
   if (w.y < ground) {
     w.y = ground;
     if (w.vy < 0) w.vy *= -0.2;
