@@ -47,7 +47,7 @@ export function makePlay(stage) {
     watch: (fn) => watchers.push(fn),
 
     place(name) {
-      skier.goTo(name);
+      skier.goTo(name, true);
       takeShot(before, skier);
       takeShot(after, skier);
       blendShots(now, before, after, 1);

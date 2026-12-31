@@ -32,6 +32,9 @@ export function makeShot() {
 /** Copy the skier as they are right now. */
 export function takeShot(shot, skier) {
   for (let i = 0; i < VECS.length; i++) copy(shot[VECS[i]], skier[VECS[i]]);
+  shot.base.x += skier.footing.x;
+  shot.base.y += skier.footing.y;
+  shot.base.z += skier.footing.z;
   for (let i = 0; i < NUMS.length; i++) shot[NUMS[i]] = skier[NUMS[i]];
   for (let i = 0; i < LATEST.length; i++) shot[LATEST[i]] = skier[LATEST[i]];
   for (let i = 0; i < 4; i++) shot.feet[FEET[i]] = skier.feet[FEET[i]];

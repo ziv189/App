@@ -26,9 +26,9 @@ function fromTheEast() {
 const hit = fromTheEast()
   .mark('top')
   .arc(-REPOSE, 4)
-  .line(12.6)
-  .arc(-2, 5)
-  .line(0.7)
+  .line(16.5)
+  .arc(0, 6)
+  .line(0.4)
   .mark('brink')
   .arc(-REPOSE, 0.9)
   .lineToHeight(toeDrop)
@@ -53,6 +53,7 @@ export const TOE = hit.marks.toe;
 export const START_S = 4 * Math.sin((9 * Math.PI) / 180);
 
 const HIT_HALF = 4.5;
+const HIT_BLEND = 20; // any quicker and the sides would be steeper than dry sand can stand
 
 const a = { y: 0, slope: 0 };
 const b = { y: 0, slope: 0 };
@@ -90,7 +91,7 @@ export function height(s, t) {
   const down = lower(t);
   const horn = (t * t) / 260;
   const x = s - horn;
-  const w = 1 - smooth((Math.abs(t) - HIT_HALF) / 7);
+  const w = 1 - smooth((Math.abs(t) - HIT_HALF) / HIT_BLEND);
   plain.at(x, b);
   let y = b.y;
   if (w > 0) {

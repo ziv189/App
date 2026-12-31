@@ -1,7 +1,8 @@
 // From thumbs to body (p.43 to p.45). "Sticks are your feet. Bumpers are your shoulders.
 // Triggers are how small you make yourself." That holds on snow, on sand and in the air.
 //
-// The three help levels only decide who moves the second foot. They never touch the physics.
+// The three help levels only decide who moves the second foot and who brings things home before
+// a landing. They never touch the physics.
 
 import { HELP } from './numbers.js';
 
@@ -11,6 +12,7 @@ export function makePad() {
     lx: 0, ly: 0, rx: 0, ry: 0,
     lt: 0, rt: 0, lb: 0, rb: 0,
     push: 0, bail: 0, drop: 0, back: 0,
+    lag: 0, // seconds between what the player saw and what their hands say now
   };
 }
 
@@ -32,21 +34,22 @@ export function makeHands() {
     footLX: 0, footLY: 0, footRX: 0, footRY: 0,
     left: 0, right: 0, // squeeze of each hand
     squeeze: 0, // how small
+    grip: 0, // how hard you are holding on to a crouch, in the air or not. Letting go of it pops
+    comb: 0, // one hand on the snow through a turn: -1 left, 1 right
+    sitBack: false, // everything back and both hands down (p.55)
     wind: 0, // 1 winds up to spin left, -1 to spin right
-    slow: 0, // pulling straight back with help on: slow down
-    push: 0, bail: 0,
+    slow: 0, // how hard you are asking to slow down (with help on)
+    busy: false, // anything at all being pressed
   };
 }
 
-function longer(ax, ay, bx, by) {
-  return ax * ax + ay * ay >= bx * bx + by * by;
-}
-
-export function readHands(out, pad, helpName, autoCrouch) {
+export function readHands(out, pad, helpName, autoCrouch, flying) {
   const help = HELP[helpName];
-  const useLeft = longer(pad.lx, pad.ly, pad.rx, pad.ry);
+  const useLeft = pad.lx * pad.lx + pad.ly * pad.ly >= pad.rx * pad.rx + pad.ry * pad.ry;
   const mainX = useLeft ? pad.lx : pad.rx;
   const mainY = useLeft ? pad.ly : pad.ry;
+  // Left foot left and right foot right at once: not "nothing", but feet apart.
+  const apart = Math.max(0, Math.min(-pad.lx, pad.rx));
 
   if (help.groundSticks === 2) {
     out.rollL = pad.lx;
@@ -59,40 +62,52 @@ export function readHands(out, pad, helpName, autoCrouch) {
   } else {
     // Cruise takes either stick. Session steers with the left one.
     const either = help.airSticks === 1;
-    const x = either ? mainX : pad.lx;
-    const y = either ? mainY : pad.ly;
-    out.rollL = x;
-    out.rollR = x;
-    out.weightL = y;
-    out.weightR = y;
-    out.leanX = mainX;
-    out.leanY = mainY;
-    out.slow = Math.max(0, -y);
+    const x = apart > 0.3 ? 0 : either ? mainX : pad.lx;
+    const y = pad.ly * pad.ry < -0.1 ? 0 : either ? mainY : pad.ly;
+    out.rollL = out.rollR = x;
+    out.weightL = out.weightR = y;
+    out.leanX = apart > 0.3 ? 0 : mainX;
+    out.leanY = y;
+    out.slow = Math.max(-y, apart * 0.85, 0);
   }
 
-  if (help.airSticks === 2) {
+  // Two sticks are two feet. With one, both feet follow it, unless you pull them apart.
+  const split = apart > 0.3 || pad.ly * pad.ry < -0.1;
+  if (help.airSticks === 2 || split) {
     out.footLX = pad.lx;
     out.footLY = pad.ly;
     out.footRX = pad.rx;
     out.footRY = pad.ry;
   } else {
-    out.footLX = mainX;
-    out.footLY = mainY;
-    out.footRX = mainX;
-    out.footRY = mainY;
+    out.footLX = out.footRX = mainX;
+    out.footLY = out.footRY = mainY;
   }
 
   out.left = pad.lt;
   out.right = pad.rt;
-  const both = Math.min(pad.lt, pad.rt);
   const most = Math.max(pad.lt, pad.rt);
-  // One hand down is half a crouch, two are a whole one.
-  out.squeeze = both + (most - both) * 0.55;
+  const least = Math.min(pad.lt, pad.rt);
+  // On the snow one trigger is a whole crouch, so the other hand is free to wind up. Unless you
+  // are leaning that way: then that hand combs the snow (p.44). In the air one hand on a ski
+  // only folds you halfway.
+  out.comb = 0;
+  if (!flying && most > 0.4 && least < 0.25) {
+    if (pad.rt > pad.lt && out.leanX > 0.35) out.comb = 1;
+    else if (pad.lt > pad.rt && out.leanX < -0.35) out.comb = -1;
+  }
+  out.sitBack = least > 0.6 && (out.weightL + out.weightR) / 2 < -0.7 && Math.abs(out.leanX) < 0.4;
+  if (flying) out.squeeze = Math.max(least, most * 0.6);
+  else out.squeeze = out.comb !== 0 ? 0.25 : most;
 
-  out.wind = pad.lb > 0.5 === pad.rb > 0.5 ? 0 : pad.lb > 0.5 ? 1 : -1;
-  if (autoCrouch && out.wind !== 0) out.squeeze = Math.max(out.squeeze, 0.9);
+  const left = pad.lb > 0.5;
+  const right = pad.rb > 0.5;
+  out.wind = left === right ? 0 : left ? 1 : -1;
+  out.grip = out.comb !== 0 ? 0 : most;
+  if ((autoCrouch || help.pickGrab) && out.wind !== 0) {
+    out.grip = Math.max(out.grip, 0.85);
+    if (!flying) out.squeeze = Math.max(out.squeeze, 0.85);
+  }
 
-  out.push = pad.push;
-  out.bail = pad.bail;
+  out.busy = most > 0.1 || left || right || pad.push > 0.5 || Math.abs(mainX) > 0.2 || Math.abs(mainY) > 0.2;
   return out;
 }

@@ -10,7 +10,7 @@ import { SURFACES } from './numbers.js';
 export const LIP_ANGLE = 31;
 export const GAP = 22;
 
-const RUN_IN = 45; // metres of 20 degree run-in: 52 km/h at the lip from one push and a crouch
+const RUN_IN = 45.8; // metres of 20 degree run-in: 52 km/h at the lip from one push and a crouch
 const KICKER_R = 16;
 
 const hill = drawProfile(0, 0, -2)

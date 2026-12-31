@@ -25,7 +25,7 @@ export function onSand(s, h, help, dt, out) {
 
   // You lean first. The skis only follow the lean, which itself takes its time.
   s.leanGoal = steer * SAND_LEAN * ramp(speed, 0.5, 4);
-  out.leanSpeed = 6;
+  out.leanSpeed = 6.6;
   const lean = clamp((s.lean * way) / SAND_LEAN, -1.1, 1.1);
   const bend = (Math.sign(lean) * Math.pow(Math.abs(lean), 1.3)) / TIGHTEST;
 
@@ -34,7 +34,7 @@ export function onSand(s, h, help, dt, out) {
   swing -= lean * 0.75 * ramp(speed, 1, 3) * (1 - ramp(speed, 5, 13));
   swing -= steer * 1.7 * (1 - ramp(speed, 0.8, 2.4));
   out.swing = swing;
-  out.swingTime = 0.2;
+  out.swingTime = 0.18;
 
   // Feet stay flat and close. A little roll shows, no edge bites.
   const roll = Math.min(1, dt / 0.16);
@@ -49,7 +49,7 @@ export function onSand(s, h, help, dt, out) {
   // Weight a little back is the stance (p.49). The help levels stand that way for you, except
   // when you press the tips on purpose.
   const pressed = ((h.weightL + h.weightR) / 2) * (1 - s.setting); // at the brink the stick is for leaning
-  const stance = help.pickGrab ? -0.4 : help.groundSticks === 1 ? -0.22 : 0;
+  const stance = help.pickGrab ? -0.4 : help.groundSticks === 1 ? -0.26 : -0.16;
   const tips = pressed > 0.25 && s.crouch < 0.3 && help.pickGrab ? 0.1 : pressed + stance * (1 - Math.max(0, pressed));
   // The bottom of a face pushes the tips down by itself, harder the faster you hit it.
   const scoop = clamp(press / Math.max(4, 9.81 * s.n.y) - 1.12, 0, 1.6);
@@ -59,7 +59,7 @@ export function onSand(s, h, help, dt, out) {
   // Slab ride (p.51): slash hard across a steep face and a sheet of it comes loose. Stay on top,
   // skis roughly downhill, and it carries you for up to three seconds before it breaks up.
   const steep = Math.hypot(s.n.x, s.n.z) > 0.5;
-  if (steep && speed > 5 && Math.abs(slipAngle) > 0.28 && Math.abs(steer) > 0.8 && s.slab === 0 && s.time - s.slabbed > 4) s.kickSlab();
+  if (steep && speed > 6 && Math.abs(slipAngle) > 0.75 && Math.abs(steer) > 0.9 && s.slab === 0 && s.time - s.slabbed > 4) s.kickSlab();
   if (s.slab > 0) {
     s.slab = Math.max(0, s.slab - dt);
     if ((!steep && s.speed > 3.2) || Math.abs(slipAngle) > 1.1) s.slab = 0;
@@ -73,7 +73,7 @@ export function onSand(s, h, help, dt, out) {
   const l = 1 / Math.max(1e-6, speed);
   const drag = -press * mu * Math.tanh(speed / 0.06);
   // What turns you is the bank of sand that builds under the skis, and it gives.
-  const bank = -press * 0.74 * (1 - 0.45 * riding) * Math.tanh(across / 2.1);
+  const bank = -press * 0.74 * (1 - 0.2 * riding) * Math.tanh(across / 2.1);
   out.x = v.x * l * drag + r.x * way * bank;
   out.y = v.y * l * drag + r.y * way * bank;
   out.z = v.z * l * drag + r.z * way * bank;

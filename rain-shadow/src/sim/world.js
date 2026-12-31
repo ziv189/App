@@ -9,7 +9,7 @@ import * as Dune from './shortshift.js';
 import { SURFACES } from './numbers.js';
 import { makeRandom } from './random.js';
 
-const DUNE_X = 2600;
+const DUNE_X = 2604;
 const DUNE_Y = -200;
 const DUNE_Z = -640;
 const BORDER_X = 1300; // everything east of here belongs to the dune
@@ -87,10 +87,12 @@ export function makeSample() {
 /**
  * Places you can stand. `x, z` is where the boots go, `fx, fz` is which way you face.
  * `shack` is the top of the run, `pour` the gate above the jump, `shift` the top of the dune.
+ * `rolling` is where the game drops you in instead: halfway down the run-in and already moving,
+ * at the speed one push would have given you there. Four seconds to the lip, every time.
  */
 export const PLACES = {
   shack: { name: 'Button Shack', x: -6, z: 0, fx: -1, fz: 0 },
-  pour: { name: 'Pour', x: -(Pour.GATE.s + 0.4), z: 0, fx: -1, fz: 0 },
+  pour: { name: 'Pour', x: -(Pour.GATE.s + 0.4), z: 0, fx: -1, fz: 0, rolling: { x: -(Pour.LIP.s - 53), speed: 31 / 3.6 } },
   shift: { name: 'Short Shift', x: DUNE_X - Dune.START_S, z: DUNE_Z, fx: -1, fz: 0 },
 };
 
@@ -99,6 +101,7 @@ export const POUR = {
   lipY: Pour.LIP.y,
   knuckleX: -Pour.KNUCKLE_S,
   landingX: -Pour.profiles.jump.marks.landing.s,
+  softEndX: -(Pour.LIP.s + 44), // past here the hill has stopped falling away under you
   endX: -Pour.RUN_END,
   startX: 0,
 };

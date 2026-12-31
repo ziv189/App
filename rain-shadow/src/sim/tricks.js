@@ -63,7 +63,10 @@ const AXES = [
   ['cork', 1, -0.45],
 ];
 
-function axisName(wind, lean) {
+/** Leaning to the side you spin to is what makes a cork a cork (p.44, step 3). */
+function axisName(t) {
+  const wind = Math.min(1, t.wind + 0.3 * Math.max(0, -t.leanX * t.dir));
+  const lean = t.leanY;
   let best = null;
   let near = Infinity;
   for (const [name, w, l] of AXES) {
@@ -83,15 +86,16 @@ const TIMES = ['', '', 'double', 'triple', 'quad', 'quint', 'sextuple', 'septupl
  * @param t.switched took off backward   @param t.dir 1 spun left, -1 right
  * @param t.wind 0..1   @param t.leanX, t.leanY the lean in the body's own terms, back negative
  * @param t.dips degrees of tumbling   @param t.turns degrees of twisting about the long axis
+ * @param t.dipsSeen times the feet really went over the head
  * @param t.trip a flip that came from burying the tips   @param t.vault went up on a pole
+ * @param grabs names of the grabs held   @param shape seconds the feet spent in each shape
  */
-export function nameTrick(t, grabs) {
+export function nameTrick(t, grabs, shape) {
   const said = [];
   if (t.switched) said.push('switch');
-  const flips = Math.round(Math.abs(t.dips) / 360);
+  const flips = t.dipsSeen;
   const total = Math.round((Math.abs(t.dips) + Math.abs(t.turns)) / 180) * 180;
-  const lean = Math.hypot(t.leanX, t.leanY);
-  const tumbled = lean > 0.12 && flips > 0;
+  const tumbled = flips > 0;
   let plain = false;
 
   if (tumbled && Math.abs(t.turns) < 90) {
@@ -109,7 +113,7 @@ export function nameTrick(t, grabs) {
     } else {
       said.push(t.dir > 0 ? 'left' : 'right');
       if (flips > 1) said.push(TIMES[Math.min(flips, 7)]);
-      said.push(axisName(t.wind, t.leanY), String(total));
+      said.push(axisName(t), String(total));
     }
   } else if (total >= 180) {
     said.push(t.dir > 0 ? 'left' : 'right', String(total));
@@ -117,9 +121,21 @@ export function nameTrick(t, grabs) {
     plain = true;
   }
 
-  const held = grabs.length ? grabs.join(' to ') : '';
-  if (plain) said.push(t.vault ? 'pole vault' : held || 'straight air');
-  if (held && !(plain && !t.vault)) said.push(held);
+  const held = grabs.join(' to ');
+  if (held) said.push(held);
+  else if (plain) said.push(t.vault ? 'pole vault' : feetName(shape));
   const line = said.join(' ');
   return line.charAt(0).toUpperCase() + line.slice(1);
+}
+
+const LONG_ENOUGH = 0.35; // seconds before a shape is something you meant
+
+/** What two feet can say without a hand. These names are older than any grab. */
+function feetName(shape) {
+  if (shape) {
+    const { shifty, spread, daffy } = shape;
+    const most = Math.max(shifty, spread, daffy);
+    if (most >= LONG_ENOUGH) return most === spread ? 'spread eagle' : most === daffy ? 'daffy' : 'shifty';
+  }
+  return 'straight air';
 }

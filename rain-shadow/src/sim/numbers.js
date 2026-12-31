@@ -39,9 +39,12 @@ export const SURFACE_BY_ID = Object.values(SURFACES).sort((a, b) => a.id - b.id)
 // p.44, "One trick from start to finish".
 export const WIND_FULL = 0.7; // seconds to a full wind-up
 export const WIND_SLIP = 1.2; // past this your edges start to slip
-export const POP_PERFECT = 0.05; // within 50 ms of the lip is perfect
-export const POP_LATE = 0.2; // by now a late pop is worth nothing
-export const POP_EARLY = 0.18; // let go sooner than this and you hop on the ramp instead
+// Within 50 ms of the lip is perfect. In metres that is about 0.72 at Pour's speed: a ski is
+// 1.8 m long, so part of it really is still on the lip. Slower, the same metres take longer.
+export const POP_PERFECT = 0.05;
+export const POP_REACH = 0.72;
+export const POP_LATE = 0.25; // this long after the perfect moment a pop is worth nothing
+export const POP_EARLY = 0.2; // this long before it, you hop on the ramp instead
 
 export const MARKER_TIME = 1.5; // p.29 and p.68: back on the marker in 1.5 seconds
 export const MARKER_HOLD = 0.35; // hold this long and the marker keeps your speed too
