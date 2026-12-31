@@ -49,6 +49,12 @@ describe('Pace', () => {
     under(tried.length, 5, 'sizes tried');
   });
 
+  test('one hiccup every few seconds changes nothing', () => {
+    let next = 0;
+    const { tried } = machine({ cost: 6, seconds: 120, busy: (s) => (s > next && (next = s + 7) ? 25 : 1) });
+    assert.deepEqual(tried, []);
+  });
+
   test('ten bad seconds are not for ever', () => {
     const { scale, fps } = machine({ cost: 12, seconds: 200, busy: (s) => (s > 5 && s < 15 ? 2.5 : 1) });
     assert.equal(scale, 1);

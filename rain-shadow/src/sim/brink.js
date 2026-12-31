@@ -3,6 +3,7 @@
 
 import { leave } from './jump.js';
 import { SLIM } from './air.js';
+import { justGoing } from './setup.js';
 import { ramp, scale, set, turn } from './vec.js';
 import * as W from './world.js';
 
@@ -22,7 +23,7 @@ export function brinkButter(s, h, dt) {
     const steer = (h.rollL + h.rollR) / 2;
     const way = h.wind || (s.wind > 0.25 ? s.windDir : Math.abs(steer) > 0.6 ? -Math.sign(steer) : 0);
     const pressed = (h.weightL + h.weightR) / 2 > 0.55 && Math.max(h.left, h.right) < 0.2;
-    if (!there || !pressed || way === 0 || s.speed > SLOW || s.pivot !== 0) return false;
+    if (!there || !pressed || justGoing(s) || way === 0 || s.speed > SLOW || s.pivot !== 0) return false;
     s.butter = way;
     s.buttered = s.round = 0;
     s.primed = false; // this crouch was for the spin

@@ -40,6 +40,14 @@ export function makeScreens({ settings, on }) {
     e.preventDefault();
     scroll(by);
   });
+  // Arrows, and the keys under your left hand, walk through the words like a stick does.
+  addEventListener('keydown', (e) => {
+    if ((screen !== 'pause' && screen !== 'map') || document.activeElement?.tagName !== 'BUTTON') return;
+    const way = { ArrowDown: 1, ArrowRight: 1, KeyS: 1, KeyD: 1, ArrowUp: -1, ArrowLeft: -1, KeyW: -1, KeyA: -1 }[e.code];
+    if (!way || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    walk(way);
+  });
   margin.addEventListener('submit', (e) => e.preventDefault());
   margin.addEventListener('change', (e) => {
     const { name, type, checked, value } = e.target;

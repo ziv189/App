@@ -25,6 +25,7 @@ const screens = makeScreens({
 });
 let play = null;
 let speed = null; // the 60-second test, while it runs
+let left = false; // full screen ended while you were skiing
 
 boot().catch((e) => {
   console.error(e);
@@ -82,11 +83,15 @@ async function boot() {
     devices.read(play.pad, dt);
     menus();
     const skiing = screens.screen === 'play';
-    devices.controller.feel(play.now, dt, skiing);
+    const still = Boolean(speed?.still); // the second part of the test: one moment, drawn over and over
+    devices.controller.feel(play.now, dt, skiing && !still);
     if (!skiing) return; // the picture freezes
     if (speed) {
       if (speed.frame(t, dt)) measured();
-      else sound.update(play.now, dt);
+      else {
+        sound.hush(still);
+        sound.update(play.now, dt);
+      }
       screens.update(dt, play.now.veil);
       return;
     }
@@ -114,20 +119,25 @@ function lost() {
 /** The click that starts the sound and fills the screen (p.23). */
 function ski() {
   if (!play) return;
-  const page = document.documentElement;
+  fillScreen();
+  sound.start();
+  go();
+}
+
+function fillScreen() {
+  left = false;
   // Both can be refused, inside somebody else's page for example. The game doesn't mind.
-  page.requestFullscreen?.({ navigationUI: 'hide' }).then(
+  document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(
     () => navigator.keyboard?.lock?.(['Escape']).catch(() => {}),
     () => {},
   );
-  sound.start();
-  go();
 }
 
 function go() {
   // The button that closed the menu is still down. It has done its job, so it isn't a push or a bail as well.
   copyPad(play.skier.prev, play.pad);
   if (play.pad.push > 0.5) play.skier.lastPush = play.skier.time;
+  if (left && !document.fullscreenElement) fillScreen(); // Escape took it away in the middle of a run
   screens.show('play');
   devices.playing = true;
   sound.hush(false);
@@ -149,6 +159,9 @@ function quit() {
   devices.playing = false;
   sound.hush(true);
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  play.place('pour'); // the next click on Ski starts where the first one did
+  play.show(0);
+  play.stage.draw();
 }
 
 function place(name) {
@@ -218,5 +231,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && screens.screen === 'play') stop('pause'); // hidden tabs stop (p.23)
 });
 document.addEventListener('fullscreenchange', () => {
-  if (!document.fullscreenElement && screens.screen === 'play') stop('pause');
+  if (document.fullscreenElement || screens.screen !== 'play') return;
+  left = true;
+  stop('pause');
 });

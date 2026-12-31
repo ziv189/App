@@ -143,7 +143,7 @@ function steps(list, from, to, size) {
 
 function pourPieces() {
   const lip = Pour.LIP.s;
-  const rows = [];
+  const rows = [-900, -500, -280, -160, -90, -60]; // behind Button Shack, in case you look back
   steps(rows, -40, Pour.GATE.s - 2, 0.8);
   steps(rows, Pour.GATE.s - 2, lip - 12, 0.5);
   steps(rows, lip - 12, lip, 0.2);

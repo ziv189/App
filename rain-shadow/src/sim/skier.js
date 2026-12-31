@@ -257,7 +257,9 @@ export class Skier {
     if (this.mode === GROUND && pad.push > 0.5 && (prev.push <= 0.5 || this.time - this.lastPush > STROKE)) push(this);
     if (pad.bail > 0.5 && prev.bail <= 0.5 && this.mode !== DOWN && this.going <= 0) fall(this, 'bail');
 
-    if ((this.tick & 31) === 0 && this.mode !== AIR && W.offTheMap(this.p.x, this.p.z)) backToMarker(this);
+    if ((this.tick & 31) === 0 && this.mode !== AIR && this.going <= 0 && W.offTheMap(this.p.x, this.p.z)) {
+      travel(this, W.isSand(this.p.x) ? 'shift' : 'pour'); // not to the marker: that may be out there too
+    }
 
     // Somebody who has never played finds out what this is by doing nothing.
     this.rest = h.busy ? 0 : this.rest + dt;
