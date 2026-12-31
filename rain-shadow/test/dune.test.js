@@ -3,7 +3,8 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  AIR, checkWords, dot, G, GROUND, hit, HZ, list, near, normalAt, over, ride, round, startAt, tuck, turned, under,
+  AIR, checkWords, DEG, dot, G, GROUND, HELPS, hit, HZ, list, near, normalAt, over, ride, round, startAt, tuck, turned,
+  under,
 } from './coach.js';
 import { SHIFT } from '../src/sim/world.js';
 
@@ -151,6 +152,63 @@ describe('Short Shift', () => {
     t.diagnostic(`${rows.length} landings on the face: ${round(ok, 1)} m is fine, ${round(bad, 1)} m is a crash`);
     over(ok, 4.2, 'hardest drop the face takes, meters');
     over(bad, 4.2, 'mildest drop that throws you, meters');
+  });
+
+  const crest = (speed, player, help) => ride({
+    place: 'shift',
+    help,
+    seconds: 5,
+    setup: (s) => startAt(s, { x: SHIFT.brinkX + 2, speed }),
+    player,
+    until: (s, t, told) => told.some((e) => e.type === 'land' && e.b) || told.some((e) => e.type === 'fall'),
+  });
+  const knees = (pad, s) => {
+    if (s.mode === AIR && s.landIn < 0.2) pad.lt = pad.rt = 0.4;
+  };
+
+  test('p.51 brink butter: tips into the crest, spin on them, and the dune decides when you drop', (t) => {
+    const said = new Set();
+    for (const help of HELPS) {
+      for (const speed of [2.2, 3, 3.8]) {
+        for (const key of ['lb', 'rb']) {
+          let spun = 0;
+          const r = crest(speed, (pad, now, s) => {
+            if (s.mode === GROUND && now < 3) {
+              pad[key] = 1;
+              pad.ly = 0.9;
+              if (help === 'feet') pad.ry = 0.9;
+            }
+            spun = Math.max(spun, Math.abs(s.round));
+            knees(pad, s);
+          }, help);
+          const [land] = r.heard('land').filter((e) => e.b);
+          assert.ok(land, `${help}, ${speed} m/s: ${r.s.why || 'never came down'}`);
+          assert.match(land.c, key === 'lb' ? /^Brink butter left \d+$/ : /^Brink butter right \d+$/, `${help}, ${speed} m/s`);
+          over(spun * DEG, 90, 'degrees on the tips before the crest let go');
+          said.add(land.c);
+        }
+      }
+    }
+    t.diagnostic([...said].join(', '));
+  });
+
+  test('p.52 elbow plant: punch an arm into the crest and your body swings over it', () => {
+    for (const help of HELPS) {
+      for (const side of [-1, 1]) {
+        const r = crest(6, (pad, now, s) => {
+          if (s.mode === GROUND) {
+            const soon = (s.base.x - SHIFT.brinkX) / Math.max(1, s.speed);
+            if (soon < 0.45) pad.lx = side * 0.9;
+            if (soon < 0.45 && help === 'feet') pad.rx = side * 0.9;
+            if (soon < 0.3) pad[side < 0 ? 'lt' : 'rt'] = 1;
+          }
+          knees(pad, s);
+        }, help);
+        const [land] = r.heard('land').filter((e) => e.b);
+        assert.ok(land, `${help}: ${r.s.why || 'never left the ground'}`);
+        assert.equal(land.c, 'Elbow plant', help);
+      }
+    }
   });
 });
 

@@ -90,7 +90,7 @@ export function popLate(s) {
   const a = s.flight;
   const t = s.airTime - s.lag;
   const late = t - a.window;
-  if (a.popped || a.trip || late > POP_LATE) return;
+  if (a.popped || a.trip || a.butter || a.plant || late > POP_LATE) return;
   const worth = late <= 0 ? 1 : 0.94 * (1 - late / POP_LATE);
   const strength = popStrength(s) * worth;
   s.v.y += LIMITS[s.limit].pop * strength;

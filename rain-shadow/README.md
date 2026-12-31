@@ -47,6 +47,7 @@ src/sim/                   the skiing. No three.js, no browser: it runs in Node 
   jump.js, feet.js, land.js   leaving the ground, two feet and two hands up there, and what a landing costs
   tumble.js, marker.js     falling over, and being back for another try a second and a half later
   tricks.js, fall.js       names for what you did, reasons for what went wrong
+  brink.js                 two tricks that only a dune's crest can do
   pour.js, shortshift.js   the shape of the jump and the dune. world.js puts them side by side
 src/view/                  everything you see. ground.js draws the same height the skis ride on
 src/audio/                 every sound, made on the spot from noise and waves
@@ -58,7 +59,7 @@ tools/                     shoot.mjs films a bot, photo.mjs takes the opening ph
 ```
 
 `skier.on(type, a, b, c)` hears everything the moment it happens:
-`push(gain)`, `pop(strength, error)`, `takeoff(popped, error)`, `land(drop, grade, name)`, `knees`, `fall(impact, kind, skis that came off)`, `thump(speed)`, `grab`, `trip`, `pivot`, `slab(1 or 0)`, `crumble(amount)`, `marker(1 if it keeps your speed)`, `back`, `arrive`, `place(name)`. A pop error under 0.05 is perfect, late is positive.
+`push(gain)`, `pop(strength, error)`, `takeoff(popped, error)`, `land(drop, grade, name)`, `knees`, `fall(impact, kind, skis that came off)`, `thump(speed)`, `grab`, `trip`, `pivot`, `slab(1 or 0)`, `crumble(amount)`, `plant(1 right arm, -1 left)`, `marker(1 if it keeps your speed)`, `back`, `arrive`, `place(name)`. A pop error under 0.05 is perfect, late is positive.
 
 ## Rules for whoever builds stage 2
 

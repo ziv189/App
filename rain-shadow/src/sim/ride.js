@@ -1,9 +1,10 @@
 // Skis on the ground. The weight rides on springy legs above the boots, and the snow or the sand
 // pushes back through the skis (snow.js, sand.js).
 
+import { armInCrest, brinkButter } from './brink.js';
 import { settleFeet } from './feet.js';
 import { leave } from './jump.js';
-import { FOLDED, LEG_B, LEG_K, LEG_MOST, LOW, SAND_STAND, STAND } from './legs.js';
+import { FOLDED, GROUND, LEG_B, LEG_K, LEG_MOST, LOW, SAND_STAND, STAND } from './legs.js';
 import { letGoOfCrouch, lookForLip } from './lip.js';
 import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, HELP, LIMITS } from './numbers.js';
 import { onSand } from './sand.js';
@@ -62,18 +63,28 @@ export function groundStep(s, h, dt) {
   const wantR = back || (h.comb > 0 && s.lean > 0.16 && s.speed > 2) ? 1 : 0;
   s.dragL = toward(s.dragL, wantL, dt * 5);
   s.dragR = toward(s.dragR, wantR, dt * 5);
+  s.combed = wantL !== wantR ? s.combed + dt : 0;
+  if (armInCrest(s) !== 0) {
+    leave(s, 0);
+    return;
+  }
   const comb = Math.max(s.dragL, s.dragR);
   if (comb > 0) out.swing *= 1 + 0.16 * comb * Math.min(1, low * 2);
 
   // Turn the skis, tip the body.
-  if (s.pivot !== 0) {
+  const spinning = brinkButter(s, h, dt);
+  if (s.mode !== GROUND) return;
+  if (spinning) s.setting = 0;
+  else if (s.pivot !== 0) {
     const go = Math.min(Math.abs(s.pivot), (s.sand ? 4.2 : 7.5) * dt) * Math.sign(s.pivot);
     s.pivot -= go;
     s.swing = go / dt;
     if (Math.abs(s.pivot) < 1e-4) s.pivot = s.swing = 0;
   } else s.swing += (out.swing * (1 - 0.5 * s.shaky) - s.swing) * share(dt, out.swingTime);
-  turn(f, n, s.swing * dt);
-  comeRound(s, dt);
+  if (!spinning) {
+    turn(f, n, s.swing * dt);
+    comeRound(s, dt);
+  }
   const way = s.switched ? -1 : 1;
   const w = out.leanSpeed;
   s.leanRate += ((way * s.leanGoal - s.lean) * w * w - 1.75 * w * s.leanRate) * dt;
@@ -93,7 +104,7 @@ export function groundStep(s, h, dt) {
   s.press = clamp(GRAVITY * n.y + LEG_K * (s.legGoal - s.leg) - LEG_B * rise, 0, strong);
 
   // Pop. Near a lip it waits for the lip; anywhere else it happens now.
-  const popped = letGo && s.crouch > 0.06 ? letGoOfCrouch(s) : 0;
+  const popped = letGo && s.crouch > 0.06 && !spinning ? letGoOfCrouch(s) : 0;
 
   if (s.shove !== 0) {
     addScaled(v, f, shoved(s) - shoved(s, dt));
@@ -169,7 +180,7 @@ export function groundStep(s, h, dt) {
   qmul(s.q, _q, s.q);
 
   // Hit the brink slowly and it crumbles under you. Hit it fast and it throws you (p.50).
-  if (s.sand && s.speed < 3.2 && s.speed > 0.2 && W.onBrink(base.x, base.z)) {
+  if (s.sand && s.butter === 0 && s.speed < 3.2 && s.speed > 0.2 && W.onBrink(base.x, base.z)) {
     if (W.crumble(base.z, dt * 2.2) < 1) s.on('crumble', 1 - s.speed / 3.2);
     s.slab = Math.max(s.slab, 0.9); // and the falling sand takes you with it
   }
@@ -230,6 +241,7 @@ function shoved(s, ago = 0) {
 
 export function kickSlab(s) {
   s.slab = 3;
+  s.carpet = true;
   s.slabbed = s.time;
   s.on('slab', 1);
 }

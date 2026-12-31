@@ -9,12 +9,14 @@ import {
 import * as W from '../sim/world.js';
 import * as Pour from '../sim/pour.js';
 import * as Dune from '../sim/shortshift.js';
+import { sinks } from './slump.js';
 
 export function makeGround(scene) {
   const snow = new THREE.MeshLambertNodeMaterial();
   snow.colorNode = snowLook();
   const sand = new THREE.MeshLambertNodeMaterial();
   sand.colorNode = sandLook();
+  sinks(sand, true);
 
   const group = new THREE.Group();
   group.name = 'ground';
@@ -218,7 +220,7 @@ function dunePieces() {
   steps(rows, 52, 90, 2.5);
   steps(rows, 90, 240, 10);
   rows.push(240);
-  const out = [0, 1, 2, 3, 4, 4.5, 5.2, 6, 7, 8, 9, 10, 11, 11.6, 13, 16, 20, 25, 31, 38, 46, 55, 65, 76, 88, 100, 120, 150, 190, 240];
+  const out = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 8, 9, 10, 11, 11.6, 13, 16, 20, 25, 31, 38, 46, 55, 65, 76, 88, 100, 120, 150, 190, 240];
   const cols = [];
   for (let i = out.length - 1; i > 0; i--) cols.push(-out[i]);
   cols.push(...out);

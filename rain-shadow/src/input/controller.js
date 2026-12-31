@@ -145,6 +145,7 @@ export function makeController() {
       rumble.knock(hard, hard, 0.3);
     } else if (type === 'push') rumble.knock(0.1, 0.16, 0.1);
     else if (type === 'pivot') rumble.knock(0.2, 0.2, 0.25);
+    else if (type === 'plant') rumble.knock(0.45, 0.2, 0.14);
   };
   return c;
 }

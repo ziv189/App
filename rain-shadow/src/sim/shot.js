@@ -1,6 +1,7 @@
 // A shot is everything drawing needs to know about one moment. The game keeps the last two and
 // draws the skier between them, so 240 steps a second look smooth at any frame rate (p.22).
 
+import { AIR } from './legs.js';
 import { copy, mix, qcopy, qslerp, quat, vec } from './vec.js';
 import { height } from './world.js';
 
@@ -10,8 +11,9 @@ const NUMS = [
   'edgeL', 'edgeR', 'loadL', 'loadR', 'slipL', 'slipR', 'looseL', 'looseR',
   'plow', 'spread', 'hard', 'dig', 'dragL', 'dragR',
   'wind', 'windDir', 'windTime', 'setting', 'airTime', 'landIn', 'downTime', 'veil', 'pivot', 'slab', 'shaky', 'tired',
+  'buttered',
 ];
-const LATEST = ['mode', 'switched', 'sand', 'tick', 'lipIn', 'stroke', 'off', 'going', 'cuts'];
+const LATEST = ['mode', 'switched', 'sand', 'tick', 'lipIn', 'stroke', 'off', 'butter', 'going', 'cuts'];
 const FEET = ['lx', 'ly', 'rx', 'ry'];
 
 export function makeShot() {
@@ -25,6 +27,8 @@ export function makeShot() {
   s.lipIn = Infinity;
   s.stroke = -9;
   s.off = 0;
+  s.butter = 0;
+  s.plant = 0;
   s.going = 0;
   s.cuts = 0;
   s.surface = 0;
@@ -46,6 +50,7 @@ export function takeShot(shot, skier) {
   qcopy(shot.q, skier.q);
   shot.surface = skier.surface.id;
   shot.shoulder = skier.flight.shoulder;
+  shot.plant = skier.mode === AIR ? skier.flight.plant : 0;
   shot.grabL = skier.grab[0].what;
   shot.holdL = skier.grab[0].hold;
   shot.grabR = skier.grab[1].what;
@@ -72,6 +77,7 @@ export function blendShots(out, a, b, k) {
   out.holdL = mix(a.holdL, b.holdL, k);
   out.holdR = mix(a.holdR, b.holdR, k);
   out.surface = b.surface;
+  out.plant = b.plant;
   out.grabL = b.grabL;
   out.grabR = b.grabR;
   return out;

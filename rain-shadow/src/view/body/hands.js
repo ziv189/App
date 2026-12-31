@@ -30,6 +30,7 @@ export function makeHands() {
     busy: [false, false],
     plants: [makePlant(), makePlant()],
     pushed: 0,
+    crest: { k: 0, x: 0, y: 0, z: 0 }, // an arm punched into the edge of a dune, and where
   };
 }
 
@@ -172,6 +173,7 @@ export function placeHands(b, s, dt, fresh) {
       leanOnPole(s, arm, plants[i]);
       busy[i] = true;
     } else if (comb > 0.3) busy[i] = true;
+    else if (crestArm(b, s, arm, dt)) busy[i] = true;
     else {
       if (busy[i] && !fresh) {
         // Just let go. Carry on from there and swing back into the pose.
@@ -216,6 +218,22 @@ function combSnow(b, arm, k) {
   _p.z += (r.z / flat) * arm.side * out;
   _p.y = W.height(_p.x, _p.z) + GLOVE;
   go(arm, _p, k * k * (3 - 2 * k));
+}
+
+/** "Sand lets you in up to the elbow" (p.52). The hand stays where it went in until the body has swung past. */
+function crestArm(b, s, arm, dt) {
+  const { crest } = b.hands;
+  if (s.plant !== arm.side) return false;
+  if (b.m.left) {
+    crest.k = 1;
+    copy(crest, s.base);
+    addScaled(crest, s.f, 0.45);
+    addScaled(crest, s.r, arm.side * 0.5);
+    crest.y = W.height(crest.x, crest.z) - 0.2;
+  } else crest.k = Math.max(0, crest.k - (s.airTime > 0.3 ? dt / 0.12 : 0));
+  if (crest.k === 0) return false;
+  go(arm, crest, crest.k * crest.k * (3 - 2 * crest.k));
+  return true;
 }
 
 const _hint = vec();

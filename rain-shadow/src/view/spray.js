@@ -269,6 +269,7 @@ export function makeSpray(scene) {
       due.pop = a * (off <= POP_PERFECT ? 1 : b < 0 || b === 0.1 ? 0.55 : late);
     } else if (type === 'land') due.land = Math.max(due.land, a, 0.02);
     else if (type === 'fall' || type === 'thump') due.thump = Math.max(due.thump, a, 1.5);
+    else if (type === 'plant') due.land = Math.max(due.land, 0.5); // an arm going in throws sand like two skis
     else if (type === 'slab') due.slab = 0.5; // half a second's worth when it breaks loose, and when it breaks up
   }
 

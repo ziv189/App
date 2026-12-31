@@ -164,6 +164,21 @@ export function onGround(g, s, m) {
     g[AT.sink] -= 0.04 * Math.sin(Math.min(Math.PI, Math.abs(s.pivot)));
   }
 
+  if (s.butter !== 0) {
+    // Up on the tips on a crest that is going: chest over them, boots behind, both arms out for balance.
+    const k = ramp(s.buttered, 0, 0.22);
+    const d = s.butter;
+    g[AT.pitch] += 17 * RAD * k;
+    g[AT.hipPitch] += 9 * RAD * k;
+    g[AT.shift] += 0.1 * k;
+    g[AT.yaw] += d * 24 * RAD * k;
+    g[AT.look] += d * 26 * RAD * k;
+    add(g, AT.footZ, -0.24 * k, -0.24 * k);
+    add(g, AT.out, 40 * RAD * k, 40 * RAD * k);
+    add(g, AT.swing, (18 - d * 34) * RAD * k, (18 + d * 34) * RAD * k);
+    add(g, AT.bend, -14 * RAD * k, -14 * RAD * k);
+  }
+
   windingUp(g, s, m);
   pushing(g, s, m);
   standing(g, s, m, 1 - rolling);

@@ -63,7 +63,7 @@ export function windUp(s, h, dt) {
   } else if (s.time - s.windHeld > 0.085 + s.lag) {
     // Let go with no jump coming and the skis swing round under you: a half turn on the snow.
     // Let go early before a jump and it unwinds into nothing: a safe straight air (p.53).
-    if (s.wind > 0.35 && s.pivot === 0 && !s.byHand && s.lipIn > 0.9 && s.speed > 1) {
+    if (s.wind > 0.35 && s.pivot === 0 && s.butter === 0 && !s.byHand && s.lipIn > 0.9 && s.speed > 1) {
       s.pivot = s.windDir * Math.PI;
       s.wind = 0;
       s.on('pivot');

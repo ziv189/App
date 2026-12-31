@@ -2,7 +2,7 @@
 // in it, and always something you can do differently next time. It names the thing that went
 // wrong first: the pop, then the speed, then the shape, then the hands and knees.
 
-import { LIMITS, RAD, WIND_SLIP } from './numbers.js';
+import { LIMITS, RAD } from './numbers.js';
 import * as W from './world.js';
 import { SLIM, TUCK } from './air.js';
 import { landing } from './land.js';
@@ -18,11 +18,6 @@ function popped(a) {
   return `Popped ${ms(a.popError)} ms ${a.popError > 0 ? 'late' : 'early'}`;
 }
 
-function slipped(a) {
-  const { wind, time } = a.throw;
-  return wind !== 0 && time > WIND_SLIP + 0.1 ? `Wound up for ${time.toFixed(1)} seconds, edges slip at ${WIND_SLIP}` : '';
-}
-
 /** Two halves of a sentence, or whichever half there is. */
 function because(cause, effect) {
   if (!cause) return `${effect.charAt(0).toUpperCase()}${effect.slice(1)}.`;
@@ -36,7 +31,7 @@ function round(s, a, off, how, short) {
   const pop = popped(a);
   if (pop && short <= 0) return because(pop, `went ${how}`);
   if (short > 0) {
-    if (pop || slipped(a)) return because(pop || slipped(a), `landed ${how}`);
+    if (pop) return because(pop, `landed ${how}`);
     if (a.smallAt < 0) return because('', `never got small, landed ${how}`);
     if (s.airTime - a.smallAt > 0.3) return because(`Opened up ${time} seconds early`, `landed ${how}`);
     return because('', `ran out of air, ${how}`);
@@ -49,7 +44,7 @@ function round(s, a, off, how, short) {
 function wrongPlace(s, a, drop) {
   const speed = kmh(a.lipSpeed);
   const short = s.p.x - W.POUR.knuckleX;
-  const pop = popped(a) || slipped(a);
+  const pop = popped(a);
   const before = a.x - W.POUR.lipX; // meters before the lip that you left the snow
   if (before > 2 && before < 14 && Math.abs(a.z) > 2.5) return `Rode off the ${a.z > 0 ? 'left' : 'right'} side of the jump, not the end.`;
   if (Math.abs(before) > 2) return drop; // some other hop

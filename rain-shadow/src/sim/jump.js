@@ -2,6 +2,7 @@
 // and hands in feet.js, and what a landing costs in land.js.
 
 import { flyStep } from './air.js';
+import { armInCrest } from './brink.js';
 import { clearHands, moveFeet } from './feet.js';
 import { judge, KEEPS, measureLanding, SHAKES } from './land.js';
 import { AIR, FOLDED, GROUND, LEG_MOST } from './legs.js';
@@ -26,6 +27,7 @@ export function leave(s, popped) {
   const help = HELP[s.help];
   const lim = LIMITS[s.limit];
   const { v } = s;
+  const way = s.switched ? -1 : 1;
   a.lipSpeed = s.speed;
   a.window = popWindow(s);
   a.popped = popped > 0;
@@ -51,6 +53,17 @@ export function leave(s, popped) {
   }
   s.popReady = s.popError = 0;
 
+  a.butter = s.butter;
+  a.plant = a.butter || a.trip ? 0 : armInCrest(s);
+  if (a.butter) s.ahead = s.round;
+  if (a.plant) {
+    // The arm stops a part of you, and the rest goes over it the way you were facing.
+    const on = 0.85 * s.speed * way;
+    set(v, s.f.x * on, v.y + 2.6, s.f.z * on);
+    s.on('plant', a.plant);
+  }
+  if (a.butter || a.plant) s.primed = false; // the crest throws you, not your legs
+  s.butter = 0;
   a.vault = a.popped && !a.trip && s.time - s.lastPush < 0.16 && s.lipIn > 0.7;
   if (a.vault) v.y += 1.9; // up on the pole, with both skis hanging
   a.switched = s.switched;

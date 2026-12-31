@@ -50,6 +50,12 @@ export function makeMoments(rig, ride, random) {
     burst(ANY.over, now + 0.05, 0.05);
   }
 
+  /** An arm punched into a dune up to the elbow (p.52): one deep, dry dig on that side. */
+  function plant(now, side) {
+    hit(shorts.thump, now, 0.2, 1.15, 260);
+    burst(ANY.dig, now, 0.1, side * 0.4);
+  }
+
   /** A half turn on the ground: the skis swing round, and the sound goes round with them. */
   function pivot(now, s) {
     const way = s.windDir > 0 ? -0.5 : 0.5;
@@ -112,6 +118,7 @@ export function makeMoments(rig, ride, random) {
         case 'pivot': return pivot(now, s);
         case 'slab': return slab(a, now, s);
         case 'crumble': return ride.crumble(a);
+        case 'plant': return plant(now, a);
         case 'marker': return marker(a, now, s);
         case 'back': return back(now);
         case 'arrive':

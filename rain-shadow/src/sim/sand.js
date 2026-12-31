@@ -63,7 +63,8 @@ export function onSand(s, h, help, dt, out) {
   if (s.slab > 0) {
     s.slab = Math.max(0, s.slab - dt);
     if ((!steep && s.speed > 3.2) || Math.abs(slipAngle) > 1.1) s.slab = 0;
-    if (s.slab === 0) s.on('slab', 0);
+    if (s.slab === 0 && s.carpet) s.on('slab', 0);
+    s.carpet &&= s.slab > 0;
   }
   const riding = ramp(s.slab, 0, 0.5);
 

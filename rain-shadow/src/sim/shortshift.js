@@ -77,15 +77,18 @@ export function toeAt(t) {
 }
 
 // Hit the brink slowly and it crumbles under you (p.50). One slump at a time is plenty.
-const SLUMP_DEEP = 0.62;
+export const SLUMP = { deep: 0.62, long: 1.8, wide: 1.9 }; // meters: down, along the way you go, across it
 export const slump = { t: 0, amount: 0 };
 
 function slumped(x, t) {
-  const u = (x - BRINK.s) / 1.8;
-  const w = (t - slump.t) / 1.9;
+  const u = (x - BRINK.s) / SLUMP.long;
+  const w = (t - slump.t) / SLUMP.wide;
   const d = u * u + w * w;
-  return d >= 1 ? 0 : SLUMP_DEEP * slump.amount * (1 - d) * (1 - d);
+  return d >= 1 ? 0 : SLUMP.deep * slump.amount * (1 - d) * (1 - d);
 }
+
+/** How much lower the sand is here than before anybody came. */
+export const sunk = (s, t) => (slump.amount > 0 ? slumped(s - (t * t) / 260, t) : 0);
 
 export function height(s, t) {
   const down = lower(t);

@@ -2,6 +2,7 @@
 // the lip with all the spin you will ever have" (p.46), so this runs once. air.js takes it from here.
 
 import { SLIM, TUCK } from './air.js';
+import { armSpin, butterSpin } from './brink.js';
 import { DRAG_STANDING, GRAVITY, HELP, LIMITS, RAD } from './numbers.js';
 import {
   copy, cross, dot, flatten, length, qaxis, qbasis, qconj, qcopy, qmul, qnormalize, qrotate, quat, set, vec,
@@ -45,7 +46,7 @@ export function makeFlight() {
     window: 0.05, // seconds around the lip that counted as perfect
     throw: { wind: 0, x: 0, y: 0, set: 0 }, // what the hands did at the lip
     dir: 1, wind: 0, leanX: 0, leanY: 0,
-    bailed: false, trip: false, vault: false, half: false, switched: false,
+    bailed: false, trip: false, vault: false, half: false, butter: 0, plant: 0, switched: false,
     popError: 0, popped: false, lipSpeed: 0, x: 0, z: 0, high: 0,
   };
 }
@@ -151,6 +152,18 @@ function throwTrick(s, a) {
     set(a.L, 0, 0, 0);
     a.thrown = false;
     a.carry = 0;
+    return;
+  }
+
+  if (a.butter || a.plant) {
+    // Off the crest with a turn that ends on your feet: round on your tips, or once over your arm.
+    a.dir = a.butter || 1;
+    a.wind = a.leanY = a.carry = 0;
+    a.leanX = a.plant;
+    a.thrown = a.half = true;
+    a.turns += a.ahead / RAD;
+    if (a.butter) set(a.L, 0, butterSpin(a, time), 0);
+    else set(a.L, 0, 0, armSpin(a, qrotate(_a, a.trick, UP), time));
     return;
   }
 

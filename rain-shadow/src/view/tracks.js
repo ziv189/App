@@ -15,6 +15,7 @@ import {
 } from 'three/tsl';
 import * as V from '../sim/vec.js';
 import * as W from '../sim/world.js';
+import { sinks } from './slump.js';
 
 const PIECES = 12288; // for two skis, a quarter of a meter each: about 1.4 km
 const STEP = 0.25;
@@ -82,7 +83,7 @@ export function makeTracks(scene) {
 
   function corner(out, x, z, across, half, depth, bank, along) {
     out[0] = x;
-    out[1] = W.height(x, z) + 0.012;
+    out[1] = W.height(x, z) + W.sunk(x, z) + 0.012; // as if nothing had given way: the look below sinks it
     out[2] = z;
     out[3] = ground.nx;
     out[4] = ground.ny;
@@ -326,6 +327,7 @@ const across = (x) => length(vec2(dFdx(x), dFdy(x)));
 
 function trackLook({ clock, oldest, fill, banks, floor, bank }) {
   const m = new THREE.MeshLambertNodeMaterial();
+  sinks(m);
   const groove = attribute('groove', 'vec4');
   const laid = attribute('laid', 'vec2');
   const x = groove.x;

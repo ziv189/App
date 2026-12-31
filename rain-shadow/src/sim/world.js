@@ -80,6 +80,9 @@ export function mendBrink() {
 
 export const slump = Dune.slump;
 
+/** How much lower the sand is here than before the brink gave way. */
+export const sunk = (x, z) => (x > BORDER_X ? Dune.sunk(DUNE_X - x, DUNE_Z - z) : 0);
+
 export function makeSample() {
   return { y: 0, nx: 0, ny: 1, nz: 0, surface: SURFACES.groomed };
 }

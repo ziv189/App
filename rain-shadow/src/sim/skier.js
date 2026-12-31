@@ -72,7 +72,12 @@ export class Skier {
     this.pivot = 0; // radians of a turn on the spot still to go
     this.ahead = 0; // radians the skis have come round on the last meters before a spin
     this.tired = 0; // edges slipping because the wind-up went on too long
-    this.slab = 0; // seconds left on a loose sheet of sand
+    this.butter = 0; // spinning on your tips on the crest of a dune: 1 to the left, -1 to the right
+    this.buttered = 0; // for how long
+    this.round = 0; // and how far, in radians
+    this.combed = 0; // seconds that one hand has been on the ground
+    this.slab = 0; // seconds left on loose sand
+    this.carpet = false; // a whole sheet of it that you kicked loose yourself (p.51)
     this.slabbed = -9;
 
     this.wind = 0;
@@ -157,7 +162,9 @@ export class Skier {
     this.slipL = this.slipR = this.looseL = this.looseR = 0;
     this.plow = this.spread = this.splits = this.hard = this.dig = this.dragL = this.dragR = 0;
     this.pivot = this.slab = this.ahead = this.tired = this.shove = 0;
+    this.butter = this.buttered = this.round = this.combed = 0;
     this.slabbed = -9;
+    this.carpet = false;
     this.switched = false;
     this.speed = 0;
     set(this.footing, 0, 0, 0);
