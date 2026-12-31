@@ -10,7 +10,7 @@ The question stage 1 has to answer: is a straight air still fun after ten minute
 npm install
 npm run dev        open the address it prints in Chrome, Edge, Safari 26 or a new Firefox
 npm run build      writes dist/, which works from any folder on any free host
-npm test           the rules of the bible as tests, about a minute
+npm test           the rules of the bible as tests, about half a minute
 ```
 
 It needs WebGPU. There is no fallback on purpose (p.23).
@@ -40,10 +40,12 @@ src/play.js                one skier, 240 steps a second, drawn between the last
 src/sim/                   the skiing. No three.js, no browser: it runs in Node and always gives the same answer
   numbers.js               every number the bible gives, in one place. Tune here first
   hands.js                 thumbs to body: what the three help levels really do
-  skier.js                 on the ground, in the air, or fallen over, and how you get from one to the other
-  snow.js, sand.js         two different models. Nothing in sand.js is borrowed from snow
-  air.js                   the spinning body: flips, corks and late twists come out of one law
-  feet.js, land.js         two feet and two hands in the air, and what a landing costs
+  skier.js                 one skier, and which of three things is going on: riding, flying or tumbling
+  ride.js, snow.js, sand.js   skis on the ground. Nothing in sand.js is borrowed from snow
+  setup.js, lip.js         crouching, winding up, leaning, and letting go at the right moment
+  throw.js, air.js         the trick you throw, and the one law that turns it into flips, corks and twists
+  jump.js, feet.js, land.js   leaving the ground, two feet and two hands up there, and what a landing costs
+  tumble.js, marker.js     falling over, and being back for another try a second and a half later
   tricks.js, fall.js       names for what you did, reasons for what went wrong
   pour.js, shortshift.js   the shape of the jump and the dune. world.js puts them side by side
 src/view/                  everything you see. ground.js draws the same height the skis ride on
@@ -51,7 +53,7 @@ src/audio/                 every sound, made on the spot from noise and waves
 src/input/                 keys, controller, rumble
 src/ui/                    the few words, Odile's map, settings
 src/perf/                  the 60-second run, its four numbers, and drawing smaller when frames run late
-test/                      stage1.test.js holds the game to the bible. bots.js plays it
+test/                      the bible as tests, one file for each topic. coach.js tells the skier what to do, bots.js plays
 tools/                     shoot.mjs films a bot, photo.mjs takes the opening photo, speed.mjs runs the speed test
 ```
 
