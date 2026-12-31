@@ -588,7 +588,7 @@ function dotLook(look, light) {
   const crisp = smoothstep(0.03, 0.016, vSoft); // only the finest grains have an edge
   m.opacityNode = vSolid.mul(mix(ball.pow(1.6), sqrt(ball), crisp)).mul(rim).mul(saturate(vHigh.div(vSoft)));
   const facing = vec3(bent, sqrt(ball)).dot(vSun);
-  const round = smoothstep(0.08, 0.35, vSoft).mul(loose).mul(0.6); // small puffs run together, big ones have a side
+  const round = smoothstep(0.08, 0.35, vSoft).mul(loose).mul(0.6); // small puffs merge, big ones have a dark side
   const lit = mix(float(0.82), saturate(facing.mul(0.5).add(0.5)).pow(1.4), round);
   const low = mix(0.62, 1, smoothstep(0, 1.2, vHigh)); // the bottom of a cloud stands in its own shade
   const own = vKind.y.mul(0.16).add(0.88); // no two puffs quite the same

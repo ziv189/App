@@ -1,0 +1,97 @@
+// Falling over (p.68): watch yourself go for a second, know why, and you are back.
+
+import { whyYouFell } from './fall.js';
+import { clearHands } from './feet.js';
+import { DOWN } from './legs.js';
+import { backToMarker, DOWN_TIME } from './marker.js';
+import { DRAG_STANDING, GRAVITY, SURFACES } from './numbers.js';
+import { clamp, cross, length, qnormalize, qrotate, qspin, toward, vec } from './vec.js';
+import * as W from './world.js';
+
+const AGAIN = 0.35; // after a fall, any button from here on means: again
+
+const DOWNWARD = vec(0, -1, 0);
+const UPWARD = vec(0, 1, 0);
+const _v = vec();
+const _g = W.makeSample();
+
+export function fall(s, kind, m) {
+  if (s.mode === DOWN) return;
+  const a = s.flight;
+  s.why = whyYouFell(kind, s, a, m);
+  s.last.grade = 'crash';
+  s.last.name = '';
+  s.mode = DOWN;
+  s.downTime = 0;
+  a.trip = false;
+  // Whatever you were doing keeps going, and the ground adds some of its own.
+  const roll = clamp(length(s.v) * 0.55, 1.5, 9);
+  cross(s.tumble, UPWARD, s.v);
+  const l = length(s.tumble);
+  if (l > 0.01) {
+    const k = ((kind === 'bail' ? 0.35 : kind === 'heading' ? 0.6 : 1) * roll) / l;
+    s.tumble.x *= k;
+    s.tumble.y *= k;
+    s.tumble.z *= k;
+  }
+  s.tumble.y += (kind === 'heading' ? 5 : 1.6) * (s.pushes & 1 ? 1 : -1);
+  const g = W.sample(s.p.x, s.p.z, _g);
+  const into = s.v.x * g.nx + s.v.y * g.ny + s.v.z * g.nz;
+  clearHands(s);
+  s.wind = s.windTime = s.setting = s.tuck = s.shaky = 0;
+  s.on('fall', Math.max(0, -into), kind);
+}
+
+export function downStep(s, h, pad, dt) {
+  const { p, v, q, tumble, prev } = s;
+  s.downTime += dt;
+  const k = length(v) * DRAG_STANDING;
+  v.x -= v.x * k * dt;
+  v.y -= (GRAVITY + v.y * k) * dt;
+  v.z -= v.z * k * dt;
+  p.x += v.x * dt;
+  p.y += v.y * dt;
+  p.z += v.z * dt;
+  let g = W.sample(p.x, p.z, _g);
+  if (g.y - p.y > 0.5) {
+    // Ran into something steep, like the side of the jump. Bounce back off it.
+    p.x -= v.x * dt * 1.5;
+    p.z -= v.z * dt * 1.5;
+    v.x *= -0.25;
+    v.z *= -0.25;
+    g = W.sample(p.x, p.z, _g);
+  }
+  const gap = (p.y - g.y) * g.ny - 0.3;
+  if (gap < 0) {
+    p.y = Math.max(p.y - gap / g.ny, g.y + 0.3);
+    const into = v.x * g.nx + v.y * g.ny + v.z * g.nz;
+    if (into < 0) {
+      // Bounce a little, then grind along.
+      const back = into < -3 ? 1.22 : 1;
+      v.x -= g.nx * into * back;
+      v.y -= g.ny * into * back;
+      v.z -= g.nz * into * back;
+      if (into < -2.5) s.on('thump', -into);
+    }
+    const speed = length(v);
+    const grind = (g.surface.kind === 'sand' ? 0.75 : g.surface.id === SURFACES.powder.id ? 0.62 : 0.4) * GRAVITY * dt;
+    const left = Math.max(0, speed - grind) / Math.max(1e-6, speed);
+    v.x *= left;
+    v.y *= left;
+    v.z *= left;
+    const calm = Math.exp(-dt / 0.42);
+    tumble.x *= calm;
+    tumble.y *= calm;
+    tumble.z *= calm;
+  }
+  qspin(q, tumble.x, tumble.y, tumble.z, dt);
+  qnormalize(q);
+  s.leg = toward(s.leg, 0.62, dt * 2);
+  qrotate(_v, q, DOWNWARD);
+  s.base.x = p.x + _v.x * s.leg;
+  s.base.y = p.y + _v.y * s.leg;
+  s.base.z = p.z + _v.z * s.leg;
+  s.speed = length(v);
+  const pressed = (pad.push > 0.5 && prev.push <= 0.5) || (Math.max(pad.lt, pad.rt) > 0.5 && Math.max(prev.lt, prev.rt) <= 0.5);
+  if (s.downTime > DOWN_TIME || (s.downTime > AGAIN && pressed)) backToMarker(s);
+}

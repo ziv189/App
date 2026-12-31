@@ -118,15 +118,11 @@ export function makeSpeedTest(play, short = {}) {
     stage.draw();
 
     // Fetch now what is needed later, or it would arrive in the middle of the run.
-    const mineToo = facts;
     let ready = false;
-    const small = import('./small.js').then((m) => m.makeSmall, () => {
-      mineToo.notes.push('The part that rebuilds a small picture did not load.');
+    const small = import('./small.js').then((m) => { facts.makeSmall = m.makeSmall; }, () => {
+      facts.notes.push('The part that rebuilds a small picture did not load.');
     });
-    Promise.all([small, meetMachine(renderer, facts.machine)]).then(([makeSmall]) => {
-      mineToo.makeSmall = makeSmall;
-      ready = true;
-    });
+    Promise.all([small, meetMachine(renderer, facts.machine)]).then(() => { ready = true; });
     requestAnimationFrame(listen);
     work = () => {
       if (ready && beats.length >= 60) work = skiing;
@@ -218,6 +214,7 @@ export function makeSpeedTest(play, short = {}) {
     silent = true;
     while (ticks < to) skier.step(play.pad);
     silent = false;
+    skier.cuts++; // nobody saw how you got here, so the camera and the tracks start afresh
   }
 
   /** Back to one moment, the last two seconds at normal speed so everything is where it should be. */
@@ -319,9 +316,9 @@ function putBack(kept) {
 
 /** Make a skier the same as a new one, without swapping the objects that others hold on to. */
 function renew(skier) {
-  const { on } = skier;
+  const { on, cuts } = skier;
   copyInto(skier, new skier.constructor(), new skier.constructor());
-  skier.on = on;
+  Object.assign(skier, { on, cuts }); // who is listening, and the count of places, which only goes up
 }
 
 function copyInto(old, one, two) {
