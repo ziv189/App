@@ -45,7 +45,7 @@ export function makePose() {
     wish: new Float64Array(COUNT), // where the layers want each number of the pose
     x: new Float64Array(COUNT), v: new Float64Array(COUNT), // where the springs have got to
     quick: new Float64Array([1, 1, 1, 1]), // hurry, per group
-    body: makeFrame(), // how physics has turned him
+    body: makeFrame(), // how physics has turned the skier
     at: { weight: vec(), hips: vec(), back: vec(), neck: vec(), nape: vec(), head: vec() },
     f: { hips: makeFrame(), chest: makeFrame(), swing: makeFrame(), neck: makeFrame(), head: makeFrame() },
     feet: [makeFoot(-1), makeFoot(1)],
@@ -58,7 +58,7 @@ export function makePose() {
     hipsFrom: vec(0.001, 0.05, -0.05), // the hips seen from the middle of the weight, last time
     leg: { down: 0.87, speed: 0.1, contact: 1 }, // weight to skis, and 1 when they lie flat on the snow
     lift: { by: 0.5 }, // how far a fall was lifted to stay on top of the snow
-    near: 0.5, deep: 0.5, deepK: 0.5, // close to the ground; how small a grab makes him, and how much
+    near: 0.5, deep: 0.5, deepK: 0.5, // close to the ground; how small a grab makes you, and how much
     bones: new Float64Array(BONES.length * 16),
     origin: vec(),
     update,
@@ -167,7 +167,7 @@ function touchDown(b) {
 
 const _thigh = vec();
 
-/** Everything that hangs on him and arrives a moment later. */
+/** Everything that hangs on the skier and arrives a moment later. */
 function dragAlong(b, s, dt) {
   const { cloth, f, at, legs, hipJoint, arms, x, m } = b;
   let lifted = 0; // the higher knee, in radians from hanging down

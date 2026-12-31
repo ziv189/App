@@ -19,18 +19,18 @@ export function makeMemory() {
     loose: 0, // how far they have come unwound already, still on the lip
     crouch: 0, peak: 0, wind: 0, windDir: 1,
     sand: 0,
-    hard: 0, slipTo: 0, // sliding sideways: how much, and which way he really goes, + to the left
-    over: 0, overDir: 1, // riding backward, and over which shoulder he looks (1 the left one)
+    hard: 0, slipTo: 0, // sliding sideways: how much, and which way it really goes, + to the left
+    over: 0, overDir: 1, // riding backward, and over which shoulder to look (1 the left one)
     combL: 0, combR: 0, save: 0, // hand on its way to the snow, and how long it has to stay there
     push: 9, pushes: 0, // seconds since the last push, and how many there were
     flip: 0, spin: 0, // turning in the air, rad/s: backward, to the left
-    turned: 1, // which way he turned last
+    turned: 1, // which way the last turn went
     back: 0, // how far the whole body is tipped back from upright
     air: 0, // length of this flight
     fold: 0, // knees drawn up by themselves, 0 to 1
     lead: 0, wide: 0, windows: 0, shifty: 1, // how this jump is flown, see takeOff()
     round: [0, 0], // how far round the arms have gone, rolling the windows down
-    calm: 1, // 0 while something holds his eyes
+    calm: 1, // 0 while something holds the eyes
     v: vec(), q: quat(),
     random: makeRandom(8848),
   };
@@ -95,7 +95,7 @@ export function remember(m, s, body, dt) {
   if (m.loose > 0.5 && m.whip > 0.6) startWhip(m, s.wind);
   m.wind = s.wind;
 
-  // Sideways. The way he really goes, seen from the skis.
+  // Sideways. The way it really goes, seen from the skis.
   const way = s.switched ? -1 : 1;
   const across = dot(s.v, s.r) * way;
   const ahead = dot(s.v, s.f) * way;
@@ -104,10 +104,10 @@ export function remember(m, s, body, dt) {
   m.hard = ramp(Math.abs(m.slipTo), 0.35, 1.0) * ramp(s.speed, 1, 3.5) * (s.pivot === 0 ? 1 : 0);
 
   m.sand = toward(m.sand, s.sand ? 1 : 0, dt * 4);
-  // Landing backward out of a left turn he keeps his eyes on the hill over the right shoulder.
+  // Landing backward out of a left turn the eyes stay on the hill over the right shoulder.
   let backward = s.switched && s.mode === 0;
   if (s.mode === 1 && s.landIn < 0.55 && body.u.y > 0.5) {
-    // Will the skis point uphill by the time they touch? Then he is already looking round.
+    // Will the skis point uphill by the time they touch? Then look round already.
     const end = Math.atan2(-dot(s.v, body.r), dot(s.v, body.a)) - m.spin * s.landIn;
     backward = Math.cos(end) < -0.35;
   }
@@ -133,7 +133,7 @@ function takeOff(m, s) {
   m.wide = random();
   m.wide = m.wide * m.wide;
   m.shifty = 0.4 + 1.1 * random();
-  // Legs straight before the lip came: nothing left to push with, and the skis throw him back.
+  // Legs straight before the lip came: nothing left to push with, and the skis throw you back.
   m.early = m.pop < 0.6 ? ramp(m.pop, 0.06, 0.2) : 0;
   if (m.pop > 0.6) m.late = 0;
   m.windows = random() < (s.sand ? 0.55 : 0.2) || m.early > 0.4 ? 1 : 0;

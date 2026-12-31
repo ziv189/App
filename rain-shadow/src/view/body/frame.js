@@ -48,7 +48,7 @@ export function trunk(out, f, roll, yaw, pitch) {
   const cr = Math.cos(roll), sr = Math.sin(roll);
   const cy = Math.cos(yaw), sy = Math.sin(yaw);
   const cp = Math.cos(pitch), sp = Math.sin(pitch);
-  // In the arrows of f: up leaned over, right leaned over, and the way he faces.
+  // In the arrows of f: up leaned over, right leaned over, and the way the skier faces.
   const ux = sr, uy = cr;
   const rx = cr, ry = -sr;
   const hx = -sy * rx, hy = -sy * ry, ha = cy;

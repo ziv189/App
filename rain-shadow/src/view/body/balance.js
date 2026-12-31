@@ -1,5 +1,5 @@
 // Trunk, hips and knees. The rule that keeps the body honest: the middle of its weight, skis
-// included, is where the physics says it is. So nobody ever stands where he would fall over, knees
+// included, is where the physics says it is. So nobody ever stands where they would fall over, knees
 // that come up push the hips back, arms that go up push the rest down, and a flip turns about the
 // right point (p.13: "Bodies move from physics").
 
@@ -102,7 +102,7 @@ export function bendLeg(b, i, up = 0) {
   return reach(legs[i], j, foot.ankle, _knee);
 }
 
-/** Knees stay out of the ground when he tumbles. Each one remembers how far it was lifted, so it doesn't jump. */
+/** Knees stay out of the ground in a tumble. Each one remembers how far it was lifted, so it doesn't jump. */
 export function kneesUp(b, dt) {
   for (let i = 0; i < 2; i++) {
     const foot = b.feet[i];
@@ -192,7 +192,7 @@ export function fitFeet(b) {
 
 const under = (p, thick) => W.height(p.x, p.z) + thick - p.y;
 
-/** Head, shoulders and seat stay on top of the snow, however he comes down. */
+/** Head, shoulders and seat stay on top of the snow, however you come down. */
 export function keepOut(b, s, dt) {
   const { lift, at, arms } = b;
   let need = 0;

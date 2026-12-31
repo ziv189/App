@@ -211,7 +211,7 @@ describe('On the ground', () => {
         for (const k of ['edgeL', 'edgeR', 'weight', 'lean']) if (Math.abs(shot[k]) > Math.abs(seen[k])) seen[k] = shot[k];
         for (const k of ['dragL', 'dragR', 'plow', 'spread']) seen[k] = Math.max(seen[k], shot[k]);
         if (t > wait) {
-          for (const a of [3, 45]) if (Math.abs(way - seen.way) >= a) seen.at[a] ??= t - wait; // when he has turned this far
+          for (const a of [3, 45]) if (Math.abs(way - seen.way) >= a) seen.at[a] ??= t - wait; // when they have turned this far
           for (const k of ['edgeL', 'edgeR', 'lean']) if (Math.abs(shot[k]) > 0.2) seen.at[k] ??= t - wait;
         }
         seen.turn = way - seen.way;

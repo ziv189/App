@@ -92,7 +92,7 @@ export const LOADED = pose({
   R: { swing: -54, out: 26, bend: 34, turn: 0, wrist: 0, knee: 10 },
 });
 
-/** Down: he sits into it, hips low and far back, chest nearly upright, arms dropping through (Video 1 at 4 s). */
+/** Down: sit into it, hips low and far back, chest nearly upright, arms dropping through (Video 1 at 4 s). */
 export const LANDED = pose({
   hipPitch: 1, pitch: 20, shift: -0.12, sink: 0.2,
   L: { swing: 32, out: 28, bend: 30, turn: 4, wrist: -24, knee: 9 },
@@ -170,7 +170,7 @@ export const REACH = pose({
   R: { swing: 28, out: 47, bend: 26, turn: 0, wrist: -24, footZ: -0.01, tip: 1, knee: 5 },
 });
 
-/** As small as he gets: knees in the chest, hands down past the shins. */
+/** As small as it gets: knees in the chest, hands down past the shins. */
 export const TUCKED = pose({
   hipPitch: 22, pitch: 54, nod: 8,
   L: { swing: 52, out: 28, bend: 30, turn: 6, wrist: -20, footZ: -0.05, tip: -6, knee: 7 },

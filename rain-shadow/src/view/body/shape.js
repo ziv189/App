@@ -69,7 +69,7 @@ function jacket(solid) {
     { y: HIP - 0.075, wide: 0.253, front: 0.187, back: 0.196, square: 2.5, hold: flaps(1), slack: 0.95, dent: folds(0.02, 3, 2.6) },
     { y: HIP - 0.135, wide: 0.25, front: 0.186, back: 0.196, square: 2.5, hold: flaps(1), slack: 1, dent: folds(0.026, 3, 3.4) },
     { y: HIP - 0.15, wide: 0.236, front: 0.172, back: 0.182, square: 2.5, hold: flaps(1), slack: 1 },
-    // The inside, so nobody can look through the jacket when he is upside down.
+    // The inside, so nobody can look through the jacket when it is upside down.
     { y: HIP - 0.1, wide: 0.214, front: 0.15, back: 0.16, square: 2.4, hold: flaps(1), slack: 1 },
     { y: HIP + 0.03, wide: 0.17, front: 0.12, back: 0.13, hold: flaps(0.3, 'pelvis'), slack: 0.5 },
   ];

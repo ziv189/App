@@ -265,7 +265,7 @@ function standing(g, s, m, k) {
   g[AT.yaw] += 17 * RAD * look;
   g[AT.hipYaw] += 5 * RAD * look;
   add(g, AT.swing, -9 * RAD * look, 9 * RAD * look);
-  // And now and then he slides his skis back and forth, or drops his knees and shakes them out.
+  // And now and then the skis slide back and forth, or the knees drop and get shaken out.
   const shuffle = ramp(Math.sin(t * 0.37 + 2.4), 0.45, 0.8) * k * m.calm;
   if (shuffle > 0) {
     const slide = 0.13 * Math.sin(t * 5.2) * shuffle;
@@ -372,7 +372,7 @@ export function inAir(g, s, m) {
   const upright = clamp(m.back, -0.7, 0.7) * (1 - turning) * (1 - 0.6 * tuck);
   g[AT.pitch] += upright * 0.55;
   g[AT.hipPitch] += upright * 0.28;
-  // Popped too soon: thrown back, tips in the air. Too late: the tips sink before he is long.
+  // Popped too soon: thrown back, tips in the air. Too late: the tips sink before the body is long.
   const start = 1 - ramp(t, 0.15, 0.7);
   if (start > 0) {
     g[AT.pitch] -= 17 * RAD * m.early * start;

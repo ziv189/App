@@ -10,7 +10,6 @@
 //
 // The trick is to decide where you should sit in the PICTURE, and aim to put you there.
 
-import * as THREE from 'three/webgpu';
 import * as W from '../sim/world.js';
 import { clamp, mix, ramp, share } from '../sim/vec.js';
 

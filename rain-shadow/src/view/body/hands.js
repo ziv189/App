@@ -186,7 +186,7 @@ function go(arm, goal, k) {
 function combSnow(b, arm, k) {
   copy(_p, arm.root);
   step(_p, b.body, 0, 0, -0.05);
-  // Straight down is too close when he is lying in the turn already. Then the hand goes further out.
+  // Straight down is too close when the body is lying in the turn already. Then the hand goes further out.
   const high = Math.max(0.05, _p.y - W.height(_p.x, _p.z));
   const out = Math.sqrt(Math.max(0.01, 0.34 - high * high));
   const { r } = b.body;

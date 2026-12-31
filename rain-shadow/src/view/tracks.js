@@ -230,7 +230,7 @@ export function makeTracks(scene) {
       const o = (s.dragR > s.dragL ? 1 : -1) * handReach(s);
       drawTo(glove, base.x + r.x * o, base.z + r.z * o, 0.02, 0.8 * drag, 0, 0);
     } else lift(glove);
-    // A fallen skier leaves a trough where he slides, and nothing where he bounces.
+    // A fallen skier leaves a trough where they slide, and nothing where they bounce.
     if (s.mode === 2 && moving && (s.p.y - W.height(s.p.x, s.p.z)) * n.y < 0.42) {
       runs(v.x, v.y, v.z, n);
       drawTo(spare, s.p.x, s.p.z, 0.24, 0.6, 0, 0);

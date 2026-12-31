@@ -1,4 +1,4 @@
-// Where he looks (p.44: "At about 900 degrees the landing comes into view"). Down the hill and into
+// Where the skier looks (p.44: "At about 900 degrees the landing comes into view"). Down the hill and into
 // the turn on the ground; in the air at the spot where the skis are going to come down.
 
 import { addScaled, clamp, copy, length, ramp, scale, set, vec } from '../../sim/vec.js';
@@ -27,7 +27,7 @@ export function lookAhead(b, s) {
   const far = length(_to);
   if (far > 1e-3) scale(_to, 1 / far);
   seen(_at, b.f.chest, _to);
-  // A neck only goes so far. What lies behind him he leaves alone.
+  // A neck only goes so far. What lies behind is left alone.
   const can = 1 - ramp(Math.abs(_at.left), 1.7, 2.5);
   const eyes = can * (s.mode === 2 ? 0.1 : 0.82);
   wish[AT.look] = clamp(wish[AT.look] * (1 - 0.4 * can) + clamp(_at.left, -1.3, 1.3) * eyes, -1.35, 1.35);
