@@ -13,18 +13,7 @@
 // Hidden test browsers draw without the graphics chip, "and then the numbers mean nothing" (p.23). The real
 // ones come from the line on the map, "Run the 60-second speed test", on a real computer.
 
-import { createRequire } from 'node:module';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const args = Object.fromEntries(
-  process.argv.slice(2).join(' ').split('--').filter(Boolean).map((a) => {
-    const [name, ...value] = a.trim().split(' ');
-    return [name, value.join(' ') || 'true'];
-  }),
-);
-const number = (name, otherwise) => (args[name] === undefined ? otherwise : Number(args[name]));
+import { args, number, withGame } from './open.mjs';
 
 if (args.leaks) await huntLeaks(number('minutes', 10));
 else await runInBrowser();
@@ -33,52 +22,18 @@ process.exit();
 // ------------------------------------------------------------------------------------- the browser
 
 async function runInBrowser() {
-  let playwright;
-  for (const from of [import.meta.url, 'file:///']) {
-    try {
-      playwright = createRequire(from)('playwright');
-      break;
-    } catch {}
-  }
-  if (!playwright) throw new Error('This needs Playwright. Run: npm i -D playwright');
-
-  const { createServer } = await import('vite');
-  const server = await createServer({
-    root,
-    logLevel: 'error',
-    server: { port: number('port', 5200 + Math.floor(Math.random() * 3000)), hmr: false },
-    optimizeDeps: { noDiscovery: true, include: [] },
-  });
-  await server.listen();
-  const { port } = server.httpServer.address();
-  // WebGPU without a graphics chip needs the first four of these, see shoot.mjs.
-  const flags = [
-    '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-angle=swiftshader',
-    '--enable-precise-memory-info',
-  ];
-  const browser = await playwright.chromium.launch({ args: flags });
   // What the made-up chip takes for each part at 1920 by 1200, in ms, and for rebuilding a small picture.
   const slow = number('slow', 1);
   const costs = { ground: 1.24, trees: 0.83, shadows: 0.31, skier: 0.06, marks: 0.17, rest: 0.64, rebuild: 0.9 };
   for (const part in costs) costs[part] *= slow;
-  try {
-    const [width, height, dpr] = args.pretend ? [1512, 861, 2] : [320, 200, 1];
-    const page = await browser.newPage({
-      viewport: { width: number('width', width), height: number('height', height) },
-      deviceScaleFactor: number('dpr', dpr),
-    });
-    page.on('console', (m) => {
-      if (!['error', 'warning'].includes(m.type())) return;
-      process.exitCode = 1;
-      console.log(`[${m.type()}]`, m.text().slice(0, 600));
-    });
-    page.on('pageerror', (e) => {
-      process.exitCode = 1;
-      console.log('[page error]', e.stack);
-    });
-    if (args.pretend) await page.addInitScript(pretendScreen, number('hz', 60));
-    await page.goto(`http://localhost:${port}/#lab`);
-    await page.waitForFunction(() => window.lab?.ready, null, { timeout: 90000 });
+  const [width, height, dpr] = args.pretend ? [1512, 861, 2] : [320, 200, 1];
+  const failed = await withGame({
+    width: number('width', width),
+    height: number('height', height),
+    sharp: number('dpr', dpr),
+    flags: ['--enable-precise-memory-info'],
+    early: (page) => args.pretend && page.addInitScript(pretendScreen, number('hz', 60)),
+  }, async (page) => {
     if (args.pretend) await page.evaluate(pretendChip, costs);
 
     const quick = args.quick ? { run: 3, moments: 1, draws: 2, shrink: 8 } : {};
@@ -93,10 +48,8 @@ async function runInBrowser() {
       console.log(`\nNOT put back after the test: ${wrong.join('; ')}`);
       process.exitCode = 1;
     } else console.log('\nAfter the test everything was back as it was.');
-  } finally {
-    await browser.close();
-    await server.close();
-  }
+  });
+  if (failed) process.exitCode = 1;
 }
 
 /** Runs in the page: does what the game does with the test, and compares before and after. */

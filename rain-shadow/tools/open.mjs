@@ -25,8 +25,12 @@ function findPlaywright() {
   throw new Error('This needs Playwright. Run: npm i -D playwright');
 }
 
-/** Runs `work(page, browser)` with a bot ready on the page: `lab.photo(t)` skis on to second t and draws. */
-export async function withGame({ width, height, sharp = 1 }, work) {
+/**
+ * Runs `work(page, browser)` with a bot ready on the page: `lab.photo(t)` skis on to second t and draws.
+ * `flags` are extra switches for the browser, `early(page)` runs before the game loads. Answers 1 if the
+ * page complained about anything.
+ */
+export async function withGame({ width, height, sharp = 1, flags = [], early }, work) {
   // Its own quiet server: no hot reload, so editing a file never disturbs a shoot in progress.
   const { createServer } = await import('vite');
   const server = await createServer({
@@ -38,15 +42,20 @@ export async function withGame({ width, height, sharp = 1 }, work) {
   await server.listen();
   // Without a graphics chip it needs all four of these; with fewer, the first frame loses the device.
   const gpu = ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-angle=swiftshader'];
-  const browser = await findPlaywright().chromium.launch({ args: gpu });
+  const browser = await findPlaywright().chromium.launch({ args: [...gpu, ...flags] });
   let failed = 0;
   try {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: sharp });
-    page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log(`[${m.type()}]`, m.text().slice(0, 600)));
+    page.on('console', (m) => {
+      if (!['error', 'warning'].includes(m.type())) return;
+      failed = 1;
+      console.log(`[${m.type()}]`, m.text().slice(0, 600));
+    });
     page.on('pageerror', (e) => {
       failed = 1;
-      console.log('[page error]', e.message);
+      console.log('[page error]', e.stack);
     });
+    await early?.(page);
     await page.goto(`http://localhost:${server.httpServer.address().port}/#lab`);
     await page.waitForFunction(() => window.lab?.ready, null, { timeout: 90000 });
     await page.evaluate(putBotOn, {
