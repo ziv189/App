@@ -142,7 +142,7 @@ function steps(list, from, to, size) {
 function pourPieces() {
   const lip = Pour.LIP.s;
   const rows = [];
-  steps(rows, -40, Pour.GATE.s - 2, 1);
+  steps(rows, -40, Pour.GATE.s - 2, 0.8);
   steps(rows, Pour.GATE.s - 2, lip - 12, 0.5);
   steps(rows, lip - 12, lip, 0.2);
   rows.push(lip);
@@ -159,7 +159,8 @@ function pourPieces() {
   const cols = [];
   for (let i = half.length - 1; i > 0; i--) cols.push([-1, half[i]]);
   for (let i = 0; i < half.length; i++) cols.push([1, half[i]]);
-  const wide = [6.4, 8.5, 11, 13, 15, 16.2, 17.5, 19, 22, 27, 34, 44, 60, 90, 130];
+  // The groomed part ends 15 m from the middle, 9.85 m from the foot of the jump, and banks up there.
+  const wide = [5, 9.85, 10.35, 10.85, 11.35, 11.85, 13, 15, 17.5, 20.5, 24, 29, 36, 46, 62, 90, 130];
 
   const place = (list) => (i, j, o) => {
     const s = list[i];
@@ -167,6 +168,7 @@ function pourPieces() {
     let t;
     let nudge = 0;
     const m = Pour.jumpHalf(s);
+    const middle = Pour.centre(s);
     if (j < n) t = -(m.edge + wide[n - 1 - j]);
     else if (j >= n + cols.length) t = m.edge + wide[j - n - cols.length];
     else {
@@ -176,7 +178,7 @@ function pourPieces() {
       else if (across === 1) nudge = side * (down ? 0.05 : -0.05);
     }
     o.x = -s;
-    o.z = -t;
+    o.z = -(t + middle);
     o.nz = -nudge;
   };
   const all = cols.length + wide.length * 2;
@@ -208,11 +210,12 @@ function dunePieces() {
   steps(rows, -110, -10, 1.4);
   steps(rows, -10, -1, 0.7);
   steps(rows, -1, 4, 0.25);
-  steps(rows, 4, 11, 0.7);
-  steps(rows, 11, 18, 0.16);
-  steps(rows, 18, 36, 0.8);
-  steps(rows, 36, 50, 0.5);
-  steps(rows, 50, 90, 2.5);
+  const brink = Dune.BRINK.s;
+  steps(rows, 4, brink - 5, 0.7);
+  steps(rows, brink - 5, brink + 3, 0.16); // it bends most right here
+  steps(rows, brink + 3, 32, 0.8);
+  steps(rows, 32, 52, 0.4);
+  steps(rows, 52, 90, 2.5);
   steps(rows, 90, 240, 10);
   rows.push(240);
   const out = [0, 1, 2, 3, 4, 4.5, 5.2, 6, 7, 8, 9, 10, 11, 11.6, 13, 16, 20, 25, 31, 38, 46, 55, 65, 76, 88, 100, 120, 150, 190, 240];
@@ -226,9 +229,11 @@ function dunePieces() {
     pieces.push(
       strip(part.length, cols.length, (i, j, o) => {
         // Rows follow the curve of the crest, and bunch up so one of them always runs along the toe.
+        // Never tighter than a hand's width: thinner slivers fall between the pixels far away.
         const t = cols[j];
+        const toe = Math.max(14, Dune.toeAt(t));
         let s = part[i];
-        if (s > 3) s = s < 45 ? 3 + ((s - 3) * (Dune.toeAt(t) - 3)) / 42 : s - 45 + Dune.toeAt(t);
+        if (s > 3) s = s < 45 ? 3 + ((s - 3) * (toe - 3)) / 42 : s - 45 + toe;
         o.x = X - (s + Math.min(40, (t * t) / 260));
         o.z = Z - t;
       }),

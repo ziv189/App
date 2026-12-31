@@ -341,9 +341,10 @@ function makeBits(scene, random) {
   const data = new Float32Array((DUST + GRAINS) * WIDE);
   const buffer = new THREE.InstancedInterleavedBuffer(data, WIDE, 1);
   const geometry = new THREE.InstancedBufferGeometry();
-  const corners = new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]);
-  geometry.setAttribute('position', new THREE.BufferAttribute(corners, 3));
-  geometry.setIndex([0, 1, 2, 0, 2, 3]);
+  const corners = []; // eight of them, because the corners of a square would be a sixth more to draw for nothing
+  for (let i = 0; i < 8; i++) corners.push(Math.cos((i + 0.5) * 0.7854) * 1.083, Math.sin((i + 0.5) * 0.7854) * 1.083, 0);
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(corners, 3));
+  geometry.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 6, 0, 6, 7]);
   ['born', 'thrown', 'shape', 'floor'].forEach((name, i) => {
     geometry.setAttribute(name, new THREE.InterleavedBufferAttribute(buffer, 4, i * 4));
   });
@@ -566,7 +567,7 @@ function dotLook(look, light) {
     vKind.assign(vec2(bit.grain, bit.own));
     const sun = vec2(right.dot(light.toSun), up.dot(light.toSun));
     vSun.assign(vec3(sun.dot(along), sun.dot(across), back.dot(light.toSun)));
-    return mix(cameraPosition, here, step(0.005, solid)); // what nobody can see shrinks to a point
+    return mix(cameraPosition, here, step(0.008, solid)); // what nobody can see shrinks to a point
   })();
 
   // A ball of dust, out of round, lit like a ball: bright on the side of the sun.
@@ -606,7 +607,7 @@ function shadeLook(look, light) {
     const dark = solid.mul(size.div(wide)).mul(look.shade).toVar();
     vAt.assign(positionGeometry.xy);
     vDark.assign(dark);
-    return mix(cameraPosition, foot.sub(vec3(0, above(foot).sub(0.02), 0)), step(0.005, dark));
+    return mix(cameraPosition, foot.sub(vec3(0, above(foot).sub(0.02), 0)), step(0.008, dark));
   })();
   m.colorNode = look.ground.mul(light.sky);
   m.opacityNode = vDark.mul(saturate(dot(vAt, vAt).oneMinus()).pow(1.5));
