@@ -194,7 +194,7 @@ function throwTrick(s, a) {
       // A little hop on the flat has room for exactly one half turn, if you wound up for it.
       y = wind > 0.45 ? (a.dir * Math.PI) / (SLIM * time) : 0;
       a.thrown = a.half = y !== 0;
-    } else a.snap = a.dir * wind * SNAP * (s.sand ? 0.4 : 1); // sand gives your feet less to hold on to
+    } else a.snap = a.dir * wind * SNAP * (s.sand || help.pickGrab ? 0.4 : 1); // sand gives your feet less to hold on to
   } else {
     a.snap = -a.ahead; // a flip starts from square feet
     if (wind > 0 && help.landing > 0) {

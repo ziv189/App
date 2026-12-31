@@ -33,6 +33,7 @@ export function dropMarker(s, rolling) {
   m.rolling = rolling && s.seen.rolling;
   s.dropHeld = -1;
   s.onMarker = false;
+  s.trips = 0;
   s.on('marker', m.rolling ? 1 : 0);
 }
 
@@ -74,11 +75,11 @@ export function backToMarker(s, alone = 0) {
   s.on('back', alone);
 }
 
-// On Cruise, standing still takes you back to the marker by itself. If you simply ran out of hill that run is
-// over. If you braked, you wanted to stop there, so take your time.
+// On Cruise, standing still takes you back to the marker by itself. If you simply rolled to a stop, that run is
+// over. If you braked or are trying out keys, take your time.
 const DONE = 1.4;
 const IDLE = 10;
-const HANDS_OFF = 5; // seconds without touching anything: nobody braked
+const ROLLED = 2; // seconds without touching anything before you stood still: nobody braked
 const POLING = 3; // seconds of holding forward and getting nowhere on the flat below a jump: out of hill, too
 const CRAWL = 4.2; // m/s, about as fast as poles get you there
 
@@ -91,11 +92,11 @@ export function backAlone(s, h, dt) {
     else backToMarker(s, 1);
   }
   const waiting = mode === GROUND && s.going <= 0 && HELP[s.help].pickGrab;
-  const still = waiting && s.speed < 0.5 && !h.busy;
-  const poling = waiting && s.speed < CRAWL && s.goes > 0 && Math.abs(h.leanX) < 0.3 && W.below(p.x);
+  const still = waiting && s.speed < 1;
+  const poling = waiting && s.speed < CRAWL && h.leanY > 0.35 && Math.abs(h.leanX) < 0.3 && W.below(p.x);
   s.idle = still ? s.idle + dt : 0;
-  s.poling = poling ? s.poling + dt : 0;
-  if (s.idle > (s.rest > HANDS_OFF ? DONE : IDLE) || s.poling > POLING) {
+  s.poling = poling ? s.poling + dt : Math.max(0, s.poling - dt);
+  if (s.idle > (s.rest - s.idle > ROLLED ? DONE : IDLE) || s.poling > POLING) {
     if (Math.abs(p.x - marker.x) + Math.abs(p.z - marker.z) > 25 || W.below(marker.x)) backToMarker(s, 1);
   }
 }

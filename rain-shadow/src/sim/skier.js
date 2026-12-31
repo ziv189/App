@@ -129,6 +129,7 @@ export class Skier {
     this.prev = makePad();
     this.lag = 0;
     this.lastPush = -9;
+    this.poled = -9; // the last one you pressed yourself
     this.stroke = -9; // the last push that did anything
     this.shove = 0; // m/s that it gives you, spread over a moment
     this.pushes = 0;
@@ -251,7 +252,10 @@ export class Skier {
       }
     } else if (this.dropHeld >= 0) dropMarker(this, false);
 
-    if (this.mode === GROUND && pad.push > 0.5 && (prev.push <= 0.5 || this.time - this.lastPush > STROKE)) push(this);
+    if (this.mode === GROUND && pad.push > 0.5 && (prev.push <= 0.5 || this.time - this.lastPush > STROKE)) {
+      push(this);
+      this.poled = this.time;
+    }
     if (pad.bail > 0.5 && prev.bail <= 0.5 && this.mode !== DOWN && this.going <= 0) fall(this, 'bail');
 
     this.rest = h.busy ? 0 : this.rest + dt;

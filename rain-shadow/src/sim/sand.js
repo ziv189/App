@@ -49,7 +49,7 @@ export function onSand(s, h, help, dt, out) {
 
   // Weight a little back is the stance (p.49). The help levels stand that way for you, except
   // when you press the tips on purpose.
-  const pressed = justGoing(s) ? 0 : ((h.weightL + h.weightR) / 2) * (1 - s.setting); // at the brink the stick is for leaning
+  const pressed = h.weightL + h.weightR > 0 && justGoing(s) ? 0 : ((h.weightL + h.weightR) / 2) * (1 - s.setting); // at the brink the stick is for leaning
   const stance = help.pickGrab ? -0.4 : help.groundSticks === 1 ? -0.26 : -0.16;
   const tips = pressed > 0.25 && s.crouch < 0.3 && help.pickGrab ? 0.1 : pressed + stance * (1 - Math.max(0, pressed));
   // The bottom of a face pushes the tips down by itself, harder the faster you hit it.

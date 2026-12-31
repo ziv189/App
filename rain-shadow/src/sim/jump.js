@@ -64,7 +64,7 @@ export function leave(s, popped) {
   }
   if (a.butter || a.plant) s.primed = false; // the crest throws you, not your legs
   s.butter = 0;
-  a.vault = a.popped && !a.trip && s.time - s.lastPush < 0.16 && s.lipIn > 0.7;
+  a.vault = a.popped && !a.trip && s.time - s.poled < 0.16 && s.lipIn > 0.7;
   if (a.vault) v.y += 1.9; // up on the pole, with both skis hanging
   a.switched = s.switched;
 

@@ -8,6 +8,7 @@ import { ramp, toward, turn } from './vec.js';
 export const COME_ROUND = 90 * RAD; // how far a full wind-up brings the skis round before they leave
 
 const GO = 0.8; // seconds of leaning forward that can still be the beginning of a trick
+const GOING = 1.2; // and more than this counts for nothing more
 const TAP = 0.6; // how good a pop a tap at the edge is
 
 /** With help on, nobody flips or trips from holding the key that gets them going. */
@@ -68,9 +69,10 @@ export function setUp(s, h, dt) {
   // Leaning sets the axis of a trick, but the same stick steers. Back or forward is always
   // meant. Sideways only counts with a wind-up, or held hard with both sticks, and never on Cruise.
   // Forward that has been held all the way in means "go", not "flip": only the last moments throw (p.44, step 3).
-  s.goes = h.leanY > 0.35 ? s.goes + dt : 0;
+  // Lift the key for a moment and it still means go: it fades, it doesn't start again.
+  s.goes = h.leanY > 0.35 ? Math.min(GOING, s.goes + dt) : Math.max(0, s.goes - dt * 0.35);
   let x = h.leanX;
-  const y = Math.abs(h.leanY) < 0.35 || justGoing(s) ? 0 : h.leanY;
+  const y = Math.abs(h.leanY) < 0.35 || (h.leanY > 0 && justGoing(s)) ? 0 : h.leanY;
   s.aside = y === 0 && h.wind === 0 && h.both && Math.abs(x) > 0.8 ? s.aside + dt : 0;
   if (y === 0 && h.wind === 0) {
     if (HELP[s.help].pickGrab || s.aside < 0.2) x = 0;

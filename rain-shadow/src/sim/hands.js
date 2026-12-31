@@ -38,6 +38,7 @@ export function makeHands() {
     grip: 0, // how hard you are holding on to a crouch, in the air or not. Letting go of it pops
     comb: 0, // one hand on the snow through a turn: -1 left, 1 right
     sitBack: false, // everything back and both hands down (p.55)
+    own: false, // crouched by hand during this wind-up, not only by winding up
     wind: 0, // 1 winds up to spin left, -1 to spin right
     slow: 0, // how hard you are asking to slow down (with help on)
     busy: false, // anything at all being pressed
@@ -106,8 +107,11 @@ export function readHands(out, pad, helpName, autoCrouch, flying) {
   const right = pad.rb > 0.5;
   out.wind = left === right ? 0 : left ? 1 : -1;
   out.grip = out.comb !== 0 ? 0 : most;
+  // Bent knees come with the wind-up. But crouch as well, and your own hand decides when you pop.
+  if (out.wind === 0) out.own = false;
+  else if (most > 0.8) out.own = true;
   if ((autoCrouch || help.pickGrab) && out.wind !== 0) {
-    out.grip = Math.max(out.grip, 0.85);
+    if (!out.own) out.grip = Math.max(out.grip, 0.85);
     if (!flying) out.squeeze = Math.max(out.squeeze, 0.85);
   }
 
