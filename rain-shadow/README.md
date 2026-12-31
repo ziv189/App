@@ -31,7 +31,9 @@ Click **Ski**. You are already rolling at Pour.
 | Back to the marker | 2 or R | D-pad down |
 | Go, Map, Quit | Esc or P | Menu or Options |
 
-Lean back or forward as you let go and it is a flip. Lean and wind up and it is a cork. Help level, legs, sound and the 60-second speed test are in the margin of the map.
+If your marker lies below the jump, go back to it twice in a row and you start above the jump again. On Cruise that happens by itself when you run out of hill.
+
+Lean back or forward as you let go and it is a flip. A flip to the side takes both sticks. Lean and wind up and it is a cork. Help level, legs, sound and the 60-second speed test are in the margin of the map.
 
 On flat ground (p.55): lean and squeeze that hand to drag it, wind up while it drags for a hand spin, tap Push as you pop for a pole vault, pull everything back with both hands down for a layback. On the crest of the dune (p.51, p.52): come slowly, press forward and wind up to spin on your tips until it gives way, or lean and squeeze one hand just before the edge to swing over your arm. At the bottom of the face, push both tips in for a trip flip.
 

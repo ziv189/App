@@ -1,7 +1,7 @@
 // The marker (p.29): "The one place where a jump is the same twice." Drop it, and from then on you are
 // always a second and a half away from trying again.
 
-import { AIR, DOWN } from './legs.js';
+import { AIR, DOWN, GROUND } from './legs.js';
 import { HELP, MARKER_TIME } from './numbers.js';
 import * as W from './world.js';
 
@@ -72,6 +72,32 @@ export function backToMarker(s, alone = 0) {
   s.going = FADE;
   s.toRolling = s.marker.rolling;
   s.on('back', alone);
+}
+
+// On Cruise, standing still takes you back to the marker by itself. If you simply ran out of hill that run is
+// over. If you braked, you wanted to stop there, so take your time.
+const DONE = 1.4;
+const IDLE = 10;
+const HANDS_OFF = 5; // seconds without touching anything: nobody braked
+const POLING = 3; // seconds of holding forward and getting nowhere on the flat below a jump: out of hill, too
+const CRAWL = 4.2; // m/s, about as fast as poles get you there
+
+/** When nobody asked: past the edge of the map, or out of hill. Doing nothing shows a beginner what this is. */
+export function backAlone(s, h, dt) {
+  const { mode, marker, p } = s;
+  if (mode === AIR && s.airTime > 0.42) s.flown = true;
+  if ((s.tick & 31) === 0 && mode !== AIR && s.going <= 0 && W.offTheMap(p.x, p.z)) {
+    if (!marker.set || W.offTheMap(marker.x, marker.z)) travel(s, W.isSand(p.x) ? 'shift' : 'pour');
+    else backToMarker(s, 1);
+  }
+  const waiting = mode === GROUND && s.going <= 0 && HELP[s.help].pickGrab;
+  const still = waiting && s.speed < 0.5 && !h.busy;
+  const poling = waiting && s.speed < CRAWL && s.goes > 0 && Math.abs(h.leanX) < 0.3 && W.below(p.x);
+  s.idle = still ? s.idle + dt : 0;
+  s.poling = poling ? s.poling + dt : 0;
+  if (s.idle > (s.rest > HANDS_OFF ? DONE : IDLE) || s.poling > POLING) {
+    if (Math.abs(p.x - marker.x) + Math.abs(p.z - marker.z) > 25 || W.below(marker.x)) backToMarker(s, 1);
+  }
 }
 
 export function arrive(s) {

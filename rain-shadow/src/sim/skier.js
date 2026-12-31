@@ -8,8 +8,8 @@ import { clearHands, makeHand } from './feet.js';
 import { copyPad, makeHands, makePad, readHands } from './hands.js';
 import { airStep } from './jump.js';
 import { AIR, GROUND, DOWN, SAND_STAND, STAND } from './legs.js';
-import { arrive, backToMarker, dropMarker, FADE, makeMarker, note, travel } from './marker.js';
-import { GRAVITY, HELP, MARKER_HOLD, SKIS, STEP, SURFACES } from './numbers.js';
+import { arrive, backAlone, backToMarker, dropMarker, FADE, makeMarker, note, travel } from './marker.js';
+import { GRAVITY, MARKER_HOLD, SKIS, STEP, SURFACES } from './numbers.js';
 import { groundStep, kickSlab, push, STROKE } from './ride.js';
 import { makeFlight } from './throw.js';
 import { downStep, fall } from './tumble.js';
@@ -17,14 +17,6 @@ import { addScaled, copy, cross, dot, flatten, length, qbasis, quat, set, vec } 
 import * as W from './world.js';
 
 export { AIR, DOWN, GROUND };
-
-// On Cruise, standing still takes you back to the marker by itself. If you simply ran out of hill that run is
-// over. If you braked, you wanted to stop there, so take your time.
-const DONE = 1.4;
-const IDLE = 10;
-const HANDS_OFF = 5; // seconds without touching anything: nobody braked
-const POLING = 3; // seconds of holding forward and getting nowhere on the flat below a jump: out of hill, too
-const CRAWL = 4.2; // m/s, about as fast as poles get you there
 
 const _g = W.makeSample();
 
@@ -262,23 +254,8 @@ export class Skier {
     if (this.mode === GROUND && pad.push > 0.5 && (prev.push <= 0.5 || this.time - this.lastPush > STROKE)) push(this);
     if (pad.bail > 0.5 && prev.bail <= 0.5 && this.mode !== DOWN && this.going <= 0) fall(this, 'bail');
 
-    const m = this.marker;
-    if ((this.tick & 31) === 0 && this.mode !== AIR && this.going <= 0 && W.offTheMap(this.p.x, this.p.z)) {
-      if (!m.set || W.offTheMap(m.x, m.z)) travel(this, W.isSand(this.p.x) ? 'shift' : 'pour');
-      else backToMarker(this, 1);
-    }
-
-    // Somebody who has never played finds out what this is by doing nothing.
     this.rest = h.busy ? 0 : this.rest + dt;
-    const still = this.mode === GROUND && this.speed < 0.5 && !h.busy && this.going <= 0;
-    if (this.mode === AIR && this.airTime > 0.42) this.flown = true;
-    const poling = this.mode === GROUND && this.speed < CRAWL && W.below(this.p.x) && this.goes > 0 && Math.abs(h.leanX) < 0.3 && this.going <= 0;
-    const { pickGrab } = HELP[this.help];
-    this.idle = still && pickGrab ? this.idle + dt : 0;
-    this.poling = poling && pickGrab ? this.poling + dt : 0;
-    if (this.idle > (this.rest > HANDS_OFF ? DONE : IDLE) || this.poling > POLING) {
-      if (Math.abs(this.p.x - m.x) + Math.abs(this.p.z - m.z) > 25 || W.below(m.x)) backToMarker(this, 1);
-    }
+    backAlone(this, h, dt);
   }
 
   // What others may ask for: the map, the speed test, the sand.
