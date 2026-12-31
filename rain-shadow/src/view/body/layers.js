@@ -282,32 +282,46 @@ function standing(g, s, m, k) {
   }
 }
 
-/** Touchdown: fold, let the arms drop through, stay low for a moment, come back up. */
+/**
+ * Touchdown: sit into it, let the arms drop through, stay low for a moment, come back up. A clean
+ * one is quiet. A crooked one is a fight: arms going round, a wobble that dies out, one ski in the air.
+ */
 function landing(g, s, m) {
   const t = m.landed;
   if (t > 2) return;
   const hit = m.hit;
-  const hold = 0.1 + 0.26 * hit;
-  const k = Math.min(1, 0.3 + 0.85 * hit) * (1 - ramp(t, hold, hold + 0.42));
-  mixIn(g, P.LANDED, k * (1 - 0.8 * s.crouch));
+  const hold = 0.1 + 0.34 * hit;
+  const k = Math.min(1, 0.3 + 0.85 * hit) * (1 - ramp(t, hold, hold + 0.45));
+  mixIn(g, m.lead ? LANDED_M : P.LANDED, k * (1 - 0.8 * s.crouch));
   if (k > 0 && hit > 0.75) g[AT.sink] += 0.06 * (hit - 0.75) * k;
-  // Whatever was crooked is caught with the arms: the high side reaches out, both go round.
-  const f = 1 - ramp(t, 0.25, 1.1);
+  const f = 1 - ramp(t, 0.2, 1.15);
   if (f <= 0) return;
+  // Whatever was crooked is caught with the arms: the high side reaches out.
   const over = m.offPitch * f; // + over the tips
   const to = m.offSway * f; // + falling to the right
-  const round = Math.sin(t * 8.5) * f;
   g[AT.roll] -= to * 0.9;
   g[AT.hipRoll] += to * 0.4;
   add(g, AT.out, 2.6 * Math.max(0, to) + 0.8 * Math.abs(over), 2.6 * Math.max(0, -to) + 0.8 * Math.abs(over));
-  add(g, AT.swing, -2.2 * over + 1.4 * Math.max(0, to) + 1.6 * Math.abs(to) * round, -2.6 * over + 1.4 * Math.max(0, -to) - 1.6 * Math.abs(to) * round);
+  add(g, AT.swing, -2.2 * over + 1.4 * Math.max(0, to), -2.6 * over + 1.4 * Math.max(0, -to));
   g[AT.pitch] -= over * 0.9;
   g[AT.shift] -= over * 0.14;
+  if (m.bad < 0.02) return;
+  const fight = m.bad * f;
+  const w = t * 15.7; // two and a half times a second
+  g[AT.roll] += 13 * RAD * fight * Math.sin(w);
+  g[AT.hipRoll] -= 8 * RAD * fight * Math.sin(w + 0.5);
+  g[AT.yaw] += 9 * RAD * fight * Math.sin(w * 0.7);
+  add(g, AT.swing, 70 * RAD * fight * Math.sin(w * 0.62), 70 * RAD * fight * Math.sin(w * 0.62 + 2.4));
+  add(g, AT.out, 34 * RAD * fight, 34 * RAD * fight);
+  const up = 0.17 * fight * Math.max(0, Math.sin(w * 0.5 + 0.4));
+  g[AT.footY[to > 0 ? 0 : 1]] += up;
+  g[AT.tip[to > 0 ? 0 : 1]] += up * 0.8;
 }
+const LANDED_M = P.mirror(P.LANDED);
 
 /** Legs and arms after a pop: up and ahead, all at once, then gone again. Shoulders the same way. */
 function letGo(g, m, share) {
-  if (m.pop < 0.5) mixIn(g, P.THROWN, m.popSize * share * (1 - ramp(m.pop, 0.17, 0.48)));
+  if (m.pop < 0.5) mixIn(g, m.lead ? THROWN_M : P.THROWN, m.popSize * share * (1 - ramp(m.pop, 0.17, 0.48)));
   if (m.whip < 0.5) mixUpper(g, WIDE[m.whipDir > 0 ? 0 : 1], m.whipSize * (1 - ramp(m.whip, 0.16, 0.5)));
 }
 
@@ -358,12 +372,20 @@ export function inAir(g, s, m) {
   const upright = clamp(m.back, -0.7, 0.7) * (1 - turning) * (1 - 0.6 * tuck);
   g[AT.pitch] += upright * 0.55;
   g[AT.hipPitch] += upright * 0.28;
+  // Popped too soon: thrown back, tips in the air. Too late: the tips sink before he is long.
+  const start = 1 - ramp(t, 0.15, 0.7);
+  if (start > 0) {
+    g[AT.pitch] -= 17 * RAD * m.early * start;
+    add(g, AT.tip, (15 * m.early - 14 * m.late) * RAD * start, (12 * m.early - 14 * m.late) * RAD * start);
+    add(g, AT.footZ, 0.1 * m.early * start, 0.08 * m.early * start);
+  }
   // Feet first, arms out, eyes on the snow.
   mixIn(g, P.REACH, ramp(left, 0.36, 0.1) * (1 - 0.85 * ramp(tuck, 0.3, 0.8)) * ramp(all, 0.3, 0.7));
   alive(g, m, 0.9 + 0.5 * float, 1);
   sticks(g, s);
 }
 const LONG_M = P.mirror(P.LONG);
+const THROWN_M = P.mirror(P.THROWN);
 
 /** Hands draw small circles to find the balance or, now and then, roll the windows down. */
 function circles(g, s, m, k, big) {

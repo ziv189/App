@@ -32,7 +32,7 @@ async function boot() {
     screens.sorry('This needs WebGPU, so open it in Chrome, Edge, Safari 26 or a new Firefox.');
     return;
   }
-  const stage = await makeStage(document.querySelector('#game'));
+  const stage = await makeStage(document.querySelector('#game'), lost);
   play = makePlay(stage);
   play.place('pour');
   play.fit();
@@ -93,6 +93,12 @@ async function boot() {
     screens.setNumbers(settings.numbers ? numbers.text(dt) : '');
   });
   screens.ready();
+}
+
+/** The graphics chip stopped answering. Rare, and nothing but a reload brings it back. */
+function lost() {
+  stop('title');
+  screens.sorry('The graphics chip stopped answering. Reload the page and ski on.');
 }
 
 // ------------------------------------------------------------------------------ the few words

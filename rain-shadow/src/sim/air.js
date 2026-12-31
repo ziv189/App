@@ -26,7 +26,7 @@ export const SLIM = 3;
 const FLIP_SHARE = 0.69; // tucked flips top out at this share of the top spin speed
 const DROP_TILT = 26 * RAD; // how far a dropped shoulder tips the body in a flip
 const SKI_WEIGHT = 0.13; // how much a kilo more on each foot slows you down (p.46)
-const SNAP = 60 * RAD; // what is left of a full wind-up after the lip...
+const SNAP = 50 * RAD; // what is left of a full wind-up after the lip...
 const SNAP_TIME = 0.14; // ...and how soon it is gone
 const ARMS = 0.22; // how much faster or slower your arms can make a twist
 const STANDS = 0.97; // metres from the skis to your middle as they touch down
@@ -59,12 +59,11 @@ export function makeFlight() {
     helped: 0, // radians of landing help used up
     drift: 0, tip: 0, // a badly timed pop tips you slowly back or forward: how fast, how far
     smallAt: -1, dropAt: -1, // when you were last small, and last dropped a shoulder
-    opened: false, // Cruise has opened you up for the landing
     waiting: false, // no room for a trick yet, but the pop is still to come
     ahead: 0, snap: 0, since: 0, // the skis' head start, what is left to unwind, and since when
     slim: SLIM, // SLIM, with whatever the arms are doing
     dipsSeen: 0, under: false, // times you really went upside down, and whether you are now
-    window: 0.05, half: 0, // seconds around the lip that counted as perfect, and the pop you got anyway
+    window: 0.05, // seconds around the lip that counted as perfect
     throw: { wind: 0, x: 0, y: 0, set: 0 }, // what the hands did at the lip
     dir: 1, wind: 0, leanX: 0, leanY: 0,
     bailed: false, trip: false, vault: false, switched: false,
@@ -115,7 +114,7 @@ function aimPath(q, n, v) {
 export function takeOff(s, a) {
   s.airTime = 0;
   a.dips = a.turns = a.shoulder = a.helped = a.tip = 0;
-  a.loose = a.opened = a.under = false;
+  a.loose = a.under = false;
   a.smallAt = a.dropAt = -1;
   a.dipsSeen = 0;
   a.slim = SLIM;
@@ -178,8 +177,7 @@ function throwTrick(s, a) {
   const size = Math.hypot(leanX, leanY);
   const l = size || 1;
   const leaned = hop ? 0 : size * depth;
-  let lean = leaned < 0.3 ? 0 : Math.min(1, Math.pow((leaned - 0.2) / 0.6, 0.75));
-  if (help.pickGrab && lean > 0) lean = 1; // on Cruise you either lean or you don't
+  const lean = leaned < 0.3 ? 0 : Math.min(1, Math.pow((leaned - 0.2) / 0.6, 0.75));
   let wind = Math.abs(thrown);
   if (wind < 0.06) wind = 0;
   a.dir = thrown >= 0 ? 1 : -1;
@@ -202,21 +200,18 @@ function throwTrick(s, a) {
     } else a.snap = a.dir * wind * SNAP;
   } else {
     a.snap = -a.ahead; // a flip starts from square feet
-    if (wind === 0) {
-      if (help.pickGrab) flat = wholeTurns(s, flat, time, flipMost);
-    } else if (help.landing > 0) {
+    if (wind > 0 && help.landing > 0) {
       // An axis where every dip brings you round to straight or switch. Real skiers feel for
       // this; thumbs can't, so anything but Both Feet does it for you.
-      let total = Math.hypot(flat, y);
+      const total = Math.hypot(flat, y);
       const raw = 1 + (Math.abs(y) / total) * (SLIM - 1); // turns for every dip
       const stretched = (total * a.room) / (2 * Math.PI); // dips if you stay long
       const folded = (total * (a.room + (TUCK - 1) * (a.room - 0.35))) / (2 * Math.PI); // or small
       let perDip = raw > 2.2 ? 2.35 : raw > 1.8 ? 2 : 1.5;
       // With room for three dips and too much speed for one, less than a full wind-up can stay
       // less. That is the triple cork 1440. The arms make it come out even.
-      if (!help.pickGrab && raw < 1.45 && stretched > 1.2 && folded > 2.8) perDip = 4 / 3;
+      if (raw < 1.45 && stretched > 1.2 && folded > 2.8) perDip = 4 / 3;
       const up = (perDip - 1) / (SLIM - 1);
-      if (help.pickGrab) total = wholeTurns(s, total, time, flipMost);
       y = a.dir * total * up;
       flat = total * Math.sqrt(1 - up * up);
     }
@@ -234,26 +229,8 @@ function throwTrick(s, a) {
   }
 }
 
-/**
- * The throw that finishes a whole number of turns stretched out, if this jump has the room. If
- * it doesn't, the throw that finishes one turn folded up, if anybody could throw that hard.
- */
-function wholeTurns(s, speed, time, most) {
-  const quick = TUCK - 1;
-  const long = time + ((s.tuck / UNFOLD) * quick * s.tuck) / 2; // you leave folded and open up
-  const turns = (speed * long) / (2 * Math.PI);
-  if (turns < 0.62) {
-    const small = time + quick * Math.max(0, time - 0.34);
-    return Math.max(speed, Math.min(most * 1.1, (2.06 * Math.PI) / small));
-  }
-  let whole = Math.max(1, Math.round(turns));
-  while (whole > 1 && (whole * 2 * Math.PI) / long > most * 1.06) whole--; // more than you have
-  return (whole * 2 * Math.PI) / long;
-}
-
-/** A late pop made the jump longer. Whoever gets help throwing it gets the throw to fit again. */
+/** A late pop made the jump longer, or turned a roll off an edge into a jump after all. */
 export function lateThrow(s, a) {
-  const time = a.lands - s.airTime;
   forecast(s, a);
   if (a.hop && a.lands > 0.5 && !a.vault) {
     a.hop = false;
@@ -261,14 +238,6 @@ export function lateThrow(s, a) {
     forecast(s, a);
   }
   if (a.waiting) throwTrick(s, a);
-  if (!a.thrown || a.waiting || !HELP[s.help].pickGrab) return;
-  const more = a.lands - s.airTime;
-  if (more > time) {
-    const k = Math.max(0.6, time / more);
-    a.L.x *= k;
-    a.L.y *= k;
-    a.L.z *= k;
-  }
 }
 
 /**
@@ -316,7 +285,6 @@ export function flyStep(s, a, h, dt) {
   let small = clamp(h.squeeze * 1.12, 0, 1);
   if (left < 0.3) small = clamp((h.squeeze - 0.6) * 2.5, 0, 1);
   if (soft && h.squeeze > 0.15 && Math.abs(a.L.y) > total * 0.9) small = s.tuck;
-  if (HELP[s.help].pickGrab) small = pickSize(s, a, small, total, left);
   s.tuck = toward(s.tuck, small, dt * (small > s.tuck ? FOLD : UNFOLD));
   if (small > 0.4) a.smallAt = t;
   const quick = 1 + (TUCK - 1) * s.tuck;
@@ -395,28 +363,6 @@ function drift(s, a, dt) {
     a.tip = toward(a.tip, 0, against * 24 * RAD * dt);
   }
   a.tip += a.drift * dt;
-}
-
-/**
- * Cruise knows when to be small in a flip. It stays folded until opening up would bring you round
- * to your feet, and then opens. Squeeze and it goes for as many as the jump has room for.
- */
-function pickSize(s, a, small, total, left) {
-  if (!a.thrown || Math.abs(a.L.y) > total * 0.9) return small; // an upright spin is up to you
-  const speed = total / RAD;
-  const done = a.dips;
-  const unit = 360;
-  const opening = s.tuck / UNFOLD;
-  // Where this ends if you open up now, and where if you stay small as long as you can.
-  const now = done + speed * (left + opening * ((TUCK - 1) * s.tuck) * 0.5);
-  const tucked = Math.max(0, left - 0.2);
-  const folding = Math.min(tucked, (1 - s.tuck) / FOLD);
-  const most = done + speed * (left + (TUCK - 1) * (tucked - folding * 0.5 * (1 - s.tuck)));
-  const fits = Math.floor(most / unit + 0.06);
-  const goal = Math.max(1, small > 0.4 ? fits : Math.min(fits, Math.ceil(now / unit - 0.07))) * unit;
-  if (now >= goal - 3) a.opened = true;
-  else if (now < goal - 12) a.opened = false;
-  return a.opened || left < 0.2 ? 0 : 1;
 }
 
 /** p.46: "Dropping a shoulder in the middle of a flip starts a twist." No new momentum. */

@@ -28,6 +28,7 @@ const PUFFS = 8;
 
 export function makeShorts(ctx, drawings, noises, to) {
   const start = ctx.currentTime;
+  const open = Math.min(18000, ctx.sampleRate * 0.45); // a headset may play nothing higher than 8 kHz
 
   function player(curve, side) {
     const needle = ctx.createConstantSource();
@@ -36,7 +37,7 @@ export function makeShorts(ctx, drawings, noises, to) {
     groove.curve = curve;
     const loud = ctx.createGain();
     loud.gain.value = 0;
-    const filter = makeFilter(ctx, 'lowpass', 18000, 0.5);
+    const filter = makeFilter(ctx, 'lowpass', open, 0.5);
     needle.connect(groove).connect(loud).connect(filter);
     if (side) {
       const pan = ctx.createStereoPanner();
@@ -80,7 +81,7 @@ export function makeShorts(ctx, drawings, noises, to) {
       if (side < 0) kind.next = (first + i + 1) % list.length;
       const lasts = kind.seconds / speed;
       p.free = when + lasts + 0.004;
-      p.hz.setValueAtTime(bright, when);
+      p.hz.setValueAtTime(Math.min(bright, open), when);
       p.loud.setValueAtTime(level, when);
       p.needle.setValueAtTime(-1, when);
       p.needle.linearRampToValueAtTime(1, when + lasts);

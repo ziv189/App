@@ -63,7 +63,7 @@ function follow(foot, sign, n, sand) {
 }
 
 /** Lay a ski on the snow, `out` and `ahead` of its usual place, turned left by `yaw`, tipped right by `roll`. */
-function layOnSnow(foot, s, out, ahead, yaw, roll) {
+function layOnSnow(foot, s, out, ahead, yaw, roll, up) {
   const { at, ski, side } = foot;
   const n = s.n;
   copy(_h, s.f);
@@ -74,10 +74,10 @@ function layOnSnow(foot, s, out, ahead, yaw, roll) {
   at.y = W.height(at.x, at.z);
   stand(ski, n, _h);
   const lift = Math.max(follow(foot, 1, n, s.sand), follow(foot, -1, n, s.sand));
-  // On its edge the ski stands on that edge, a finger deep in the snow.
-  addScaled(at, n, lift + (HALF - 0.01) * Math.abs(Math.sin(roll)));
+  // On its edge the ski stands on that edge, a finger deep in the snow. `up` picks the whole ski up.
+  addScaled(at, n, lift + (HALF - 0.01) * Math.abs(Math.sin(roll)) + up);
   copyFrame(_snow, ski);
-  aim(ski, _snow, 0, 0, roll);
+  aim(ski, _snow, 0, up * 1.2, roll);
   foot.roll = roll;
 }
 
@@ -181,7 +181,7 @@ export function placeSkis(b, s, dt) {
       const edge = (i === 0 ? s.edgeL : s.edgeR) * way;
       // Wedge: tips together, tails apart. Splits: feet drifting away from each other.
       const wide = out + 0.2 * s.plow + 0.36 * s.spread * s.spread + 0.1 * s.spread;
-      layOnSnow(foot, s, wide, ahead, yaw - side * (-0.384 * s.plow + 0.16 * s.spread), edge * 0.92 + side * x[AT.edge[i]]);
+      layOnSnow(foot, s, wide, ahead, yaw - side * (-0.384 * s.plow + 0.16 * s.spread), edge * 0.92 + side * x[AT.edge[i]], Math.max(0, x[AT.footY[i]] - 0.004));
       if (c < 1) {
         set(foot.at, mix(_air.x, foot.at.x, c), mix(_air.y, foot.at.y, c), mix(_air.z, foot.at.z, c));
         copyFrame(_to, foot.ski);

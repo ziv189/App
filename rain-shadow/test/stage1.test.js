@@ -114,7 +114,10 @@ function dice(seed) {
 
 // ---------------------------------------------------------------- a player made of plain instructions
 
-/** Skis for some seconds. player(pad, t, s) fills an empty pad 240 times a second. */
+/**
+ * Skis for some seconds. player(pad, t, s) fills an empty pad 240 times a second. heard(type) lists what the
+ * game told, plus 'clear': the end of a trip to the marker.
+ */
 function ride({ place = 'pour', help = 'session', limit = 'real', seconds = 10, setup, player, watch, until }) {
   const s = new Skier();
   s.help = help;
@@ -126,11 +129,14 @@ function ride({ place = 'pour', help = 'session', limit = 'real', seconds = 10, 
   if (setup) setup(s);
   told.length = 0;
   const pad = makePad();
+  let veil = 0;
   for (let i = 0; i < seconds * HZ; i++) {
     t = i / HZ;
     for (const k in pad) pad[k] = 0;
     if (player) player(pad, t, s, told);
     s.step(pad);
+    if (veil > 0 && s.veil === 0) told.push({ t, type: 'clear' }); // the picture is back and you can ski again
+    veil = s.veil;
     if (watch) watch(s, t + 1 / HZ, told);
     if (until && until(s, t, told)) break;
   }
@@ -1115,6 +1121,20 @@ describe('Landing', () => {
     assert.deepEqual(wrong, [], 'worst spin you can still ride away from, degrees');
   });
 
+  test('p.45 Cruise helps your landing, it does not fly the trick for you', (t) => {
+    // The table gives Cruise three kinds of help: one stick for both skis, grabs picked for you, and up to 25
+    // degrees toward clean. So a throw with nothing done in the air has to end within 25 degrees of where it
+    // ends on Both Feet. If Ziv likes it better the way it is, the bible needs a fourth line and this can go.
+    const wrong = [];
+    for (const [name, lean] of [['back flip', [0, -1]], ['front flip', [0, 1]]]) {
+      const [bare, helped] = ['feet', 'cruise'].map((help) => hit({ close: true, help, lean, knees: 0, after: 0.1 }));
+      const [a, b] = [round(bare.whole, 0), round(helped.whole, 0)];
+      t.diagnostic(`${name}, hands off in the air: ${a} degrees on Both Feet, ${b} on Cruise (${helped.name || helped.why})`);
+      if (Math.abs(a - b) > LANDING_HELP.cruise + 10) wrong.push(`${name}: ${Math.abs(a - b)} degrees of help`);
+    }
+    assert.deepEqual(wrong, []);
+  });
+
   /** Drops onto the ground from many heights and finds the hardest one you ride away from. */
   const hardest = (o, knees) => {
     const rows = [];
@@ -1242,23 +1262,26 @@ describe('Crashing', () => {
     near(metres, (r.impact * r.impact) / (2 * G), 0.6, 'metres in the reason');
   });
 
-  test('p.68 after any crash you are up or back at the marker without pressing anything', (t) => {
+  test('p.68 you are back at your marker in 1.5 seconds, every time, without pressing anything', (t) => {
     const waits = [];
     const crashes = {
-      'half a spin on Pour': { wind: 0.42 },
-      'a lazy flip on Pour': { lean: [0, -0.6] },
-      'half a flip on the dune': { place: 'shift', lean: [0, -0.4] },
+      'half a spin on Pour': list(0.3, 0.5, 0.04).map((wind) => ({ wind })),
+      'a lazy flip on Pour': list(0.4, 0.8, 0.1).map((y) => ({ lean: [0, -y] })),
+      'half a flip on the dune': list(0.4, 0.8, 0.1).map((y) => ({ place: 'shift', lean: [0, -y] })),
     };
-    for (const [name, plan] of Object.entries(crashes)) {
-      const r = hit({ ...plan, help: 'feet', after: 9 });
-      if (!r.fell) continue;
-      const fall = r.heard('fall')[0].t;
-      const back = r.heard('arrive').find((e) => e.t > fall)?.t ?? Infinity;
-      waits.push(`${name}: ${round(back - fall, 1)} s`);
-      assert.ok(r.s.mode !== DOWN, `${name}: still lying there nine seconds later`);
+    for (const [name, plans] of Object.entries(crashes)) {
+      for (const plan of plans) {
+        const r = hit({ ...plan, help: 'feet', after: 3 });
+        const [fall] = r.heard('fall');
+        if (!fall || r.grade) continue; // landed it after all
+        const back = r.heard('clear').find((e) => e.t > fall.t)?.t ?? Infinity;
+        waits.push(`${name}: ${round(back - fall.t, 2)} s`);
+        under(back - fall.t, 1.5 + 2 / HZ, `${name}: seconds until you ski again`);
+        break;
+      }
     }
     t.diagnostic(waits.join(', '));
-    over(waits.length, 1, 'crashes to watch');
+    over(waits.length, 3, 'crashes to watch');
   });
 });
 
@@ -1282,10 +1305,10 @@ describe('The marker', () => {
       watch: (s, t) => {
         if (t > 0.99 && t < 1.1) spot.push(s.base.x);
       },
-      until: (s, t, told) => told.some((e) => e.type === 'arrive'),
+      until: (s, t, told) => told.some((e) => e.type === 'clear'),
     });
     const [mark] = r.heard('marker');
-    const [back] = r.heard('arrive');
+    const [back] = r.heard('clear');
     assert.ok(mark && back, 'a marker was dropped and reached');
     under(back.t - 4, LIMIT_BACK, 'seconds from the button to the marker');
     under(r.s.base.x, Math.max(...spot) + 0.3, 'x of the marker');
@@ -1306,11 +1329,11 @@ describe('The marker', () => {
       watch: (s, now) => {
         if (now > 1.19 && now < 1.85) kept.push({ ...s.v });
       },
-      until: (s, now, told) => told.some((e) => e.type === 'arrive'),
+      until: (s, now, told) => told.some((e) => e.type === 'clear'),
     });
-    const arrive = r.heard('arrive')[0];
-    assert.ok(arrive, 'never came back');
-    under(arrive.t - 4, LIMIT_BACK, 'seconds from the button to the marker');
+    const back = r.heard('clear')[0];
+    assert.ok(back, 'never came back');
+    under(back.t - 4, LIMIT_BACK, 'seconds from the button to skiing again');
     const speeds = kept.map(len);
     const ways = kept.map((v) => Math.atan2(v.z, -v.x) * DEG);
     const v = r.s.v;
@@ -1349,8 +1372,8 @@ describe('The marker', () => {
             },
           });
           const label = `${place}, ${name}${crash ? ', after a crooked spin' : ''}`;
-          const back = r.heard('arrive');
-          assert.ok(back.length >= 2, `${label}: pressed twice, arrived ${back.length} times`);
+          const back = r.heard('clear');
+          assert.ok(back.length >= 2, `${label}: pressed twice, came back ${back.length} times`);
           under(back[0].t - at, LIMIT_BACK, `${label}: seconds to the marker`);
           under(back.at(-1).t - (at + 2), LIMIT_BACK, `${label}: seconds to the marker the second time`);
           assert.equal(r.s.mode, GROUND, `${label}: not on your feet afterwards`);
@@ -1364,7 +1387,7 @@ describe('The marker', () => {
     const r = ride({ seconds: 12, player: (pad, t) => (pad.back = t > 0.5 && t < 10 ? 1 : 0) });
     under(r.heard('arrive').length, 1, 'arrivals while the button stays down');
     const mash = ride({ seconds: 6, player: (pad, t) => (pad.back = t > 0.5 && t < 5 && t % 0.12 < 0.05 ? 1 : 0) });
-    const first = mash.heard('arrive')[0]?.t ?? Infinity;
+    const first = mash.heard('clear')[0]?.t ?? Infinity;
     under(first - 0.5, LIMIT_BACK + 0.01, 'seconds to the marker while hammering the button');
   });
 
@@ -1418,7 +1441,7 @@ describe('The marker', () => {
       },
       watch: (s, now, told) => {
         since += 1 / HZ;
-        if (told.length && told.at(-1).type === 'arrive' && down > 0 && s.veil === 0) {
+        if (down > 0 && told.at(-1)?.type === 'clear') {
           since = 0;
           off = down = NaN;
           told.length = 0;
@@ -1501,7 +1524,8 @@ describe('On the ground', () => {
     // Salt Lick Park is salted, 0.035 on p.47, so it runs further. Check that number, then the 175.
     const { friction, drag } = slowing('pour', FLAT_SNOW.x);
     const [salted, plain] = [stopping(friction, drag), stopping(0.05, drag)].map((metres) => round(metres, 0));
-    t.diagnostic(`salted snow: friction ${round(friction, 4)}, drag ${round(drag, 5)}, ${salted} m to stop. At 0.05: ${plain} m`);
+    t.diagnostic(`salted snow: friction ${round(friction, 4)}, drag ${round(drag, 5)}, ${salted} m to stop`);
+    t.diagnostic(`snow with a friction of 0.05: ${plain} m`);
     near(friction, SURFACES.salted.friction, 0.004, 'friction of salted snow (p.47)');
     near(stopping(0.05, drag), 175, 12, 'metres to stop on snow at 0.05');
   });
@@ -1551,7 +1575,8 @@ describe('On the ground', () => {
       const [a, b] = ['pour', 'shift'].map((place, i) => best(place, { x: spots[where][i], speed }));
       const times = b[45] / a[45];
       ratios.push(times);
-      t.diagnostic(`${where}, ${speed} m/s: 45 degrees in ${round(a[45])} s on snow, ${round(b[45])} s on sand, ${round(times, 1)} times`);
+      const took = `${round(a[45])} s on snow, ${round(b[45])} s on sand, ${round(times, 1)} times`;
+      t.diagnostic(`${where}, ${speed} m/s: 45 degrees in ${took}`);
       t.diagnostic(`    it starts after ${round(a[3])} and ${round(b[3])} s`);
       over(b[3], a[3] * 1.5, `${where}: seconds before a sand turn starts, against 1.5 times snow`);
     }
@@ -2026,7 +2051,8 @@ describe('It holds up', () => {
         watch: (s, now) => {
           takeShot(shot, s);
           const { p, v, base } = shot;
-          if (s.mode === GROUND) worst('gap between the skis and the ground, m', Math.abs(base.y - height(base.x, base.z)), s, now);
+          const gap = Math.abs(base.y - height(base.x, base.z));
+          if (s.mode === GROUND) worst('gap between the skis and the ground, m', gap, s, now);
           if (last && last.cuts === shot.cuts) {
             const far = (k) => p[k] - last.p[k] - v[k] / HZ; // moved further than the speed explains
             worst('jump of the body in one step, m', Math.hypot(far('x'), far('y'), far('z')), s, now);
@@ -2166,7 +2192,7 @@ describe('It holds up', () => {
               phase = 'out';
               since = 0;
             }
-            if (phase === 'out' && told.length && told.at(-1).type === 'arrive' && s.veil === 0) {
+            if (phase === 'out' && told.at(-1)?.type === 'clear') {
               phase = 'in';
               since = 0;
               off = NaN;

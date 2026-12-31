@@ -119,11 +119,11 @@ export const SPLIT = pose({
   R: { swing: 20, out: 80, bend: 30, wrist: -10, knee: 4 },
 });
 
-/** The right hand combs the snow, the left one keeps the balance. */
+/** The right hand combs the snow, the left one keeps the balance (Video 1 at 8.1 s). */
 export const COMB = pose({
-  hipPitch: 26, pitch: 56, roll: 26, hipRoll: 8, yaw: -8, sink: 0.12, look: 14,
-  L: { swing: 38, out: 74, bend: 26, turn: 0, wrist: -14, knee: 4 },
-  R: { swing: 6, out: 34, bend: 12, turn: 0, wrist: -66, knee: 12 },
+  hipPitch: 8, pitch: 29, roll: 30, hipRoll: 14, yaw: -6, sink: 0.16, shift: -0.06, look: 14,
+  L: { swing: 38, out: 78, bend: 26, turn: 0, wrist: -14, knee: 4 },
+  R: { swing: 2, out: 40, bend: 12, turn: 0, wrist: -66, knee: 14 },
 });
 
 /** Riding backward, looking over the left shoulder: half open, that hand reaching down the hill. */

@@ -85,16 +85,17 @@ export function writeReport(f) {
   say('The four numbers. A ms is a thousandth of a second. At 60 frames a second, each frame has 16.7 of them.', '');
 
   const chipSays = (x) => (answers ? ` and ${ms(x)} ms for the graphics chip` : '');
-  say(`1. The usual frame: ${ms(screen.usual)} ms on the screen, which is ${big(1000 / screen.usual)} frames a second. The work in it: ${ms(work.usual)} ms for the processor${chipSays(chip.usual)}.`, '');
+  say(`1. The usual frame: ${ms(screen.usual)} ms on the screen, which is ${many(Math.round(1000 / screen.usual), 'frame')} a second. The work in it: ${ms(work.usual)} ms for the processor${chipSays(chip.usual)}.`, '');
   const late = tooLate === 0 ? `None of the ${big(f.frames)} frames` : `${big(tooLate)} of the ${big(f.frames)} frames`;
   say(`2. The slowest 1 in 100: ${ms(screen.slow)} ms on the screen. The work in it: ${ms(work.slow)} ms for the processor${chipSays(chip.slow)}. ${late} came too late for 60 a second.`, '');
 
-  const mean = averageParts(stills);
-  if (answers && mean.all) {
-    say('3. The time each part takes on the graphics chip:');
+  // One moment, so the parts add up. The others are in the detail.
+  const slowest = stills.reduce((a, b) => (a && a.parts.all.chip >= b.parts.all.chip ? a : b), null);
+  if (answers && slowest) {
+    say(`3. The time each part takes on the graphics chip, ${slowest.name}${stills.length > 1 ? `, the slowest of ${many(stills.length, 'moment')} held still` : ''}:`);
     for (const [key, name, goal] of PARTS) {
-      if (mean[key]) say(`${name}: ${part(mean[key].chip)} ms, give or take ${ms(mean[key].sure, 2)}. The goal is ${goal}.`);
-      else say(`${name}: nothing to draw.`);
+      const p = slowest.parts[key];
+      say(p ? `${name}: ${part(p.chip)} ms, give or take ${ms(p.sure, 2)}. The goal is ${goal}.` : `${name}: nothing to draw.`);
     }
   } else if (answers) say('3. The time each part takes: not measured.');
   else say('3. The time each part takes: this browser doesn’t tell how long the graphics chip needs. Chrome does.');
@@ -136,7 +137,8 @@ export function writeReport(f) {
     for (const s of sizes) say(`${s.wide} by ${s.high}${s.direct ? '' : ' rebuilt'}: ${s.chips.map((x) => ms(x, 2)).join(', ')}; ${s.calls.map((x) => ms(x, 2)).join(', ')}`);
     say(`Draw calls: ${stills.map((s) => big(s.draws)).join(', ')}. Triangles: ${stills.map((s) => big(s.shapes)).join(', ')}.`);
     say(`Every number comes from ${stills.map((s) => `${s.rounds} groups of ${s.often}`).join(', ')} drawings in a row. A part is the difference between the picture with it and without it. Shadows are the time to draw the scene as the sun sees it, looking them up is counted with the ground.`);
-    if (answers) say(`${rounding(f.chip)}“Give or take” is right about 19 times out of 20.`, 'During the run the chip has little to do and may slow down to save power. In the still moments it is kept busy, so the same picture can take less time there.');
+    if (answers) say(`${rounding(f.chip)}“Give or take” is right about 19 times out of 20.`);
+    if (answers && slowest && chip.usual > slowest.parts.all.chip * 1.15) say('During the run the graphics chip took longer for a frame than for the same kind of picture held still. With little to do it slows down to save power, and in the still moments it is kept busy.');
   }
   if (!f.timers) say('This browser has no timestamp-query, so there are no times for the graphics chip.');
   for (const note of f.notes) say(note);
@@ -159,17 +161,6 @@ function verdict({ sizes, answers, holds, work, hz }) {
 }
 
 // ------------------------------------------------------------------------------------ adding up
-
-/** The average of the still moments for every part. */
-function averageParts(stills) {
-  const out = {};
-  for (const [key] of PARTS) {
-    const has = stills.map((s) => s.parts[key]).filter(Boolean);
-    if (!has.length) continue;
-    out[key] = { chip: average(has.map((p) => p.chip)), sure: Math.hypot(...has.map((p) => p.sure)) / has.length };
-  }
-  return out;
-}
 
 /** Every size with its times in all moments, largest first. */
 function addSizes(stills) {

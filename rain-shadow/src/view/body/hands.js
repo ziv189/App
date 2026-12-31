@@ -90,11 +90,11 @@ export function bendDown(b, s, dt) {
   const dip = clamp(hands.dip[0] + off * 1.8, -1.2, 2.2) * k;
   const more = Math.max(0, dip);
   const side = right ? 1 : -1;
-  wish[AT.roll] += side * dip * 0.42;
-  wish[AT.hipRoll] += side * dip * 0.12;
-  wish[AT.pitch] += more * 0.28;
-  wish[AT.hipPitch] += more * 0.14;
-  wish[AT.sink] += more * 0.13;
+  wish[AT.roll] += side * dip * 0.46;
+  wish[AT.hipRoll] += side * dip * 0.2;
+  wish[AT.pitch] += more * 0.13;
+  wish[AT.hipPitch] += more * 0.05;
+  wish[AT.sink] += more * 0.25; // sit down to it, don't bow to it
 }
 
 // -------------------------------------------------------------------------------------- after the hips

@@ -50,7 +50,7 @@ export function makeSand(rig, r) {
 
     // The hum, and whatever is crumbling.
     const slab = r.riding ? ramp(s.slab, 0, 0.5) * ramp(r.v, 2.5, 7) : 0;
-    rig.hum.set(0.016 * slab * seen);
+    rig.hum.set(0.027 * slab * seen);
     rig.crumble.set((0.04 * r.crumbling + 0.022 * slab) * sand * seen, 1100 + 500 * r.crumbling);
 
     // A glove combing the ground, on snow as well. Sitting right back it is both of them (p.55).

@@ -12,8 +12,9 @@ export function makeMemory() {
     left: false, // and the one in which they leave it
     landed: 9, // seconds since touchdown
     hit: 0, // how hard that was: 1 is a drop of about two metres
-    offPitch: 0, offSway: 0, // how crooked it was
+    offPitch: 0, offSway: 0, bad: 0, // how crooked it was, and how much of a fight that will be, 0 to 1
     pop: 9, popSize: 0, // seconds since the legs were let go, and how much of a jump that was
+    early: 0, late: 0, // let go too soon or too late for the lip, 0 to 1
     whip: 9, whipSize: 0, whipDir: 1, // the same for the shoulders
     loose: 0, // how far they have come unwound already, still on the lip
     crouch: 0, peak: 0, wind: 0, windDir: 1,
@@ -70,7 +71,8 @@ export function remember(m, s, body, dt) {
   m.peak = Math.max(s.crouch, m.peak - dt * 1.5);
   if (opening > 1.5 && m.peak > 0.2 && m.pop > 0.6 && (s.mode === 1 ? s.airTime < 0.3 : s.lipIn < 0.5)) {
     m.pop = 0;
-    m.popSize = ramp(m.peak, 0.1, 0.8);
+    m.late = s.mode === 1 ? ramp(s.airTime, 0.06, 0.22) : 0;
+    m.popSize = ramp(m.peak, 0.1, 0.8) * (1 - 0.6 * m.late);
   }
   m.crouch = s.crouch;
 
@@ -84,6 +86,8 @@ export function remember(m, s, body, dt) {
     m.hit = clamp(-dot(m.v, s.n) / 6.3, 0, 1.4);
     m.offPitch = s.pitch;
     m.offSway = s.sway;
+    const aside = Math.atan2(Math.abs(dot(s.v, s.r)), Math.abs(dot(s.v, s.f)));
+    m.bad = ramp(Math.max(Math.abs(s.pitch), Math.abs(s.sway), s.speed > 2 ? aside : 0), 0.06, 0.3) * ramp(m.hit, 0.15, 0.5);
   }
   if (s.wind > 0) m.windDir = s.windDir;
   // On the last metres of the lip the skis already swing round. The shoulders go first.
@@ -129,7 +133,10 @@ function takeOff(m, s) {
   m.wide = random();
   m.wide = m.wide * m.wide;
   m.shifty = 0.4 + 1.1 * random();
-  m.windows = random() < (s.sand ? 0.55 : 0.2) ? 1 : 0;
+  // Legs straight before the lip came: nothing left to push with, and the skis throw him back.
+  m.early = m.pop < 0.6 ? ramp(m.pop, 0.06, 0.2) : 0;
+  if (m.pop > 0.6) m.late = 0;
+  m.windows = random() < (s.sand ? 0.55 : 0.2) || m.early > 0.4 ? 1 : 0;
   if (m.wind > 0.06 && m.whip > 0.6) startWhip(m, m.wind);
 }
 
@@ -144,7 +151,7 @@ export function forget(m, s) {
   m.cuts = s.cuts;
   m.mode = s.mode;
   m.landed = m.pop = m.whip = 9;
-  m.hit = m.offPitch = m.offSway = m.popSize = m.whipSize = 0;
+  m.hit = m.offPitch = m.offSway = m.bad = m.early = m.late = m.popSize = m.whipSize = 0;
   m.crouch = s.crouch;
   m.save = 0;
   m.peak = m.wind = m.hard = m.slipTo = m.over = m.combL = m.combR = m.flip = m.spin = m.fold = 0;

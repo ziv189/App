@@ -21,8 +21,7 @@ export function makeMoments(rig, ride, random) {
     either: () => (random() < 0.5 ? 0 : 1),
     /** A short sound. `speed` higher and shorter, `bright` where it stops (Hz), `side` 0, 1 or any. */
     hit(kind, when, level, speed = 1, bright = 18000, side = -1) {
-      const stops = Math.min(20000, bright * play.about(0.12));
-      shorts.play(kind, when, level * play.about(0.12), speed * play.about(0.05), stops, side);
+      shorts.play(kind, when, level * play.about(0.12), speed * play.about(0.05), bright * play.about(0.12), side);
     },
     /** A burst from recipes.js. `side` -1 to 1, `longer` and `higher` stretch it. */
     burst(row, when, level, side = 0, longer = 1, higher = 1) {

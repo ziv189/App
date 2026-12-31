@@ -18,6 +18,11 @@ function popped(a) {
   return `Popped ${ms(a.popError)} ms ${a.popError > 0 ? 'late' : 'early'}`;
 }
 
+function slipped(a) {
+  const { wind, time } = a.throw;
+  return wind !== 0 && time > WIND_SLIP + 0.1 ? `Wound up for ${time.toFixed(1)} seconds, edges slip at ${WIND_SLIP}` : '';
+}
+
 /** Two halves of a sentence, or whichever half there is. */
 function because(cause, effect) {
   if (!cause) return `${effect.charAt(0).toUpperCase()}${effect.slice(1)}.`;
@@ -26,13 +31,12 @@ function because(cause, effect) {
 
 /** Turned too little or too much: what about your size would have fixed it? */
 function round(s, a, off, how, short) {
-  const slipped = a.throw.time > WIND_SLIP + 0.1 ? `Wound up for ${a.throw.time.toFixed(1)} seconds, edges slip at ${WIND_SLIP}` : '';
   const quicker = ((length(a.L) * (TUCK - 1)) / RAD) * (Math.abs(a.dips) > 60 && Math.abs(a.turns) < 60 ? 1 : SLIM);
   const time = Math.max(0.1, off / Math.max(60, quicker)).toFixed(1); // longer or shorter in a tuck
   const pop = popped(a);
   if (pop && short <= 0) return because(pop, `went ${how}`);
   if (short > 0) {
-    if (pop || slipped) return because(pop || slipped, `landed ${how}`);
+    if (pop || slipped(a)) return because(pop || slipped(a), `landed ${how}`);
     if (a.smallAt < 0) return because('', `never got small, landed ${how}`);
     if (s.airTime - a.smallAt > 0.3) return because(`Opened up ${time} seconds early`, `landed ${how}`);
     return because('', `ran out of air, ${how}`);
@@ -45,8 +49,10 @@ function round(s, a, off, how, short) {
 function wrongPlace(s, a, drop) {
   const speed = kmh(a.lipSpeed);
   const short = s.p.x - W.POUR.knuckleX;
-  const pop = popped(a);
-  if (Math.abs(a.x - W.POUR.lipX) > 2) return drop; // some other hop
+  const pop = popped(a) || slipped(a);
+  const before = a.x - W.POUR.lipX; // metres before the lip that you left the snow
+  if (before > 2 && before < 14 && Math.abs(a.z) > 2.5) return `Rode off the ${a.z > 0 ? 'left' : 'right'} side of the jump, not the end.`;
+  if (Math.abs(before) > 2) return drop; // some other hop
   if (short > 0.3) {
     const how = `came up ${metres(short)} short`;
     if (pop) return because(pop, how);
@@ -77,7 +83,10 @@ export function whyYouFell(kind, s, a, m) {
       const last = dropped(s, a);
       if (last) return last;
       const off = deg(m.tilt);
-      if (flipping && m.tilt > 135) return because(popped(a), 'still upside down');
+      if (flipping && m.tilt > 135) {
+        const pop = popped(a) || (a.smallAt < 0 ? 'Never got small' : '');
+        return because(pop, `upside down after ${(Math.round(a.dips / 180) / 2).toFixed(1)} flips`);
+      }
       if (flipping && m.short !== 0) return round(s, a, off, `${off} degrees ${m.short > 0 ? 'short' : 'too far'}`, m.short);
       const pitch = landing.pitch;
       if (Math.abs(pitch) >= Math.abs(m.roll)) {

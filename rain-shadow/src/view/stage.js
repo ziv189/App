@@ -2,7 +2,9 @@
 // from the old renderer.
 
 import * as THREE from 'three/webgpu';
-import { fog, mix, positionWorldDirection, rangeFogFactor, smoothstep, uniform } from 'three/tsl';
+import {
+  Fn, PCFShadowFilter, float, fog, max, mix, pass, positionWorldDirection, rangeFogFactor, smoothstep, uniform,
+} from 'three/tsl';
 
 /** Two moods of gray, one for each side of the mountain. Real light comes in later stages. */
 export const MOODS = {
@@ -10,12 +12,21 @@ export const MOODS = {
   sand: { zenith: 0xa9aeb4, horizon: 0xd0cbc6, near: 10, far: 210, sun: 0xfff0dd, sunPower: 2.3, sky: 0xd2d3d6, bounce: 0x9a8f84, fill: 1.2 },
 };
 
-const SHADOW_HALF = 11; // metres around the skier that get shadows
-const SHADOW_MAP = 1024;
-const SHADOW_DEPTH = 90;
+const SHADOW_HALF = 12; // metres around the skier that get shadows
+const SHADOW_MAP = 2048;
+const SHADOW_DEPTH = 110;
+const TEXEL = (2 * SHADOW_HALF) / SHADOW_MAP; // 12 mm: any coarser and a ski just off the snow loses its shadow
 
-export async function makeStage(canvas) {
-  const renderer = new THREE.WebGPURenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+/** `onLost` hears it when the graphics chip gives up for good. */
+export async function makeStage(canvas, onLost) {
+  const renderer = new THREE.WebGPURenderer({
+    canvas, antialias: true, alpha: false, powerPreference: 'high-performance', reversedDepthBuffer: true,
+  });
+  const lost = renderer.onDeviceLost;
+  renderer.onDeviceLost = (info) => {
+    lost.call(renderer, info); // from here on render() does nothing
+    onLost?.(info);
+  };
   await renderer.init();
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -45,22 +56,26 @@ export async function makeStage(canvas) {
   shadow.camera.near = 0;
   shadow.camera.far = SHADOW_DEPTH;
   shadow.camera.updateProjectionMatrix();
-  shadow.bias = -0.0002;
-  shadow.normalBias = 0.03;
-  shadow.radius = 1.2;
+  shadow.bias = (-0.5 * TEXEL) / SHADOW_DEPTH;
+  shadow.normalBias = TEXEL;
+  // Fade out before the window ends, so the shadow of a tree grows in instead of popping up.
+  shadow.filterNode = Fn(({ depthTexture, shadowCoord, shadow: light, depthLayer }) => {
+    const edge = shadowCoord.xy.sub(0.5).abs();
+    const lit = PCFShadowFilter({ depthTexture, shadowCoord, shadow: light, depthLayer });
+    return mix(lit, float(1), smoothstep(0.42, 0.5, max(edge.x, edge.y)));
+  });
   scene.add(sun, sun.target);
 
   const toSun = new THREE.Vector3(0.42, 0.8, 0.44).normalize();
   const right = new THREE.Vector3(0, 1, 0).cross(toSun).normalize();
   const upright = new THREE.Vector3().copy(toSun).cross(right);
-  const texel = (2 * SHADOW_HALF) / SHADOW_MAP;
   const spot = new THREE.Vector3();
 
   /** Move the shadow window with the skier, a whole texel at a time so edges don't crawl. */
   function follow(p) {
     spot.set(p.x, p.y, p.z);
-    const a = Math.round(spot.dot(right) / texel) * texel;
-    const b = Math.round(spot.dot(upright) / texel) * texel;
+    const a = Math.round(spot.dot(right) / TEXEL) * TEXEL;
+    const b = Math.round(spot.dot(upright) / TEXEL) * TEXEL;
     const c = Math.round(spot.dot(toSun));
     sun.target.position.set(0, 0, 0).addScaledVector(right, a).addScaledVector(upright, b).addScaledVector(toSun, c);
     sun.position.copy(sun.target.position).addScaledVector(toSun, SHADOW_DEPTH * 0.5);
@@ -80,7 +95,11 @@ export async function makeStage(canvas) {
   }
   setMood('snow');
 
-  const draw = () => renderer.render(scene, camera);
+  // Drawing with smooth edges needs four samples for every pixel. Only their average is worth
+  // keeping, and on an Apple chip samples nobody keeps never leave the chip.
+  const pipeline = new THREE.RenderPipeline(renderer);
+  pipeline.outputNode = pass(scene, camera, { samples: 4, storeMultisampledColorBuffer: false, storeMultisampledDepthBuffer: false });
+  const draw = () => pipeline.render();
 
   /**
    * Draw everything once, hidden and far away things too, and wait until the graphics chip has

@@ -13,7 +13,7 @@ const SKI = 1.8; // metres from tip to tail
 // each of them stops (Hz). `apart` is how far the four ends of the skis may come apart, and
 // `least` how far they always do, in seconds. `up` is how much snow flies.
 const SHAPES = {
-  stomped: { weight: 0.85, dark: 300, slap: 0.42, bright: 2600, apart: 0.25, least: 0, up: 0.6 },
+  stomped: { weight: 0.77, dark: 300, slap: 0.38, bright: 2500, apart: 0.25, least: 0, up: 0.5 },
   clean: { weight: 1, dark: 420, slap: 0.75, bright: 4500, apart: 0.8, least: 0.014, up: 0.9 },
   'hand drag': { weight: 0.9, dark: 480, slap: 0.75, bright: 5000, apart: 1, least: 0.03, up: 1 },
   sketchy: { weight: 0.72, dark: 620, slap: 0.95, bright: 7500, apart: 1, least: 0.062, up: 1.15 },

@@ -8,9 +8,8 @@
 
 import * as THREE from 'three/webgpu';
 import {
-  Fn, attribute, cameraPosition, cameraProjectionMatrix, cameraWorldMatrix, cross, dot, exp, float, fract, max,
-  mix, positionGeometry, saturate, screenCoordinate, screenSize, sin, smoothstep, sqrt, step, uniform, varyingProperty,
-  vec2, vec3,
+  Fn, attribute, cameraPosition, cameraProjectionMatrix, cameraWorldMatrix, cross, dot, exp, float, max, mix,
+  positionGeometry, saturate, screenSize, sin, smoothstep, sqrt, step, uniform, varyingProperty, vec2, vec3,
 } from 'three/tsl';
 import { POP_PERFECT } from '../sim/numbers.js';
 import { makeRandom } from '../sim/random.js';
@@ -31,11 +30,11 @@ const SHUTTER = 1 / 50; // seconds a frame is open: everything that moves smears
 // finest of it stays up and goes where the wind goes.
 const AIR = {
   snow: {
-    dust: 0xeff5fb, grain: 0xf0f5fc, lump: 0xc6cdd5, solid: 0.95, life: 1.5,
+    dust: 0xeff5fb, grain: 0xf0f5fc, lump: 0xc6cdd5, ground: 0xb4bac1, solid: 0.95, shade: 0.52, life: 1.5,
     dustDrag: 3.4, dustFall: 0.4, grainDrag: 1.5, wind: [-0.5, 0, 0.15],
   },
   sand: {
-    dust: 0xa1968b, grain: 0x7b7066, lump: 0x665d54, solid: 0.55, life: 2.3,
+    dust: 0xb1a699, grain: 0x82776c, lump: 0x665d54, ground: 0x7d746b, solid: 0.55, shade: 0.18, life: 2.3,
     dustDrag: 3.2, dustFall: 0.15, grainDrag: 0.5, wind: [-1.4, 0.1, 0.4],
   },
 };
@@ -71,7 +70,7 @@ export function makeSpray(scene) {
     big: 1, // size of the dust
   };
 
-  /** The rest of the jet, after `from` and `go`. Out of one spot and all at once, unless `along` says otherwise. */
+  /** The rest of the jet, after `from` and `go`. Out of one spot and all at once, unless `along` comes next. */
   function nozzle(wild, even, silk, big) {
     jet.wild = wild;
     jet.even = even;
@@ -198,7 +197,7 @@ export function makeSpray(scene) {
       sum(jet.go, s.v, 0.22, s.n, sand ? 2 + 2.4 * random() : 3.4, s.r, o * (sand ? 1.2 : 1.6));
       if (sand) nozzle(0.45, 0.25, 0.5, 1);
       else nozzle(1.1, 0, 0, 1);
-      blow((much * 420) / fingers, (much * 46) / fingers, (much * (sand ? 4 : 9)) / fingers);
+      blow((much * 480) / fingers, (much * (sand ? 84 : 50)) / fingers, (much * (sand ? 4 : 9)) / fingers);
     }
   }
 
@@ -321,6 +320,7 @@ export function makeSpray(scene) {
 // ------------------------------------------------------------------------------- dust and grains
 
 const WIDE = 16; // numbers that describe one bit
+const SOFT = { transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true };
 
 function makeBits(scene, random) {
   const clock = uniform(0);
@@ -328,6 +328,8 @@ function makeBits(scene, random) {
     clock,
     dust: uniform(new THREE.Color()),
     grain: uniform(new THREE.Color()),
+    ground: uniform(new THREE.Color()),
+    shade: uniform(0),
     drag: uniform(new THREE.Vector2(1, 1)), // of dust, of grains
     dustEnd: uniform(new THREE.Vector3()), // the speed the air brings each of them to in the end
     grainEnd: uniform(new THREE.Vector3()),
@@ -338,22 +340,30 @@ function makeBits(scene, random) {
   const data = new Float32Array((DUST + GRAINS) * WIDE);
   const buffer = new THREE.InstancedInterleavedBuffer(data, WIDE, 1);
   const geometry = new THREE.InstancedBufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
+  const corners = new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]);
+  geometry.setAttribute('position', new THREE.BufferAttribute(corners, 3));
   geometry.setIndex([0, 1, 2, 0, 2, 3]);
   ['born', 'thrown', 'shape', 'floor'].forEach((name, i) => {
     geometry.setAttribute(name, new THREE.InterleavedBufferAttribute(buffer, 4, i * 4));
   });
-  geometry.instanceCount = 1; // never 0, so the first real spray finds its material ready
-  const mesh = new THREE.Mesh(geometry, dotLook(look, scene));
-  mesh.name = 'spray';
-  mesh.castShadow = true; // a wall of snow stands on the ground by its shadow (Video 2)
-  mesh.frustumCulled = false;
-  mesh.matrixAutoUpdate = false;
-  mesh.renderOrder = 10;
-  scene.add(mesh);
+  const light = lightOf(scene);
+  const show = (shape, material, order, name) => {
+    shape.instanceCount = 1; // never 0, so the first real spray finds its material ready
+    const mesh = new THREE.Mesh(shape, material);
+    mesh.name = name;
+    mesh.frustumCulled = false;
+    mesh.matrixAutoUpdate = false;
+    mesh.renderOrder = order;
+    scene.add(mesh);
+  };
+  show(geometry, dotLook(look, light), 10, 'spray');
+  const shade = new THREE.InstancedBufferGeometry().setIndex(geometry.index); // the same dust, seen by the sun
+  for (const name in geometry.attributes) shade.setAttribute(name, geometry.attributes[name]);
+  show(shade, shadeLook(look, light), 5, 'spray shade');
 
   // Two rings in one buffer, because dust outlives grains. `fresh` counts what three has yet to send.
-  const ring = (from, size) => ({ from, size, next: 0, fresh: 0, a: { start: 0, count: 0 }, b: { start: 0, count: 0 } });
+  const part = () => ({ start: 0, count: 0 });
+  const ring = (from, size) => ({ from, size, next: 0, fresh: 0, a: part(), b: part() });
   const rings = [ring(0, DUST), ring(DUST, GRAINS)];
   const last = { time: 0 }; // when the last bit in the air will be gone
 
@@ -387,7 +397,8 @@ function makeBits(scene, random) {
       const x = v.x * far;
       const z = v.z * far;
       const floor = W.height(p.x + x, p.z + z);
-      if (kind === 1) life += V.clamp((g.y + sx * (p.x + x - g.x) + sz * (p.z + z - g.z) - floor) / into, -life * 0.7, 1.5);
+      const flat = g.y + sx * (p.x + x - g.x) + sz * (p.z + z - g.z); // where it would have been
+      if (kind === 1) life += V.clamp((flat - floor) / into, -life * 0.7, 1.5);
       data[o] = p.x;
       data[o + 1] = p.y;
       data[o + 2] = p.z;
@@ -431,7 +442,9 @@ function makeBits(scene, random) {
         if (start < 0) list.push(r.b);
         buffer.needsUpdate = true;
       }
-      geometry.instanceCount = clock.value < last.time ? DUST + GRAINS : 1;
+      const flying = clock.value < last.time;
+      geometry.instanceCount = flying ? DUST + GRAINS : 1;
+      shade.instanceCount = flying ? DUST : 1;
     },
 
     clear() {
@@ -440,7 +453,7 @@ function makeBits(scene, random) {
       for (const r of rings) r.next = r.fresh = 0;
       buffer.updateRanges.length = 0;
       buffer.needsUpdate = true;
-      geometry.instanceCount = 1;
+      geometry.instanceCount = shade.instanceCount = 1;
     },
 
     setAir(air) {
@@ -448,6 +461,8 @@ function makeBits(scene, random) {
       const [x, y, z] = air.wind;
       look.dust.value.setHex(air.dust);
       look.grain.value.setHex(air.grain);
+      look.ground.value.setHex(air.ground);
+      look.shade.value = air.shade;
       look.drag.value.set(air.dustDrag, air.grainDrag);
       look.dustEnd.value.set(x, y - air.dustFall, z);
       look.grainEnd.value.set(x * 0.3, -9.81 / air.grainDrag, z * 0.3);
@@ -463,18 +478,45 @@ function lightOf(scene) {
   const way = new THREE.Vector3(0, 1, 0);
   return {
     sun: uniform(sun.color).mul(uniform(1).onRenderUpdate(() => sun.intensity / Math.PI)),
-    sky: mix(uniform(sky.groundColor), uniform(sky.color), 0.6).mul(uniform(1).onRenderUpdate(() => sky.intensity / Math.PI)),
+    sky: mix(uniform(sky.groundColor), uniform(sky.color), 0.6)
+      .mul(uniform(1).onRenderUpdate(() => sky.intensity / Math.PI)),
     toSun: uniform(way).onRenderUpdate(() => way.copy(sun.position).sub(sun.target.position).normalize()),
   };
 }
 
-/** One soft dot, flat to the camera. */
-function dotLook(look, scene) {
+/** Where a bit has got to, from nothing but its age. Both looks below start with this. */
+function flown(look) {
   const born = attribute('born', 'vec4'); // where, and when
   const thrown = attribute('thrown', 'vec4'); // how fast, and how long it lasts
-  const shape = attribute('shape', 'vec4'); // radius, how it grows (dust) or trails (grains), how solid, 0 dust or 1 grain
+  const shape = attribute('shape', 'vec4'); // radius, growth (dust) or trail (grains), how solid, 0 dust or 1 grain
   const floor = attribute('floor', 'vec4'); // the ground below: height, two slopes. And a number of its own
+  const grain = shape.w;
+  const age = look.clock.sub(born.w).toVar();
+  const part = saturate(age.div(max(thrown.w, 0.001))).toVar();
+  const alive = step(0, age).mul(step(age, thrown.w));
 
+  // Thrown hard, slowed by the air, and in the end carried by it. Dust also curls a little.
+  const drag = mix(look.drag.x, look.drag.y, grain).toVar();
+  const end = mix(look.dustEnd, look.grainEnd, grain).toVar();
+  const left = exp(drag.mul(age).negate()).toVar(); // of the speed it was thrown with
+  const curl = sin(born.yzx.mul(2.1).add(floor.w.mul(vec3(2.1, 1.3, 1.7))).add(age.mul(vec3(1.7, 1.1, 1.4))));
+  const at = born.xyz
+    .add(thrown.xyz.sub(end).mul(left.oneMinus()).div(drag))
+    .add(end.mul(age))
+    .add(curl.mul(grain.oneMinus()).mul(age).mul(0.2))
+    .toVar();
+  const size = shape.x.add(shape.y.mul(grain.oneMinus()).mul(left.oneMinus().add(age.mul(0.25)))).toVar();
+
+  // Dust thins out as it spreads. Grains stay what they are until they are down.
+  const thin = part.oneMinus().pow(1.4).mul(smoothstep(0, 0.05, age)).mul(shape.x.div(size).pow(0.4));
+  const solid = shape.z.mul(mix(thin, smoothstep(1, 0.7, part), grain)).mul(alive);
+  const above = (p) => p.y.sub(floor.x).sub(floor.y.mul(p.x.sub(born.x))).sub(floor.z.mul(p.z.sub(born.z)));
+  const speed = mix(end, thrown.xyz, left);
+  return { at, speed, size, solid, grain, trail: shape.y.mul(grain), above, slope: floor.yz, own: floor.w };
+}
+
+/** One soft dot, flat to the camera. */
+function dotLook(look, light) {
   const vAt = varyingProperty('vec2', 'vAt'); // place in the dot, -1 to 1
   const vSolid = varyingProperty('float', 'vSolid');
   const vHigh = varyingProperty('float', 'vHigh'); // metres above the ground
@@ -482,67 +524,46 @@ function dotLook(look, scene) {
   const vSun = varyingProperty('vec3', 'vSun'); // where the sun is, seen from the dot
   const vKind = varyingProperty('vec2', 'vKind'); // dust or grain, and its own number
 
-  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
+  const m = new THREE.MeshBasicNodeMaterial(SOFT);
   const right = cameraWorldMatrix.element(0).xyz;
   const up = cameraWorldMatrix.element(1).xyz;
   const back = cameraWorldMatrix.element(2).xyz;
-  const light = lightOf(scene);
 
   m.positionNode = Fn(() => {
-    const grain = shape.w;
-    const age = look.clock.sub(born.w).toVar();
-    const part = saturate(age.div(max(thrown.w, 0.001))).toVar();
-    const alive = step(0, age).mul(step(age, thrown.w));
-
-    // Thrown hard, slowed by the air, and in the end carried by it. Dust also curls a little.
-    const drag = mix(look.drag.x, look.drag.y, grain).toVar();
-    const end = mix(look.dustEnd, look.grainEnd, grain).toVar();
-    const left = exp(drag.mul(age).negate()).toVar(); // of the speed it was thrown with
-    const curl = sin(born.yzx.mul(2.1).add(floor.w.mul(vec3(2.1, 1.3, 1.7))).add(age.mul(vec3(1.7, 1.1, 1.4))));
-    const at = born.xyz
-      .add(thrown.xyz.sub(end).mul(left.oneMinus()).div(drag))
-      .add(end.mul(age))
-      .add(curl.mul(grain.oneMinus()).mul(age).mul(0.2))
-      .toVar();
-
+    const bit = flown(look);
+    const { at, size } = bit;
     const from = at.sub(cameraPosition).toVar();
     const far = from.dot(back).negate().toVar();
-    const flatView = cameraProjectionMatrix.element(3).w; // 1 for the sun, which looks at its shadows without perspective
-    const pixel = mix(far, 1, flatView).mul(2).div(cameraProjectionMatrix.element(1).y.mul(screenSize.y));
-    const grown = shape.y.mul(grain.oneMinus()).mul(left.oneMinus().add(age.mul(0.25)));
-    const size = shape.x.add(grown).toVar();
+    const pixel = far.mul(2).div(cameraProjectionMatrix.element(1).y.mul(screenSize.y));
     const wide = max(size, pixel.mul(0.7)).toVar(); // never thinner than a pixel, only fainter
 
     // Smeared along the way it goes past the camera, silk further than the rest.
-    const flow = mix(end, thrown.xyz, left).sub(look.camera).toVar();
+    const flow = bit.speed.sub(look.camera).toVar();
     const seen = vec2(flow.dot(right), flow.dot(up)).toVar();
     const speed = seen.length().toVar();
     const along = speed.greaterThan(0.01).select(seen.div(max(speed, 0.01)), vec2(1, 0)).toVar();
     const across = vec2(along.y.negate(), along.x).toVar();
-    const long = wide.add(speed.mul(shape.y.mul(grain).add(SHUTTER)).mul(0.5)).toVar();
+    const long = wide.add(speed.mul(bit.trail.add(SHUTTER)).mul(0.5)).toVar();
     const o = along.mul(positionGeometry.x.mul(long)).add(across.mul(positionGeometry.y.mul(wide))).toVar();
     const here = at.add(right.mul(o.x)).add(up.mul(o.y)).toVar();
 
     // Gone before it could fill the lens. And thinner between the camera and the skier, because
     // "you can always see yourself" (p.24).
-    const room = smoothstep(0.3, 1.1, far).mul(smoothstep(0.95, 0.4, size.div(max(far, 0.01))));
+    const near = bit.trail.greaterThan(0).select(2, 1); // silk goes earlier, close up it looks like petals
+    const room = smoothstep(near.mul(0.3), near.mul(1.1), far).mul(smoothstep(0.95, 0.4, size.div(max(far, 0.01))));
     const view = look.skier.sub(cameraPosition).toVar();
     const share = from.dot(view).div(view.dot(view)).toVar();
     const beside = from.sub(view.mul(share)).length();
-    const clear = mix(0.4, 1, max(smoothstep(0.25, 0.85, beside), step(0.95, share)));
-    // Dust thins out as it spreads. Grains stay what they are until they are down.
-    const thin = part.oneMinus().pow(1.4).mul(smoothstep(0, 0.05, age)).mul(shape.x.div(size).pow(0.4));
-    const fade = mix(thin, smoothstep(1, 0.7, part), grain);
-    const solid = shape.z.mul(fade).mul(clear).mul(room).mul(size.div(wide)).mul(sqrt(wide.div(long))).mul(alive).toVar();
+    const clear = mix(0.3, 1, max(smoothstep(0.25, 0.85, beside), step(0.95, share)));
+    const solid = bit.solid.mul(clear).mul(room).mul(size.div(wide)).mul(sqrt(wide.div(long))).toVar();
 
     vAt.assign(positionGeometry.xy);
     vSolid.assign(solid);
-    vHigh.assign(here.y.sub(floor.x).sub(floor.y.mul(here.x.sub(born.x))).sub(floor.z.mul(here.z.sub(born.z))));
+    vHigh.assign(bit.above(here));
     vSoft.assign(size.mul(0.9).add(0.01));
-    vKind.assign(vec2(grain, floor.w));
-    const sunX = right.dot(light.toSun);
-    const sunY = up.dot(light.toSun);
-    vSun.assign(vec3(vec2(sunX, sunY).dot(along), vec2(sunX, sunY).dot(across), back.dot(light.toSun)));
+    vKind.assign(vec2(bit.grain, bit.own));
+    const sun = vec2(right.dot(light.toSun), up.dot(light.toSun));
+    vSun.assign(vec3(sun.dot(along), sun.dot(across), back.dot(light.toSun)));
     return mix(cameraPosition, here, step(0.005, solid)); // what nobody can see shrinks to a point
   })();
 
@@ -553,17 +574,39 @@ function dotLook(look, scene) {
   const ball = saturate(dot(bent, bent).oneMinus()).toVar();
   const rim = saturate(dot(vAt, vAt).oneMinus().mul(3));
   const crisp = smoothstep(0.03, 0.016, vSoft); // only the finest grains have an edge
-  const there = vSolid.mul(mix(ball.pow(1.6), sqrt(ball), crisp)).mul(rim).mul(saturate(vHigh.div(vSoft))).toVar();
-  m.opacityNode = there;
-  // In a shadow map things are there or not there, so a thin puff is there in some points and not in others.
-  const some = fract(fract(screenCoordinate.dot(vec2(0.06711, 0.005837))).mul(52.983).add(vKind.y));
-  m.maskShadowNode = there.mul(loose).greaterThan(some);
+  m.opacityNode = vSolid.mul(mix(ball.pow(1.6), sqrt(ball), crisp)).mul(rim).mul(saturate(vHigh.div(vSoft)));
   const facing = vec3(bent, sqrt(ball)).dot(vSun);
   const round = smoothstep(0.08, 0.35, vSoft).mul(loose).mul(0.6); // small puffs run together, big ones have a dark side
   const lit = mix(float(0.82), saturate(facing.mul(0.5).add(0.5)).pow(1.4), round);
   const low = mix(0.62, 1, smoothstep(0, 1.2, vHigh)); // the bottom of a cloud stands in its own shade
   const own = vKind.y.mul(0.16).add(0.88); // no two puffs quite the same
   m.colorNode = mix(look.dust, look.grain, vKind.x).mul(light.sky.add(light.sun.mul(lit))).mul(low).mul(own);
+  return m;
+}
+
+/** The shade under a cloud. It is what makes a wall of snow stand on the ground (Video 2). */
+function shadeLook(look, light) {
+  const vAt = varyingProperty('vec2', 'vAt');
+  const vDark = varyingProperty('float', 'vDark');
+  const m = new THREE.MeshBasicNodeMaterial(SOFT);
+  m.polygonOffset = true;
+  m.polygonOffsetFactor = -2;
+  m.polygonOffsetUnits = -8;
+  m.positionNode = Fn(() => {
+    // Down the sun's ray to the ground. The higher the puff, the wider and fainter.
+    const { at, size, solid, above, slope } = flown(look);
+    const high = max(above(at), 0).toVar();
+    const steep = light.toSun.y.sub(slope.dot(light.toSun.xz));
+    const wide = size.mul(1.3).add(high.mul(0.15)).toVar();
+    const o = vec3(positionGeometry.x, 0, positionGeometry.y).mul(wide);
+    const foot = at.sub(light.toSun.mul(high.div(max(steep, 0.2)))).add(o).toVar();
+    const dark = solid.mul(size.div(wide)).mul(look.shade).toVar();
+    vAt.assign(positionGeometry.xy);
+    vDark.assign(dark);
+    return mix(cameraPosition, foot.sub(vec3(0, above(foot).sub(0.02), 0)), step(0.005, dark));
+  })();
+  m.colorNode = look.ground.mul(light.sky);
+  m.opacityNode = vDark.mul(saturate(dot(vAt, vAt).oneMinus()).pow(1.5));
   return m;
 }
 
@@ -676,7 +719,8 @@ function lumpLook(color) {
     const near = smoothstep(0.6, 1.8, cameraPosition.distance(place.xyz)); // never on the lens
     const p = positionGeometry.mul(place.w).mul(near);
     const c = spin.w.cos();
-    const turned = p.mul(c).add(cross(spin.xyz, p).mul(spin.w.sin())).add(spin.xyz.mul(dot(spin.xyz, p)).mul(c.oneMinus()));
+    const axis = spin.xyz;
+    const turned = p.mul(c).add(cross(axis, p).mul(spin.w.sin())).add(axis.mul(dot(axis, p)).mul(c.oneMinus()));
     return turned.add(place.xyz);
   })();
   return m;

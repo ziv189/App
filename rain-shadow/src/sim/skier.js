@@ -44,8 +44,7 @@ const FADE = MARKER_TIME - DOWN_TIME; // then this long to be back on the marker
 const AGAIN = 0.35; // after a fall, any button from here on means: again
 const COME_ROUND = 90 * RAD; // how far a full wind-up brings the skis round before they leave
 
-const IDLE = 1.4; // on Cruise, this long stopped at the bottom takes you back by itself...
-const COAST = 4.5; // ...and so does this long after a landing without touching anything
+const IDLE = 1.4; // on Cruise, this long stopped at the bottom takes you back by itself
 
 const _v = vec();
 const _q = quat();
@@ -87,6 +86,7 @@ export class Skier {
     this.shaky = 0; // 1 right after a sketchy one, fading
     this.weight = 0; // tails -1 to tips 1
     this.crouch = 0;
+    this.deepest = 0; // how low you were a moment ago, which is what a pop has to spend
     this.tuck = 0;
     this.edgeL = this.edgeR = 0;
     this.loadL = this.loadR = 0.5;
@@ -142,7 +142,6 @@ export class Skier {
     this.next = ''; // where to, if it isn't the marker
     this.toRolling = false;
     this.idle = 0; // seconds stopped with hands still
-    this.calm = 0; // seconds with hands still since the last landing
 
     this.hands = makeHands();
     this.prev = makePad();
@@ -179,7 +178,7 @@ export class Skier {
     this.leg = this.legGoal = STAND;
     this.press = GRAVITY;
     this.swing = this.lean = this.leanRate = this.leanGoal = this.pitch = this.sway = this.shaky = 0;
-    this.weight = this.crouch = this.tuck = this.edgeL = this.edgeR = 0;
+    this.weight = this.crouch = this.deepest = this.tuck = this.edgeL = this.edgeR = 0;
     this.slipL = this.slipR = this.looseL = this.looseR = 0;
     this.plow = this.spread = this.splits = this.hard = this.dig = this.dragL = this.dragR = 0;
     this.pivot = this.slab = this.ahead = this.tired = 0;
@@ -198,7 +197,6 @@ export class Skier {
     this.landedAt = this.kneesAt = -9;
     this.almost = false;
     this.idle = 0;
-    this.calm = -Infinity;
     this.feet.lx = this.feet.ly = this.feet.rx = this.feet.ry = 0;
     clearHands(this);
     qbasis(this.q, this.n, this.f);
@@ -314,16 +312,13 @@ export class Skier {
     if (this.mode === GROUND && pad.push > 0.5 && (prev.push <= 0.5 || this.time - this.lastPush > STROKE)) this.push();
     if (pad.bail > 0.5 && prev.bail <= 0.5 && this.mode !== DOWN && this.going <= 0) this.fall('bail');
 
-    // Hands still after a jump, or stopped at the bottom: on Cruise you go round again by
-    // yourself. Somebody who has never played finds out what this is by doing nothing.
-    if (h.busy) this.calm = -Infinity;
-    if (!HELP[this.help].pickGrab || this.mode !== GROUND || h.busy || this.going > 0) this.idle = 0;
-    else {
-      this.calm += dt;
-      this.idle = this.speed < 0.5 ? this.idle + dt : 0;
+    // Stopped at the bottom, hands still: on Cruise you go round again by yourself. Somebody who
+    // has never played finds out what this is by doing nothing.
+    const still = this.mode === GROUND && this.speed < 0.5 && !h.busy && this.going <= 0;
+    this.idle = still && HELP[this.help].pickGrab ? this.idle + dt : 0;
+    if (this.idle > IDLE) {
       const m = this.marker;
-      const far = Math.abs(this.p.x - m.x) + Math.abs(this.p.z - m.z) > 25;
-      if (far && (this.idle > IDLE || this.calm > COAST)) this.backToMarker();
+      if (Math.abs(this.p.x - m.x) + Math.abs(this.p.z - m.z) > 25) this.backToMarker();
     }
   }
 
@@ -350,6 +345,7 @@ export class Skier {
   /** Crouching, leaning and letting go. True at the moment you let go of a crouch. */
   setUp(h, dt) {
     this.crouch = toward(this.crouch, h.squeeze, dt * (h.squeeze > this.crouch ? 5.5 : 6.5));
+    this.deepest = Math.max(this.crouch, this.deepest - dt * 1.2);
     if (this.mode === GROUND) this.tuck = toward(this.tuck, this.crouch, dt * 9);
     const grip = h.grip;
     this.gripTop = Math.max(this.gripTop - dt * 0.6, grip);
@@ -411,13 +407,15 @@ export class Skier {
   }
 
   /**
-   * A big spin starts on the snow: wound right up, the skis come round under you on the last
-   * metres of the ramp. It is half of the bible's "plus 180 degrees for the wind-up before the
+   * A big spin starts on the snow: wound right up and right down, the skis come round under you
+   * on the last metres of the ramp. It is half of the bible's "plus 180 degrees for the wind-up before the
    * lip" (p.47). Lean for a flip, or let go early, and they come back.
    */
   comeRound(dt) {
     const spinning = this.windTime > 0 && this.setting > 0.5 && this.said.size < 0.3 && !this.sand;
-    const goal = spinning ? this.windDir * this.wind * COME_ROUND * ramp(this.lipIn, 0.17, 0.0) : 0;
+    // Only from right down on your heels: with both triggers all the way in.
+    const deep = ramp(this.crouch, 0.87, 0.98);
+    const goal = spinning ? this.windDir * this.wind * COME_ROUND * deep * ramp(this.lipIn, 0.17, 0.0) : 0;
     if (goal === 0 && this.ahead === 0) return;
     const before = this.ahead;
     this.ahead = spinning ? goal : toward(before, 0, dt * 7);
@@ -508,7 +506,8 @@ export class Skier {
     this.standStill();
 
     if (popped > 0) {
-      v.y += LIMITS[this.limit].pop * popped;
+      // Away from a lip you push straight off the snow. Pushing straight up would brake you downhill.
+      addScaled(v, n, LIMITS[this.limit].pop * popped);
       this.leave(popped);
       return;
     }
@@ -609,7 +608,7 @@ export class Skier {
     let y4 = W.height(x + 3 * sx, z + 3 * sz);
     let y5 = W.height(x + 4 * sx, z + 4 * sz);
     const fall = 0.5 * GRAVITY * (4 * lag) * (4 * lag);
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 56; i++) {
       const slope = y1 - y0;
       if (y1 + slope * 4 - fall - y5 > 0.045) return i * lag + this.findEdge(x, z);
       x += sx;
@@ -674,8 +673,13 @@ export class Skier {
     return Math.max(POP_PERFECT, POP_REACH / Math.max(2, this.speed));
   }
 
+  /** On Cruise thumbs that miss the lip by a bit still get half a pop out of it. */
+  popFloor() {
+    return HELP[this.help].pickGrab ? 0.5 * this.popStrength() : 0;
+  }
+
   popStrength() {
-    return 0.25 + 0.75 * ramp(this.crouch, 0.05, 0.85); // even a quick tap gives something
+    return 0.25 + 0.75 * ramp(this.deepest, 0.05, 0.85); // even a quick tap gives something
   }
 
   /** Let go on the ground. Returns how hard to hop right now, or 0 if it waits for the lip. */
@@ -686,10 +690,12 @@ export class Skier {
     const strength = this.popStrength();
     const ahead = lip + this.lag; // by the picture they saw, the lip was this far off
     const early = ahead - this.popWindow();
-    if (early <= POP_EARLY) {
+    const calm = HELP[this.help].pickGrab; // Cruise doesn't hop about on the way up to a lip
+    if (early <= POP_EARLY || (calm && lip < 1.2)) {
       // Early costs direction (p.44): legs that straighten before the last, steepest metre of the
       // kicker push you flat instead of up.
-      this.popReady = strength * (early <= 0 ? 1 : 0.95 - 0.86 * (early / POP_EARLY));
+      const worth = early <= 0 ? 1 : Math.max(0, 0.95 - 0.91 * (early / POP_EARLY));
+      this.popReady = Math.max(this.popFloor(), strength * worth);
       this.popError = -ahead;
       return 0;
     }
@@ -706,7 +712,6 @@ export class Skier {
     const { v } = this;
     a.lipSpeed = this.speed;
     a.window = this.popWindow();
-    a.half = 0;
     a.popped = popped > 0;
     a.popError = a.popped && this.popError < 0 ? this.popError : NaN;
     a.drift = 0;
@@ -727,11 +732,6 @@ export class Skier {
       v.y += lim.pop * popped;
     } else if (!a.popped) {
       a.popError = this.popError < 0 ? this.popError : NaN;
-      if (help.pickGrab && this.crouch > 0.3) {
-        // On Cruise a skier who is never told to pop stands up by themselves: half a pop.
-        a.half = 0.5;
-        v.y += lim.pop * a.half;
-      }
     }
     this.popReady = this.popError = 0;
 
@@ -779,8 +779,8 @@ export class Skier {
     const late = t - a.window;
     if (a.popped || a.trip || late > POP_LATE) return;
     const worth = late <= 0 ? 1 : 0.94 * (1 - late / POP_LATE);
-    const strength = Math.max(a.half, this.popStrength() * worth);
-    this.v.y += LIMITS[this.limit].pop * (strength - a.half);
+    const strength = Math.max(this.popFloor(), this.popStrength() * worth);
+    this.v.y += LIMITS[this.limit].pop * strength;
     a.popped = true;
     a.popError = t;
     if (late > 0) a.drift = -Math.min(6, late * 30) * RAD; // tips sink
@@ -823,7 +823,7 @@ export class Skier {
     const s = g.surface;
     const sand = s.kind === 'sand';
     const j = judge(this, m, s);
-    const real = this.airTime > 0.32 || m.drop > 0.6;
+    const real = this.airTime > 0.42 || m.drop > 0.6; // anything less is a hop
 
     const last = this.last;
     last.air = this.airTime;
@@ -900,7 +900,6 @@ export class Skier {
     last.grade = grade;
     last.name = real ? nameTrick(a, this.grabs, this.shape) : '';
     this.almost = real && j.almost;
-    if (this.airTime > 0.7) this.calm = 0;
     a.trip = false;
     if (sand && m.drop > 1.6 && Math.hypot(n.x, n.z) > 0.5 && this.time - this.slabbed > 4) this.kickSlab();
     this.on('land', m.drop, grade, last.name);

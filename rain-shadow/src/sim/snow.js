@@ -73,8 +73,11 @@ export function onSnow(s, h, help, dt, out) {
   let swing = -bend * Math.max(0, along);
   // Loose skis line up with where they are going, more so with weight on the tails.
   swing -= 2.2 * (1 + 0.5 * tails - 0.4 * tips) * slipAngle * ramp(speed, 0.4, 3) * (1 - hard);
-  // Shoulders wound one way pull tired skis round the other.
-  if (s.tired > 0) swing -= 4 * s.tired * (slipAngle + s.windDir * way * 7 * RAD * s.tired) * ramp(speed, 2, 5);
+  // Shoulders wound one way pull tired skis round the other, they catch, and it starts again.
+  if (s.tired > 0) {
+    const wag = s.windDir * way * 8 * RAD * s.tired * Math.sin((s.windTime - WIND_SLIP) * 4.4);
+    swing -= 6 * s.tired * (slipAngle + wag) * ramp(speed, 2, 5);
+  }
   // Slow skis can be twisted round under you as well as rolled.
   swing -= steer * quiet * 0.95 * ramp(speed, 1, 3) * (1 - ramp(speed, 4, 12));
   // Nearly standing: step around on the spot.

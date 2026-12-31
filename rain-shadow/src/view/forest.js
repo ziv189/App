@@ -41,10 +41,15 @@ export function makeForest(scene) {
   const group = new THREE.Group();
   for (const list of patches.values()) {
     const mesh = new THREE.InstancedMesh(geometry, material, list.length);
+    // Trees are placed from their patch, so the renderer can tell near patches from far ones and
+    // draw the near ones first: what is behind them is then skipped.
+    const from = list[0];
+    mesh.position.set(from.x, from.y, from.z);
+    mesh.updateMatrix();
     list.forEach((tree, i) => {
       const wide = tree.height * (0.85 + random() * 0.3);
-      m.compose(at.set(tree.x, tree.y - 0.15, tree.z), q.setFromAxisAngle(up, random() * 6.28), size.set(wide, tree.height, wide));
-      mesh.setMatrixAt(i, m);
+      at.set(tree.x - from.x, tree.y - from.y - 0.15, tree.z - from.z);
+      mesh.setMatrixAt(i, m.compose(at, q.setFromAxisAngle(up, random() * 6.28), size.set(wide, tree.height, wide)));
     });
     mesh.computeBoundingSphere();
     mesh.castShadow = true;

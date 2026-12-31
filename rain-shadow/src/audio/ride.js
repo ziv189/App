@@ -104,7 +104,7 @@ export function makeRide(rig, random) {
     sand.update(s);
     air.update(s);
     rig.touch(r.riding ? 1 : 0, now);
-    rig.thrown.to(r.flying ? 0.05 : 1);
+    rig.thrown.to(r.flying ? 0.02 : 1);
   };
 
   /** Told every step while the brink gives way: 0 to 1, how fast. */

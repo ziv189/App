@@ -94,7 +94,11 @@ export function makePose() {
     else fallen(wish, s, m);
     lookAhead(b, s);
     takeHold(b, s, step);
-    if (s.mode === 0) bendDown(b, s, step);
+    if (s.mode === 0) {
+      bendDown(b, s, step);
+      // Knees in the chest is as low as anybody sits.
+      wish[AT.sink] = Math.min(wish[AT.sink], Math.max(0, s.leg - 0.47));
+    }
 
     if (fresh) start(b);
     else {
