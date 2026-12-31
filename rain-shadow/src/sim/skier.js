@@ -30,6 +30,7 @@ export const DOWN = 2; // fell over
 // Height of your middle above the skis.
 export const STAND = 0.92;
 export const LOW = 0.55;
+const SAND_STAND = 0.8; // on sand you ride with your knees bent all the time (Video 3)
 const FOLDED = 0.36; // knees in your chest, nothing left to give
 const LEG_K = 260;
 const LEG_B = 26;
@@ -39,8 +40,8 @@ const PUSH = 1.75; // m/s from one good push at a standstill
 const PUSH_TOP = 7.5; // skating gets you no faster than this
 const STROKE = 0.62; // seconds between strokes when you keep pushing
 
-const DOWN_TIME = 1.05; // how long you get to watch yourself fall
-const FADE = MARKER_TIME - DOWN_TIME; // then this long to be back on the marker
+const DOWN_TIME = 1.04; // how long you get to watch yourself fall
+const FADE = MARKER_TIME - DOWN_TIME - 0.01; // then this long to be back on the marker, with a hair to spare
 const AGAIN = 0.35; // after a fall, any button from here on means: again
 const COME_ROUND = 90 * RAD; // how far a full wind-up brings the skis round before they leave
 
@@ -171,11 +172,11 @@ export class Skier {
     this.surface = g.surface;
     this.sand = g.surface.kind === 'sand';
     this.ski = this.sand ? SKIS.countertop : SKIS.no4;
+    this.leg = this.legGoal = this.sand ? SAND_STAND : STAND;
     copy(this.p, this.base);
-    addScaled(this.p, this.n, STAND);
+    addScaled(this.p, this.n, this.leg);
     set(this.v, 0, 0, 0);
     this.mode = GROUND;
-    this.leg = this.legGoal = STAND;
     this.press = GRAVITY;
     this.swing = this.lean = this.leanRate = this.leanGoal = this.pitch = this.sway = this.shaky = 0;
     this.weight = this.crouch = this.deepest = this.tuck = this.edgeL = this.edgeR = 0;
@@ -488,7 +489,7 @@ export class Skier {
     this.weight += ((h.weightL + h.weightR) / 2 + stance - this.weight) * share(dt, 0.12);
 
     // Legs. They hold you up, soak up bumps, and straighten in their own time.
-    const want = mix(STAND, LOW, this.crouch);
+    const want = mix(this.sand ? SAND_STAND : STAND, LOW, this.crouch);
     this.legGoal = toward(this.legGoal, want, dt * (want < this.legGoal ? 2.4 : 1.15));
     if (this.legGoal > this.leg + 0.06) this.legGoal = Math.max(FOLDED, this.leg + 0.06);
     const rise = dot(v, n);

@@ -86,13 +86,14 @@ export function makeSpeedTest(play, short = {}) {
     facts = {
       run, shrink, late: LATE, settle: Math.min(settle, run / 4), date: new Date(),
       shown: { w: Math.round(SHOWN.w / shrink), h: Math.round(SHOWN.h / shrink) },
-      hidden: 0, unfocused: 0, resized: 0, timers: renderer.hasFeature('timestamp-query'),
+      hidden: 0, unfocused: 0, resized: 0,
       memory: [], machine: {}, stills: [], notes: [],
     };
     text = '';
     frames = timed = beat = before = hidden = began = 0;
     beats = [];
     chip = makeChip(renderer);
+    facts.timers = chip.tells;
     const mine = chip; // an answer to a test that was broken off has nothing to say to this one
     toGlow = { hear: (ms) => { if (mine === chip && timed < MOST) glow[timed++] = ms; } };
     document.addEventListener('visibilitychange', sawHidden);

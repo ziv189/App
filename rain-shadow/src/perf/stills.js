@@ -36,6 +36,7 @@ export function makeChip(renderer) {
   };
 
   return {
+    tells: renderer.hasFeature('timestamp-query'), // or it answers, but says nothing
     time(draw, whom) {
       timer.begin();
       draw();
@@ -112,7 +113,9 @@ export function makeStills({ play, chip, draws, shrink, makeSmall }) {
   function findPace(draw) {
     const taken = newSample();
     const one = () => {
-      const longest = Math.max(taken.chip.at(-1) ?? 0, taken.call.at(-1) ?? BUSY);
+      // One at a time until the chip has said how long that takes.
+      const chipTook = taken.chip.at(-1) ?? (chip.tells ? BUSY : 0);
+      const longest = Math.max(chipTook, taken.call.at(-1) ?? BUSY);
       often = Math.max(1, Math.min(16, Math.floor(BUSY / longest)));
       shoot(taken, draw);
     };

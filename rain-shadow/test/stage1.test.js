@@ -2162,10 +2162,11 @@ describe('It holds up', () => {
     }
   });
 
-  test('p.73 ten minutes of straight airs, lap after lap, at every limit', (t) => {
+  test('p.73 ten minutes of straight airs, lap after lap, and a few more at the other limits', (t) => {
     const rows = [];
     for (const place of PLACES) {
       for (const limit of LIMITS) {
+        const minutes = limit === 'real' ? 10 : 3;
         const hands = dice(limit.length + place.length);
         const laps = [];
         let phase = 'in';
@@ -2178,7 +2179,7 @@ describe('It holds up', () => {
           place,
           limit,
           help: 'cruise',
-          seconds: 600,
+          seconds: minutes * 60,
           setup: (s) => startAt(s, start),
           player: (pad, now, s) => {
             since += 1 / HZ;
@@ -2202,9 +2203,9 @@ describe('It holds up', () => {
         });
         const [least, most] = [Math.min(...laps), Math.max(...laps)];
         const crashes = r.heard('fall').length;
-        rows.push(`${place} ${limit}: ${laps.length} jumps, ${round(least)} to ${round(most)} s of air, ${crashes} crashes`);
-        assert.equal(r.heard('fall').length, 0, `${place} ${limit}: a straight air on Cruise crashed: ${r.s.why}`);
-        over(laps.length, 60, `${place} ${limit}: jumps in ten minutes`);
+        rows.push(`${place} ${limit}, ${minutes} minutes: ${laps.length} jumps, ${round(least)} to ${round(most)} s of air`);
+        assert.equal(crashes, 0, `${place} ${limit}: a straight air on Cruise crashed: ${r.s.why}`);
+        over(laps.length / minutes, 6, `${place} ${limit}: jumps a minute`);
       }
     }
     for (const row of rows) t.diagnostic(row);

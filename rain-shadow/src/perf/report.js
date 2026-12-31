@@ -104,7 +104,7 @@ function howBig(f, { sizes, answers }) {
 /** One plain sentence: which size, and does it hold 60? */
 function verdict({ hz }, { sizes, answers, holds, work }) {
   const room = FRAME - SPARE;
-  const fits = sizes.find((s) => s.worst + s.sure <= room);
+  const fits = sizes.find((s) => s.worst + (s.sure || 0) <= room);
   const least = sizes.at(-1);
   let size;
   let good = true;
@@ -252,7 +252,8 @@ export function typical(list, step = 0.1) {
   const near = list.filter((x) => Math.abs(x - mid) <= reach);
   const usual = average(near);
   const spread = Math.sqrt(average(near.map((x) => (x - usual) ** 2)));
-  return { ms: usual, sure: (2 * (1 + 3 / n) * Math.max(spread, step / 4)) / Math.sqrt(n) };
+  // Two or three values can agree by chance, so the fewer there are, the less that says.
+  return { ms: usual, sure: n < 3 ? NaN : (2 * (1 + 3 / n) * Math.max(spread, step / 4)) / Math.sqrt(n) };
 }
 
 // ---------------------------------------------------------------------------------- small words
