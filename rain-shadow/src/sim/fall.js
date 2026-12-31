@@ -57,7 +57,8 @@ function round(s, a, off, how, short) {
   const time = Math.max(0.1, off / Math.max(60, spin * (TUCK - 1))).toFixed(1); // longer or shorter in a tuck
   if (short > 0) {
     const usual = (Math.abs(a.dips) + Math.abs(a.turns)) / s.airTime; // degrees a second, small and tall together
-    const pop = blame(a, airLost(s, a) * usual + headStartLost(a), off);
+    // Let go late and you stay small for longer, which gives most of the spin back.
+    const pop = blame(a, airLost(s, a) * usual * (a.popError > 0 ? 0.25 : 1) + headStartLost(a), off);
     if (pop) return because(pop, `landed ${how}`);
     if (slipped(a)) return because(slipped(a), `landed ${how}`);
     if (a.smallAt < 0) return because('', `never got small, landed ${how}`);
