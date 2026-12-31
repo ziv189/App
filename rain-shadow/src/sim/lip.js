@@ -74,7 +74,7 @@ export function letGoOfCrouch(s) {
   const lip = past >= 0 && past < 0.08 ? -past : s.lipIn;
   if (!s.byHand && lip > 0.9) return 0; // the knees only bent for a wind-up
   const strength = popStrength(s);
-  const ahead = lip + s.lag; // by the picture they saw, the lip was s far off
+  const ahead = lip + s.lag; // by the picture they saw, the lip was this far off
   const early = ahead - popWindow(s);
   const calm = HELP[s.help].pickGrab; // Cruise doesn't hop about on the way up to a lip
   if (early <= POP_EARLY || (calm && lip < 1.2)) {

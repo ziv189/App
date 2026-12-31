@@ -118,16 +118,26 @@ export function movePole(pole, fist, rest, stiff, dt) {
   set(dir, (tip.x - fist.x) * l, (tip.y - fist.y) * l, (tip.z - fist.z) * l);
 }
 
-/** A pole with its tip in the snow, and the hand somewhere above it. */
-export function stickPole(pole, fist, p) {
+/**
+ * A pole on its way to a place in the snow, or stuck there. `p.in` goes from 0 to 1 on the way, and the
+ * body moves at `v`: a pole that has just come out of the snow trails, it doesn't whip up behind you.
+ */
+export function plantPole(pole, fist, p, v) {
   const { weight, dir, tip } = pole;
-  set(dir, p.x - fist.x, p.y - fist.y, p.z - fist.z);
+  const k = p.in * p.in * (3 - 2 * p.in);
+  set(_way, p.x - fist.x, p.y - fist.y, p.z - fist.z);
+  scale(_way, 1 / length(_way));
+  set(dir, p.from.x + (_way.x - p.from.x) * k, p.from.y + (_way.y - p.from.y) * k, p.from.z + (_way.z - p.from.z) * k);
   scale(dir, 1 / length(dir));
-  set(tip, p.x, p.y, p.z);
-  weight.x = weight.rx = p.x;
-  weight.y = weight.ry = p.y;
-  weight.z = weight.rz = p.z;
-  weight.vx = weight.vy = weight.vz = 0;
+  set(tip, fist.x + dir.x * SIZE.pole, fist.y + dir.y * SIZE.pole, fist.z + dir.z * SIZE.pole);
+  const under = W.height(tip.x, tip.z) + 0.004 - tip.y;
+  if (under > 0) tip.y += under;
+  weight.x = weight.rx = tip.x;
+  weight.y = weight.ry = tip.y;
+  weight.z = weight.rz = tip.z;
+  weight.vx = v.x * 0.8;
+  weight.vy = v.y * 0.8;
+  weight.vz = v.z * 0.8;
 }
 
 /** Keep the tip one pole away from the fist, and take away the speed that would tear it off. */

@@ -11,13 +11,14 @@ import { comeRound, setUp, windUp } from './setup.js';
 import { onSnow } from './snow.js';
 import { fall } from './tumble.js';
 import {
-  addScaled, clamp, copy, cross, dot, flatten, length, mix, qaxis, qbasis, qmul, quat, ramp, scale, set, share, tilt,
-  toward, turn, vec,
+  addScaled, clamp, copy, cross, dot, flatten, length, mix, qaxis, qbasis, qmul, quat, ramp, scale, set, share,
+  smooth, tilt, toward, turn, vec,
 } from './vec.js';
 import * as W from './world.js';
 
 const PUSH = 1.75; // m/s from one good push at a standstill
 const PUSH_TOP = 7.5; // skating gets you no faster than this
+const SHOVE = 0.34; // seconds from the press until the last of it has arrived
 export const STROKE = 0.62; // seconds between strokes when you keep pushing
 
 const TIP_OVER = 9; // rad/s: how fast you can follow ground that bends. A crease takes a moment
@@ -93,6 +94,11 @@ export function groundStep(s, h, dt) {
 
   // Pop. Near a lip it waits for the lip; anywhere else it happens now.
   const popped = letGo && s.crouch > 0.06 ? letGoOfCrouch(s) : 0;
+
+  if (s.shove !== 0) {
+    addScaled(v, f, shoved(s) - shoved(s, dt));
+    if (s.time - s.lastPush > SHOVE + dt) s.shove = 0;
+  }
 
   // Everything that pushes on you.
   const k = length(v) * mix(DRAG_STANDING, DRAG_CROUCHED, s.crouch);
@@ -209,10 +215,15 @@ export function push(s) {
   const way = s.switched && s.speed > 0.6 ? -1 : 1;
   const going = dot(s.v, s.f) * way;
   const worth = PUSH * rhythm * clamp(1 - going / PUSH_TOP, 0, 1);
-  addScaled(s.v, s.f, worth * way);
+  s.shove += worth * way - shoved(s); // and whatever is still to come of the last one
   s.lastPush = s.time;
   s.pushes++;
   s.on('push', worth);
+}
+
+/** How much of the last push has arrived, now or a moment ago. It swells and fades like arms on two poles. */
+function shoved(s, ago = 0) {
+  return s.shove * smooth((s.time - ago - s.lastPush) / SHOVE);
 }
 
 export function kickSlab(s) {

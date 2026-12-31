@@ -31,7 +31,7 @@ export function leave(s, popped) {
   a.popped = popped > 0;
   a.popError = a.popped && s.popError < 0 ? s.popError : NaN;
   a.drift = 0;
-  s.popped = !a.popped && s.popReady > 0; // the pop that waited for s lip
+  s.popped = !a.popped && s.popReady > 0; // the pop that waited for this lip
   if (s.popped) {
     popped = s.popReady;
     a.popped = true;
@@ -73,7 +73,7 @@ export function leave(s, popped) {
   s.lipIn = Infinity;
   // Nothing touches the ground any more.
   s.press = s.slipL = s.slipR = s.looseL = s.looseR = 0;
-  s.hard = s.dig = s.slab = 0;
+  s.hard = s.dig = s.slab = s.shove = 0;
   clearHands(s);
   set(s.footing, 0, 0, 0);
   takeOff(s, a);

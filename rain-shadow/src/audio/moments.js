@@ -32,8 +32,9 @@ export function makeMoments(rig, ride, random) {
   const popping = makePopping(rig, ride, play);
   const landing = makeLanding(rig, ride, play);
 
-  /** A tick from the poles, then the shove that comes with it. */
-  function push(gain, now, s) {
+  /** A tick from the poles once they are in the snow, then the shove that comes with it. */
+  function push(gain, pressed, s) {
+    const now = pressed + 0.1;
     const strong = 0.3 + 0.7 * Math.min(1, gain / 1.6);
     const first = either();
     const bright = s.sand ? 1500 : s.surface === 2 ? 1100 : 9000;

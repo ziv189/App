@@ -14,6 +14,8 @@ import { SIZE } from './skeleton.js';
 
 const ARM = SIZE.upperArm + SIZE.forearm + SIZE.palm;
 const GLOVE = 0.05; // from the middle of the fist to the snow under it
+const IN = 0.13; // seconds into a push that the poles are in the snow...
+const OUT = 0.42; // ...and out again
 
 export function makeHands() {
   return {
@@ -24,10 +26,13 @@ export function makeHands() {
     left: [vec(), vec()], // where a hand still is after it let go of something, fading
     was: [vec(), vec()],
     busy: [false, false],
-    plants: [{ on: false, x: 0, y: 0, z: 0 }, { on: false, x: 0, y: 0, z: 0 }],
+    plants: [makePlant(), makePlant()],
     pushed: 0,
   };
 }
+
+/** Where a pole goes into the snow, and how far on its way there it is: 1 is stuck. */
+const makePlant = () => ({ on: false, in: 0, x: 0, y: 0, z: 0, from: vec() });
 
 export function emptyHands(b) {
   const { hands, m } = b;
@@ -220,32 +225,37 @@ function outOfTheSnow(s, arm) {
 
 // ---------------------------------------------------------------------------------------------- pushing
 
-/** A pole that is stuck in the snow stays where it is while the body goes past it. */
+/** Both poles swing forward, stick in the snow, and stay there while the body goes past them. */
 function plantPoles(b, s) {
-  const { m, hands, feet } = b;
+  const { m, hands, feet, cloth } = b;
   const { plants } = hands;
-  if (m.pushes !== hands.pushed && m.push > 0.05) {
-    hands.pushed = m.pushes;
-    if (s.mode === 0 && m.push < 0.2) {
-      for (let i = 0; i < 2; i++) {
-        const p = plants[i];
-        copy(_touch, s.base);
-        addScaled(_touch, s.f, -0.2 + 0.03 * i);
-        addScaled(_touch, s.r, feet[i].side * 0.36);
-        addScaled(_touch, s.v, 0.07);
-        p.x = _touch.x;
-        p.z = _touch.z;
-        p.y = W.height(p.x, p.z);
-        p.on = true;
-      }
+  const again = m.pushes !== hands.pushed;
+  hands.pushed = m.pushes;
+  for (let i = 0; i < 2; i++) {
+    const p = plants[i];
+    if (again && s.mode === 0) {
+      p.on = true;
+      p.in = 0;
+      copy(p.from, cloth.poles[i].dir);
     }
+    if (s.mode !== 0 || m.push > OUT) p.on = false;
+    if (!p.on || p.in === 1) continue;
+    // Next to where the boots will be by the time it gets there.
+    p.in = Math.min(1, m.push / IN);
+    copy(_touch, s.base);
+    addScaled(_touch, s.f, 0.12 + 0.03 * i);
+    addScaled(_touch, s.r, feet[i].side * 0.36);
+    addScaled(_touch, s.v, Math.max(0, IN - m.push));
+    p.x = _touch.x;
+    p.z = _touch.z;
+    p.y = W.height(p.x, p.z);
   }
-  if (m.push > 0.36 || s.mode !== 0) plants[0].on = plants[1].on = false;
 }
 
 /** The fist is always one pole away from the tip. Pushed together, the tip scrapes back. Pulled apart, it holds. */
 function leanOnPole(s, arm, p) {
   const { fist } = arm;
+  const k = p.in * p.in * (3 - 2 * p.in);
   let far = Math.hypot(fist.x - p.x, fist.y - p.y, fist.z - p.z);
   for (let n = 0; n < 3 && far < SIZE.pole - 0.002; n++) {
     const by = (SIZE.pole - far) * 1.3;
@@ -254,8 +264,7 @@ function leanOnPole(s, arm, p) {
     p.y = W.height(p.x, p.z);
     far = Math.hypot(fist.x - p.x, fist.y - p.y, fist.z - p.z);
   }
-  const k = SIZE.pole / far;
-  set(_touch, p.x + (fist.x - p.x) * k, p.y + (fist.y - p.y) * k, p.z + (fist.z - p.z) * k);
-  if (reachArm(arm, _touch) > 0.03) p.on = false; // out of reach: it comes out of the snow
+  const l = (SIZE.pole / far - 1) * k;
+  set(_touch, fist.x + (fist.x - p.x) * l, fist.y + (fist.y - p.y) * l, fist.z + (fist.z - p.z) * l);
+  if (reachArm(arm, _touch) > 0.03 && p.in === 1) p.on = false; // out of reach: it comes out of the snow
 }
-

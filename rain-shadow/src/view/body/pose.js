@@ -13,7 +13,7 @@ import {
   balance, bendLeg, fitFeet, keepOut, kneesUp, placeTrunk, placeWeight, pointKnees,
 } from './balance.js';
 import { writeBones } from './bones.js';
-import { clearCloth, makeCloth, moveHem, moveHood, movePole, stickPole } from './cloth.js';
+import { clearCloth, makeCloth, moveHem, moveHood, movePole, plantPole } from './cloth.js';
 import { leaveSnow, makeFoot, placeSkis } from './feet.js';
 import { fromQuat, makeFrame } from './frame.js';
 import { bendDown, emptyHands, grabSkis, makeHands, placeHands, takeHold } from './hands.js';
@@ -186,7 +186,7 @@ function dragAlong(b, s, dt) {
     const arm = arms[i];
     const plant = b.hands.plants[i];
     restPole(arm, x[AT.wrist[i]]);
-    if (plant.on) stickPole(cloth.poles[i], arm.fist, plant);
+    if (plant.on) plantPole(cloth.poles[i], arm.fist, plant, s.v);
     else movePole(cloth.poles[i], arm.fist, arm.rest, 14, dt);
     dressArm(arm, cloth.poles[i].dir);
   }
