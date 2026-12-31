@@ -13,7 +13,10 @@ export function makeController() {
   navigator.getGamepads?.(); // browsers only start listening at the first call, and swallow a press right after it
   let feeling = false;
   const was = new Uint8Array(20);
-  const c = { touched: 0, connected: false, menu: '', step: 0, pick: false };
+  const c = {
+    touched: 0, connected: false, menu: '', step: 0, pick: false,
+    steering: false, // the stick is still pushed from skiing, so it doesn't walk through the words yet
+  };
   const stick = { x: 0, y: 0 };
   let gamepad = null;
   let stepWait = 0;
@@ -86,12 +89,15 @@ export function makeController() {
     let step = 0;
     if (pressed(BUTTON.down) || pressed(BUTTON.right)) step = 1;
     if (pressed(BUTTON.up) || pressed(BUTTON.left)) step = -1;
-    if (step === 0 && stepWait === 0) {
+    if (step === 0 && stepWait === 0 && !c.steering) {
       if (menuY < -0.6 || menuX > 0.6) step = 1;
       else if (menuY > 0.6 || menuX < -0.6) step = -1;
       if (step !== 0) stepWait = 0.24;
     }
-    if (Math.abs(menuY) < 0.3 && Math.abs(menuX) < 0.3) stepWait = 0;
+    if (Math.abs(menuY) < 0.3 && Math.abs(menuX) < 0.3) {
+      stepWait = 0;
+      c.steering = false;
+    }
     c.step = step;
   };
 

@@ -46,7 +46,7 @@ export function makeScreens({ settings, on }) {
     const way = { ArrowDown: 1, ArrowRight: 1, KeyS: 1, KeyD: 1, ArrowUp: -1, ArrowLeft: -1, KeyW: -1, KeyA: -1 }[e.code];
     if (!way || e.ctrlKey || e.metaKey || e.altKey) return;
     e.preventDefault();
-    walk(way);
+    if (!e.repeat) walk(way); // nor does a key you are still holding from skiing
   });
   margin.addEventListener('submit', (e) => e.preventDefault());
   margin.addEventListener('change', (e) => {

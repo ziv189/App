@@ -18,6 +18,7 @@ export function makeDevices(target) {
     pick: false,
     set playing(on) {
       keys.playing = on;
+      controller.steering = true;
     },
     read(pad, dt) {
       for (let i = 0; i < PAD_FIELDS.length; i++) pad[PAD_FIELDS[i]] = 0;
