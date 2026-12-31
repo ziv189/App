@@ -59,6 +59,7 @@ for (const [side, s] of [['L', -1], ['R', 1]]) {
     [`knee${side}`, h, hip - SIZE.thigh, 0],
     [`shin${side}`, h, hip - SIZE.thigh, 0],
     [`cuff${side}`, h, SIZE.ankle + 0.2, 0],
+    [`boot${side}`, h, 0, 0],
     [`ski${side}`, h, 0, 0],
     [`tip${side}`, h, 0.01, -0.2],
     [`tail${side}`, h, 0.01, 0.2],

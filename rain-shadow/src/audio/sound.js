@@ -113,7 +113,7 @@ export function makeSound(given = null) {
     },
 
     tell(type, a, b, c, shot) {
-      if (live()) moments.tell(type, a, b, ctx.currentTime, shot);
+      if (live()) moments.tell(type, a, b, c, ctx.currentTime, shot);
     },
 
     hush(on) {

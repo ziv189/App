@@ -3,7 +3,8 @@
 //   layers.js   what the body wants to do right now        memory.js  what just happened to it
 //   springs     take it there, nothing snaps               feet.js    skis on the snow or in the air
 //   balance.js  hips where the weight balances, knees      hands.js   on a ski, in the snow, on a pole
-//   cloth.js    hem, hood, pant legs and poles come late   bones.js   the result, as matrices
+//   cloth.js    hem, hood, pant legs and poles come late   gear.js    skis that came off in a fall
+//   bones.js    the result, as matrices
 //
 // No three.js in here, so all of it can be checked without a browser. Nothing is made after makePose().
 
@@ -16,6 +17,7 @@ import { writeBones } from './bones.js';
 import { clearCloth, makeCloth, moveHem, moveHood, movePole, plantPole } from './cloth.js';
 import { leaveSnow, makeFoot, placeSkis } from './feet.js';
 import { fromQuat, makeFrame } from './frame.js';
+import { dropGear, makeGear, packGear } from './gear.js';
 import { bendDown, emptyHands, grabSkis, makeHands, placeHands, takeHold } from './hands.js';
 import { fallen, inAir, onGround } from './layers.js';
 import { makeLimb } from './limbs.js';
@@ -53,6 +55,7 @@ export function makePose() {
     hipJoint: [vec(), vec()],
     arms: [makeArm(-1), makeArm(1)],
     hands: makeHands(),
+    gear: makeGear(),
     cloth: makeCloth(),
     drift: vec(), // what a take-off left over: physics moved, the picture catches up
     hipsFrom: vec(0.001, 0.05, -0.05), // the hips seen from the middle of the weight, last time
@@ -129,7 +132,10 @@ export function makePose() {
     }
     bendLeg(b, 0);
     bendLeg(b, 1);
-    if (s.mode === 2) kneesUp(b, step);
+    if (s.mode === 2) {
+      kneesUp(b, step);
+      dropGear(b, s, step);
+    }
     placeHands(b, s, step, fresh);
     dragAlong(b, s, step);
     writeBones(b, s, step);
@@ -147,6 +153,7 @@ function start(b) {
   b.lift.by = 0;
   clearCloth(b.cloth);
   emptyHands(b);
+  packGear(b.gear);
 }
 
 /** Touchdown: arms and chest carry on downward. The legs' share comes from the physics. */

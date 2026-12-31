@@ -9,6 +9,10 @@ import { hitWall } from './ride.js';
 import { clamp, cross, length, qnormalize, qrotate, qspin, toward, vec } from './vec.js';
 import * as W from './world.js';
 
+// "Your skis come off when the force passes your binding setting" (p.68): the hit, and a part of the speed
+// that depends on what caught you. All in m/s.
+const BINDING = 6.5;
+const WRENCH = { bail: 0, tree: 0.7, wall: 0.7, tips: 0.8, splits: 0.7 };
 const AGAIN = 0.35; // after a fall, any button from here on means: again
 const RISE = 9; // m/s: how fast the snow can lift you back on top of it
 
@@ -41,7 +45,15 @@ export function fall(s, kind, m) {
   const into = s.v.x * g.nx + s.v.y * g.ny + s.v.z * g.nz;
   clearHands(s);
   s.wind = s.windTime = s.setting = s.tuck = s.shaky = 0;
-  s.on('fall', Math.max(0, -into), kind);
+  s.off = 0;
+  wrench(s, Math.max(0, -into), WRENCH[kind] ?? 0.35);
+  s.on('fall', Math.max(0, -into), kind, s.off);
+}
+
+/** One ski comes off, or both. */
+function wrench(s, hit, part) {
+  const force = hit + part * length(s.v);
+  s.off = Math.max(s.off, force > BINDING * 1.25 ? 2 : force > BINDING ? 1 : 0);
 }
 
 export function downStep(s, h, pad, dt) {
@@ -63,6 +75,7 @@ export function downStep(s, h, pad, dt) {
     if (into < 0) {
       // Bounce a little, then grind along.
       const back = into < -3 ? 1.22 : 1;
+      if (into < -2.5) wrench(s, -into, 0.2);
       v.x -= g.nx * into * back;
       v.y -= g.ny * into * back;
       v.z -= g.nz * into * back;

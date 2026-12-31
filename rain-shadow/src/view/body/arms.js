@@ -23,6 +23,8 @@ export function makeArm(side) {
     lower: makeFrame(),
     hand: makeFrame(),
     rest: vec(), // where the pole wants to point
+    up: 0, // how far the elbow is held off the snow
+    points: vec(0, 0, -1), // which way it pointed in the last picture
   };
 }
 

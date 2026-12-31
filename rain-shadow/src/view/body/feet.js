@@ -87,12 +87,13 @@ const ENDS = [-0.8, -0.4, 0, 0.45, 0.86];
 const TURNUP = [0.045, 0, 0, 0, 0.055];
 
 /** Nothing goes through the ground, whatever the pose says. */
-function keepAbove(foot) {
+function keepAbove(foot, bare) {
   const { at, ski } = foot;
+  const long = bare ? 0.24 : 1; // a boot without its ski is much shorter
   if (at.y - W.height(at.x, at.z) > 1.3) return;
   let most = 0;
   for (let i = 0; i < 5; i++) {
-    const t = ENDS[i];
+    const t = ENDS[i] * long;
     const x = at.x + ski.a.x * t + ski.u.x * TURNUP[i];
     const z = at.z + ski.a.z * t + ski.u.z * TURNUP[i];
     const under = W.height(x, z) - (at.y + ski.a.y * t + ski.u.y * TURNUP[i]);
@@ -188,7 +189,7 @@ export function placeSkis(b, s, dt) {
         between(foot.ski, _from, _to, c);
       }
     }
-    if (c < 1) keepAbove(foot);
+    if (c < 1) keepAbove(foot, b.gear.skis[i].off);
     if (s.mode !== 2) {
       foot.weight.fresh = true;
       foot.up = 0;

@@ -11,7 +11,7 @@ const NUMS = [
   'plow', 'spread', 'hard', 'dig', 'dragL', 'dragR',
   'wind', 'windDir', 'windTime', 'setting', 'airTime', 'landIn', 'downTime', 'veil', 'pivot', 'slab', 'shaky', 'tired',
 ];
-const LATEST = ['mode', 'switched', 'sand', 'tick', 'lipIn', 'stroke', 'going', 'cuts'];
+const LATEST = ['mode', 'switched', 'sand', 'tick', 'lipIn', 'stroke', 'off', 'going', 'cuts'];
 const FEET = ['lx', 'ly', 'rx', 'ry'];
 
 export function makeShot() {
@@ -24,6 +24,7 @@ export function makeShot() {
   s.tick = 0;
   s.lipIn = Infinity;
   s.stroke = -9;
+  s.off = 0;
   s.going = 0;
   s.cuts = 0;
   s.surface = 0;

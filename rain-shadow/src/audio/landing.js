@@ -119,7 +119,7 @@ export function makeLanding(rig, ride, { shorts, random, about, either, hit, bur
     burst(ANY.cloth, now + 0.02, 0.03 + 0.03 * hard, (random() - 0.5) * 0.4);
   }
 
-  function fall(impact, kind, now, s) {
+  function fall(impact, kind, off, now, s) {
     rig.touch(0, now, 0.01);
     const hard = clamp(impact / 9, 0, 1);
     if (kind === 'bail') {
@@ -140,7 +140,7 @@ export function makeLanding(rig, ride, { shorts, random, about, either, hit, bur
     body(Math.max(0.35, hard), now, s);
     hit(shorts.slap, now + 0.004, 0.2 + 0.12 * hard, 0.95, bright * 0.7, 0);
     hit(shorts.slap, now + 0.05 + 0.04 * random(), 0.18, 1.05, bright * 0.7, 1);
-    gear(now + 0.06, 6 + Math.round(3 * hard), s.sand ? 0.26 : 0.36, bright);
+    gear(now + 0.06, 2 + 3 * off + Math.round(2 * hard), s.sand ? 0.26 : 0.36, bright);
   }
 
   /** Every bounce of a tumble. */

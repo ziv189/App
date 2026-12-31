@@ -95,20 +95,23 @@ function legBones(b, s, i, o, dt) {
   moveCuff(cuff, i, _shin, mid, s.speed, b.m.clock, dt);
   bone(b, BONE.cuffL + o, cuff.frame, cuff.at);
   const foot = b.feet[i];
-  bone(b, BONE.skiL + o, foot.ski, foot.at);
-  endOfSki(b, BONE.tipL + o, foot, 0.2, foot.tip);
-  endOfSki(b, BONE.tailL + o, foot, -0.2, -foot.tail);
+  bone(b, BONE.bootL + o, foot.ski, foot.at);
+  const gone = b.gear.skis[i];
+  const ski = gone.off ? gone.frame : foot.ski;
+  const at = gone.off ? gone.at : foot.at;
+  bone(b, BONE.skiL + o, ski, at);
+  endOfSki(b, BONE.tipL + o, ski, at, 0.2, gone.off ? 0.02 : foot.tip);
+  endOfSki(b, BONE.tailL + o, ski, at, -0.2, gone.off ? -0.015 : -foot.tail);
 }
 
 /** The front or back third of a ski, bent up or down. */
-function endOfSki(b, index, foot, from, bend) {
-  const { ski } = foot;
+function endOfSki(b, index, ski, at, from, bend) {
   const c = Math.cos(bend);
   const n = Math.sin(bend);
   copy(_end.r, ski.r);
   set(_end.a, ski.a.x * c + ski.u.x * n, ski.a.y * c + ski.u.y * n, ski.a.z * c + ski.u.z * n);
   set(_end.u, ski.u.x * c - ski.a.x * n, ski.u.y * c - ski.a.y * n, ski.u.z * c - ski.a.z * n);
-  copy(_p, foot.at);
+  copy(_p, at);
   step(_p, ski, 0, 0.01, from);
   bone(b, index, _end, _p);
 }

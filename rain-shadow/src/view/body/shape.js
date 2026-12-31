@@ -148,9 +148,9 @@ function leg(solid, side, s) {
 
 function boot(solid, side, s) {
   const x = s * SIZE.hipHalf;
-  const ski = [[`ski${side}`, 1]];
+  const foot = [[`boot${side}`, 1]];
   const shin = `shin${side}`;
-  const sec = (z, half, low, high) => ({ z, x, half, low, high, hold: ski });
+  const sec = (z, half, low, high, hold = foot) => ({ z, x, half, low, high, hold });
   solid.bar([
     sec(-0.215, 0.03, 0.036, 0.062),
     sec(-0.2, 0.046, 0.034, 0.082),
@@ -167,12 +167,13 @@ function boot(solid, side, s) {
     tube(0.46, 0.066, 0.004, [[shin, 1]]),
     tube(0.36, 0.07, 0.006, [[shin, 1]]),
     tube(0.24, 0.062, 0.004, [[shin, 1]]),
-    tube(0.15, 0.056, 0, [[shin, 0.5], [`ski${side}`, 0.5]]),
-    tube(0.1, 0.05, 0, ski),
+    tube(0.15, 0.056, 0, [[shin, 0.5], [`boot${side}`, 0.5]]),
+    tube(0.1, 0.05, 0, foot),
   ], PART.boot);
-  // Toe piece and heel piece.
-  solid.bar([sec(-0.262, 0.026, 0.014, 0.05), sec(-0.196, 0.032, 0.014, 0.066)], PART.grip);
-  solid.bar([sec(0.104, 0.03, 0.014, 0.084), sec(0.176, 0.024, 0.014, 0.05)], PART.grip);
+  // Toe piece and heel piece stay with the ski.
+  const ski = [[`ski${side}`, 1]];
+  solid.bar([sec(-0.262, 0.026, 0.014, 0.05, ski), sec(-0.196, 0.032, 0.014, 0.066, ski)], PART.grip);
+  solid.bar([sec(0.104, 0.03, 0.014, 0.084, ski), sec(0.176, 0.024, 0.014, 0.05, ski)], PART.grip);
 }
 
 // ----------------------------------------------------------------------------------------- skis

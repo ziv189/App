@@ -3,7 +3,7 @@
 // up to meet it, and for the snow the whole trunk comes down.
 
 import * as W from '../../sim/world.js';
-import { addScaled, clamp, copy, dot, length, scale, set, vec } from '../../sim/vec.js';
+import { addScaled, clamp, copy, dot, length, scale, set, tilt, vec } from '../../sim/vec.js';
 import { reachArm, swingArm } from './arms.js';
 import { fitFeet } from './balance.js';
 import { moveFoot } from './feet.js';
@@ -16,6 +16,7 @@ const ARM = SIZE.upperArm + SIZE.forearm + SIZE.palm;
 const GLOVE = 0.05; // from the middle of the fist to the snow under it
 const IN = 0.13; // seconds into a push that the poles are in the snow, or more if they come from far back...
 const OUT = 0.42; // ...and out again
+const ROUND = 13; // radians a second: how fast an elbow swings round in a fall
 
 export function makeHands() {
   return {
@@ -45,6 +46,7 @@ export function emptyHands(b) {
     hands.kept[i] = null;
     hands.plants[i].on = hands.busy[i] = false;
     set(hands.left[i], 0, 0, 0);
+    b.arms[i].up = 0;
   }
 }
 
@@ -184,7 +186,13 @@ export function placeHands(b, s, dt, fresh) {
         scale(left[i], Math.exp(-dt * 11));
       }
     }
-    outOfTheSnow(s, arm);
+    outOfTheSnow(s, arm, dt);
+    if (s.mode === 2 && !fresh) {
+      // In a tumble the elbow comes round, it never flips to the other side.
+      copy(_touch, arm.fist);
+      reachArm(arm, _touch, tilt(arm.points, arm.limb.out, ROUND * dt));
+    }
+    copy(arm.points, arm.limb.out);
     copy(was[i], arm.fist);
   }
 }
@@ -211,9 +219,10 @@ function combSnow(b, arm, k) {
 }
 
 const _hint = vec();
+const _out = vec();
 
-/** Neither a fist nor an elbow goes into the ground. */
-function outOfTheSnow(s, arm) {
+/** Neither a fist nor an elbow goes into the ground. The elbow remembers how far it was lifted, so it doesn't jump. */
+function outOfTheSnow(s, arm, dt) {
   const { fist, elbow } = arm;
   const low = W.height(fist.x, fist.z) + 0.04 - fist.y;
   if (low > 0) {
@@ -221,13 +230,18 @@ function outOfTheSnow(s, arm) {
     _touch.y += low;
     reachArm(arm, _touch);
   }
-  for (let n = 1; n < 4; n++) {
+  arm.up *= Math.exp(-dt * 6);
+  copy(_out, arm.limb.out);
+  copy(_touch, fist);
+  for (let n = 0; n < 12; n++) {
+    if (arm.up > 0.02) {
+      copy(_hint, _out);
+      addScaled(_hint, s.n, arm.up);
+      reachArm(arm, _touch, _hint);
+    }
     if (elbow.y - W.height(elbow.x, elbow.z) > 0.05) return;
-    copy(_hint, arm.limb.out);
-    addScaled(_hint, s.n, n * 0.9);
-    copy(_touch, fist);
-    if (n > 1) _touch.y += 0.05 * n;
-    reachArm(arm, _touch, _hint);
+    arm.up += 0.14;
+    if (n > 5) _touch.y += 0.03;
   }
 }
 

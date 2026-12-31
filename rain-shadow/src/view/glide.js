@@ -123,7 +123,7 @@ export function makeGlide(camera) {
     const way = s.switched ? -1 : 1;
     dir.x = (s.f.x / l) * way;
     dir.z = (s.f.z / l) * way;
-    for (let i = 60; i > 0; i--) remember(s.base.x - dir.x * i * SPACING, s.base.z - dir.z * i * SPACING);
+    for (let i = 60; i > 0; i--) remember(s.p.x - dir.x * i * SPACING, s.p.z - dir.z * i * SPACING);
     back.x = FEEL.behind;
     back.v = above.x = above.v = pitch.v = roll.x = roll.v = knees.x = knees.v = settle = airTime = 0;
     cuts = s.cuts;
@@ -136,7 +136,6 @@ export function makeGlide(camera) {
     if (fresh) restart(s);
     clock += dt;
     const flying = s.mode === 1;
-    const down = s.mode === 2;
     if (mode === 1 && s.mode === 0 && airTime > 0.35) {
       settle = 1;
       knees.v -= Math.min(FEEL.kneesMost, FEEL.knees * Math.max(0.3, (s.press - 9.8) / 14)) * 24;
@@ -146,11 +145,10 @@ export function makeGlide(camera) {
     settle = Math.max(0, settle - dt / 1.1);
 
     // Which way you are going, and the path you took to get here.
+    // Always the middle of your body: on a steep landing your boots are half a metre away from it.
     const px = s.p.x;
     const pz = s.p.z;
-    const bx = flying || down ? px : s.base.x;
-    const bz = flying || down ? pz : s.base.z;
-    remember(bx, bz);
+    remember(px, pz);
     const flat = Math.hypot(s.v.x, s.v.z);
     if (flat > 1.2) {
       const k = share(dt, flying ? 0.5 : 0.2);
@@ -169,7 +167,7 @@ export function makeGlide(camera) {
     const distance = (FEEL.behind + FEEL.fast * ramp(s.speed, 8, 17) + FEEL.crouched * s.crouch + FEEL.landed * ramp(settle, 0, 0.5)) * level + FEEL.flying * big * ramp(airTime, 0.2, 1.1);
     pull(back, distance, settle > 0 ? 5.5 : 3.4, dt);
 
-    behind(bx, bz, back.x);
+    behind(px, pz, back.x);
     const calm = glide.steady ? 0 : ramp(s.speed, 1, 12);
     const w1 = Math.sin(clock * 2.7) * calm;
     const w2 = Math.sin(clock * 4.46 + 1.3) * calm;

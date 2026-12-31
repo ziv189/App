@@ -98,7 +98,7 @@ export function makeMoments(rig, ride, random) {
   }
 
   return {
-    tell(type, a, b, now, s) {
+    tell(type, a, b, c, now, s) {
       switch (type) {
         case 'push': return push(a, now, s);
         case 'takeoff': return popping.takeoff(now, s);
@@ -106,7 +106,7 @@ export function makeMoments(rig, ride, random) {
         case 'grab': return popping.grab(now, s);
         case 'land': return landing.expect(a, b);
         case 'knees': return landing.knees(now, s);
-        case 'fall': return landing.fall(a, b, now, s);
+        case 'fall': return landing.fall(a, b, c, now, s);
         case 'thump': return landing.thump(a, now, s);
         case 'trip': return trip(now);
         case 'pivot': return pivot(now, s);
