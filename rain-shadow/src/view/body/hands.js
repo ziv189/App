@@ -23,6 +23,7 @@ export function makeHands() {
     holding: new Float64Array(2), // how far each hand has closed round a ski, 0 to 1...
     closing: new Float64Array(2), // ...and how fast it is closing
     kept: [null, null], // what it is, or was a moment ago
+    slide: new Float64Array(2), // and how far along the ski from the usual place
     goals: [vec(), vec()], // where on the ski the fingers go
     dip: new Float64Array(1), // how much further the trunk has to bend for a hand to reach the snow
     left: [vec(), vec()], // where a hand still is after it let go of something, fading
@@ -55,7 +56,7 @@ export function emptyHands(b) {
 
 /** Fold for a grab. The fingers close later, in placeHands(). */
 export function takeHold(b, s, dt) {
-  const { holding, closing, kept } = b.hands;
+  const { holding, closing, kept, slide } = b.hands;
   const { wish, m } = b;
   for (let i = 0; i < 2; i++) {
     const what = i === 0 ? s.grabL : s.grabR;
@@ -68,7 +69,10 @@ export function takeHold(b, s, dt) {
     holding[i] = clamp(goal + (off + r * dt) * e, 0, 1);
     closing[i] = (closing[i] - r * w * dt) * e;
     if (goal === 0 && holding[i] < 0.002) holding[i] = closing[i] = 0;
-    if (what) kept[i] = what;
+    if (what) {
+      kept[i] = what;
+      slide[i] = i === 0 ? s.slideL : s.slideR;
+    }
   }
   const i = holding[1] >= holding[0] ? 1 : 0;
   const k = holding[i];
@@ -130,7 +134,7 @@ function gripAt(o, foot, at, edge) {
 /** Whatever the arm can't reach, the leg makes up: the ski comes to the hand. */
 export function grabSkis(b) {
   const { hands, arms, feet } = b;
-  const { holding, kept, goals } = hands;
+  const { holding, kept, goals, slide } = hands;
   if (holding[0] === 0 && holding[1] === 0) return;
   for (let n = 0; n < 6; n++) {
     let most = 0;
@@ -141,7 +145,7 @@ export function grabSkis(b) {
       // Grabs are written for the right hand. The left one takes the other ski by its other edge.
       const on = what.on === 2 ? i : i === 1 ? what.on : 1 - what.on;
       const { edge } = HOLDS[what.name];
-      const goal = gripAt(goals[i], feet[on], what.at, i === 1 ? edge : -edge);
+      const goal = gripAt(goals[i], feet[on], what.at + slide[i], i === 1 ? edge : -edge);
       const { root } = arms[i];
       set(_p, root.x - goal.x, root.y - goal.y, root.z - goal.z);
       const far = length(_p);

@@ -17,7 +17,7 @@ const LATEST = ['mode', 'switched', 'sand', 'tick', 'lipIn', 'stroke', 'off', 'b
 const FEET = ['lx', 'ly', 'rx', 'ry'];
 
 export function makeShot() {
-  const s = { q: quat(), feet: { lx: 0, ly: 0, rx: 0, ry: 0 }, shoulder: 0, grabL: null, grabR: null, holdL: 0, holdR: 0 };
+  const s = { q: quat(), feet: { lx: 0, ly: 0, rx: 0, ry: 0 }, shoulder: 0, grabL: null, grabR: null, holdL: 0, holdR: 0, slideL: 0, slideR: 0 };
   for (const k of VECS) s[k] = vec();
   for (const k of NUMS) s[k] = 0;
   s.mode = 0;
@@ -53,8 +53,10 @@ export function takeShot(shot, skier) {
   shot.plant = skier.mode === AIR ? skier.flight.plant : 0;
   shot.grabL = skier.grab[0].what;
   shot.holdL = skier.grab[0].hold;
+  shot.slideL = skier.grab[0].slide;
   shot.grabR = skier.grab[1].what;
   shot.holdR = skier.grab[1].hold;
+  shot.slideR = skier.grab[1].slide;
   return shot;
 }
 
@@ -76,6 +78,8 @@ export function blendShots(out, a, b, k) {
   out.shoulder = mix(a.shoulder, b.shoulder, k);
   out.holdL = mix(a.holdL, b.holdL, k);
   out.holdR = mix(a.holdR, b.holdR, k);
+  out.slideL = b.slideL;
+  out.slideR = b.slideR;
   out.surface = b.surface;
   out.plant = b.plant;
   out.grabL = b.grabL;
