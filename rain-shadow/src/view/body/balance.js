@@ -29,8 +29,8 @@ export function placeWeight(b, s, dt, fresh) {
     copy(weight, s.base);
     addScaled(weight, body.u, s.leg);
   } else copy(weight, s.p);
-  // Leaving the snow leaning over, physics starts counting from another point. Fade that out.
-  if (m.left && !fresh) {
+  // Leaving the snow or landing leaning over, physics starts counting from another point. Fade that out.
+  if ((m.left || m.touched) && !fresh) {
     set(drift, _was.x + s.v.x * dt - weight.x, _was.y + s.v.y * dt - weight.y, _was.z + s.v.z * dt - weight.z);
     addScaled(drift, body.u, softer(s.leg) + x[AT.sink]);
     if (length(drift) > 1.3) set(drift, 0, 0, 0);

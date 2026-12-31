@@ -48,7 +48,7 @@ export function remember(m, s, body, dt) {
   m.landed += dt;
   m.pop += dt;
   m.whip += dt;
-  const push = s.time - s.lastPush;
+  const push = s.time - s.stroke;
   if (push < m.push) m.pushes++;
   m.push = push;
   m.back = Math.atan2(body.a.y, body.u.y);

@@ -68,8 +68,9 @@ export function downStep(s, h, pad, dt) {
       v.z -= g.nz * into * back;
       if (into < -2.5) s.on('thump', -into);
     }
+    // A body with skis and elbows on it stops, even on a landing hill.
     const speed = length(v);
-    const grind = (g.surface.kind === 'sand' ? 0.75 : g.surface.id === SURFACES.powder.id ? 0.62 : 0.4) * GRAVITY * dt;
+    const grind = (g.surface.kind === 'sand' ? 1 : g.surface.id === SURFACES.powder.id ? 0.9 : 0.72) * GRAVITY * dt;
     const left = Math.max(0, speed - grind) / Math.max(1e-6, speed);
     v.x *= left;
     v.y *= left;

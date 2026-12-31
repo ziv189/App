@@ -3,7 +3,7 @@
 // not cloth, but it keeps the clothes loose, and loose clothes are what makes a body out of a doll.
 
 import * as W from '../../sim/world.js';
-import { addScaled, clamp, copy, cross, dot, length, ramp, scale, set, vec } from '../../sim/vec.js';
+import { addScaled, clamp, copy, cross, dot, length, ramp, scale, set, tilt, vec } from '../../sim/vec.js';
 import { along, makeFrame, stand, step } from './frame.js';
 import { drag, makeWeight } from './springs.js';
 import { SIZE } from './skeleton.js';
@@ -17,6 +17,7 @@ const HINGES = [
   { x: 0.2, a: 0 },
 ];
 const BELT = 0.09;
+const FLICK = 21; // radians a second: how fast a wrist can turn a pole
 
 export function makeCloth() {
   return {
@@ -103,8 +104,17 @@ export function moveHood(hood, chest, nape, dt) {
 export function movePole(pole, fist, rest, stiff, dt) {
   const { weight, dir, tip } = pole;
   set(_rest, fist.x + rest.x * SIZE.pole, fist.y + rest.y * SIZE.pole, fist.z + rest.z * SIZE.pole);
+  const fresh = weight.fresh;
   drag(weight, _rest, stiff, 0.42, 0.45, 0.25, dt);
   hold(weight, fist);
+  if (!fresh) {
+    // A flick of the wrist, but not a whip.
+    set(_way, (weight.x - fist.x) / SIZE.pole, (weight.y - fist.y) / SIZE.pole, (weight.z - fist.z) / SIZE.pole);
+    tilt(dir, _way, FLICK * dt);
+    weight.x = fist.x + dir.x * SIZE.pole;
+    weight.y = fist.y + dir.y * SIZE.pole;
+    weight.z = fist.z + dir.z * SIZE.pole;
+  }
   // Twice is enough: up out of the snow, then back to its own length.
   for (let i = 0; i < 2; i++) {
     const under = W.height(weight.x, weight.z) + 0.004 - weight.y;

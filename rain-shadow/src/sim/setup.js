@@ -5,6 +5,7 @@ import { HELP, RAD, WIND_FULL } from './numbers.js';
 import { ramp, toward, turn } from './vec.js';
 
 const COME_ROUND = 90 * RAD; // how far a full wind-up brings the skis round before they leave
+
 /** Crouching, leaning and letting go. True at the moment you let go of a crouch. */
 export function setUp(s, h, dt) {
   s.crouch = toward(s.crouch, h.squeeze, dt * (h.squeeze > s.crouch ? 5.5 : 6.5));
@@ -15,7 +16,10 @@ export function setUp(s, h, dt) {
   let letGo = false;
   // The squeeze that softened a landing isn't the start of the next pop, and neither is a hand
   // that was combing the snow. Let go of it first.
-  if (grip < 0.15) s.spent = false;
+  if (grip < 0.15) {
+    s.spent = false;
+    if (!s.primed) s.byHand = false;
+  }
   if (h.comb !== 0 || (h.sitBack && s.mode === GROUND && s.lipIn > 0.9)) s.spent = true;
   if (grip > 0.3 && !s.spent && s.mode === GROUND) {
     if (!s.primed) s.byHand = false;

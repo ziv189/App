@@ -111,7 +111,7 @@ export function makePose() {
       const comb = Math.max(m.combL, m.combR);
       const fall = s.mode === 2 ? 0.5 : 0;
       quick[TRUNK] = 1 + 0.9 * pop + 0.35 * hit + 0.6 * whip + 0.7 * push + 0.5 * comb + fall;
-      quick[ARM] = 1 + 1.1 * pop + 0.35 * hit + 0.9 * whip + 1.1 * push + fall;
+      quick[ARM] = 1 + 0.55 * pop + 0.35 * hit + 0.9 * whip + 1.1 * push + fall;
       quick[LEG] = 1 + 0.5 * pop + 0.6 * hit + fall;
       quick[HEAD] = 1 + fall;
       springs(step);

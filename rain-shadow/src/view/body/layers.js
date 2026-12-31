@@ -222,10 +222,10 @@ function windingUp(g, s, m) {
 /** One push: both poles in, the trunk crunches down on them, the hands swing through past the hips. */
 function pushing(g, s, m) {
   const t = m.push;
-  if (t > 0.78) return;
+  if (t > 0.62) return;
   const in_ = ramp(t, -0.02, 0.1);
   const through = ramp(t, 0.12, 0.37);
-  const done = ramp(t, 0.4, 0.78);
+  const done = ramp(t, 0.38, 0.62); // home in time for the next one
   const k = in_ * (1 - done);
   // Hands start high and ahead and end behind the hips.
   const swing = mix(74, -46, through) * RAD;
@@ -236,7 +236,7 @@ function pushing(g, s, m) {
     g[AT.out[i]] += (21 * RAD - g[AT.out[i]]) * k;
     g[AT.wrist[i]] += (mix(-34, 48, through) * RAD - g[AT.wrist[i]]) * k;
   }
-  const crunch = ramp(t, 0.03, 0.16) * (1 - ramp(t, 0.32, 0.66));
+  const crunch = ramp(t, 0.03, 0.16) * (1 - ramp(t, 0.32, 0.6));
   g[AT.pitch] += 26 * RAD * crunch;
   g[AT.hipPitch] += 13 * RAD * crunch;
   g[AT.sink] += 0.07 * crunch;

@@ -3,7 +3,7 @@
 // up to meet it, and for the snow the whole trunk comes down.
 
 import * as W from '../../sim/world.js';
-import { addScaled, clamp, copy, length, scale, set, share, vec } from '../../sim/vec.js';
+import { addScaled, clamp, copy, dot, length, scale, set, vec } from '../../sim/vec.js';
 import { reachArm, swingArm } from './arms.js';
 import { fitFeet } from './balance.js';
 import { moveFoot } from './feet.js';
@@ -14,12 +14,13 @@ import { SIZE } from './skeleton.js';
 
 const ARM = SIZE.upperArm + SIZE.forearm + SIZE.palm;
 const GLOVE = 0.05; // from the middle of the fist to the snow under it
-const IN = 0.13; // seconds into a push that the poles are in the snow...
+const IN = 0.13; // seconds into a push that the poles are in the snow, or more if they come from far back...
 const OUT = 0.42; // ...and out again
 
 export function makeHands() {
   return {
-    holding: new Float64Array(2), // how far each hand has closed round a ski, 0 to 1
+    holding: new Float64Array(2), // how far each hand has closed round a ski, 0 to 1...
+    closing: new Float64Array(2), // ...and how fast it is closing
     kept: [null, null], // what it is, or was a moment ago
     goals: [vec(), vec()], // where on the ski the fingers go
     dip: new Float64Array(1), // how much further the trunk has to bend for a hand to reach the snow
@@ -32,11 +33,12 @@ export function makeHands() {
 }
 
 /** Where a pole goes into the snow, and how far on its way there it is: 1 is stuck. */
-const makePlant = () => ({ on: false, in: 0, x: 0, y: 0, z: 0, from: vec() });
+const makePlant = () => ({ on: false, in: 0, time: IN, x: 0, y: 0, z: 0, from: vec() });
 
 export function emptyHands(b) {
   const { hands, m } = b;
   hands.holding.fill(0);
+  hands.closing.fill(0);
   hands.dip[0] = 0;
   hands.pushed = m.pushes;
   for (let i = 0; i < 2; i++) {
@@ -50,13 +52,19 @@ export function emptyHands(b) {
 
 /** Fold for a grab. The fingers close later, in placeHands(). */
 export function takeHold(b, s, dt) {
-  const { holding, kept } = b.hands;
+  const { holding, closing, kept } = b.hands;
   const { wish, m } = b;
   for (let i = 0; i < 2; i++) {
     const what = i === 0 ? s.grabL : s.grabR;
     const goal = what ? (i === 0 ? s.holdL : s.holdR) : 0;
-    holding[i] += (goal - holding[i]) * share(dt, goal > holding[i] ? 0.055 : 0.07);
-    if (holding[i] < 0.002) holding[i] = 0;
+    // A weight on a spring that never overshoots: hand and ski start toward each other gently.
+    const w = goal > holding[i] ? 30 : 24;
+    const off = holding[i] - goal;
+    const r = closing[i] + w * off;
+    const e = Math.exp(-w * dt);
+    holding[i] = clamp(goal + (off + r * dt) * e, 0, 1);
+    closing[i] = (closing[i] - r * w * dt) * e;
+    if (goal === 0 && holding[i] < 0.002) holding[i] = closing[i] = 0;
     if (what) kept[i] = what;
   }
   const i = holding[1] >= holding[0] ? 1 : 0;
@@ -237,15 +245,16 @@ function plantPoles(b, s) {
       p.on = true;
       p.in = 0;
       copy(p.from, cloth.poles[i].dir);
+      p.time = IN + 0.07 * clamp(dot(p.from, s.n) + 0.5, 0, 1);
     }
     if (s.mode !== 0 || m.push > OUT) p.on = false;
     if (!p.on || p.in === 1) continue;
     // Next to where the boots will be by the time it gets there.
-    p.in = Math.min(1, m.push / IN);
+    p.in = Math.min(1, m.push / p.time);
     copy(_touch, s.base);
     addScaled(_touch, s.f, 0.12 + 0.03 * i);
     addScaled(_touch, s.r, feet[i].side * 0.36);
-    addScaled(_touch, s.v, Math.max(0, IN - m.push));
+    addScaled(_touch, s.v, Math.max(0, p.time - m.push));
     p.x = _touch.x;
     p.z = _touch.z;
     p.y = W.height(p.x, p.z);

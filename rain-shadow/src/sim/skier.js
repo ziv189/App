@@ -116,7 +116,8 @@ export class Skier {
     this.prev = makePad();
     this.lag = 0;
     this.lastPush = -9;
-    this.shove = 0; // m/s that the last push gives you, spread over a moment
+    this.stroke = -9; // the last push that did anything
+    this.shove = 0; // m/s that it gives you, spread over a moment
     this.pushes = 0;
     this.dropHeld = -1;
 

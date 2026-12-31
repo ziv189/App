@@ -385,6 +385,30 @@ describe('On the ground', () => {
     }
   });
 
+  test('p.55 hand spin: drag a hand, wind up, let go, and the skis swing round. A hop before it changes nothing', () => {
+    for (const hop of [false, true]) {
+      for (const drag of [true, false]) { // and without the hand it is a half turn
+        const start = hop ? 1.6 : 0;
+        const r = ride({
+          help: 'session',
+          seconds: start + 3,
+          setup: (s) => startAt(s, { ...FLAT_SNOW, speed: 9 }),
+          player: (pad, now) => {
+            if (hop && now > 0.1 && now < 0.5) pad.lt = pad.rt = 1;
+            const t = now - start;
+            if (drag && t > 0.2 && t < 1.8) [pad.lx, pad.lt] = [-0.8, 1];
+            if (t > 0.7 && t < 1.3) pad.lb = 1;
+          },
+        });
+        const label = `${drag ? 'hand spin' : 'half turn'}${hop ? ' after a hop' : ''}`;
+        assert.equal(r.heard('fall').length, 0, `${label}: ${r.s.why}`);
+        assert.equal(r.heard('takeoff').length, hop ? 1 : 0, `${label}: hops`);
+        assert.equal(r.heard('pivot').length, 1, `${label}: times the skis swung round`);
+        assert.equal(r.s.switched, true, `${label}: facing uphill afterwards`);
+      }
+    }
+  });
+
   test('p.55 layback: both sticks back and both triggers, and both hands drag', () => {
     const r = glide({ from: RUNOUT, help: 'feet', keys: { ly: -1, ry: -1, lt: 1, rt: 1 } });
     over(r.dragL, 0.5, 'left hand');

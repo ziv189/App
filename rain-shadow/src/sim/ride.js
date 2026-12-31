@@ -17,11 +17,11 @@ import {
 import * as W from './world.js';
 
 const PUSH = 1.75; // m/s from one good push at a standstill
-const PUSH_TOP = 7.5; // skating gets you no faster than this
+const PUSH_TOP = 10.5; // skating gets you no faster than this
 const SHOVE = 0.34; // seconds from the press until the last of it has arrived
 export const STROKE = 0.62; // seconds between strokes when you keep pushing
 
-const TIP_OVER = 9; // rad/s: how fast you can follow ground that bends. A crease takes a moment
+const TIP_OVER = 5; // rad/s: how fast you can follow ground that bends. A crease takes a moment
 
 const _v = vec();
 const _q = quat();
@@ -161,7 +161,7 @@ export function groundStep(s, h, dt) {
   if (s.speed > 1.2) s.switched = forward < (s.switched ? 0.3 : -0.3);
 
   // The body leans on its feet; whatever a crooked landing left behind fades out.
-  const wobble = s.shaky * 0.16 * Math.sin(s.time * 15.7);
+  const wobble = s.shaky * 0.16 * Math.sin((s.time - s.landedAt) * 15.7);
   qbasis(s.q, n, f);
   qaxis(_q, f.x, f.y, f.z, s.lean + s.sway + wobble);
   qmul(s.q, _q, s.q);
@@ -215,8 +215,10 @@ export function push(s) {
   const way = s.switched && s.speed > 0.6 ? -1 : 1;
   const going = dot(s.v, s.f) * way;
   const worth = PUSH * rhythm * clamp(1 - going / PUSH_TOP, 0, 1);
-  s.shove += worth * way - shoved(s); // and whatever is still to come of the last one
+  s.shove = s.shove - shoved(s) + worth * way; // with whatever is still to come of the last one
   s.lastPush = s.time;
+  if (worth < 0.05) return; // too fast for your poles, so they stay out of the snow
+  s.stroke = s.time;
   s.pushes++;
   s.on('push', worth);
 }
