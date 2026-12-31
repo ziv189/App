@@ -17,10 +17,14 @@ export function makeGround(scene) {
   sand.colorNode = sandLook();
 
   const group = new THREE.Group();
-  for (const geometry of pourPieces()) add(group, geometry, snow);
-  for (const geometry of dunePieces()) add(group, geometry, sand);
+  group.name = 'ground';
+  const snowSide = new THREE.Group();
+  const sandSide = new THREE.Group();
+  for (const geometry of pourPieces()) add(snowSide, geometry, snow);
+  for (const geometry of dunePieces()) add(sandSide, geometry, sand);
+  group.add(snowSide, sandSide);
   scene.add(group);
-  return group;
+  return { group, snowSide, sandSide };
 }
 
 function add(group, geometry, material) {
@@ -57,7 +61,11 @@ function snowLook() {
   const inside = smoothstep(5.2, 5.0, abs(p.z));
   const lip = smoothstep(0.3, 0.24, abs(p.x.sub(W.POUR.lipX + 0.28))).mul(smoothstep(3.3, 3.2, abs(p.z)));
   const knuckle = smoothstep(0.2, 0.14, abs(p.x.sub(W.POUR.knuckleX))).mul(inside);
-  look = mix(look, color(0x4a5561), max(lip, knuckle.mul(0.8)));
+  // Two thinner ones on the way in, 0.6 seconds apart, where the ramp presses on your legs. With the
+  // lip that makes three beats, and the third is where you let go. Your eyes get the rhythm too.
+  const beat = (x) => smoothstep(0.17, 0.12, abs(p.x.sub(x))).mul(smoothstep(2.3, 2.2, abs(p.z)));
+  const beats = max(beat(W.POUR.lipX + 8.4), beat(W.POUR.lipX + 17.6)).mul(0.6);
+  look = mix(look, color(0x4a5561), max(max(lip, beats), knuckle.mul(0.8)));
   return look;
 }
 
@@ -68,7 +76,12 @@ function sandLook() {
   const wobble = sin(p.z.mul(0.55)).mul(0.5).add(sin(p.z.mul(1.7).add(p.x.mul(0.3))).mul(0.16));
   const ripple = lines(p.x.add(wobble).mul(2.1), float(0.16)).mul(smoothstep(46, 10, far)).mul(0.42);
   const wide = lines(p.y.add(1.1).div(2.5), float(0.03)).mul(smoothstep(320, 60, far)).mul(0.5);
-  return mix(color(0x7d746b), color(0x4b443d), max(ripple, wide));
+  // The driest, finest sand sits right on the brink and catches the light. It is also the line you
+  // time your pop by, like the dye on the lip of Pour. It curves with the crest.
+  const across = p.z.sub(W.SHIFT.z);
+  const past = p.x.sub(W.SHIFT.brinkX).add(across.mul(across).div(260));
+  const crest = smoothstep(0.34, 0.12, abs(past.sub(0.1))).mul(smoothstep(24, 6, abs(across))).mul(0.75);
+  return mix(mix(color(0x7d746b), color(0x4b443d), max(ripple, wide)), color(0xb9ae9f), crest);
 }
 
 // ------------------------------------------------------------------------------------ meshes

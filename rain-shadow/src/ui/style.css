@@ -8,6 +8,7 @@
   color-scheme: light;
   --ink: #14181c;
   --cloud: #c3cad1;
+  --snow: #f1f4f6;
   --orange: #d9531e; /* orange belongs to Hollis, pink to Dry Hollis (p.71) */
   --pink: #cf3f7a;
   --paper: #efe7d6;
@@ -32,10 +33,11 @@ body[data-screen='title'] #title, body[data-screen='pause'] #pause, body[data-sc
 #title { transition: opacity 0.5s, visibility 0.5s; }
 
 #title img { width: 100%; height: 100%; object-fit: cover; display: block; }
-#ski { position: absolute; left: 4.5vw; bottom: 3vh; font-weight: 800; font-size: clamp(110px, 25vw, 380px); line-height: 0.8; letter-spacing: -0.03em; transition: opacity 0.4s, color 0.15s; }
+#ski { position: absolute; left: 4.5vw; bottom: 3vh; color: var(--snow); font-weight: 800; font-size: clamp(110px, 25vw, 380px); line-height: 0.8; letter-spacing: -0.03em; transition: opacity 0.4s, color 0.15s; }
 #ski:disabled { opacity: 0; }
-#ski:hover, #ski:focus-visible { color: var(--orange); outline: none; }
-#sorry { position: absolute; left: 5vw; bottom: 8vh; max-width: 30ch; margin: 0; font-weight: 800; font-size: clamp(22px, 3.4vw, 46px); line-height: 1.12; }
+#ski:hover { color: var(--orange); }
+#ski:focus { outline: none; } /* it is the only thing there is to press */
+#sorry { position: absolute; left: 5vw; bottom: 8vh; max-width: 30ch; color: var(--snow); margin: 0; font-weight: 800; font-size: clamp(22px, 3.4vw, 46px); line-height: 1.12; }
 
 #pause { background: rgb(195 202 209 / 0.72); padding: 0 0 6vh 5vw; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
 #pause button { font-weight: 800; font-size: clamp(56px, 11vw, 150px); line-height: 1; letter-spacing: -0.02em; padding: 0.02em 0; color: rgb(20 24 28 / 0.55); }

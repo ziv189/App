@@ -1,0 +1,261 @@
+// What the hands are busy with: a ski (p.53), the snow (p.55, "one glove combs the snow through the
+// whole turn"), or a pole that is planted. When a hand has to be somewhere, it really gets there: a ski comes
+// up to meet it, and for the snow the whole trunk comes down.
+
+import * as W from '../../sim/world.js';
+import { addScaled, clamp, copy, length, scale, set, share, vec } from '../../sim/vec.js';
+import { reachArm, swingArm } from './arms.js';
+import { fitFeet } from './balance.js';
+import { moveFoot } from './feet.js';
+import { step } from './frame.js';
+import { HOLDS } from './grabs.js';
+import { AT, COUNT } from './poses.js';
+import { SIZE } from './skeleton.js';
+
+const ARM = SIZE.upperArm + SIZE.forearm + SIZE.palm;
+const GLOVE = 0.05; // from the middle of the fist to the snow under it
+
+export function makeHands() {
+  return {
+    holding: new Float64Array(2), // how far each hand has closed round a ski, 0 to 1
+    kept: [null, null], // what it is, or was a moment ago
+    goals: [vec(), vec()], // where on the ski the fingers go
+    dip: new Float64Array(1), // how much further the trunk has to bend for a hand to reach the snow
+    left: [vec(), vec()], // where a hand still is after it let go of something, fading
+    was: [vec(), vec()],
+    busy: [false, false],
+    plants: [{ on: false, x: 0, y: 0, z: 0 }, { on: false, x: 0, y: 0, z: 0 }],
+    pushed: 0,
+  };
+}
+
+export function emptyHands(b) {
+  const { hands, m } = b;
+  hands.holding.fill(0);
+  hands.dip[0] = 0;
+  hands.pushed = m.pushes;
+  for (let i = 0; i < 2; i++) {
+    hands.kept[i] = null;
+    hands.plants[i].on = hands.busy[i] = false;
+    set(hands.left[i], 0, 0, 0);
+  }
+}
+
+// ------------------------------------------------------------------------------------- before the springs
+
+/** Fold for a grab. The fingers close later, in placeHands(). */
+export function takeHold(b, s, dt) {
+  const { holding, kept } = b.hands;
+  const { wish, m } = b;
+  for (let i = 0; i < 2; i++) {
+    const what = i === 0 ? s.grabL : s.grabR;
+    const goal = what ? (i === 0 ? s.holdL : s.holdR) : 0;
+    holding[i] += (goal - holding[i]) * share(dt, goal > holding[i] ? 0.055 : 0.07);
+    if (holding[i] < 0.002) holding[i] = 0;
+    if (what) kept[i] = what;
+  }
+  const i = holding[1] >= holding[0] ? 1 : 0;
+  const k = holding[i];
+  b.deepK = k;
+  if (k === 0) return;
+  const hold = HOLDS[kept[i].name];
+  let p = i === 1 ? hold.right : hold.left;
+  // Bow and arrow: whichever foot is ahead.
+  if (kept[i].on === 2 && s.feet.ry > s.feet.ly + 0.3) p = p === hold.right ? hold.left : hold.right;
+  for (let j = 0; j < COUNT; j++) wish[j] += (p[j] - wish[j]) * k;
+  b.deep = hold.deep;
+  if (kept[i].on === 2) return;
+  // The other arm is never held the same way twice.
+  const o = 1 - i;
+  wish[AT.swing[o]] += (m.wide - 0.35) * 0.9 * k;
+  wish[AT.out[o]] -= (m.wide - 0.35) * 0.35 * k;
+  wish[AT.swing[o]] += 0.16 * k * Math.sin(m.clock * 4.3);
+  wish[AT.out[o]] += 0.1 * k * Math.cos(m.clock * 4.3);
+}
+
+/** Bend down until the hand gets to the snow, and no further than that. */
+export function bendDown(b, s, dt) {
+  const { m, hands, arms, wish } = b;
+  const right = m.combR >= m.combL;
+  const k = right ? m.combR : m.combL;
+  if (k === 0) {
+    hands.dip[0] *= Math.exp(-dt * 6);
+    return;
+  }
+  const shoulder = arms[right ? 1 : 0].root;
+  const high = shoulder.y - W.height(shoulder.x, shoulder.z);
+  // About half a metre up, the arm hangs into the snow nearly straight.
+  const off = high - 0.52;
+  hands.dip[0] = clamp(hands.dip[0] + off * dt * (off > 0 ? 17 : 8), -1.1, 2);
+  const dip = clamp(hands.dip[0] + off * 1.8, -1.2, 2.2) * k;
+  const more = Math.max(0, dip);
+  const side = right ? 1 : -1;
+  wish[AT.roll] += side * dip * 0.42;
+  wish[AT.hipRoll] += side * dip * 0.12;
+  wish[AT.pitch] += more * 0.28;
+  wish[AT.hipPitch] += more * 0.14;
+  wish[AT.sink] += more * 0.13;
+}
+
+// -------------------------------------------------------------------------------------- after the hips
+
+const _p = vec();
+const _touch = vec();
+
+/** The place on the ski the fingers go round: this far along it, on that edge. */
+function gripAt(o, foot, at, edge) {
+  const t = at > 0 ? at * SIZE.tip : at * SIZE.tail;
+  const wide = 0.062 + 0.012 * Math.min(1, Math.abs(at) * 1.3);
+  const up = at > 0.75 ? (at - 0.75) * 0.3 : at < -0.75 ? (-0.75 - at) * 0.26 : 0;
+  copy(o, foot.at);
+  return step(o, foot.ski, edge * wide, up + 0.012, t);
+}
+
+/** Whatever the arm can't reach, the leg makes up: the ski comes to the hand. */
+export function grabSkis(b) {
+  const { hands, arms, feet } = b;
+  const { holding, kept, goals } = hands;
+  if (holding[0] === 0 && holding[1] === 0) return;
+  for (let n = 0; n < 6; n++) {
+    let most = 0;
+    for (let i = 0; i < 2; i++) {
+      const k = holding[i];
+      if (k === 0) continue;
+      const what = kept[i];
+      // Grabs are written for the right hand. The left one takes the other ski by its other edge.
+      const on = what.on === 2 ? i : i === 1 ? what.on : 1 - what.on;
+      const { edge } = HOLDS[what.name];
+      const goal = gripAt(goals[i], feet[on], what.at, i === 1 ? edge : -edge);
+      const { root } = arms[i];
+      set(_p, root.x - goal.x, root.y - goal.y, root.z - goal.z);
+      const far = length(_p);
+      const over = far - ARM * 0.985;
+      if (over <= 0) continue;
+      const by = (over / far) * k;
+      moveFoot(feet[on], _p.x * by, _p.y * by, _p.z * by);
+      addScaled(goal, _p, by);
+      most = Math.max(most, over);
+    }
+    if (most < 5e-4) return;
+    fitFeet(b);
+  }
+}
+
+/** Arms last: swing them where the pose says, then send them where they are needed. */
+export function placeHands(b, s, dt, fresh) {
+  const { x, m, f, arms, hands } = b;
+  const { holding, goals, plants, left, was, busy } = hands;
+  plantPoles(b, s);
+  for (let i = 0; i < 2; i++) {
+    const arm = arms[i];
+    swingArm(arm, f.swing, x, m.round);
+    const k = holding[i];
+    if (k > 0) go(arm, goals[i], k * k * (3 - 2 * k));
+    const comb = i === 0 ? m.combL : m.combR;
+    if (comb > 0) combSnow(b, arm, comb);
+    if (plants[i].on) {
+      leanOnPole(s, arm, plants[i]);
+      busy[i] = true;
+    } else if (comb > 0.3) busy[i] = true;
+    else {
+      if (busy[i] && !fresh) {
+        // Just let go. Carry on from there and swing back into the pose.
+        set(left[i], was[i].x + s.v.x * dt - arm.fist.x, was[i].y + s.v.y * dt - arm.fist.y, was[i].z + s.v.z * dt - arm.fist.z);
+        if (length(left[i]) > 1.2) set(left[i], 0, 0, 0);
+      }
+      busy[i] = false;
+      if (Math.abs(left[i].x) + Math.abs(left[i].y) + Math.abs(left[i].z) > 1e-3) {
+        copy(_touch, arm.fist);
+        addScaled(_touch, left[i], 1);
+        reachArm(arm, _touch);
+        scale(left[i], Math.exp(-dt * 11));
+      }
+    }
+    outOfTheSnow(s, arm);
+    copy(was[i], arm.fist);
+  }
+}
+
+function go(arm, goal, k) {
+  const { fist } = arm;
+  set(_touch, fist.x + (goal.x - fist.x) * k, fist.y + (goal.y - fist.y) * k, fist.z + (goal.z - fist.z) * k);
+  reachArm(arm, _touch);
+}
+
+/** Glove on the snow, a bit outside and behind the shoulder. */
+function combSnow(b, arm, k) {
+  copy(_p, arm.root);
+  step(_p, b.body, 0, 0, -0.05);
+  // Straight down is too close when he is lying in the turn already. Then the hand goes further out.
+  const high = Math.max(0.05, _p.y - W.height(_p.x, _p.z));
+  const out = Math.sqrt(Math.max(0.01, 0.34 - high * high));
+  const { r } = b.body;
+  const flat = Math.hypot(r.x, r.z) || 1;
+  _p.x += (r.x / flat) * arm.side * out;
+  _p.z += (r.z / flat) * arm.side * out;
+  _p.y = W.height(_p.x, _p.z) + GLOVE;
+  go(arm, _p, k * k * (3 - 2 * k));
+}
+
+const _hint = vec();
+
+/** Neither a fist nor an elbow goes into the ground. */
+function outOfTheSnow(s, arm) {
+  const { fist, elbow } = arm;
+  const low = W.height(fist.x, fist.z) + 0.04 - fist.y;
+  if (low > 0) {
+    copy(_touch, fist);
+    _touch.y += low;
+    reachArm(arm, _touch);
+  }
+  for (let n = 1; n < 4; n++) {
+    if (elbow.y - W.height(elbow.x, elbow.z) > 0.05) return;
+    copy(_hint, arm.limb.out);
+    addScaled(_hint, s.n, n * 0.9);
+    copy(_touch, fist);
+    if (n > 1) _touch.y += 0.05 * n;
+    reachArm(arm, _touch, _hint);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------- pushing
+
+/** A pole that is stuck in the snow stays where it is while the body goes past it. */
+function plantPoles(b, s) {
+  const { m, hands, feet } = b;
+  const { plants } = hands;
+  if (m.pushes !== hands.pushed && m.push > 0.05) {
+    hands.pushed = m.pushes;
+    if (s.mode === 0 && m.push < 0.2) {
+      for (let i = 0; i < 2; i++) {
+        const p = plants[i];
+        copy(_touch, s.base);
+        addScaled(_touch, s.f, -0.2 + 0.03 * i);
+        addScaled(_touch, s.r, feet[i].side * 0.36);
+        addScaled(_touch, s.v, 0.07);
+        p.x = _touch.x;
+        p.z = _touch.z;
+        p.y = W.height(p.x, p.z);
+        p.on = true;
+      }
+    }
+  }
+  if (m.push > 0.36 || s.mode !== 0) plants[0].on = plants[1].on = false;
+}
+
+/** The fist is always one pole away from the tip. Pushed together, the tip scrapes back. Pulled apart, it holds. */
+function leanOnPole(s, arm, p) {
+  const { fist } = arm;
+  let far = Math.hypot(fist.x - p.x, fist.y - p.y, fist.z - p.z);
+  for (let n = 0; n < 3 && far < SIZE.pole - 0.002; n++) {
+    const by = (SIZE.pole - far) * 1.3;
+    p.x -= s.f.x * by;
+    p.z -= s.f.z * by;
+    p.y = W.height(p.x, p.z);
+    far = Math.hypot(fist.x - p.x, fist.y - p.y, fist.z - p.z);
+  }
+  const k = SIZE.pole / far;
+  set(_touch, p.x + (fist.x - p.x) * k, p.y + (fist.y - p.y) * k, p.z + (fist.z - p.z) * k);
+  if (reachArm(arm, _touch) > 0.03) p.on = false; // out of reach: it comes out of the snow
+}
+

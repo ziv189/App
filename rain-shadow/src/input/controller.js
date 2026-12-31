@@ -112,11 +112,17 @@ export function makeController() {
       const ground = shot.surface === 2 ? 0 : shot.sand ? 0.14 + 0.1 * fast : 0.02 + 0.05 * fast;
       const bite = shot.sand ? 0.12 * Math.abs(shot.lean) : 0.34 * fast;
       const slide = shot.sand ? 0 : 0.055;
-      left = ground + bite * Math.abs(shot.edgeL) * shot.loadL * 1.6 + slide * Math.min(6, Math.abs(shot.slipL));
-      right = ground + bite * Math.abs(shot.edgeR) * shot.loadR * 1.6 + slide * Math.min(6, Math.abs(shot.slipR));
+      // The ramp pressing on your legs, twice before the lip. The third beat is the pop.
+      const load = 0.32 * Math.min(1, Math.max(0, (shot.press - 13) / 20));
+      left = ground + load + bite * Math.abs(shot.edgeL) * shot.loadL * 1.6 + slide * Math.min(6, Math.abs(shot.slipL));
+      right = ground + load + bite * Math.abs(shot.edgeR) * shot.loadR * 1.6 + slide * Math.min(6, Math.abs(shot.slipR));
       // About to lose an edge: that side goes loose a moment before, so you can catch it.
       left *= 1 - shot.looseL;
       right *= 1 - shot.looseR;
+      // Riding away shaky: one side, the other side, dying down.
+      const side = Math.sin(shot.time * 26);
+      left += 0.6 * shot.shaky * Math.max(0, side);
+      right += 0.6 * shot.shaky * Math.max(0, -side);
     }
     // In the air your hands are quiet, and that is how you know you are up there.
     rumble.skis(Math.min(1, left), Math.min(1, right));

@@ -11,15 +11,19 @@ import { loadSettings, saveSettings } from './ui/settings.js';
 import { makeHints } from './ui/hints.js';
 import { makeNumbers } from './ui/numbers.js';
 import { makePace } from './perf/pace.js';
+import { makeSpeedTest } from './perf/speedtest.js';
+import { makeSound } from './audio/sound.js';
 
 const lab = location.hash.startsWith('#lab'); // the filming tool drives the game itself
 const settings = loadSettings();
 const devices = makeDevices(window);
+const sound = makeSound();
 const screens = makeScreens({
   settings,
-  on: { ski, go, map: () => stop('map'), quit, place, test: () => {}, setting },
+  on: { ski, go, map: () => stop('map'), quit, place, test, setting },
 });
 let play = null;
+let speed = null; // the 60-second test, while it runs
 
 boot();
 
@@ -56,7 +60,9 @@ async function boot() {
   });
   play.watch((type, a, b, c) => {
     devices.controller.tell(type, a, b, c);
+    sound.tell(type, a, b, c, play.now);
     numbers.tell(type, a, b, c);
+    hints.tell(type);
     if (type === 'land') screens.say(c);
     else if (type === 'fall') screens.say(play.skier.why, 2.6); // the replay will say this one day
   });
@@ -71,13 +77,19 @@ async function boot() {
     const skiing = screens.screen === 'play';
     devices.controller.feel(play.now, dt, skiing);
     if (!skiing) return; // the picture freezes
+    if (speed) {
+      if (speed.frame(t, dt)) measured();
+      else sound.update(play.now, dt);
+      return;
+    }
     if (!settings.helpChosen) follow();
     play.advance(dt);
     play.show(dt);
     stage.draw();
+    sound.update(play.now, dt);
     pace(late);
     screens.update(dt, play.now.veil);
-    screens.say(hints(dt), 4);
+    screens.say(hints.text(dt), 4);
     screens.setNumbers(settings.numbers ? numbers.text(dt) : '');
   });
   screens.ready();
@@ -94,29 +106,50 @@ function ski() {
     () => navigator.keyboard?.lock?.(['Escape']).catch(() => {}),
     () => {},
   );
+  sound.start();
   go();
 }
 
 function go() {
   screens.show('play');
   devices.playing = true;
+  sound.hush(false);
 }
 
 function stop(screen) {
   if (screens.screen === 'title') return;
+  if (speed) {
+    speed.stop(); // half a test is worth nothing
+    speed = null;
+  }
   screens.show(screen);
   devices.playing = false;
+  sound.hush(true);
 }
 
 function quit() {
   screens.show('title');
   devices.playing = false;
+  sound.hush(true);
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
 
 function place(name) {
   play.skier.travel(name);
   go();
+}
+
+/** "One test run, every time" (p.23): the same minute of skiing, then four numbers to read. */
+function test() {
+  if (!play || speed) return;
+  go();
+  speed = makeSpeedTest(play);
+  speed.start();
+}
+
+function measured() {
+  screens.report(speed.report());
+  stop('results');
 }
 
 function menus() {
@@ -147,6 +180,7 @@ function obey() {
   play.skier.limit = settings.limit;
   play.skier.autoCrouch = settings.autoCrouch;
   play.glide.steady = settings.steady;
+  sound.setVolume(settings.sound ? 1 : 0);
 }
 
 /** Until you pick a help level yourself, it goes by what is in your hands (p.45). */

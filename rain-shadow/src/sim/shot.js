@@ -8,7 +8,7 @@ const NUMS = [
   'time', 'speed', 'leg', 'press', 'swing', 'lean', 'pitch', 'sway', 'weight', 'crouch', 'tuck',
   'edgeL', 'edgeR', 'loadL', 'loadR', 'slipL', 'slipR', 'looseL', 'looseR',
   'plow', 'spread', 'hard', 'dig', 'dragL', 'dragR',
-  'wind', 'windDir', 'windTime', 'setting', 'airTime', 'landIn', 'downTime', 'veil', 'pivot', 'slab',
+  'wind', 'windDir', 'windTime', 'setting', 'airTime', 'landIn', 'downTime', 'veil', 'pivot', 'slab', 'shaky', 'tired',
 ];
 const LATEST = ['mode', 'switched', 'sand', 'tick', 'lipIn', 'lastPush', 'going', 'cuts'];
 const FEET = ['lx', 'ly', 'rx', 'ry'];

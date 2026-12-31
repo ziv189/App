@@ -8,15 +8,25 @@ import { blendShots, makeShot, takeShot } from './sim/shot.js';
 import { isSand } from './sim/world.js';
 import { makeGround } from './view/ground.js';
 import { makeForest } from './view/forest.js';
+import { makeProps } from './view/props.js';
 import { makeBody } from './view/body.js';
+import { makeSpray } from './view/spray.js';
+import { makeTracks } from './view/tracks.js';
+import { makeMarker } from './view/marker.js';
 import { fitLens, makeGlide } from './view/glide.js';
 
 const TALLEST = 1200; // never draw more lines than this (p.21), however sharp the screen is
 const LONGEST = 0.1; // after a hiccup, catch up at most this much
 
 export function makePlay(stage) {
-  makeGround(stage.scene);
-  makeForest(stage.scene);
+  const ground = makeGround(stage.scene);
+  const forest = makeForest(stage.scene);
+  const props = makeProps(stage.scene);
+  const others = new Set(stage.scene.children);
+  const tracks = makeTracks(stage.scene);
+  const spray = makeSpray(stage.scene);
+  const marker = makeMarker(stage.scene);
+  const marks = stage.scene.children.filter((o) => !others.has(o));
   const body = makeBody(stage.scene);
   const glide = makeGlide(stage.camera);
 
@@ -31,17 +41,27 @@ export function makePlay(stage) {
   function dress() {
     // Black on snow, white on sand. That is why you can always see yourself (p.24).
     const sand = isSand(skier.p.x);
-    stage.setMood(sand ? 'sand' : 'snow');
+    const side = sand ? 'sand' : 'snow';
+    stage.setMood(side);
+    spray.setMood(side);
+    tracks.setMood(side);
     body.setOutfit(sand ? 'white' : 'black');
+    // The other side is two and a half kilometres off, behind the haze. Don't draw it.
+    ground.sandSide.visible = sand;
+    ground.snowSide.visible = forest.visible = props.visible = !sand;
   }
 
   skier.on = (type, a, b, c) => {
     if (type === 'place') dress();
+    spray.tell(type, a, b);
+    marker.tell(type);
     for (let i = 0; i < watchers.length; i++) watchers[i](type, a, b, c, now);
   };
 
   const play = {
     skier, pad, now, stage, body, glide, scale: 1,
+    /** What belongs to what, for the speed test. */
+    parts: { ground: ground.group, trees: [forest, props], skier: body.group, marks },
 
     /** Hear about everything that happens. */
     watch: (fn) => watchers.push(fn),
@@ -70,6 +90,9 @@ export function makePlay(stage) {
     /** Move everything you see to where it is now. */
     show(dt) {
       body.update(now, dt);
+      tracks.update(now, dt);
+      spray.update(now, dt);
+      marker.update(now, dt, skier.marker);
       glide.update(now, now.mode === 1 ? skier.flight.spot : null, dt);
       stage.follow(now.p);
     },

@@ -1,0 +1,426 @@
+// What the body is trying to do right now. Every moment of the ride is a mix of a few poses from
+// poses.js plus small additions: leaning, winding up, a push, a wobble. The result is only a wish;
+// springs in pose.js take the body there, so nothing here has to be smooth.
+//
+// `g` is the wish (a row of numbers, see poses.js), `s` the moment the game hands us, `m` what the
+// body remembers (memory.js).
+
+import { clamp, mix, ramp } from '../../sim/vec.js';
+import * as P from './poses.js';
+import { HOLDS } from './grabs.js';
+
+const { AT, COUNT } = P;
+const RAD = Math.PI / 180;
+
+const both = (p) => [p, P.mirror(p)]; // [as written, the other way round]
+const FLOATS = both(P.FLOAT);
+const WINGS = both(P.WINGS);
+const WOUND = both(P.WOUND);
+const WIDE = both(P.SPIN_WIDE);
+const TIGHT = both(P.SPIN_TIGHT);
+const DROPPED = both(P.DROPPED);
+const SWITCH = both(P.SWITCH);
+const COMB = both(P.COMB);
+
+const wave = (t, a, b, c) => 0.5 * Math.sin(t * a + c) + 0.32 * Math.sin(t * b + 2.1 * c) + 0.18 * Math.sin(t * (a + b) * 0.83 + 4.7 * c);
+
+function copyIn(g, p) {
+  for (let i = 0; i < COUNT; i++) g[i] = p[i];
+}
+
+function mixIn(g, p, k) {
+  if (k <= 0) return;
+  for (let i = 0; i < COUNT; i++) g[i] += (p[i] - g[i]) * k;
+}
+
+/** Only the arms and the trunk, or only the legs, of a pose. */
+const LEG_FROM = AT.footX[0] - AT.swing[0];
+const PER_SIDE = AT.swing[1] - AT.swing[0];
+const isLeg = (i) => i >= AT.swing[0] && (i - AT.swing[0]) % PER_SIDE >= LEG_FROM;
+const UPPER = [];
+for (let i = 0; i < COUNT; i++) if (!isLeg(i)) UPPER.push(i);
+
+function mixUpper(g, p, k) {
+  if (k <= 0) return;
+  for (let j = 0; j < UPPER.length; j++) {
+    const i = UPPER[j];
+    g[i] += (p[i] - g[i]) * k;
+  }
+}
+
+/** Add `by` to a pair of numbers, one per side. */
+function add(g, pair, left, right) {
+  g[pair[0]] += left;
+  g[pair[1]] += right;
+}
+
+/** Small corrections that never stop (p.13). `k` 1 is a calm ride, 3 is hanging on. */
+function alive(g, m, k, sway) {
+  const t = m.clock;
+  const d = RAD * k;
+  g[AT.pitch] += d * 1.7 * wave(t, 1.9, 3.1, 0.4);
+  g[AT.roll] += d * 1.9 * wave(t, 1.5, 2.7, 1.9) * sway;
+  g[AT.yaw] += d * 2.4 * wave(t, 1.1, 2.3, 3.3);
+  g[AT.hipYaw] += d * 1.2 * wave(t, 1.3, 2.1, 5.0);
+  g[AT.hipRoll] += d * 1.4 * wave(t, 1.7, 2.9, 0.9) * sway;
+  g[AT.sink] += 0.006 * k * wave(t, 2.4, 4.1, 2.6);
+  g[AT.shift] += 0.005 * k * wave(t, 1.4, 2.6, 4.2);
+  g[AT.look] += d * 3 * wave(t, 0.7, 1.3, 1.2);
+  g[AT.nod] += d * 1.2 * wave(t, 0.9, 1.9, 2.2);
+  // The arms do most of the balancing, each one on its own.
+  add(g, AT.swing, d * 5.5 * wave(t, 1.7, 3.3, 0.7), d * 6 * wave(t, 1.45, 2.9, 3.9));
+  add(g, AT.out, d * 4.5 * wave(t, 1.9, 3.7, 2.4), d * 4.5 * wave(t, 2.1, 3.4, 5.6));
+  add(g, AT.bend, d * 5 * wave(t, 1.3, 2.9, 4.4), d * 5 * wave(t, 1.6, 3.1, 1.5));
+  add(g, AT.wrist, d * 5 * wave(t, 2.3, 3.9, 0.2), d * 5 * wave(t, 2.0, 4.3, 2.9));
+  add(g, AT.knee, d * 2.6 * wave(t, 1.8, 3.5, 6.1), d * 2.6 * wave(t, 2.2, 3.2, 3.1));
+  add(g, AT.footZ, 0.007 * k * wave(t, 1.1, 1.9, 1.1), 0.007 * k * wave(t, 1.2, 2.2, 4.0));
+}
+
+// ------------------------------------------------------------------------------------- on the ground
+
+export function onGround(g, s, m) {
+  const speed = s.speed;
+  const rolling = ramp(speed, 0.4, 2.4);
+  copyIn(g, P.STAND);
+  mixIn(g, P.RIDE, rolling);
+  mixIn(g, P.RIDE_FAST, ramp(speed, 6, 18) * (1 - m.sand));
+  mixIn(g, P.RIDE_SAND, rolling * m.sand);
+
+  // Setting down for a jump. The chest follows the legs, whoever folded them.
+  const folded = clamp((0.9 - s.leg) / 0.35, 0, 1);
+  const low = Math.max(s.crouch, 0.5 * folded);
+  mixIn(g, P.CROUCH, low);
+  mixIn(g, P.LOADED, ramp(s.setting, 0.1, 0.8) * s.crouch);
+
+  // Special ways to stand.
+  mixIn(g, P.PLOW, s.plow);
+  mixIn(g, P.SPLIT, ramp(s.spread, 0.15, 0.85));
+  if (s.spread > 0.01) g[AT.sink] += 0.06 * s.spread;
+
+  // Turning: legs lean, trunk stays up. `lean` is already in the whole body, so take some of it
+  // back out. Shoulders stay facing down the hill while the skis come round underneath.
+  const lean = s.lean;
+  const side = clamp(lean / 0.75, -1, 1); // + to the body's right
+  const steep = Math.abs(side);
+  const free = 1 - 0.6 * s.crouch;
+  g[AT.roll] -= lean * 0.62 * free;
+  g[AT.hipRoll] -= lean * 0.34 * free;
+  const counter = lean * 0.28 * free - clamp(s.swing * 0.09, -0.2, 0.2) * (s.pivot === 0 ? 1 : 0);
+  g[AT.yaw] += counter;
+  g[AT.hipYaw] += counter * 0.45;
+  g[AT.sink] += 0.03 * steep;
+  // Both arms go wide (Video 1 at 15.5 s), the outside one low and straight, the inside one higher.
+  const inR = Math.max(0, side);
+  const inL = Math.max(0, -side);
+  add(g, AT.out, 27 * RAD * inL + 18 * RAD * inR, 27 * RAD * inR + 18 * RAD * inL);
+  add(g, AT.swing, 16 * RAD * inL + 4 * RAD * inR, 16 * RAD * inR + 4 * RAD * inL);
+  add(g, AT.bend, -6 * RAD * inL - 22 * RAD * inR, -6 * RAD * inR - 22 * RAD * inL);
+  add(g, AT.footZ, 0.07 * inL - 0.03 * inR, 0.07 * inR - 0.03 * inL); // the inside ski leads
+
+  // Feet doing different things: the knee goes with its own ski, the weight sits over the busy one.
+  const way = s.switched ? -1 : 1;
+  const el = s.edgeL * way;
+  const er = s.edgeR * way;
+  const apart = (er - el) * 0.5; // + both skis on their outside edges
+  add(g, AT.knee, 14 * RAD * apart, 14 * RAD * apart);
+  g[AT.side] -= (s.loadR - 0.5) * 0.05;
+
+  // Hockey stop, and any slide that isn't a carve: skis across, chest down the hill.
+  if (m.hard > 0.01) {
+    const k = m.hard;
+    g[AT.yaw] += clamp(m.slipTo * 0.8, -1.15, 1.15) * k;
+    g[AT.hipYaw] += clamp(m.slipTo * 0.3, -0.42, 0.42) * k;
+    g[AT.pitch] += 9 * RAD * k;
+    g[AT.sink] += 0.07 * k;
+    const w = m.slipTo > 0 ? 1 : 0; // the hand nearer the valley reaches out ahead
+    g[AT.out[w]] += (34 * RAD) * k;
+    g[AT.out[1 - w]] += 22 * RAD * k;
+    g[AT.swing[w]] += 34 * RAD * k;
+    g[AT.swing[1 - w]] += 12 * RAD * k;
+    g[AT.bend[w]] -= 24 * RAD * k;
+    g[AT.bend[1 - w]] -= 18 * RAD * k;
+    g[AT.footX[0]] += 0.05 * k;
+    g[AT.footX[1]] += 0.05 * k;
+  }
+
+  // Riding backward: half open, looking over a shoulder.
+  if (m.over > 0.01) {
+    const p = SWITCH[m.overDir > 0 ? 0 : 1];
+    const k = m.over * (1 - 0.45 * s.crouch);
+    g[AT.yaw] += p[AT.yaw] * k;
+    g[AT.hipYaw] += p[AT.hipYaw] * k;
+    g[AT.look] += p[AT.look] * k;
+    mixUpper(g, p, 0.75 * k * (1 - s.crouch));
+    add(g, AT.footZ, p[AT.footZ[0]] * k, p[AT.footZ[1]] * k);
+  }
+
+  // Swinging the skis round on the spot: shoulders first, arms out, a moment of light feet.
+  if (s.pivot !== 0) {
+    const d = Math.sign(s.pivot);
+    const k = Math.min(1, Math.abs(s.pivot));
+    g[AT.yaw] += d * 34 * RAD * k;
+    g[AT.look] += d * 30 * RAD * k;
+    add(g, AT.out, 34 * RAD, 34 * RAD);
+    add(g, AT.swing, 22 * RAD, 22 * RAD);
+    g[AT.sink] -= 0.04 * Math.sin(Math.min(Math.PI, Math.abs(s.pivot)));
+  }
+
+  windingUp(g, s, m);
+  pushing(g, s, m);
+  standing(g, s, m, 1 - rolling);
+  landing(g, s, m);
+
+  // A hand on the snow. The trunk has to come down to it; pose.js finishes the job.
+  if (m.combL > 0.01) mixUpper(g, COMB[1], m.combL * 0.85);
+  if (m.combR > 0.01) mixUpper(g, COMB[0], m.combR * 0.85);
+
+  letGo(g, m, 0.75);
+
+  // On a slope the whole body stands square to the snow. The chest doesn't go all the way with it:
+  // on the dune in Video 3 it is only 10 to 20 degrees ahead of the slope.
+  const upright = clamp(m.back, -0.7, 0.7) * (1 - 0.5 * s.crouch);
+  g[AT.pitch] += upright * 0.55;
+  g[AT.hipPitch] += upright * 0.24;
+
+  // Weight on the tips or the tails.
+  g[AT.shift] += s.weight * 0.05;
+  g[AT.pitch] += s.weight * 6 * RAD;
+
+  // How much of a handful this is: speed, soft snow, a ski letting go, sand giving way, tips digging in.
+  const rough = s.surface === 2 ? 0.6 : 0;
+  const loose = Math.max(s.looseL, s.looseR);
+  const slab = ramp(s.slab, 0, 0.4);
+  const tired = ramp(s.windTime, 1.1, 1.7);
+  const k = 0.45 + 0.6 * ramp(speed, 1, 14) + 0.5 * ramp(speed, 14, 26) + rough + 0.9 * loose + 0.9 * slab + 1.2 * s.dig + 0.8 * tired;
+  alive(g, m, k * (1 - 0.35 * s.setting), 1);
+  if (loose > 0.05) {
+    // That ski chatters before it goes (p.46).
+    const b = m.clock * 47;
+    g[AT.toe[0]] += 3.2 * RAD * s.looseL * Math.sin(b);
+    g[AT.toe[1]] += 3.2 * RAD * s.looseR * Math.sin(b * 1.13 + 1);
+    g[AT.sink] += 0.006 * loose * Math.sin(b * 0.93);
+  }
+  if (s.dig > 0.05) {
+    // Tips going under: sit back, arms up and round.
+    g[AT.shift] -= 0.07 * s.dig;
+    g[AT.pitch] -= 16 * RAD * s.dig;
+    add(g, AT.swing, 60 * RAD * s.dig, 30 * RAD * s.dig);
+    add(g, AT.out, 24 * RAD * s.dig, 34 * RAD * s.dig);
+  }
+}
+
+/** Shoulders turned the opposite way first, for as long as the bumper is held. */
+function windingUp(g, s, m) {
+  const w = s.wind;
+  if (w <= 0.001) return;
+  const k = Math.min(1, w * 1.15);
+  mixUpper(g, WOUND[s.windDir > 0 ? 0 : 1], k * (2 - k) * 0.95 * (1 - m.loose));
+  // Past 1.2 seconds it starts to shake.
+  const late = ramp(s.windTime, 1.1, 2);
+  if (late > 0) g[AT.yaw] += 3 * RAD * late * Math.sin(m.clock * 31);
+}
+
+/** One push: both poles in, the trunk crunches down on them, the hands swing through past the hips. */
+function pushing(g, s, m) {
+  const t = m.push;
+  if (t > 0.75) return;
+  const in_ = ramp(t, -0.02, 0.05);
+  const through = ramp(t, 0.07, 0.3);
+  const done = ramp(t, 0.34, 0.72);
+  const k = in_ * (1 - done);
+  // Hands start high and ahead and end behind the hips.
+  const swing = mix(74, -46, through) * RAD;
+  const bend = mix(66, 14, through) * RAD;
+  for (let i = 0; i < 2; i++) {
+    g[AT.swing[i]] += (swing - g[AT.swing[i]]) * k;
+    g[AT.bend[i]] += (bend - g[AT.bend[i]]) * k;
+    g[AT.out[i]] += (21 * RAD - g[AT.out[i]]) * k;
+    g[AT.wrist[i]] += (mix(-34, 48, through) * RAD - g[AT.wrist[i]]) * k;
+  }
+  const crunch = in_ * (1 - ramp(t, 0.26, 0.6));
+  g[AT.pitch] += 26 * RAD * crunch;
+  g[AT.hipPitch] += 13 * RAD * crunch;
+  g[AT.sink] += 0.07 * crunch;
+  g[AT.shift] += 0.03 * crunch;
+}
+
+/** Nobody stands like a statue: breathing, shifting from foot to foot, looking around, getting restless. */
+function standing(g, s, m, k) {
+  if (k <= 0) return;
+  const t = m.clock;
+  const breath = Math.sin(t * 1.62);
+  g[AT.pitch] -= 1.6 * RAD * breath * k;
+  add(g, AT.out, 2 * RAD * breath * k, 2 * RAD * breath * k);
+  add(g, AT.swing, 1.5 * RAD * breath * k, 1.5 * RAD * breath * k);
+  g[AT.sink] -= 0.005 * breath * k;
+  // From one leg to the other, not in time with anything.
+  const foot = clamp(2.1 * wave(t, 0.43, 0.71, 0.3), -1, 1);
+  g[AT.side] -= 0.075 * foot * k;
+  g[AT.hipRoll] += 8 * RAD * foot * k;
+  g[AT.roll] -= 4 * RAD * foot * k;
+  add(g, AT.knee, 9 * RAD * Math.max(0, foot) * k, 9 * RAD * Math.max(0, -foot) * k);
+  // A look around every few seconds: turn, hold, come back.
+  const look = clamp(3.4 * Math.sin(t * 0.61) * Math.sin(t * 0.23 + 1), -1, 1) * k * m.calm;
+  g[AT.look] += 70 * RAD * look;
+  g[AT.yaw] += 17 * RAD * look;
+  g[AT.hipYaw] += 5 * RAD * look;
+  add(g, AT.swing, -9 * RAD * look, 9 * RAD * look);
+  // And now and then he slides his skis back and forth, or drops his knees and shakes them out.
+  const shuffle = ramp(Math.sin(t * 0.37 + 2.4), 0.45, 0.8) * k * m.calm;
+  if (shuffle > 0) {
+    const slide = 0.13 * Math.sin(t * 5.2) * shuffle;
+    add(g, AT.footZ, slide, -slide);
+    add(g, AT.swing, -2 * slide, 2 * slide);
+    g[AT.yaw] += 0.5 * slide;
+  }
+  const bounce = ramp(Math.sin(t * 0.29 - 0.6), 0.72, 0.92) * k * m.calm;
+  if (bounce > 0) {
+    const b = Math.sin(t * 7.4);
+    g[AT.sink] += (0.05 + 0.045 * b) * bounce;
+    g[AT.pitch] += (6 + 4 * b) * RAD * bounce;
+    add(g, AT.bend, 7 * RAD * b * bounce, 7 * RAD * b * bounce);
+  }
+}
+
+/** Touchdown: fold, let the arms drop through, stay low for a moment, come back up. */
+function landing(g, s, m) {
+  const t = m.landed;
+  if (t > 2) return;
+  const hit = m.hit;
+  const hold = 0.1 + 0.26 * hit;
+  const k = Math.min(1, 0.3 + 0.85 * hit) * (1 - ramp(t, hold, hold + 0.42));
+  mixIn(g, P.LANDED, k * (1 - 0.8 * s.crouch));
+  if (k > 0 && hit > 0.75) g[AT.sink] += 0.06 * (hit - 0.75) * k;
+  // Whatever was crooked is caught with the arms: the high side reaches out, both go round.
+  const f = 1 - ramp(t, 0.25, 1.1);
+  if (f <= 0) return;
+  const over = m.offPitch * f; // + over the tips
+  const to = m.offSway * f; // + falling to the right
+  const round = Math.sin(t * 8.5) * f;
+  g[AT.roll] -= to * 0.9;
+  g[AT.hipRoll] += to * 0.4;
+  add(g, AT.out, 2.6 * Math.max(0, to) + 0.8 * Math.abs(over), 2.6 * Math.max(0, -to) + 0.8 * Math.abs(over));
+  add(g, AT.swing, -2.2 * over + 1.4 * Math.max(0, to) + 1.6 * Math.abs(to) * round, -2.6 * over + 1.4 * Math.max(0, -to) - 1.6 * Math.abs(to) * round);
+  g[AT.pitch] -= over * 0.9;
+  g[AT.shift] -= over * 0.14;
+}
+
+/** Legs and arms after a pop: up and ahead, all at once, then gone again. Shoulders the same way. */
+function letGo(g, m, share) {
+  if (m.pop < 0.5) mixIn(g, P.THROWN, m.popSize * share * (1 - ramp(m.pop, 0.17, 0.48)));
+  if (m.whip < 0.5) mixUpper(g, WIDE[m.whipDir > 0 ? 0 : 1], m.whipSize * (1 - ramp(m.whip, 0.16, 0.5)));
+}
+
+// --------------------------------------------------------------------------------------- in the air
+
+export function inAir(g, s, m) {
+  const t = s.airTime;
+  const left = s.landIn;
+  const all = m.air;
+  const flipping = ramp(Math.abs(m.flip), 0.9, 2.4);
+  const spinning = ramp(Math.abs(m.spin), 0.9, 2.6);
+  const turning = Math.max(flipping, spinning);
+
+  // A straight air, by itself, with nobody touching anything: long for the first quarter, knees
+  // up, hold it, and from two thirds on the legs go down to meet the snow (Video 4, 19.0 to 21.3 s).
+  const big = ramp(all, 0.4, 1.25);
+  const up = ramp(t, 0.19 * all, 0.19 * all + 0.14 + 0.09 * all);
+  const down = ramp(t, 0.64 * all, 0.95 * all);
+  const float = up * (1 - down) * big;
+  m.fold = float * (1 - 0.75 * flipping) * (1 - 0.35 * spinning);
+  copyIn(g, P.LONG);
+  if (m.lead) mixIn(g, LONG_M, 1);
+  mixIn(g, FLOATS[m.lead], float);
+  mixIn(g, WINGS[m.lead], float * m.wide);
+  mixIn(g, P.REACH, down);
+  g[AT.skew] *= m.shifty;
+  circles(g, s, m, up * (1 - down) * (1 - turning), big);
+
+  // Turning over or round: long when open.
+  mixIn(g, m.flip > 0 ? P.ARCHED : P.PITCHED, flipping * (1 - 0.25 * spinning));
+  const dir = m.spin > 0 ? 0 : 1;
+  mixIn(g, WIDE[dir], spinning * (1 - 0.45 * flipping));
+
+  // Small: a ball in a flip, arms in for a spin.
+  const tuck = s.tuck;
+  if (tuck > 0) {
+    const ball = tuck * (1 - 0.65 * spinning * (1 - 0.6 * flipping));
+    mixIn(g, P.TUCKED, ball);
+    mixIn(g, TIGHT[dir], tuck * spinning * (1 - 0.6 * flipping));
+  }
+
+  // One shoulder dropped: one arm up, the other down across the body.
+  if (s.shoulder !== 0) mixUpper(g, DROPPED[s.shoulder > 0 ? 0 : 1], Math.min(1, Math.abs(s.shoulder) / 0.42));
+
+  letGo(g, m, 1 - 0.4 * turning);
+  // The jump tips the whole body back at the lip and forward on the way down. The chest stays more
+  // upright than that.
+  const upright = clamp(m.back, -0.7, 0.7) * (1 - turning) * (1 - 0.6 * tuck);
+  g[AT.pitch] += upright * 0.55;
+  g[AT.hipPitch] += upright * 0.28;
+  // Feet first, arms out, eyes on the snow.
+  mixIn(g, P.REACH, ramp(left, 0.36, 0.1) * (1 - 0.85 * ramp(tuck, 0.3, 0.8)) * ramp(all, 0.3, 0.7));
+  alive(g, m, 0.9 + 0.5 * float, 1);
+  sticks(g, s);
+}
+const LONG_M = P.mirror(P.LONG);
+
+/** Hands draw small circles to find the balance or, now and then, roll the windows down. */
+function circles(g, s, m, k, big) {
+  const t = s.airTime;
+  m.round[0] = m.round[1] = 0;
+  if (m.windows > 0 && big > 0.6) {
+    // Whole turns over the top and round, one arm a beat behind the other, like the hop off the dune
+    // in Video 3. Added on top of the springs, so it ends exactly where it started.
+    const from = 0.12 * m.air;
+    const to = 0.8 * m.air;
+    const turns = Math.max(1, Math.round((to - from) / 0.62));
+    for (let i = 0; i < 2; i++) {
+      const u = clamp((t - from - 0.16 * i) / (to - from), 0, 1);
+      m.round[i] = -2 * Math.PI * turns * (0.75 * u + 0.25 * u * u * (3 - 2 * u));
+      const w = ramp(u, 0, 0.12) * ramp(u, 1, 0.88);
+      g[AT.out[i]] += (40 * RAD - g[AT.out[i]]) * w;
+      g[AT.bend[i]] += (24 * RAD - g[AT.bend[i]]) * w;
+      g[AT.swing[i]] += (70 * RAD - g[AT.swing[i]]) * w;
+    }
+  }
+  if (k <= 0) return;
+  add(g, AT.swing, 13 * RAD * k * Math.sin(5.1 * t), 13 * RAD * k * Math.sin(5.7 * t + 2.2));
+  add(g, AT.out, 9 * RAD * k * Math.cos(5.1 * t), 9 * RAD * k * Math.cos(5.7 * t + 2.2));
+}
+
+/** In the air each stick is a foot: x to the right, y ahead (p.43). */
+function sticks(g, s) {
+  const { feet } = s;
+  foot(g, 0, -1, feet.lx, feet.ly, feet.rx);
+  foot(g, 1, 1, feet.rx, feet.ry, feet.lx);
+}
+
+function foot(g, i, side, x, y, other) {
+  if (x === 0 && y === 0) return;
+  const out = x * side; // + outward
+  g[AT.footX[i]] += out * 0.32;
+  g[AT.footZ[i]] += y * (y > 0 ? 0.42 : 0.3);
+  // A foot kicked ahead lifts its tip, a foot kicked back lifts its heel.
+  g[AT.tip[i]] += y > 0 ? y * 40 * RAD : y * 44 * RAD;
+  g[AT.footY[i]] += y > 0 ? y * 0.1 : -y * 0.2;
+  // Out to the side the ski turns out and rolls. Across the middle it points across.
+  g[AT.toe[i]] += out * (out > 0 ? 17 : 26) * RAD;
+  g[AT.edge[i]] += out * 20 * RAD;
+  // Crossed: one passes over the other.
+  if (out < 0 && other * side > 0) g[AT.footY[i]] += side < 0 ? 0.09 : -0.02;
+  if (x * other > 0) g[AT.skew] -= x * 9 * RAD; // both to one side: the skis turn with them
+}
+
+// ---------------------------------------------------------------------------------------- gone wrong
+
+/** Falling: cover the head first, then everything is loose until it stops. */
+export function fallen(g, s, m) {
+  const t = s.downTime;
+  const fast = ramp(s.speed, 1, 7);
+  copyIn(g, P.COVERED);
+  mixIn(g, P.LOOSE, ramp(t, 0.22, 0.6) * 0.75 * fast);
+  const k = 2.2 + 3 * fast;
+  alive(g, m, k, 1);
+  m.fold = 0.3;
+}

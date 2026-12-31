@@ -1,0 +1,237 @@
+// Where the two skis are. On the ground each one lies on its own piece of snow, bends to follow it,
+// and is only ever lifted, never pushed in (p.20: "One height for everything", so skis don't sink or
+// float). In the air they hang where the legs put them.
+
+import * as W from '../../sim/world.js';
+import { addScaled, clamp, copy, dot, mix, ramp, set, share, turn, vec } from '../../sim/vec.js';
+import { aim, along, between, copyFrame, makeFrame, seen, stand, step } from './frame.js';
+import { AT } from './poses.js';
+import { SIZE } from './skeleton.js';
+import { drag, makeWeight } from './springs.js';
+
+const HALF = 0.05; // half the width of a ski
+const HEEL = 0.045; // the ankle sits this far behind the middle of the boot
+const FEEL = [0.24, 0.48, 0.72]; // metres from the boot where the snow is felt
+
+export function makeFoot(side) {
+  return {
+    side, // -1 left, 1 right
+    ski: makeFrame(),
+    at: vec(), // under the ankle, at the bottom of the ski
+    ankle: vec(),
+    tip: 0, tail: 0, // how far each end is bent up, radians
+    roll: 0,
+    splay: 0.01, up: 0.01, // how far the knee above it leans out to the right, and is held off the snow
+    weight: makeWeight(), // the boot when nobody controls it any more
+  };
+}
+
+/**
+ * Physics counts 0.92 m from the skis to the middle of the weight as standing, which is a body with
+ * straight legs. Standing a little lower keeps the knees soft; folded up there is nothing to spare.
+ */
+export const softer = (leg) => 0.05 - 0.14 * Math.max(0, 0.92 - leg);
+
+// ------------------------------------------------------------------------------------ on the snow
+
+const _gap = new Float64Array(3);
+const _h = vec();
+const _snow = makeFrame();
+
+/**
+ * Bend one half of a ski to the snow. Returns how high that half has to be lifted on top of that.
+ * Sand gives: there the ends dig in a little instead of holding the whole ski up over a hollow.
+ */
+function follow(foot, sign, n, sand) {
+  const { at, ski } = foot;
+  const h = ski.a;
+  let bend = -1;
+  for (let i = 0; i < 3; i++) {
+    const t = sign * FEEL[i];
+    const gap = (W.height(at.x + h.x * t, at.z + h.z * t) - at.y - h.y * t) * n.y;
+    _gap[i] = gap;
+    const k = (2 * gap) / (t * t);
+    if (k > bend) bend = k;
+  }
+  // A ski gives way easily, but it doesn't fold up, and hanging over an edge it only droops a little.
+  bend = clamp(bend, -0.05, sand ? 0.3 : 0.17);
+  let most = 0;
+  for (let i = 0; i < 3; i++) most = Math.max(most, _gap[i] - 0.5 * bend * FEEL[i] * FEEL[i]);
+  if (sign > 0) foot.tip = bend * 0.6;
+  else foot.tail = bend * 0.6;
+  return sand ? Math.max(0, most - 0.04) : most;
+}
+
+/** Lay a ski on the snow, `out` and `ahead` of its usual place, turned left by `yaw`, tipped right by `roll`. */
+function layOnSnow(foot, s, out, ahead, yaw, roll) {
+  const { at, ski, side } = foot;
+  const n = s.n;
+  copy(_h, s.f);
+  if (yaw !== 0) turn(_h, n, yaw);
+  copy(at, s.base);
+  addScaled(at, s.r, side * (SIZE.footHalf + out));
+  addScaled(at, _h, ahead - HEEL);
+  at.y = W.height(at.x, at.z);
+  stand(ski, n, _h);
+  const lift = Math.max(follow(foot, 1, n, s.sand), follow(foot, -1, n, s.sand));
+  // On its edge the ski stands on that edge, a finger deep in the snow.
+  addScaled(at, n, lift + (HALF - 0.01) * Math.abs(Math.sin(roll)));
+  copyFrame(_snow, ski);
+  aim(ski, _snow, 0, 0, roll);
+  foot.roll = roll;
+}
+
+// ------------------------------------------------------------------------------------- in the air
+
+const ENDS = [-0.8, -0.4, 0, 0.45, 0.86];
+const TURNUP = [0.045, 0, 0, 0, 0.055];
+
+/** Nothing goes through the ground, whatever the pose says. */
+function keepAbove(foot) {
+  const { at, ski } = foot;
+  if (at.y - W.height(at.x, at.z) > 1.3) return;
+  let most = 0;
+  for (let i = 0; i < 5; i++) {
+    const t = ENDS[i];
+    const x = at.x + ski.a.x * t + ski.u.x * TURNUP[i];
+    const z = at.z + ski.a.z * t + ski.u.z * TURNUP[i];
+    const under = W.height(x, z) - (at.y + ski.a.y * t + ski.u.y * TURNUP[i]);
+    if (under > most) most = under;
+  }
+  at.y += most;
+}
+
+const _up = vec();
+const _flat = makeFrame();
+const _side = makeFrame();
+
+/** Nobody is steering these any more: the boots fall, lag behind the tumbling and end up flat on the snow. */
+function letDrop(foot, b, s, dt) {
+  const wild = ramp(Math.abs(b.m.flip) + Math.abs(b.m.spin), 1.5, 6);
+  const w = drag(foot.weight, foot.at, mix(4.2, 11, wild), 0.4, 1, 0.3, dt);
+  const ground = W.height(w.x, w.z) + 0.02;
+  if (w.y < ground) {
+    w.y = ground;
+    if (w.vy < 0) w.vy *= -0.2;
+  }
+  copy(foot.at, w);
+  const down = (1 - ramp(foot.at.y - ground, 0.02, 0.3)) * (1 - 0.7 * wild);
+  if (down > 0) {
+    set(_up, s.n.x, s.n.y, s.n.z);
+    // Lying on its side is fine for a ski too: only take out what sticks into the air.
+    stand(_flat, _up, foot.ski.a);
+    copyFrame(_side, foot.ski);
+    between(foot.ski, _side, _flat, down * 0.8);
+  }
+}
+
+// ------------------------------------------------------------------------------------- both of them
+
+const _air = vec();
+const _from = makeFrame();
+const _to = makeFrame();
+
+/** `b` is the whole body (pose.js), `s` the moment. */
+export function placeSkis(b, s, dt) {
+  const { x, m, leg: far, feet } = b;
+  const air = s.mode !== 0;
+  // How far under the weight the skis hang.
+  let want = s.leg - softer(s.leg) * b.near - x[AT.sink];
+  if (s.mode === 1) {
+    // Long means long: straight knees after a pop, and nearly so until they come up by themselves.
+    const pop = m.popSize * (1 - ramp(m.pop, 0.2, 0.5));
+    want = mix(want + 0.04 * (1 - s.tuck) * (1 - b.near), 1.0, pop);
+    want -= m.fold * 0.31 + 0.04 * s.tuck;
+    want = mix(want, b.deep, b.deepK);
+  } else if (s.mode === 2) want = 0.55 + 0.1 * Math.sin(m.clock * 6.1);
+  if (air) {
+    // A leg is a spring too: it takes a tenth of a second to get long, less if it was let go on purpose.
+    const quick = m.pop < 0.3 ? 34 : 19;
+    const e = Math.exp(-quick * dt);
+    const off = far.down - want;
+    const go = far.speed + quick * off;
+    far.down = want + (off + go * dt) * e;
+    far.speed = (far.speed - quick * go * dt) * e;
+  } else {
+    far.down = want;
+    far.speed = 0;
+  }
+  if (!air && far.contact < 1) far.contact = Math.min(1, far.contact + dt / 0.085);
+  const c = air ? 0 : far.contact * far.contact * (3 - 2 * far.contact);
+
+  for (let i = 0; i < 2; i++) {
+    const foot = feet[i];
+    const side = foot.side;
+    const out = x[AT.footX[i]] + side * x[AT.side];
+    const ahead = x[AT.footZ[i]];
+    const yaw = x[AT.skew] - side * x[AT.toe[i]];
+    if (c < 1) {
+      copy(foot.at, b.at.weight);
+      step(foot.at, b.body, side * (SIZE.footHalf + out), x[AT.footY[i]] - far.down, ahead - x[AT.shift] - HEEL);
+      foot.roll = side * x[AT.edge[i]];
+      aim(foot.ski, b.body, yaw, x[AT.tip[i]], foot.roll);
+      foot.tip += (0.02 - foot.tip) * share(dt, 0.05);
+      foot.tail += (0.015 - foot.tail) * share(dt, 0.05);
+      if (s.mode === 2) letDrop(foot, b, s, dt);
+    }
+    if (c > 0) {
+      copy(_air, foot.at);
+      copyFrame(_from, foot.ski);
+      const way = s.switched ? -1 : 1;
+      const edge = (i === 0 ? s.edgeL : s.edgeR) * way;
+      // Wedge: tips together, tails apart. Splits: feet drifting away from each other.
+      const wide = out + 0.2 * s.plow + 0.36 * s.spread * s.spread + 0.1 * s.spread;
+      layOnSnow(foot, s, wide, ahead, yaw - side * (-0.384 * s.plow + 0.16 * s.spread), edge * 0.92 + side * x[AT.edge[i]]);
+      if (c < 1) {
+        set(foot.at, mix(_air.x, foot.at.x, c), mix(_air.y, foot.at.y, c), mix(_air.z, foot.at.z, c));
+        copyFrame(_to, foot.ski);
+        between(foot.ski, _from, _to, c);
+      }
+    }
+    if (c < 1) keepAbove(foot);
+    if (s.mode !== 2) {
+      foot.weight.fresh = true;
+      foot.up = 0;
+    }
+    placeAnkle(foot);
+  }
+}
+
+export function placeAnkle(foot) {
+  along(foot.ankle, foot.ski, 0, SIZE.ankle, 0);
+  foot.ankle.x += foot.at.x;
+  foot.ankle.y += foot.at.y;
+  foot.ankle.z += foot.at.z;
+}
+
+export function moveFoot(foot, x, y, z) {
+  foot.at.x += x;
+  foot.at.y += y;
+  foot.at.z += z;
+  foot.ankle.x += x;
+  foot.ankle.y += y;
+  foot.ankle.z += z;
+}
+
+const _rel = vec();
+const _look = { left: 0, up: 0 };
+
+/** The moment the skis leave the snow, the springs of the legs take over from where the skis are. */
+export function leaveSnow(b) {
+  const { x, v, body, at } = b;
+  for (let i = 0; i < 2; i++) {
+    const foot = b.feet[i];
+    const side = foot.side;
+    seen(_look, body, foot.ski.a);
+    set(_rel, foot.at.x - at.weight.x, foot.at.y - at.weight.y, foot.at.z - at.weight.z);
+    x[AT.footX[i]] = side * dot(_rel, body.r) - SIZE.footHalf;
+    x[AT.footZ[i]] = dot(_rel, body.a) + HEEL + x[AT.shift];
+    x[AT.footY[i]] = 0;
+    x[AT.tip[i]] = _look.up;
+    x[AT.toe[i]] = -side * _look.left;
+    aim(_flat, body, _look.left, _look.up, 0);
+    x[AT.edge[i]] = side * Math.atan2(dot(foot.ski.u, _flat.r), dot(foot.ski.u, _flat.u));
+    for (let j = AT.footX[i]; j <= AT.knee[i]; j++) v[j] = 0;
+  }
+  x[AT.skew] = x[AT.side] = v[AT.skew] = v[AT.side] = 0;
+}

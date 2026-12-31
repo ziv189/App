@@ -7,7 +7,7 @@ import { fog, mix, positionWorldDirection, rangeFogFactor, smoothstep, uniform }
 /** Two moods of gray, one for each side of the mountain. Real light comes in later stages. */
 export const MOODS = {
   snow: { zenith: 0x7f8b98, horizon: 0xc3cad1, near: 60, far: 900, sun: 0xfff6ea, sunPower: 2.5, sky: 0xc9d4e0, bounce: 0xaeb6c0, fill: 1.25 },
-  sand: { zenith: 0xa9aeb4, horizon: 0xd0cbc6, near: 40, far: 620, sun: 0xfff0dd, sunPower: 2.3, sky: 0xd2d3d6, bounce: 0x9a8f84, fill: 1.2 },
+  sand: { zenith: 0xa9aeb4, horizon: 0xd0cbc6, near: 10, far: 210, sun: 0xfff0dd, sunPower: 2.3, sky: 0xd2d3d6, bounce: 0x9a8f84, fill: 1.2 },
 };
 
 const SHADOW_HALF = 11; // metres around the skier that get shadows
