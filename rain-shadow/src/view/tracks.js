@@ -10,11 +10,11 @@
 
 import * as THREE from 'three/webgpu';
 import {
-  abs, attribute, cross, dFdx, dFdy, dot, exp, float, length, max, min, mix, mx_noise_float, normalViewGeometry,
+  abs, attribute, color, cross, dFdx, dFdy, dot, exp, float, length, max, min, mix, mx_noise_float, normalViewGeometry,
   positionView, saturate, sign, smoothstep, uniform, vec2,
 } from 'three/tsl';
+import * as V from '../sim/vec.js';
 import * as W from '../sim/world.js';
-import { clamp, cross as crossed, dot as dotted, ramp, set, share, toward } from '../sim/vec.js';
 
 const PIECES = 12288; // for two skis, a quarter of a metre each: about 1.4 km
 const STEP = 0.25;
@@ -63,20 +63,21 @@ export function makeTracks(scene) {
 
   // ---------------------------------------------------------------------------------------- pens
 
-  const pen = () => ({ on: false, piece: -1, last: -1, x: 0, z: 0, along: 0, a: new Float32Array(WIDE), b: new Float32Array(WIDE) });
+  const corners = () => new Float32Array(WIDE);
+  const pen = () => ({ on: false, piece: -1, last: -1, x: 0, z: 0, along: 0, a: corners(), b: corners() });
   const pens = [pen(), pen(), pen(), pen()];
   const [leftSki, rightSki, glove, spare] = pens;
-  const left = new Float32Array(WIDE);
-  const right = new Float32Array(WIDE);
+  const left = corners();
+  const right = corners();
   const ground = W.makeSample();
-  const go = { x: 0, y: 0, z: 0 }; // the way a line runs
-  const side = { x: 0, y: 0, z: 0 }; // and to the right of it
+  const go = V.vec(); // the way a line runs
+  const side = V.vec(); // and to the right of it
 
   /** Lines run along (x, y, z) from now on, on ground with normal n. */
   function runs(x, y, z, n) {
     const l = Math.hypot(x, y, z) || 1;
-    set(go, x / l, y / l, z / l);
-    crossed(side, go, n);
+    V.set(go, x / l, y / l, z / l);
+    V.cross(side, go, n);
   }
 
   function corner(out, x, z, across, half, depth, bank, along) {
@@ -138,7 +139,7 @@ export function makeTracks(scene) {
 
   // ------------------------------------------------------------------------- what leaves a mark
 
-  const ski = { x: 0, y: 0, z: 0 };
+  const ski = V.vec(); // the way a ski points
 
   function drawSki(s, foot, p, hit) {
     const { f, r, base } = s;
@@ -151,26 +152,26 @@ export function makeTracks(scene) {
     const toe = -foot * s.plow * WEDGE;
     const c = Math.cos(toe);
     const t = Math.sin(toe);
-    set(ski, f.x * c + r.x * t, f.y * c + r.y * t, f.z * c + r.z * t);
-    const straight = dotted(ski, go);
-    const out = dotted(ski, side);
+    V.set(ski, f.x * c + r.x * t, f.y * c + r.y * t, f.z * c + r.z * t);
+    const straight = V.dot(ski, go);
+    const out = V.dot(ski, side);
     const wide = Math.abs(out); // how far round the ski has come, as a sine
     const deep = s.surface === 2 ? 0.05 : 0;
     const half = (s.sand ? 0.075 : 0.05 - 0.018 * edge) + deep + SKI * Math.max(0, wide - 0.02) + 0.04 * hit;
-    const line = 1 - ramp(half, 0.12, 0.5); // 1 a groove, 0 a scraped patch
+    const line = 1 - V.ramp(half, 0.12, 0.5); // 1 a groove, 0 a scraped patch
     const cut = (s.sand ? 0.8 : 0.45 + 0.45 * edge + deep * 10) * Math.min(1, Math.sqrt(load));
     // The bank goes up on the side the ski slides to.
-    const way = Math.sign(out) * Math.sign(straight);
-    const bank = clamp(-way * (edge * 0.6 + wide * 3), -1, 1);
-    const skew = SKI * straight * Math.sign(out) * ramp(wide, 0.12, 0.5);
-    drawTo(p, base.x + r.x * foot * FOOT, base.z + r.z * foot * FOOT, half, cut * (0.45 + 0.55 * line) + hit, bank, skew);
+    const bank = V.clamp(-Math.sign(out) * Math.sign(straight) * (edge * 0.6 + wide * 3), -1, 1);
+    const skew = SKI * straight * Math.sign(out) * V.ramp(wide, 0.12, 0.5);
+    const o = foot * FOOT;
+    drawTo(p, base.x + r.x * o, base.z + r.z * o, half, cut * (0.45 + 0.55 * line) + hit, bank, skew);
   }
 
   /** One mark as long as a ski, `off` to the right of (x, z), soft at both ends. */
   function mark(s, x, z, off, half, depth) {
     lift(spare);
-    for (let i = 0; i <= 8; i++) {
-      const k = i / 4 - 1;
+    for (let i = 0; i <= 7; i++) {
+      const k = i / 3.5 - 1; // -1 at the tail, 1 at the tip
       const d = depth * (1 - k * k) * (1 - k * k);
       drawTo(spare, x + s.r.x * off + s.f.x * k * 0.95, z + s.r.z * off + s.f.z * k * 0.95, half, d, 0, 0);
     }
@@ -193,15 +194,16 @@ export function makeTracks(scene) {
     const { v, n, r, base } = s;
     look.clock.value += dt;
     if (buffer.updateRanges.length === 0) sent = laid; // three has emptied it, so all of it is up
-    if (s.cuts !== was.cuts) for (let i = 0; i < pens.length; i++) lift(pens[i]);
-    else if (s.mode === 1 && s.airTime < 0.3 && v.y - was.y > 0.3 + dt * 18) {
+    if (s.cuts !== was.cuts) {
+      for (let i = 0; i < pens.length; i++) lift(pens[i]); // put down somewhere else
+    } else if (s.mode === 1 && s.airTime < 0.3 && v.y - was.y > 0.3 + dt * 18) {
       // Nothing but legs can speed you up that fast. Mark where the skis were when they left.
       const back = s.airTime + 0.95 / Math.max(3, Math.hypot(v.x, v.z));
       dashes(s, base.x - v.x * back, base.z - v.z * back, 0.8);
     } else if (s.mode === 0 && was.mode === 1) {
       const into = was.x * n.x + was.y * n.y + was.z * n.z;
       const drop = (into * into) / 19.6;
-      hit = ramp(drop, 0, 2);
+      hit = V.ramp(drop, 0, 2);
       if (drop > 0.12) {
         dashes(s, base.x, base.z, 0.6 + 0.4 * hit);
         mark(s, base.x, base.z, 0, 0.35 + 0.25 * hit, 0.5 + 0.7 * hit); // and the dent around them
@@ -209,7 +211,7 @@ export function makeTracks(scene) {
     }
     was.cuts = s.cuts;
     was.mode = s.mode;
-    set(was, v.x, v.y, v.z);
+    V.set(was, v.x, v.y, v.z);
     hit *= 1 - Math.min(1, dt / 0.09);
 
     const moving = s.speed > 0.3;
@@ -410,25 +412,25 @@ function makeLooseSand(scene) {
         at.z = s.base.z;
         whole.value = 1;
       }
-      const k = share(dt, 0.1);
+      const k = V.share(dt, 0.1);
       at.x += (s.base.x - at.x) * k + s.v.x * dt * (1 - k);
       at.z += (s.base.z - at.z) * k + s.v.z * dt * (1 - k);
       at.speed = Math.max(1.2, s.speed);
-      here.value = toward(here.value, 1, dt * 4);
-      whole.value = toward(whole.value, ramp(s.slab, 0.1, 0.6), dt * 4);
+      here.value = V.toward(here.value, 1, dt * 4);
+      whole.value = V.toward(whole.value, V.ramp(s.slab, 0.1, 0.6), dt * 4);
     } else {
       // You have left it, or it has run out. It slides on without you and falls apart.
       at.speed = Math.max(0, at.speed - 5 * dt);
       at.x += at.dx * at.speed * dt;
       at.z += at.dz * at.speed * dt;
-      whole.value = toward(whole.value, 0, dt * 1.4);
-      here.value = toward(here.value, 0, dt * 0.7);
+      whole.value = V.toward(whole.value, 0, dt * 1.4);
+      here.value = V.toward(here.value, 0, dt * 0.7);
     }
     flow.value += dt * (0.5 + 0.16 * at.speed);
     W.sample(at.x, at.z, ground);
     const steep = Math.hypot(ground.nx, ground.nz);
     if (steep > 0.08) {
-      const k = share(dt, 0.15);
+      const k = V.share(dt, 0.15);
       at.dx += (ground.nx / steep - at.dx) * k;
       at.dz += (ground.nz / steep - at.dz) * k;
     }
@@ -475,7 +477,7 @@ function looseLook(flow, here, whole) {
 
   const close = saturate(float(1.6).sub(across(spot.x).div(0.05)));
   m.normalNode = tipped(streaks.mul(0.035).add(clods.mul(0.02)).mul(inside.mul(holes)).mul(close));
-  m.colorNode = mix(uniform(new THREE.Color(0x574d43)), uniform(new THREE.Color(0x857a6d)), saturate(streaks.mul(0.6).add(clods.mul(0.3)).add(0.5)));
+  m.colorNode = mix(color(0x574d43), color(0x857a6d), saturate(streaks.mul(0.6).add(clods.mul(0.3)).add(0.5)));
   m.opacityNode = inside.mul(holes).mul(smoothstep(0, 0.35, here)).mul(0.95);
   return m;
 }

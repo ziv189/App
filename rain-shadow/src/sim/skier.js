@@ -515,6 +515,16 @@ export class Skier {
     p.x += v.x * dt;
     p.y += v.y * dt;
     p.z += v.z * dt;
+    // The jump is cut square, taller than you (p.11). Ski into it and you stop where you are.
+    if (W.height(p.x, p.z) > p.y - 0.15) {
+      p.x -= v.x * dt;
+      p.z -= v.z * dt;
+      const hard = this.speed > 1.5;
+      v.x *= -0.2;
+      v.z *= -0.2;
+      if (hard) this.fall('wall');
+      return;
+    }
 
     // Where are the boots now? Straight down through the soles onto the ground.
     const oldY = base.y;
@@ -700,8 +710,9 @@ export class Skier {
       return 0;
     }
     if (this.lipIn < 0.45) this.popError = -ahead; // so the lip can say you were early
+    const room = ramp(lip, 0.25, 0.7); // closer than that there is no time to hop, only to stand up
     // There is nothing to push against in sand that is falling away.
-    return strength * (this.sand && W.onBrink(this.base.x, this.base.z) ? 1 - W.slump.amount : 1);
+    return strength * room * (this.sand && W.onBrink(this.base.x, this.base.z) ? 1 - W.slump.amount : 1);
   }
 
   /** Leave the ground. `popped` is how hard you just hopped, 0 if the ground ran out. */
@@ -753,8 +764,11 @@ export class Skier {
     a.ahead = this.ahead; // how far the skis already came round on the snow
     this.ahead = 0;
     this.mode = AIR;
-    this.wind = this.windTime = this.setting = 0;
+    this.wind = this.windTime = this.setting = this.tired = 0;
     this.lipIn = Infinity;
+    // Nothing touches the ground any more.
+    this.press = this.slipL = this.slipR = this.looseL = this.looseR = 0;
+    this.hard = this.dig = this.slab = 0;
     clearHands(this);
     set(this.footing, 0, 0, 0);
     takeOff(this, a);
@@ -798,6 +812,13 @@ export class Skier {
     flyStep(this, a, h, dt);
     moveFeet(this, h, dt);
     this.speed = length(this.v);
+    const flat = 1 - Math.min(1, dt * 9); // the skis level out, the feet come together
+    this.edgeL *= flat;
+    this.edgeR *= flat;
+    this.plow *= flat;
+    this.spread *= flat;
+    this.dragL = toward(this.dragL, 0, dt * 5);
+    this.dragR = toward(this.dragR, 0, dt * 5);
 
     // The skis, seen from the body: straight down the legs.
     const { p, base, q } = this;

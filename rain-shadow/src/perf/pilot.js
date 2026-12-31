@@ -119,7 +119,7 @@ export function makePilot(s) {
   function fly(pad, trick) {
     const a = s.flight;
     const left = s.landIn;
-    if (s.airTime < 0.05) return; // letting go is the pop
+    if (!a.popped && s.airTime < 0.05) return; // letting go is the pop
     if (left < 0.2) pad.lt = pad.rt = 0.4; // soft knees
     else if (trick.turn) {
       const speed = (length(a.L) * (trick.back ? 1 : SLIM)) / RAD;
@@ -224,7 +224,7 @@ export function makePilot(s) {
         }
       } else {
         pad.lx = clamp((s.base.z - W.SHIFT.z + s.v.z * 0.9) * 0.12, -1, 1);
-        if (s.speed < 1 && s.time - s.lastPush > 0.6) pad.push = 1;
+        if (s.speed < 5 && s.time - s.lastPush > 0.6) pad.push = 1;
         setUp(pad, trick);
       }
     },
@@ -249,13 +249,17 @@ function drawLine() {
   const line = new Float64Array(LONG);
   const wish = new Float64Array(LONG);
   for (let q = 0; q < LONG; q++) {
-    const swing = ramp(q, 22, 45) * ramp(q, TREES_FROM - 20, TREES_FROM - 36) + ramp(q, TREES_TO + 2, TREES_TO + 18) * ramp(q, 212, 196);
+    // Turns above the trees and below them, and none on the way into them or down to the gate.
+    const above = ramp(q, 22, 45) * ramp(q, TREES_FROM - 20, TREES_FROM - 36);
+    const swing = above + ramp(q, TREES_TO + 2, TREES_TO + 18) * ramp(q, 212, 196);
     line[q] = wish[q] = Pour.centre(q) + swing * 2.6 * Math.sin((q * 2 * Math.PI) / 46);
   }
   const ROOM = 2.1; // metres beside a trunk
   const REACH = 11; // metres before and after it
   for (let i = 0; i < 600; i++) {
-    for (let q = 1; q < LONG - 1; q++) line[q] += ((line[q - 1] + line[q + 1]) / 2 - line[q]) * 0.5 + (wish[q] - line[q]) * 0.02;
+    for (let q = 1; q < LONG - 1; q++) {
+      line[q] += ((line[q - 1] + line[q + 1]) / 2 - line[q]) * 0.5 + (wish[q] - line[q]) * 0.02;
+    }
     for (const t of TREES) {
       const side = wish[Math.round(-t.x)] + t.z < 0 ? -1 : 1;
       for (let q = Math.ceil(-t.x - REACH); q < -t.x + REACH; q++) {

@@ -1,8 +1,8 @@
-// The words for the speed test. The first half is for somebody who doesn't write code and ends with
-// one sentence that says what it means. The technical detail is below it.
+// The words for the speed test. The first half is for somebody who doesn't write code, and ends with one
+// sentence that says what it means. The technical detail is below it.
 //
-// The page shows it in a normal font and it gets pasted into a message, so there are no columns that
-// only line up in a code font: one fact on each line.
+// The page shows it in a normal font and it gets pasted into a message, so there are no columns that only
+// line up in a code font: one fact on each line.
 
 const FRAME = 1000 / 60; // ms for one frame at 60 a second
 const SPARE = 4; // ms to keep free in every frame (p.75)
@@ -18,12 +18,213 @@ const PARTS = [
   ['all', 'All of it together', 12],
 ];
 
+export function writeReport(f) {
+  const sums = addUp(f);
+  return [...warnings(f), ...fourNumbers(f, sums), ...howBig(f, sums), verdict(f, sums), '', '', ...detail(f, sums)].join('\n');
+}
+
+/** Everything the sentences need to know. */
+function addUp(f) {
+  const slow = (list) => under(list, 0.99);
+  const late = f.gap.filter((x) => x > f.late).length;
+  return {
+    screen: { usual: median(f.gap), slow: slow(f.gap) },
+    work: { usual: median(f.work), slow: slow(f.work) },
+    chip: { usual: median(f.chip), slow: slow(f.chip) },
+    late,
+    holds: f.frames > 0 && late <= f.frames * 0.01,
+    answers: f.timers && f.chip.length > 0, // does this browser time the graphics chip?
+    slowest: f.stills.reduce((a, b) => (a && a.parts.all.chip >= b.parts.all.chip ? a : b), null),
+    sizes: sizesOf(f.stills),
+  };
+}
+
+// ------------------------------------------------------------------------------ for anybody
+
+/** Whatever makes the numbers worthless comes first. */
+function warnings(f) {
+  const out = [];
+  const again = 'Run it again and leave this window in front.';
+  if (f.machine.software) {
+    out.push('These numbers mean nothing for a real computer: here the processor does the drawing, not a graphics chip.', '');
+  }
+  if (f.hidden) out.push(`These numbers don’t count: the page was hidden during the test. ${again}`, '');
+  else if (f.unfocused > 5) out.push(`These numbers don’t count: another window was in use during the test. ${again}`, '');
+  if (f.run !== 60 || f.shrink !== 1) {
+    const sizes = f.shrink === 1 ? '' : `, sizes divided by ${f.shrink}`;
+    out.push(`This was a short check, not the real test: ${f.run} seconds of skiing${sizes}.`, '');
+  }
+  return out;
+}
+
+function fourNumbers(f, { screen, work, chip, late, answers, slowest }) {
+  const took = (which) => `The work took the processor ${ms(work[which])} ms`
+    + `${answers ? ` and the graphics chip ${ms(chip[which])} ms` : ''}.`;
+  const rate = many(Math.round(1000 / screen.usual), 'frame');
+  const tooLate = late === 0 ? `None of the ${big(f.frames)} frames` : `${big(late)} of the ${big(f.frames)} frames`;
+  const heap = f.memory.at(-1);
+  return [
+    'RAIN SHADOW, SPEED TEST', when(f.date), '',
+    'The four numbers. A ms is a thousandth of a second. At 60 frames a second, each frame has 16.7 of them.', '',
+    `1. The usual frame: ${ms(screen.usual)} ms on the screen, which is ${rate} a second. ${took('usual')}`, '',
+    `2. The slowest 1 in 100: ${ms(screen.slow)} ms on the screen. ${took('slow')} ${tooLate} came too late for 60 a second.`, '',
+    ...eachPart(f, answers, slowest), '',
+    `4. The memory in use: ${heap ? `${mb(heap)} MB for the game’s own data and ` : ''}`
+      + `at least ${mb(f.graphics)} MB for the graphics chip. The goal for the graphics chip is under 1,000.`, '',
+  ];
+}
+
+/** One moment, so that the parts add up. The other moments are in the detail. */
+function eachPart({ stills }, answers, slowest) {
+  if (!answers) return ['3. The time each part takes: this browser doesn’t say how long the graphics chip needs. Chrome does.'];
+  if (!slowest) return ['3. The time each part takes: not measured.'];
+  const which = stills.length > 1 ? `, the slowest of ${stills.length} moments held still` : ', held still';
+  return [
+    `3. The time each part takes on the graphics chip. This is ${slowest.name}${which}:`,
+    ...PARTS.map(([key, name, goal]) => {
+      const part = slowest.parts[key];
+      if (!part) return `${name}: nothing to draw.`;
+      return `${name}: ${cost(part.chip)} ms, give or take ${ms(part.sure, 2)}. The goal is ${goal}.`;
+    }),
+  ];
+}
+
+function howBig(f, { sizes, answers }) {
+  if (!answers || !sizes.length) return [];
+  return [
+    `How big a picture can it draw? On the screen it is always ${by(f.shown)}. In the slowest moment that takes:`,
+    ...sizes.map((s) => {
+      const how = s.direct ? 'straight to the screen' : 'made bigger by three.js';
+      return `${s.wide} by ${s.high}, ${how}: ${ms(s.worst, 2)} ms, give or take ${ms(s.sure, 2)}.`;
+    }),
+    '',
+  ];
+}
+
+/** One plain sentence: which size, and does it hold 60? */
+function verdict({ hz }, { sizes, answers, holds, work }) {
+  const room = FRAME - SPARE;
+  const fits = sizes.find((s) => s.worst + s.sure <= room);
+  const least = sizes.at(-1);
+  let size;
+  let good = true;
+  if (!answers || !least) {
+    const why = answers ? 'that part of the test is missing' : 'the browser doesn’t time the graphics chip';
+    size = `Nobody can say which size this machine can afford, because ${why}`;
+  } else if (work.usual > room) {
+    size = `The processor alone needs ${ms(work.usual)} ms, so no size leaves 4 ms to spare`;
+    good = false;
+  } else if (!fits) {
+    size = `This machine can’t afford any of these sizes with 4 ms to spare, not even ${least.wide} by ${least.high}`;
+    good = false;
+  } else size = `This machine can afford to draw at ${fits.wide} by ${fits.high} with 4 ms to spare`;
+  if (holds) return `${size}, ${good ? 'and' : 'but'} the game holds 60 frames a second.`;
+  if (hz < 55) {
+    return `${size}, but nobody can say whether the game holds 60 frames a second, because the browser showed only `
+      + `${ms(hz, 0)} even with nothing to draw, as Chrome does when the battery is low.`;
+  }
+  return `${size}, ${good ? 'but' : 'and'} the game does not hold 60 frames a second.`;
+}
+
+// ------------------------------------------------------------------------------ for the builder
+
+function detail(f, { chip, answers, slowest, sizes }) {
+  const { machine, seen, stills, memory } = f;
+  const out = ['TECHNICAL DETAIL', ''];
+  const say = (...parts) => out.push(parts.filter(Boolean).join(' '));
+
+  say(`Browser: ${machine.browser}`);
+  say('Graphics chip:', machine.chip && `${machine.chip}.`, `WebGPU calls it “${machine.webgpu || 'unknown'}”,`,
+    `WebGL “${machine.webgl || 'unknown'}”.`, machine.software && 'A software renderer.');
+  say(`Screen: ${screenWords()}. It shows ${ms(f.hz)} pictures a second, measured before the start with nothing to draw.`);
+  say(`Draw size during the run: ${by(f.size)} pixels with 4x antialiasing, in a window of ${innerWidth} by ${innerHeight} points.`);
+  if (machine.power) say(`Power: ${machine.power}.`);
+  if (machine.threads) say(`Processor threads: ${machine.threads}.`);
+
+  const did = [many(seen.stops, 'hard stop'), many(seen.falls, 'fall'), `${seen.trees ? 'through' : 'not yet through'} the trees`];
+  say(`The run: ${f.run} seconds of skiing, always the same, took ${ms(f.took / 1000)} seconds.`,
+    f.names.length && `Landed: ${f.names.join(', ')}.`, `${capital(did.join(', '))}.`,
+    seen.falls && 'A run with a fall in it can’t be compared with one without.');
+  say(`Fingerprint of the run: ${f.print}. Skied a second time:`,
+    f.again === f.print ? 'the same, to the last bit.' : `${f.again}, which should have been the same.`);
+  say(`Frames measured: ${big(f.frames)}. The first ${many(+f.settle.toFixed(1), 'second')} didn’t count.`,
+    f.resized && 'The window changed size during the test.');
+  const most = (list) => `usually ${big(median(list))}, at most ${big(under(list, 1))}`;
+  say(`Draw calls in a frame: ${most(f.drawn)}. Triangles: ${most(f.shapes)}.`);
+  say(`Processor per frame, on average: ${ms(average(f.ski), 2)} ms for skiing,`,
+    `${ms(average(f.move), 2)} ms for moving things, ${ms(average(f.call), 2)} ms for drawing calls.`);
+  if (memory.length) {
+    say(`The game’s own data went from ${mb(memory[0])} to ${mb(memory.at(-1))} MB during the run,`,
+      `between ${mb(Math.min(...memory))} and ${mb(Math.max(...memory))}.`);
+  }
+  say(`Graphics memory: three.js counts ${mb(f.graphics)} MB of pictures and shapes. It leaves out the screen itself and the samples`,
+    'for smooth edges, which an Apple chip never writes to memory.');
+
+  if (stills.length) {
+    const list = (values) => values.map((x) => ms(x, 2)).join(', ');
+    say('');
+    say(`Held still ${stills.map((s) => s.name).join(', then ')}.`,
+      'For each part first the ms of the graphics chip, then the ms of the processor for the drawing calls:');
+    for (const [key, name] of PARTS) {
+      const has = stills.map((s) => s.parts[key]).filter(Boolean);
+      const times = answers ? has.map((p) => cost(p.chip)).join(', ') : '?';
+      if (has.length) say(`${name.split(':')[0]}: ${times}; ${has.map((p) => cost(p.call)).join(', ')}`);
+    }
+    for (const s of sizes) {
+      say(`${s.wide} by ${s.high}${s.direct ? '' : ' rebuilt'}: ${answers ? list(s.chips) : '?'}; ${list(s.calls)}`);
+    }
+    say(`Draw calls: ${stills.map((s) => big(s.draws)).join(', ')}.`, `Triangles: ${stills.map((s) => big(s.shapes)).join(', ')}.`);
+    say(`Every number comes from ${stills.map((s) => `${s.rounds} groups of ${s.often}`).join(', ')} drawings in a row.`,
+      'A part is the difference between the picture with it and without it.',
+      'Shadows are the time to draw the scene as the sun sees it. Looking them up is counted with the ground.');
+    if (answers) say(rounding(f.chip), '“Give or take” is right about 19 times out of 20.');
+    if (answers && chip.usual > slowest.parts.all.chip * 1.15) {
+      say('During the run the graphics chip took longer for a frame than for the same kind of picture held still.',
+        'With little to do it slows down to save power, and in the still moments it is kept busy.');
+    }
+  }
+  if (!f.timers) say('This browser has no timestamp-query, so there are no times for the graphics chip.');
+  for (const note of f.notes) say(note);
+  return out;
+}
+
+/** Every size with its times in all moments, largest first. */
+function sizesOf(stills) {
+  const out = [];
+  for (const { sizes } of stills) {
+    sizes.forEach((s, i) => {
+      const { wide, high, direct } = s;
+      const size = (out[i] ??= { wide, high, direct, worst: 0, sure: 0, chips: [], calls: [] });
+      if (!(s.chip.ms <= size.worst)) Object.assign(size, { worst: s.chip.ms, sure: s.chip.sure });
+      size.chips.push(s.chip.ms);
+      size.calls.push(s.call.ms);
+    });
+  }
+  return out;
+}
+
+/** Chrome rounds graphics times unless a developer flag is on. Then all of them are steps of one size. */
+function rounding(list) {
+  const all = [...new Set(list.map((x) => +x.toFixed(6)))].sort((a, b) => a - b);
+  let step = Infinity;
+  for (let i = 1; i < all.length; i++) if (all[i] - all[i - 1] > 1e-5) step = Math.min(step, all[i] - all[i - 1]);
+  const even = all.every((x) => Math.abs((x - all[0]) / step - Math.round((x - all[0]) / step)) < 0.05);
+  if (!even || all.length < 4 || step < 0.02) return '';
+  return `The browser rounds graphics times to steps of ${ms(step, 2)} ms, and averages see through that.`;
+}
+
+function screenWords() {
+  const ratio = +devicePixelRatio.toFixed(2);
+  const pixels = ratio === 1 ? '1 pixel' : `${ratio} pixels`;
+  return `${screen.width} by ${screen.height} points, ${pixels} to a point${document.fullscreenElement ? ', full screen' : ''}`;
+}
+
 // ------------------------------------------------------------------------------------- averages
 
 const sorted = (list) => Float64Array.from(list).sort();
 
 /** The value this share of a list stays under. */
-export function under(list, share) {
+function under(list, share) {
   if (!list.length) return NaN;
   const all = sorted(list);
   return all[Math.min(all.length - 1, Math.floor(all.length * share))];
@@ -49,147 +250,23 @@ export function typical(list, step = 0.1) {
   const mid = median(list);
   const reach = 3 * Math.max(1.48 * median(list.map((x) => Math.abs(x - mid))), step);
   const near = list.filter((x) => Math.abs(x - mid) <= reach);
-  const ms = average(near);
-  const spread = Math.sqrt(average(near.map((x) => (x - ms) ** 2)));
-  return { ms, sure: (2 * (1 + 3 / n) * Math.max(spread, step / 4)) / Math.sqrt(n) };
+  const usual = average(near);
+  const spread = Math.sqrt(average(near.map((x) => (x - usual) ** 2)));
+  return { ms: usual, sure: (2 * (1 + 3 / n) * Math.max(spread, step / 4)) / Math.sqrt(n) };
 }
 
-// ----------------------------------------------------------------------------------------- words
+// ---------------------------------------------------------------------------------- small words
 
 const ms = (x, digits = 1) => (Number.isFinite(x) ? x.toFixed(digits) : '?');
+const cost = (x) => ms(Math.max(0, x), 2); // a difference can come out a hair under nothing
 const big = (x) => Math.round(x).toLocaleString('en-US');
 const mb = (bytes) => big(bytes / 1e6);
-const many = (n, one, more = `${one}s`) => `${n === 0 ? 'no' : big(n)} ${n === 1 ? one : more}`;
 const by = ({ w, h }) => `${w} by ${h}`;
-/** Differences of two measurements can come out a hair under nothing. */
-const part = (x) => ms(Math.max(0, x), 2);
-
-export function writeReport(f) {
-  const { machine, stills, seen } = f;
-  const screen = { usual: median(f.gap), slow: under(f.gap, 0.99) };
-  const work = { usual: median(f.work), slow: under(f.work, 0.99) };
-  const chip = { usual: median(f.chip), slow: under(f.chip, 0.99) };
-  const tooLate = f.gap.filter((x) => x > f.late).length;
-  const holds = f.frames > 0 && tooLate <= f.frames * 0.01;
-  const answers = f.timers && f.chip.length > 0;
-  const lines = [];
-  const say = (...text) => lines.push(...text);
-
-  // Whatever makes the numbers worthless comes first.
-  if (machine.software) say('These numbers mean nothing for a real computer: this browser draws with the processor instead of a graphics chip.', '');
-  if (f.hidden) say('These numbers don’t count: the page was hidden during the test. Run it again and leave the window in front.', '');
-  else if (f.unfocused > 5) say('These numbers don’t count: another window or program was in use during the test. Run it again and leave this one alone.', '');
-  if (f.run !== 60 || f.shrink !== 1) say(`This was a short check, not the real test: ${f.run} seconds of skiing${f.shrink === 1 ? '' : `, sizes divided by ${f.shrink}`}.`, '');
-
-  say('RAIN SHADOW, SPEED TEST', when(f.date), '');
-  say('The four numbers. A ms is a thousandth of a second. At 60 frames a second, each frame has 16.7 of them.', '');
-
-  const chipSays = (x) => (answers ? ` and ${ms(x)} ms for the graphics chip` : '');
-  say(`1. The usual frame: ${ms(screen.usual)} ms on the screen, which is ${many(Math.round(1000 / screen.usual), 'frame')} a second. The work in it: ${ms(work.usual)} ms for the processor${chipSays(chip.usual)}.`, '');
-  const late = tooLate === 0 ? `None of the ${big(f.frames)} frames` : `${big(tooLate)} of the ${big(f.frames)} frames`;
-  say(`2. The slowest 1 in 100: ${ms(screen.slow)} ms on the screen. The work in it: ${ms(work.slow)} ms for the processor${chipSays(chip.slow)}. ${late} came too late for 60 a second.`, '');
-
-  // One moment, so the parts add up. The others are in the detail.
-  const slowest = stills.reduce((a, b) => (a && a.parts.all.chip >= b.parts.all.chip ? a : b), null);
-  if (answers && slowest) {
-    say(`3. The time each part takes on the graphics chip, ${slowest.name}${stills.length > 1 ? `, the slowest of ${many(stills.length, 'moment')} held still` : ''}:`);
-    for (const [key, name, goal] of PARTS) {
-      const p = slowest.parts[key];
-      say(p ? `${name}: ${part(p.chip)} ms, give or take ${ms(p.sure, 2)}. The goal is ${goal}.` : `${name}: nothing to draw.`);
-    }
-  } else if (answers) say('3. The time each part takes: not measured.');
-  else say('3. The time each part takes: this browser doesn’t tell how long the graphics chip needs. Chrome does.');
-  say('');
-
-  const heap = f.memory.at(-1);
-  say(`4. The memory in use: ${heap ? `${mb(heap)} MB for the game’s own data and ` : ''}about ${mb(f.graphics + f.edges)} MB for the graphics chip. The goal for the graphics chip is under 1,000.`, '');
-
-  const sizes = addSizes(stills);
-  if (answers && sizes.length) {
-    say(`How big a picture can it draw? On the screen it is always ${by(f.shown)}. In the slowest of ${many(stills.length, 'moment')} that takes:`);
-    for (const s of sizes) say(`${s.wide} by ${s.high}, ${s.direct ? 'straight to the screen' : 'made bigger by three.js'}: ${ms(s.worst, 2)} ms, give or take ${ms(s.sure, 2)}.`);
-    say('');
-  }
-  say(verdict({ sizes, answers, holds, work, hz: f.hz }), '', '');
-
-  // ------------------------------------------------------------------------------------ the detail
-  say('TECHNICAL DETAIL', '');
-  say(`Browser: ${machine.browser}`);
-  say(`Graphics chip: ${machine.chip ? `${machine.chip}. ` : ''}WebGPU calls it “${machine.webgpu || 'unknown'}”, WebGL “${machine.webgl || 'unknown'}”.${machine.software ? ' A software renderer.' : ''}`);
-  say(`Screen: ${screenWords()}. It shows ${ms(f.hz)} pictures a second, measured before the start.`);
-  say(`Draw size during the run: ${by(f.size)} pixels with 4x antialiasing, in a window of ${innerWidth} by ${innerHeight} points.`);
-  if (machine.power || machine.threads) say(`Power: ${machine.power ?? 'unknown'}. Processor threads: ${machine.threads ?? 'unknown'}.`);
-  const did = [`${many(seen.stops, 'hard stop')}`, `${many(seen.falls, 'fall')}`, `${seen.trees ? 'through' : 'not yet through'} the trees`].join(', ');
-  say(`The run: ${f.run} seconds of skiing, always the same, took ${ms(f.took / 1000)} seconds. ${f.names.length ? `Landed: ${f.names.join(', ')}. ` : ''}${did[0].toUpperCase()}${did.slice(1)}.${seen.falls ? ' A run with a fall in it can’t be compared with one without.' : ''}`);
-  say(`Fingerprint of the run: ${f.print}. Skied a second time: ${f.again === f.print ? 'the same, to the last bit' : `${f.again}, which should have been the same`}.`);
-  say(`Frames measured: ${big(f.frames)}. The first ${many(+f.settle.toFixed(1), 'second')} didn’t count.${f.resized ? ' The window changed size during the test.' : ''}`);
-  say(`Draw calls in a frame: usually ${big(median(f.drawn))}, at most ${big(under(f.drawn, 1))}. Triangles: usually ${big(median(f.shapes))}, at most ${big(under(f.shapes, 1))}.`);
-  say(`Processor per frame, on average: ${ms(average(f.ski), 2)} ms for skiing, ${ms(average(f.move), 2)} ms for moving things, ${ms(average(f.call), 2)} ms for drawing calls.`);
-  if (f.memory.length) say(`The game’s own data went from ${mb(f.memory[0])} to ${mb(f.memory.at(-1))} MB during the run, between ${mb(Math.min(...f.memory))} and ${mb(Math.max(...f.memory))}.`);
-  say(`Graphics memory: three.js counts ${mb(f.graphics)} MB. The antialiasing buffers it leaves out add about ${mb(f.edges)} MB, calculated.`);
-
-  if (stills.length) {
-    say('', `Each part in ${many(stills.length, 'still moment')} (${stills.map((s) => s.name).join('; ')}). First ms of the graphics chip, then ms of the processor for the drawing calls:`);
-    for (const [key, name] of PARTS) {
-      const has = stills.filter((s) => s.parts[key]);
-      if (has.length) say(`${name.split(':')[0]}: ${answers ? has.map((s) => part(s.parts[key].chip)).join(', ') : '?'}; ${has.map((s) => part(s.parts[key].call)).join(', ')}`);
-    }
-    for (const s of sizes) say(`${s.wide} by ${s.high}${s.direct ? '' : ' rebuilt'}: ${s.chips.map((x) => ms(x, 2)).join(', ')}; ${s.calls.map((x) => ms(x, 2)).join(', ')}`);
-    say(`Draw calls: ${stills.map((s) => big(s.draws)).join(', ')}. Triangles: ${stills.map((s) => big(s.shapes)).join(', ')}.`);
-    say(`Every number comes from ${stills.map((s) => `${s.rounds} groups of ${s.often}`).join(', ')} drawings in a row. A part is the difference between the picture with it and without it. Shadows are the time to draw the scene as the sun sees it, looking them up is counted with the ground.`);
-    if (answers) say(`${rounding(f.chip)}“Give or take” is right about 19 times out of 20.`);
-    if (answers && slowest && chip.usual > slowest.parts.all.chip * 1.15) say('During the run the graphics chip took longer for a frame than for the same kind of picture held still. With little to do it slows down to save power, and in the still moments it is kept busy.');
-  }
-  if (!f.timers) say('This browser has no timestamp-query, so there are no times for the graphics chip.');
-  for (const note of f.notes) say(note);
-  return lines.join('\n');
-}
-
-/** One plain sentence: which size, and does it hold 60? */
-function verdict({ sizes, answers, holds, work, hz }) {
-  const room = FRAME - SPARE;
-  const fits = sizes.find((s) => s.worst + s.sure <= room);
-  let size;
-  if (!answers || !sizes.length) size = 'Nobody can say which size this machine can afford, because the browser doesn’t time the graphics chip';
-  else if (work.usual > room) size = `The processor alone needs ${ms(work.usual)} ms, so no size leaves 4 ms to spare`;
-  else if (fits) size = `This machine can afford to draw at ${fits.wide} by ${fits.high} with 4 ms to spare`;
-  else size = `This machine can’t afford any of these sizes with 4 ms to spare, not even ${sizes.at(-1).wide} by ${sizes.at(-1).high}`;
-  const good = Boolean(fits) && work.usual <= room;
-  if (holds) return `${size}, ${good || !answers ? 'and' : 'but'} the game holds 60 frames a second.`;
-  if (hz < 55) return `${size}. Whether the game holds 60 frames a second nobody can say, because the browser only showed ${ms(hz, 0)} even with nothing to draw, as Chrome does when the battery is low.`;
-  return `${size}, ${good ? 'but' : 'and'} the game does not hold 60 frames a second.`;
-}
-
-// ------------------------------------------------------------------------------------ adding up
-
-/** Every size with its times in all moments, largest first. */
-function addSizes(stills) {
-  const out = [];
-  for (const { sizes } of stills) {
-    sizes.forEach((s, i) => {
-      out[i] ??= { wide: s.wide, high: s.high, direct: s.direct, worst: 0, sure: 0, chips: [], calls: [] };
-      if (!(s.chip.ms <= out[i].worst)) Object.assign(out[i], { worst: s.chip.ms, sure: s.chip.sure });
-      out[i].chips.push(s.chip.ms);
-      out[i].calls.push(s.call.ms);
-    });
-  }
-  return out;
-}
-
-/** Chrome rounds graphics times unless a developer flag is on. Then all of them are steps of one size. */
-function rounding(list) {
-  const all = sorted(list);
-  let step = Infinity;
-  for (let i = 1; i < all.length; i++) if (all[i] - all[i - 1] > 1e-6) step = Math.min(step, all[i] - all[i - 1]);
-  const even = all.length > 50 && step > 0.02 && all.every((x) => Math.abs((x - all[0]) / step - Math.round((x - all[0]) / step)) < 0.05);
-  return even ? `The browser rounds graphics times to steps of ${ms(step, 2)} ms, and averages see through that. ` : '';
-}
-
-function screenWords() {
-  const ratio = +devicePixelRatio.toFixed(2);
-  return `${screen.width} by ${screen.height} points, ${ratio === 1 ? '1 pixel' : `${ratio} pixels`} to a point${document.fullscreenElement ? ', full screen' : ''}`;
-}
-
+const many = (n, one) => `${n === 0 ? 'no' : n.toLocaleString('en-US')} ${one}${n === 1 ? '' : 's'}`;
+const capital = (words) => words[0].toUpperCase() + words.slice(1);
 const two = (n) => String(n).padStart(2, '0');
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
 const when = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}, ${two(d.getHours())}:${two(d.getMinutes())}`;

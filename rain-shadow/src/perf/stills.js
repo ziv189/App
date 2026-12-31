@@ -116,7 +116,9 @@ export function makeStills({ play, chip, draws, shrink, makeSmall }) {
       often = Math.max(1, Math.min(16, Math.floor(BUSY / longest)));
       shoot(taken, draw);
     };
-    return groups(() => Math.min(draws, 12), one, () => { rounds = Math.max(Math.ceil(draws * 0.3), Math.ceil(draws / often)); });
+    return groups(() => Math.min(draws, 12), one, () => {
+      rounds = Math.max(Math.ceil(draws * 0.3), Math.ceil(draws / often));
+    });
   }
 
   /**
@@ -205,9 +207,12 @@ const newSample = () => ({ chip: [], call: [] });
 /** What each part costs: everything, less everything without it. */
 function addUp(samples, often) {
   const got = {};
-  for (const name in samples) got[name] = { chip: typical(samples[name].chip, 0.1 / often), call: typical(samples[name].call).ms };
-  const less = (a, b) => ({ chip: a.chip.ms - b.chip.ms, sure: Math.hypot(a.chip.sure, b.chip.sure), call: a.call - b.call });
-  const out = { all: { chip: got.all.chip.ms, sure: got.all.chip.sure, call: got.all.call }, shadows: less(got.all, got.still) };
+  for (const name in samples) {
+    const chip = typical(samples[name].chip, 0.1 / often);
+    got[name] = { chip: chip.ms, sure: chip.sure, call: typical(samples[name].call).ms };
+  }
+  const less = (a, b) => ({ chip: a.chip - b.chip, sure: Math.hypot(a.sure, b.sure), call: a.call - b.call });
+  const out = { all: got.all, shadows: less(got.all, got.still) };
   for (const part of PARTS) if (got[part]) out[part] = less(got.still, got[part]);
   const rest = { ...out.all };
   for (const name in out) {

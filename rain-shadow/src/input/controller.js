@@ -132,7 +132,8 @@ export function makeController() {
   c.tell = (type, a, b) => {
     if (type === 'pop') {
       const clean = Math.abs(b) < 0.05; // a perfect pop is one crisp click, a bad one is mush
-      rumble.knock(clean ? 0.5 * a : 0.3 * a, clean ? 0.85 * a : 0.2 * a, clean ? 0.07 : 0.16);
+      if (b === 0.1) rumble.knock(0.12 * a, 0.18 * a, 0.08); // just a hop, no lip under it
+      else rumble.knock(clean ? 0.5 * a : 0.3 * a, clean ? 0.85 * a : 0.2 * a, clean ? 0.07 : 0.16);
     } else if (type === 'land') {
       if (a < 0.05) return;
       const hard = Math.min(1, 0.25 + a * 0.3);

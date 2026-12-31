@@ -52,16 +52,20 @@ async function runInBrowser() {
   await server.listen();
   const { port } = server.httpServer.address();
   // WebGPU without a graphics chip needs the first four of these, see shoot.mjs.
-  const flags = ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-angle=swiftshader', '--enable-precise-memory-info'];
+  const flags = [
+    '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-angle=swiftshader',
+    '--enable-precise-memory-info',
+  ];
   const browser = await playwright.chromium.launch({ args: flags });
   // What the made-up chip takes for each part at 1920 by 1200, in ms, and for rebuilding a small picture.
   const slow = number('slow', 1);
   const costs = { ground: 1.24, trees: 0.83, shadows: 0.31, skier: 0.06, marks: 0.17, rest: 0.64, rebuild: 0.9 };
   for (const part in costs) costs[part] *= slow;
   try {
-    const small = args.pretend ? [1512, 861, 2] : [320, 200, 1];
+    const [width, height, dpr] = args.pretend ? [1512, 861, 2] : [320, 200, 1];
     const page = await browser.newPage({
-      viewport: { width: number('width', small[0]), height: number('height', small[1]) }, deviceScaleFactor: number('dpr', small[2]),
+      viewport: { width: number('width', width), height: number('height', height) },
+      deviceScaleFactor: number('dpr', dpr),
     });
     page.on('console', (m) => {
       if (!['error', 'warning'].includes(m.type())) return;
@@ -79,12 +83,16 @@ async function runInBrowser() {
 
     const quick = args.quick ? { run: 3, moments: 1, draws: 2, shrink: 8 } : {};
     const short = {};
-    for (const name of ['run', 'moments', 'draws', 'shrink']) if (args[name] || quick[name]) short[name] = number(name, quick[name]);
+    for (const name of ['run', 'moments', 'draws', 'shrink']) {
+      if (args[name] || quick[name]) short[name] = number(name, quick[name]);
+    }
     const { text, wrong, stills } = await page.evaluate(theTest, short);
     console.log(text);
     if (args.pretend) checkSums(costs, stills, text);
-    console.log(wrong.length ? `\nNOT put back after the test: ${wrong.join('; ')}` : '\nAfter the test everything was back as it was.');
-    if (wrong.length) process.exitCode = 1;
+    if (wrong.length) {
+      console.log(`\nNOT put back after the test: ${wrong.join('; ')}`);
+      process.exitCode = 1;
+    } else console.log('\nAfter the test everything was back as it was.');
   } finally {
     await browser.close();
     await server.close();
@@ -111,12 +119,19 @@ async function theTest(short) {
   lab.pad.push = 0;
   const look = () => {
     const { cuts, ...rest } = skier; // `cuts` counts how often the skier was put somewhere, so it goes up
+    const { now, scale, pad } = lab;
+    const canvas = renderer.domElement;
     const out = {
-      skier: JSON.stringify(rest), marker: JSON.stringify(skier.marker), settings: `${skier.help} ${skier.limit} ${skier.autoCrouch}`,
-      scale: lab.scale, size: `${renderer.domElement.width} by ${renderer.domElement.height}`, camera: `${camera.fov} ${camera.aspect}`,
-      hooks: `${Object.hasOwn(skier, 'step')} ${skier.on}`, pad: JSON.stringify(lab.pad), things: scene.children.length,
-      drawing: `${renderer.toneMapping} ${renderer.outputColorSpace}`, shown: `${lab.now.mode} ${lab.now.sand}`,
-      near: Math.hypot(lab.now.p.x - skier.p.x, lab.now.p.y - skier.p.y, lab.now.p.z - skier.p.z) < 0.2, visible: '', shadows: '',
+      skier: JSON.stringify(rest),
+      marker: JSON.stringify(skier.marker),
+      settings: `${skier.help} ${skier.limit} ${skier.autoCrouch}`,
+      hooks: `${Object.hasOwn(skier, 'step')} ${skier.on}`,
+      pad: JSON.stringify(pad),
+      size: `${scale}: ${canvas.width} by ${canvas.height}, ${camera.fov} ${camera.aspect}`,
+      drawing: `${renderer.toneMapping} ${renderer.outputColorSpace}, ${scene.children.length} things`,
+      picture: `${now.mode} ${now.sand} ${Math.hypot(now.p.x - skier.p.x, now.p.y - skier.p.y, now.p.z - skier.p.z) < 0.2}`,
+      visible: '',
+      shadows: '',
     };
     scene.traverse((o) => {
       out.visible += o.visible ? 1 : 0;
@@ -146,8 +161,8 @@ async function theTest(short) {
   });
   test.stop();
   const after = look();
-  const short_ = (x) => String(x).slice(0, 200);
-  const wrong = Object.keys(before).filter((k) => before[k] !== after[k]).map((k) => `${k}: ${short_(before[k])} is now ${short_(after[k])}`);
+  const wrong = [];
+  for (const k in before) if (before[k] !== after[k]) wrong.push(`${k}: ${before[k].slice(0, 200)} is now ${after[k].slice(0, 200)}`);
   return { text: test.report(), wrong, stills: test.facts.stills };
 }
 
@@ -180,7 +195,8 @@ function pretendScreen(hz) {
  */
 function pretendChip(costs) {
   const { lab } = window;
-  const { renderer, scene, sun } = lab.stage;
+  const { stage } = lab;
+  const { renderer, sun } = stage;
   const { backend } = renderer;
   let seed = 3;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -200,17 +216,21 @@ function pretendChip(costs) {
     }
   };
   const seen = (part) => [lab.parts[part]].flat().some((o) => o.visible);
-  renderer.render = (what) => {
+  /** One picture: this share of the pixels, and what it costs to make it bigger again. */
+  const picture = (share, more) => {
     const a = performance.now();
     while (performance.now() - a < 0.6); // what it takes the processor
-    const pixels = (renderer.domElement.width * renderer.domElement.height) / (1920 * 1200);
-    const shadows = sun.shadow.autoUpdate ? costs.shadows : 0;
-    const picture = ['ground', 'trees', 'skier', 'marks'].reduce((sum, part) => sum + (seen(part) ? costs[part] : 0), costs.rest);
     renderer.info.render.drawCalls += 70;
     renderer.info.render.triangles += 200000;
-    if (what === scene) return work(picture * pixels + shadows);
-    const share = [1, 2 / 3, 1 / 2][window.test.facts.stills.find((s) => s.sizes.length < 3).sizes.length];
-    return work(picture * pixels * share * share + shadows + costs.rebuild);
+    let ms = costs.rest;
+    for (const part of ['ground', 'trees', 'skier', 'marks']) if (seen(part)) ms += costs[part];
+    const pixels = (renderer.domElement.width * renderer.domElement.height) / (1920 * 1200);
+    work(ms * pixels * share * share + (sun.shadow.autoUpdate ? costs.shadows : 0) + more);
+  };
+  stage.draw = () => picture(1, 0);
+  renderer.render = () => { // only the rebuilt pictures still come this way
+    const { sizes } = window.test.facts.stills.find((s) => s.sizes.length < 3);
+    picture([1, 2 / 3, 1 / 2][sizes.length], costs.rebuild);
   };
   const round = (ms) => Math.floor(ms * 10) / 10;
   const when = (t) => new Promise((done) => {
@@ -230,20 +250,20 @@ function checkSums(costs, stills, text) {
   const [, w, h] = /Draw size during the run: (\d+) by (\d+)/.exec(text);
   const scale = (w * h) / (1920 * 1200);
   let worst = 0;
+  const check = (found, really) => { worst = Math.max(worst, Math.abs(found - really)); };
   for (const { parts, sizes } of stills) {
-    const sum = Object.keys(parts).reduce((s, part) => s + (part === 'all' || part === 'shadows' || !costs[part] ? 0 : part === 'rest' || parts[part].chip > 0.03 ? costs[part] : 0), 0);
-    for (const part in parts) {
-      const true_ = part === 'shadows' ? costs.shadows : part === 'all' ? sum * scale + costs.shadows : costs[part] * scale;
-      if (part !== 'trees' || parts[part].chip > 0.03) worst = Math.max(worst, Math.abs(parts[part].chip - true_));
-    }
-    sizes.forEach((s, i) => {
-      const share = [1, 2 / 3, 1 / 2][i];
-      worst = Math.max(worst, Math.abs(s.chip.ms - (sum * share * share + costs.shadows + (i ? costs.rebuild : 0))));
-    });
+    // The spruce are not there at all on the sand, and then they cost nothing.
+    const really = { ...costs, trees: parts.trees.chip > costs.trees / 2 ? costs.trees : 0 };
+    const sum = really.ground + really.trees + really.skier + really.marks + really.rest;
+    for (const part of ['ground', 'trees', 'skier', 'marks', 'rest']) check(parts[part].chip, really[part] * scale);
+    check(parts.shadows.chip, costs.shadows);
+    check(parts.all.chip, sum * scale + costs.shadows);
+    sizes.forEach((s, i) => check(s.chip.ms, sum * [1, 4 / 9, 1 / 4][i] + costs.shadows + (i ? costs.rebuild : 0)));
   }
-  const most = 0.03 * (costs.ground + costs.trees + costs.rest) + 0.03;
-  console.log(`\nThe made-up chip: the largest error in any number is ${worst.toFixed(3)} ms. ${worst < most ? 'Good.' : `That is more than ${most.toFixed(2)}, so the sums are WRONG.`}`);
-  if (!(worst < most)) process.exitCode = 1;
+  const most = 0.03 + 0.03 * (costs.ground + costs.trees + costs.rest);
+  const good = worst < most;
+  console.log(`\nThe made-up chip: the largest error in any number is ${worst.toFixed(3)} ms.`, good ? 'Good.' : 'The sums are WRONG.');
+  if (!good) process.exitCode = 1;
 }
 
 // ------------------------------------------------------------------------------------------ in Node
@@ -266,8 +286,10 @@ async function huntLeaks(minutes) {
   scene.add(sun, sun.target, new THREE.HemisphereLight());
   const nothing = () => {};
   const play = makePlay({
-    scene, sun, camera: new THREE.PerspectiveCamera(88, 1.6, 0.08, 4000), toSun: new THREE.Vector3(0.42, 0.8, 0.44).normalize(),
-    renderer: { setDrawingBufferSize: nothing }, follow: nothing, setMood: nothing, draw: nothing,
+    scene, sun, follow: nothing, setMood: nothing, draw: nothing,
+    camera: new THREE.PerspectiveCamera(88, 1.6, 0.08, 4000),
+    toSun: new THREE.Vector3(0.42, 0.8, 0.44).normalize(),
+    renderer: { setDrawingBufferSize: nothing },
   });
   const { skier } = play;
   const step = Object.getPrototypeOf(skier).step;
@@ -307,6 +329,7 @@ async function huntLeaks(minutes) {
   let end = start;
   let garbage = 0;
   const total = { skiing: 0, moving: 0 };
+  const per = ({ skiing, moving }) => `${skiing.toFixed(3)} ms for skiing and ${moving.toFixed(3)} ms for moving things`;
   for (let i = 1; i <= minutes; i++) {
     const before = used();
     const time = minute();
@@ -314,9 +337,11 @@ async function huntLeaks(minutes) {
     end = heap();
     total.skiing += time.skiing / minutes;
     total.moving += time.moving / minutes;
-    console.log(`minute ${i}: ${mb(end)} MB in use, ${mb(end - start)} more than at the start. ${time.skiing.toFixed(3)} ms for skiing and ${time.moving.toFixed(3)} for moving things in each frame`);
+    console.log(`minute ${i}: ${mb(end)} MB in use, ${mb(end - start)} more than at the start. A frame took ${per(time)}.`);
   }
-  console.log(`\nIn ${minutes} minutes of skiing the memory grew by ${mb(end - start)} MB, ${Math.round((end - start) / minutes / FRAMES)} bytes a frame. ${pilot.seen.falls} falls in the last minute.`);
-  console.log(`The processor at 60 frames a second: ${total.skiing.toFixed(3)} ms for skiing + ${total.moving.toFixed(3)} ms for moving things = ${(total.skiing + total.moving).toFixed(3)} ms a frame.`);
+  const grew = Math.round((end - start) / minutes / FRAMES);
+  console.log(`\nIn ${minutes} minutes of skiing the memory grew by ${mb(end - start)} MB, ${grew} bytes a frame.`);
+  console.log(`The last minute had ${pilot.seen.falls} falls in it.`);
+  console.log(`The processor, at 60 frames a second: ${per(total)}, ${(total.skiing + total.moving).toFixed(3)} ms a frame together.`);
   console.log(`At least ${Math.round(garbage / minutes / FRAMES)} bytes a frame were made and thrown away.`);
 }

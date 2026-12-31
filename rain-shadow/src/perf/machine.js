@@ -15,7 +15,8 @@ export async function meetMachine(renderer, out) {
     const more = await agent.getHighEntropyValues(['fullVersionList', 'platformVersion', 'architecture']).catch(() => ({}));
     const list = (more.fullVersionList ?? agent.brands).filter((b) => !/not.a.brand/i.test(b.brand));
     const own = list.find((b) => b.brand !== 'Chromium') ?? list[0];
-    if (own) out.browser = [own.brand, own.version, 'on', agent.platform, more.platformVersion, more.architecture].filter(Boolean).join(' ');
+    const words = own && [own.brand, own.version, 'on', agent.platform, more.platformVersion, more.architecture];
+    if (own) out.browser = words.filter(Boolean).join(' ');
   }
 
   // On a nearly empty battery Chrome shows 30 pictures a second, whatever the game does.

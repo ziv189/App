@@ -38,7 +38,7 @@ export function onSnow(s, h, help, dt, out) {
   const spread = help.groundSticks === 2 ? Math.min(Math.max(0, -h.rollL * way), Math.max(0, h.rollR * way)) : 0;
   s.plow += (plow - s.plow) * Math.min(1, dt / 0.12);
   s.spread += (spread - s.spread) * Math.min(1, dt / 0.25);
-  s.hard = hard;
+  s.hard = hard * ramp(speed, 0.3, 2);
 
   // On the last metres of a kicker the feet go quiet, so leaning for a trick can't steer you off.
   const quiet = 1 - 0.85 * s.setting;
@@ -100,8 +100,9 @@ export function onSnow(s, h, help, dt, out) {
   const asked = Math.abs(bend) * along * along;
   const strain = clamp(asked / Math.max(1, holds), 0, 1.5);
   const warn = 0.7 * ramp(s.windTime, WIND_SLIP - 0.2, WIND_SLIP + 0.05); // felt just before it happens
-  s.looseL = Math.max(warn, ramp(strain * (0.6 + 0.8 * s.loadL), 0.72, 1.05)) * ramp(speed, 4, 8);
-  s.looseR = Math.max(warn, ramp(strain * (0.6 + 0.8 * s.loadR), 0.72, 1.05)) * ramp(speed, 4, 8);
+  const says = ramp(speed, 4, 8) * (s.surface.grip > 3 ? 1 : 0.1); // powder never holds, so it has nothing to warn of
+  s.looseL = Math.max(warn, ramp(strain * (0.6 + 0.8 * s.loadL), 0.72, 1.05)) * says;
+  s.looseR = Math.max(warn, ramp(strain * (0.6 + 0.8 * s.loadR), 0.72, 1.05)) * says;
 
   // The body leans to balance the push it gets, and a little ahead of it.
   const pushed = (out.x * r.x + out.y * r.y + out.z * r.z) * way;

@@ -84,9 +84,10 @@ export function makeSpeedTest(play, short = {}) {
       window: `${innerWidth} ${innerHeight}`,
     };
     facts = {
-      run, settle: Math.min(settle, run / 4), shrink, shown: { w: Math.round(SHOWN.w / shrink), h: Math.round(SHOWN.h / shrink) }, late: LATE, date: new Date(),
-      hidden: 0, unfocused: 0, resized: 0,
-      timers: renderer.hasFeature('timestamp-query'), memory: [], machine: {}, stills: [], notes: [],
+      run, shrink, late: LATE, settle: Math.min(settle, run / 4), date: new Date(),
+      shown: { w: Math.round(SHOWN.w / shrink), h: Math.round(SHOWN.h / shrink) },
+      hidden: 0, unfocused: 0, resized: 0, timers: renderer.hasFeature('timestamp-query'),
+      memory: [], machine: {}, stills: [], notes: [],
     };
     text = '';
     frames = timed = beat = before = hidden = began = 0;
@@ -116,13 +117,13 @@ export function makeSpeedTest(play, short = {}) {
     stage.draw();
 
     // Fetch now what is needed later, or it would arrive in the middle of the run.
-    const { machine, notes } = facts;
+    const mineToo = facts;
     let ready = false;
-    Promise.all([
-      import('./small.js').then((m) => m.makeSmall, () => { notes.push('The part that rebuilds a small picture did not load.'); }),
-      meetMachine(renderer, machine),
-    ]).then(([makeSmall]) => {
-      facts.makeSmall = makeSmall;
+    const small = import('./small.js').then((m) => m.makeSmall, () => {
+      mineToo.notes.push('The part that rebuilds a small picture did not load.');
+    });
+    Promise.all([small, meetMachine(renderer, facts.machine)]).then(([makeSmall]) => {
+      mineToo.makeSmall = makeSmall;
       ready = true;
     });
     requestAnimationFrame(listen);
@@ -179,13 +180,6 @@ export function makeSpeedTest(play, short = {}) {
     if (heap) facts.memory.push(heap);
   }
 
-  /** Bytes that antialiasing takes, which three.js leaves out: four colours and four depths a pixel. */
-  function smoothEdges() {
-    const pixels = canvas.width * canvas.height;
-    const deep = [...renderer.info.resources].some((r) => r.size === pixels * 8); // drawn in high range first
-    return pixels * 4 * ((deep ? 8 : 4) + 4);
-  }
-
   /** The minute is over. Wait for the last answers, write everything down, plan the still pictures. */
   function afterwards() {
     if (chip.waiting > 0 && chip.answers()) return;
@@ -196,7 +190,7 @@ export function makeSpeedTest(play, short = {}) {
     Object.assign(facts, {
       hz: 1000 / median(beats.slice(5)), frames, gap: upTo(gap), work: upTo(total), chip: upTo(glow, timed),
       ski: upTo(ski), move: upTo(move), call: upTo(call), drawn: upTo(drawn), shapes: upTo(shapes),
-      size: { w: canvas.width, h: canvas.height }, graphics: renderer.info.memory.total, edges: smoothEdges(),
+      size: { w: canvas.width, h: canvas.height }, graphics: renderer.info.memory.total,
       seen: pilot.seen, names: pilot.names, print: pilot.print,
     });
 

@@ -219,18 +219,21 @@ export function makeSpray(scene) {
     }
   }
 
-  /** How far a fallen skier's middle is off the ground. */
-  const gap = (s) => (s.p.y - ground.y) * ground.ny;
+  const under = V.vec(); // the ground right below a fallen skier
+
+  /** How far his middle is off it. */
+  function gap(s) {
+    V.set(under, s.p.x, ground.y + 0.05, s.p.z);
+    return (s.p.y - ground.y) * ground.ny;
+  }
 
   /** A body hitting the ground: a cloud, and lumps in every direction. */
   function thump(s, speed) {
     if (gap(s) > 1.4) return; // bailed high up, nothing to throw yet
     const k = V.ramp(speed, 1, 9);
-    V.set(at, s.p.x, ground.y + 0.06, s.p.z);
-    V.copy(jet.moves, at);
     for (let i = 0; i < 6; i++) {
       sum(way, s.r, Math.cos(i * 1.047), s.f, Math.sin(i * 1.047));
-      sum(jet.from, jet.moves, 1, way, 0.3);
+      sum(jet.from, under, 1, way, 0.3);
       sum(jet.go, way, speed * 0.4, s.n, speed * 0.45 + 0.6, s.v, 0.45);
       nozzle(0.25 * speed + 0.3, 0, 0, 1.2);
       blow(14 + 60 * k, 3 + 11 * k, 1 + 4 * k);
@@ -241,7 +244,7 @@ export function makeSpray(scene) {
   function plough(s, dt) {
     const much = (1 - V.ramp(gap(s), 0.35, 0.75)) * s.speed;
     if (much < 0.3) return;
-    V.set(jet.from, s.p.x, ground.y + 0.05, s.p.z);
+    V.copy(jet.from, under);
     sum(jet.go, s.v, 0.6, s.n, 0.5 + 0.28 * s.speed);
     nozzle(0.3 * s.speed, 0, 0, 1.2);
     along(s.r, 0.4, s.v, dt);
@@ -281,20 +284,18 @@ export function makeSpray(scene) {
 
   function update(s, dt) {
     bits.begin(s, dt);
-    const under = s.mode === 2 ? s.p : s.base;
-    W.sample(under.x, under.z, ground);
-    ground.x = under.x;
-    ground.z = under.z;
-    if (s.going > 0) {
-      // On the way back to the marker, behind a covered picture.
-    } else if (s.mode === 0) {
+    const me = s.mode === 2 ? s.p : s.base;
+    W.sample(me.x, me.z, ground);
+    ground.x = me.x;
+    ground.z = me.z;
+    if (s.mode === 0 && !(s.going > 0)) { // held still on the marker, he is not skiing yet
       ski(s, -1, dt);
       ski(s, 1, dt);
       hand(s, -1, s.dragL, dt);
       hand(s, 1, s.dragR, dt);
       if (s.slab > 0 || due.slab > 0) boil(s, dt + due.slab);
     } else if (s.mode === 1) shed(s, dt);
-    else plough(s, dt);
+    else if (s.mode === 2) plough(s, dt);
     if (due.pop > 0.02) popped(s, due.pop);
     if (due.land > 0) landed(s, due.land);
     if (due.thump > 0) thump(s, due.thump);
@@ -450,10 +451,11 @@ function makeBits(scene, random) {
     clear() {
       data.fill(0);
       clock.value = last.time = 0;
-      for (const r of rings) r.next = r.fresh = 0;
-      buffer.updateRanges.length = 0;
-      buffer.needsUpdate = true;
-      geometry.instanceCount = shade.instanceCount = 1;
+      for (const r of rings) {
+        r.next = 0;
+        r.fresh = r.size; // send all the zeros too, or old bits would wake up when the clock gets to them again
+      }
+      bits.send();
     },
 
     setAir(air) {
@@ -508,7 +510,7 @@ function flown(look) {
   const size = shape.x.add(shape.y.mul(grain.oneMinus()).mul(left.oneMinus().add(age.mul(0.25)))).toVar();
 
   // Dust thins out as it spreads. Grains stay what they are until they are down.
-  const thin = part.oneMinus().pow(1.4).mul(smoothstep(0, 0.05, age)).mul(shape.x.div(size).pow(0.4));
+  const thin = part.oneMinus().pow(1.4).mul(smoothstep(0, 0.05, age)).mul(shape.x.div(max(size, 0.001)).pow(0.4));
   const solid = shape.z.mul(mix(thin, smoothstep(1, 0.7, part), grain)).mul(alive);
   const above = (p) => p.y.sub(floor.x).sub(floor.y.mul(p.x.sub(born.x))).sub(floor.z.mul(p.z.sub(born.z)));
   const speed = mix(end, thrown.xyz, left);
@@ -569,8 +571,9 @@ function dotLook(look, light) {
 
   // A ball of dust, out of round, lit like a ball: bright on the side of the sun.
   const loose = vKind.x.oneMinus();
-  const ragged = sin(vAt.yx.mul(3.3).add(vKind.y.mul(40))).mul(0.2).add(sin(vAt.yx.mul(6.7).add(vKind.y.mul(90))).mul(0.1));
-  const bent = vAt.add(ragged.mul(loose)).toVar();
+  const coarse = sin(vAt.yx.mul(3.3).add(vKind.y.mul(40))).mul(0.2);
+  const fine = sin(vAt.yx.mul(6.7).add(vKind.y.mul(90))).mul(0.1);
+  const bent = vAt.add(coarse.add(fine).mul(loose)).toVar();
   const ball = saturate(dot(bent, bent).oneMinus()).toVar();
   const rim = saturate(dot(vAt, vAt).oneMinus().mul(3));
   const crisp = smoothstep(0.03, 0.016, vSoft); // only the finest grains have an edge

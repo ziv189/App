@@ -61,14 +61,14 @@ test('everything is in it, and nobody falls', (t) => {
           closest = Math.min(closest, gap);
         }
       }
-      if (s.mode !== GROUND || s.hard < 0.5) return;
-      if (s.speed > stop.from) Object.assign(stop, { from: s.speed, at: s.time, took: Infinity });
-      else if (s.speed < 0.6) stop.took = Math.min(stop.took, s.time - stop.at);
+      if (s.mode === GROUND && s.hard > 0.5 && s.speed > stop.from) Object.assign(stop, { from: s.speed, at: s.time, took: Infinity });
+      if (stop.from && s.speed < 0.6) stop.took = Math.min(stop.took, s.time - stop.at);
     },
   });
   const pops = told.filter((e) => e.type === 'pop');
   const lands = told.filter((e) => e.type === 'land' && e.b);
-  t.diagnostic(`${turns} turns, ${Math.round(fastest * 3.6)} km/h, ${near.size} trees within 4 m, the closest ${closest.toFixed(2)} m away`);
+  const trees = `${near.size} trees within 4 m, the closest ${closest.toFixed(2)} m away`;
+  t.diagnostic(`${turns} turns, ${Math.round(fastest * 3.6)} km/h, ${trees}`);
   t.diagnostic(`a hard stop from ${Math.round(stop.from * 3.6)} km/h to nothing in ${stop.took.toFixed(1)} s`);
   t.diagnostic(`landed: ${lands.map((e) => `${e.c} (${e.b})`).join(', ')}`);
 
@@ -77,10 +77,11 @@ test('everything is in it, and nobody falls', (t) => {
   assert.ok(fastest * 3.6 > 50, `a fast groomer, but only ${Math.round(fastest * 3.6)} km/h`);
   assert.ok(near.size >= 8, `only ${near.size} trees passed close by`);
   assert.ok(closest > 0.24 + 0.4, `${closest.toFixed(2)} m from a trunk is too close`);
-  assert.ok(pops.length >= 3 && pops.every((e) => Math.abs(e.b) <= 0.05), `pops: ${pops.map((e) => e.b).join(', ')}`);
+  const perfect = pops.every((e) => Math.abs(e.b) <= 0.05);
+  assert.ok(pops.length >= 3 && perfect, `pops: ${pops.map((e) => e.b).join(', ')}`);
   assert.match(lands[0].c, /360|540/, 'the first jump is a spin');
   assert.ok(told.some((e) => e.type === 'grab'), 'a hand on a ski');
-  assert.ok(stop.from > 10 && stop.took < 4.5, `the hard stop: from ${stop.from.toFixed(1)} m/s to nothing in ${stop.took.toFixed(1)} s`);
+  assert.ok(stop.from > 10 && stop.took < 4.5, 'the hard stop');
   assert.ok(told.some((e) => e.type === 'marker' && e.a === 1), 'a marker that keeps your speed');
   assert.ok(told.filter((e) => e.type === 'back').length >= 2, 'back to the marker, and off to the dune');
   assert.ok(told.some((e) => e.type === 'place' && e.a === 'shift'), 'Short Shift');
@@ -88,7 +89,8 @@ test('everything is in it, and nobody falls', (t) => {
   const { seen, moments, names } = pilot;
   assert.ok(seen.trees && seen.stops && seen.jumps >= 3 && seen.flips && seen.falls === 0, JSON.stringify(seen));
   assert.equal(names.length, seen.jumps);
-  assert.ok(moments.trees && moments.trees < moments.landing && moments.landing < moments.sand && moments.sand < STEPS, JSON.stringify(moments));
+  const { trees: a, landing: b, sand: c } = moments;
+  assert.ok(a > 0 && a < b && b < c && c < STEPS, `moments: ${a}, ${b}, ${c}`);
 });
 
 test('it comes out the same twice, to the last bit', () => {
@@ -125,10 +127,10 @@ test('it is the same at any frame rate', () => {
     };
   };
   const { print } = ski().pilot;
-  for (const [name, frames] of [
-    ['30 Hz', pattern(30)], ['60 Hz', pattern(60)], ['60 Hz, uneven', pattern(60, 0.6)], ['75 Hz', pattern(75)], ['120 Hz', pattern(120)],
-    ['144 Hz', pattern(144)], ['500 Hz', pattern(500)], ['hiccups', (i) => (i % 50 === 0 ? 24 : 2)], ['one step at a time', () => 1],
-  ]) assert.equal(ski({ frames }).pilot.print, print, name);
+  for (const hz of [30, 60, 75, 100, 120, 144, 500]) assert.equal(ski({ frames: pattern(hz) }).pilot.print, print, `${hz} Hz`);
+  assert.equal(ski({ frames: pattern(60, 0.6) }).pilot.print, print, 'uneven frames');
+  assert.equal(ski({ frames: (i) => (i % 50 === 0 ? 24 : 2) }).pilot.print, print, 'hiccups');
+  assert.equal(ski({ frames: () => 1 }).pilot.print, print, 'one step at a time');
 });
 
 test('it survives a little tuning', (t) => {
@@ -151,9 +153,10 @@ test('it survives a little tuning', (t) => {
     const undo = change(things, key, by);
     try {
       const { falls, pilot } = ski();
+      const { trees, stops, jumps, flips } = pilot.seen;
       t.diagnostic(`${name}: ${pilot.names.join(', ')}`);
       assert.deepEqual(falls, [], name);
-      assert.ok(pilot.seen.trees && pilot.seen.stops && pilot.seen.jumps >= 3 && pilot.seen.flips, `${name}: ${JSON.stringify(pilot.seen)}`);
+      assert.ok(trees && stops && jumps >= 3 && flips, `${name}: ${JSON.stringify(pilot.seen)}`);
     } finally {
       undo();
     }
