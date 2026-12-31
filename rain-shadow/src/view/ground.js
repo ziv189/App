@@ -1,0 +1,230 @@
+// The ground you see. Every vertex comes from the same height function the skis ride on (p.20),
+// with points packed tightly where the shape bends and loosely where it doesn't.
+
+import * as THREE from 'three/webgpu';
+import {
+  Fn, abs, cameraPosition, clamp, color, dFdx, dFdy, float, fract, length, max, mix, positionWorld,
+  saturate, sin, smoothstep, vec2,
+} from 'three/tsl';
+import * as W from '../sim/world.js';
+import * as Pour from '../sim/pour.js';
+import * as Dune from '../sim/shortshift.js';
+
+export function makeGround(scene) {
+  const snow = new THREE.MeshLambertNodeMaterial();
+  snow.colorNode = snowLook();
+  const sand = new THREE.MeshLambertNodeMaterial();
+  sand.colorNode = sandLook();
+
+  const group = new THREE.Group();
+  for (const geometry of pourPieces()) add(group, geometry, snow);
+  for (const geometry of dunePieces()) add(group, geometry, sand);
+  scene.add(group);
+  return group;
+}
+
+function add(group, geometry, material) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.receiveShadow = true;
+  mesh.matrixAutoUpdate = false;
+  mesh.renderOrder = -2; // tracks go straight on top, before anything else
+  group.add(mesh);
+}
+
+// ------------------------------------------------------------------------------------- looks
+
+/** Lines that never get thinner than a pixel. They fade instead, so nothing sparkles far away. */
+const lines = /*@__PURE__*/ Fn(
+  ([at, width]) => {
+    const spread = max(length(vec2(dFdx(at), dFdy(at))), float(1e-6)).toVar();
+    const drawn = clamp(width, spread, float(0.5)).toVar();
+    const soft = spread.mul(1.5).toVar();
+    const saw = fract(at).mul(2).sub(1).abs().oneMinus();
+    const line = smoothstep(drawn.add(soft), drawn.sub(soft), saw).mul(saturate(width.div(drawn)));
+    return mix(line, width, saturate(spread.mul(2).sub(1)));
+  },
+  { at: 'float', width: 'float', return: 'float' },
+);
+
+function snowLook() {
+  const p = positionWorld;
+  const far = p.distance(cameraPosition);
+  const z = p.z.add(2.5); // no line straight down the middle of the picture
+  const fine = max(lines(p.x, float(0.03)), lines(z, float(0.03))).mul(smoothstep(42, 12, far)).mul(0.45);
+  const wide = max(lines(p.x.div(5), float(0.016)), lines(z.div(5), float(0.016))).mul(smoothstep(260, 80, far)).mul(0.8);
+  let look = mix(color(0xb4bac1), color(0x6c7681), max(fine, wide));
+  // Shapers paint the lip and the knuckle so you can see them from the top. So do we.
+  const inside = smoothstep(5.2, 5.0, abs(p.z));
+  const lip = smoothstep(0.3, 0.24, abs(p.x.sub(W.POUR.lipX + 0.28))).mul(smoothstep(3.3, 3.2, abs(p.z)));
+  const knuckle = smoothstep(0.2, 0.14, abs(p.x.sub(W.POUR.knuckleX))).mul(inside);
+  look = mix(look, color(0x4a5561), max(lip, knuckle.mul(0.8)));
+  return look;
+}
+
+function sandLook() {
+  const p = positionWorld;
+  const far = p.distance(cameraPosition);
+  // Wind ripples run across the wind, and the wind here blows from the east.
+  const wobble = sin(p.z.mul(0.55)).mul(0.5).add(sin(p.z.mul(1.7).add(p.x.mul(0.3))).mul(0.16));
+  const ripple = lines(p.x.add(wobble).mul(2.1), float(0.16)).mul(smoothstep(46, 10, far)).mul(0.42);
+  const wide = lines(p.y.add(1.1).div(2.5), float(0.03)).mul(smoothstep(320, 60, far)).mul(0.5);
+  return mix(color(0x7d746b), color(0x4b443d), max(ripple, wide));
+}
+
+// ------------------------------------------------------------------------------------ meshes
+
+const _s = W.makeSample();
+
+/**
+ * A strip of ground between rows and columns of world positions.
+ * `at(i, j, out)` fills x and z, plus nudge distances for reading the normal just beside an edge.
+ */
+function strip(rows, cols, at) {
+  const count = rows * cols;
+  const position = new Float32Array(count * 3);
+  const normal = new Float32Array(count * 3);
+  const o = { x: 0, z: 0, nx: 0, nz: 0, y: NaN };
+  for (let i = 0, k = 0; i < rows; i++) {
+    for (let j = 0; j < cols; j++, k += 3) {
+      o.nx = o.nz = 0;
+      o.y = NaN;
+      at(i, j, o);
+      W.sample(o.x + o.nx, o.z + o.nz, _s);
+      position[k] = o.x;
+      position[k + 1] = Number.isNaN(o.y) ? W.height(o.x, o.z) : o.y;
+      position[k + 2] = o.z;
+      normal[k] = _s.nx;
+      normal[k + 1] = _s.ny;
+      normal[k + 2] = _s.nz;
+    }
+  }
+  const index = new Uint32Array((rows - 1) * (cols - 1) * 6);
+  for (let i = 0, k = 0; i < rows - 1; i++) {
+    for (let j = 0; j < cols - 1; j++) {
+      const a = i * cols + j;
+      const b = a + 1;
+      const c = a + cols;
+      const d = c + 1;
+      index[k++] = a;
+      index[k++] = b;
+      index[k++] = c;
+      index[k++] = b;
+      index[k++] = d;
+      index[k++] = c;
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+  g.setIndex(new THREE.BufferAttribute(index, 1));
+  g.computeBoundingSphere();
+  return g;
+}
+
+function steps(list, from, to, size) {
+  const n = Math.max(1, Math.round((to - from) / size));
+  for (let i = 0; i < n; i++) list.push(from + ((to - from) * i) / n);
+}
+
+function pourPieces() {
+  const lip = Pour.LIP.s;
+  const rows = [];
+  steps(rows, -40, Pour.GATE.s - 2, 1);
+  steps(rows, Pour.GATE.s - 2, lip - 12, 0.5);
+  steps(rows, lip - 12, lip, 0.2);
+  rows.push(lip);
+  const after = [lip + 1e-4];
+  steps(after, lip + 0.2, lip + 30, 0.4);
+  steps(after, lip + 30, lip + 80, 0.8);
+  steps(after, lip + 80, Pour.RUN_END + 60, 2);
+  after.push(Pour.RUN_END + 60);
+
+  // Columns: across the top of the jump, down its cut walls, then out into the trees.
+  const half = [];
+  for (let i = 0; i <= 8; i++) half.push([i / 8, 0, 0]);
+  half.push([1, 0, 1], [1, 0.33, 1], [1, 0.66, 1], [1, 1, 1], [1, 1, 2]);
+  const cols = [];
+  for (let i = half.length - 1; i > 0; i--) cols.push([-1, half[i]]);
+  for (let i = 0; i < half.length; i++) cols.push([1, half[i]]);
+  const wide = [6.4, 8.5, 11, 13, 15, 16.2, 17.5, 19, 22, 27, 34, 44, 60, 90, 130];
+
+  const place = (list) => (i, j, o) => {
+    const s = list[i];
+    const n = wide.length;
+    let t;
+    let nudge = 0;
+    const m = Pour.jumpHalf(s);
+    if (j < n) t = -(m.edge + wide[n - 1 - j]);
+    else if (j >= n + cols.length) t = m.edge + wide[j - n - cols.length];
+    else {
+      const [side, [across, down, face]] = cols[j - n];
+      t = side * (m.half * across + m.wall * down);
+      if (face === 1) nudge = side * m.wall * (0.5 - down) * 0.96; // read the wall's own slope
+      else if (across === 1) nudge = side * (down ? 0.05 : -0.05);
+    }
+    o.x = -s;
+    o.z = -t;
+    o.nz = -nudge;
+  };
+  const all = cols.length + wide.length * 2;
+  const pieces = [];
+  const cut = (list) => {
+    for (let a = 0; a < list.length - 1; a += 60) {
+      const part = list.slice(a, a + 61);
+      if (part.length > 1) pieces.push(strip(part.length, all, place(part)));
+    }
+  };
+  cut(rows);
+  cut(after);
+  // The front of the lip, a clean vertical face.
+  pieces.push(
+    strip(2, 9, (i, j, o) => {
+      const t = -3.2 + (6.4 * j) / 8;
+      o.x = -(lip + (i ? 1e-4 : 0));
+      o.z = -t;
+      o.nx = -0.4;
+    }),
+  );
+  return pieces;
+}
+
+function dunePieces() {
+  const { x: X, z: Z } = W.SHIFT;
+  const rows = [];
+  steps(rows, -190, -110, 4);
+  steps(rows, -110, -10, 1.4);
+  steps(rows, -10, -1, 0.7);
+  steps(rows, -1, 4, 0.25);
+  steps(rows, 4, 11, 0.7);
+  steps(rows, 11, 18, 0.16);
+  steps(rows, 18, 36, 0.8);
+  steps(rows, 36, 50, 0.5);
+  steps(rows, 50, 90, 2.5);
+  steps(rows, 90, 240, 10);
+  rows.push(240);
+  const out = [0, 1, 2, 3, 4, 4.5, 5.2, 6, 7, 8, 9, 10, 11, 11.6, 13, 16, 20, 25, 31, 38, 46, 55, 65, 76, 88, 100, 120, 150, 190, 240];
+  const cols = [];
+  for (let i = out.length - 1; i > 0; i--) cols.push(-out[i]);
+  cols.push(...out);
+  const pieces = [];
+  for (let a = 0; a < rows.length - 1; a += 50) {
+    const part = rows.slice(a, a + 51);
+    if (part.length < 2) continue;
+    pieces.push(
+      strip(part.length, cols.length, (i, j, o) => {
+        // Rows follow the curve of the crest, and bunch up so one of them always runs along the toe.
+        const t = cols[j];
+        let s = part[i];
+        if (s > 3) s = s < 45 ? 3 + ((s - 3) * (Dune.toeAt(t) - 3)) / 42 : s - 45 + Dune.toeAt(t);
+        o.x = X - (s + Math.min(40, (t * t) / 260));
+        o.z = Z - t;
+      }),
+    );
+  }
+  // Salt flat to the horizon.
+  const far = new THREE.RingGeometry(150, 3000, 48, 6).rotateX(-Math.PI / 2).translate(X, W.SHIFT.y - 0.03, Z);
+  far.deleteAttribute('uv');
+  pieces.push(far);
+  return pieces;
+}
+

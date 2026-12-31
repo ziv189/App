@@ -1,0 +1,53 @@
+// Every number the bible gives for stage 1 lives here, so tuning happens in one file.
+// Page numbers are pages of the Rain Shadow bible (31 Dec 2026).
+
+export const STEP = 1 / 240; // p.22: physics runs at 240 steps a second, always the same size
+export const GRAVITY = 9.81; // p.46: on every setting
+export const MASS = 85; // skier, clothes, boots, skis. Fits the 5 kW heating figure on p.49
+
+export const RAD = Math.PI / 180;
+
+// Air drag per metre travelled. 0.0025 reproduces p.49: 175 m to stop on snow, 35 m on sand,
+// and 100 km/h straight down the Foreman (p.42). A crouch is a smaller hole in the air.
+export const DRAG_STANDING = 0.0025;
+export const DRAG_CROUCHED = 0.0015;
+
+// p.46, "Three physics limits". The mountain never changes, only the legs do.
+export const LIMITS = {
+  real: { name: 'Real', pop: 1.5, spin: 760, save: 15, legs: 1.0 },
+  pushed: { name: 'Pushed', pop: 3.0, spin: 850, save: 25, legs: 1.7 },
+  unreal: { name: 'Unreal', pop: 5.5, spin: 950, save: 35, legs: 3.2 },
+};
+
+// p.45, "Control help". About thumbs, separate from the physics limit.
+export const HELP = {
+  cruise: { name: 'Cruise', landing: 25, groundSticks: 1, airSticks: 1, pickGrab: true },
+  session: { name: 'Session', landing: 10, groundSticks: 1, airSticks: 2, pickGrab: false },
+  feet: { name: 'Both Feet', landing: 0, groundSticks: 2, airSticks: 2, pickGrab: false },
+};
+
+// p.47 and p.50. Friction, grip out of ten, and the hardest drop you can ride away from on Real.
+export const SURFACES = {
+  groomed: { id: 0, kind: 'snow', friction: 0.04, grip: 8, absorbs: 3 },
+  salted: { id: 1, kind: 'snow', friction: 0.035, grip: 8, absorbs: 2.5 },
+  powder: { id: 2, kind: 'snow', friction: 0.06, grip: 2, absorbs: 9 },
+  loose: { id: 3, kind: 'sand', friction: 0.38, grip: 0, absorbs: 5 },
+  rippled: { id: 4, kind: 'sand', friction: 0.4, grip: 1, absorbs: 3 },
+};
+export const SURFACE_BY_ID = Object.values(SURFACES).sort((a, b) => a.id - b.id);
+
+// p.44, "One trick from start to finish".
+export const WIND_FULL = 0.7; // seconds to a full wind-up
+export const WIND_SLIP = 1.2; // past this your edges start to slip
+export const POP_PERFECT = 0.05; // within 50 ms of the lip is perfect
+export const POP_LATE = 0.2; // by now a late pop is worth nothing
+export const POP_EARLY = 0.18; // let go sooner than this and you hop on the ramp instead
+
+export const MARKER_TIME = 1.5; // p.29 and p.68: back on the marker in 1.5 seconds
+export const MARKER_HOLD = 0.35; // hold this long and the marker keeps your speed too
+
+// p.69. No. 4 does a bit of everything; the Countertop is the only ski that belongs on sand.
+export const SKIS = {
+  no4: { name: 'No. 4', length: 1.81, width: 0.098, weight: 1.9 },
+  countertop: { name: 'Countertop', length: 1.78, width: 0.11, weight: 2.4 },
+};

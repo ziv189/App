@@ -1,0 +1,109 @@
+// The renderer, the light and the air. WebGPU only (p.23): three/webgpu and three/tsl, nothing
+// from the old renderer.
+
+import * as THREE from 'three/webgpu';
+import { fog, mix, positionWorldDirection, rangeFogFactor, smoothstep, uniform } from 'three/tsl';
+
+/** Two moods of gray, one for each side of the mountain. Real light comes in later stages. */
+export const MOODS = {
+  snow: { zenith: 0x7f8b98, horizon: 0xc3cad1, near: 60, far: 900, sun: 0xfff6ea, sunPower: 2.5, sky: 0xc9d4e0, bounce: 0xaeb6c0, fill: 1.25 },
+  sand: { zenith: 0xa9aeb4, horizon: 0xd0cbc6, near: 40, far: 620, sun: 0xfff0dd, sunPower: 2.3, sky: 0xd2d3d6, bounce: 0x9a8f84, fill: 1.2 },
+};
+
+const SHADOW_HALF = 11; // metres around the skier that get shadows
+const SHADOW_MAP = 1024;
+const SHADOW_DEPTH = 90;
+
+export async function makeStage(canvas) {
+  const renderer = new THREE.WebGPURenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  await renderer.init();
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMapping = THREE.NoToneMapping;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(88, 1.6, 0.08, 4000);
+
+  const zenith = uniform(new THREE.Color());
+  const horizon = uniform(new THREE.Color());
+  const near = uniform(50);
+  const far = uniform(900);
+  const up = positionWorldDirection.y;
+  scene.backgroundNode = mix(horizon, zenith, smoothstep(-0.02, 0.75, up));
+  scene.fogNode = fog(horizon, rangeFogFactor(near, far));
+
+  // The sky lights you from above and the ground from below, or black clothes turn into a hole.
+  const fill = new THREE.HemisphereLight(0xffffff, 0xffffff, 1);
+  scene.add(fill);
+
+  const sun = new THREE.DirectionalLight(0xffffff, 1);
+  sun.castShadow = true;
+  const shadow = sun.shadow;
+  shadow.mapSize.set(SHADOW_MAP, SHADOW_MAP);
+  shadow.camera.left = shadow.camera.bottom = -SHADOW_HALF;
+  shadow.camera.right = shadow.camera.top = SHADOW_HALF;
+  shadow.camera.near = 0;
+  shadow.camera.far = SHADOW_DEPTH;
+  shadow.camera.updateProjectionMatrix();
+  shadow.bias = -0.0002;
+  shadow.normalBias = 0.03;
+  shadow.radius = 1.2;
+  scene.add(sun, sun.target);
+
+  const toSun = new THREE.Vector3(0.42, 0.8, 0.44).normalize();
+  const right = new THREE.Vector3(0, 1, 0).cross(toSun).normalize();
+  const upright = new THREE.Vector3().copy(toSun).cross(right);
+  const texel = (2 * SHADOW_HALF) / SHADOW_MAP;
+  const spot = new THREE.Vector3();
+
+  /** Move the shadow window with the skier, a whole texel at a time so edges don't crawl. */
+  function follow(p) {
+    spot.set(p.x, p.y, p.z);
+    const a = Math.round(spot.dot(right) / texel) * texel;
+    const b = Math.round(spot.dot(upright) / texel) * texel;
+    const c = Math.round(spot.dot(toSun));
+    sun.target.position.set(0, 0, 0).addScaledVector(right, a).addScaledVector(upright, b).addScaledVector(toSun, c);
+    sun.position.copy(sun.target.position).addScaledVector(toSun, SHADOW_DEPTH * 0.5);
+  }
+
+  function setMood(name) {
+    const m = MOODS[name];
+    zenith.value.setHex(m.zenith);
+    horizon.value.setHex(m.horizon);
+    near.value = m.near;
+    far.value = m.far;
+    sun.color.setHex(m.sun);
+    sun.intensity = m.sunPower;
+    fill.color.setHex(m.sky);
+    fill.groundColor.setHex(m.bounce);
+    fill.intensity = m.fill;
+  }
+  setMood('snow');
+
+  const draw = () => renderer.render(scene, camera);
+
+  /**
+   * Draw everything once, hidden and far away things too, and wait until the graphics chip has
+   * really finished, or the game would freeze the first time each thing appears (p.22, p.75).
+   */
+  async function warmUp() {
+    const undo = [];
+    scene.traverse((o) => {
+      if (o === scene) return;
+      undo.push([o, o.visible, o.frustumCulled]);
+      o.visible = true;
+      o.frustumCulled = false;
+    });
+    for (let i = 0; i < 3; i++) {
+      await new Promise((done) => requestAnimationFrame(done));
+      draw();
+    }
+    await renderer.backend.device.queue.onSubmittedWorkDone();
+    for (const [o, visible, culled] of undo) {
+      o.visible = visible;
+      o.frustumCulled = culled;
+    }
+  }
+
+  return { renderer, scene, camera, sun, toSun, follow, setMood, draw, warmUp };
+}

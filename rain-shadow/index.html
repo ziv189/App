@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Rain Shadow</title>
+    <meta name="description" content="A browser freeski game. Stage 1: one jump on snow and one practice dune, in gray boxes." />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/src/ui/style.css" />
+  </head>
+  <body data-screen="title">
+    <canvas id="game" tabindex="0" aria-label="The mountain"></canvas>
+    <div id="veil"></div>
+    <!-- The only words shown while skiing (p.7): one line on the left, gone in 1.5 seconds. -->
+    <p id="line" role="status"></p>
+    <!-- Off unless you ask for it (p.71): speed, air time and spin. -->
+    <p id="numbers"></p>
+
+    <section id="title">
+      <img src="/photo.jpg" alt="A skier in black, high above a square-cut jump, against a pale sky." />
+      <button id="ski" disabled>Ski</button>
+      <p id="sorry" hidden></p>
+    </section>
+
+    <section id="pause" aria-label="Paused">
+      <button data-do="go">Go</button>
+      <button data-do="map">Map</button>
+      <button data-do="quit">Quit</button>
+    </section>
+
+    <section id="map" aria-label="Odile's map">
+      <div id="paper">
+        <div id="drawing">
+          <svg id="ink" viewBox="0 0 1200 800" aria-hidden="true"></svg>
+          <button class="spot stove" data-place="shack" style="left: 51.6%; top: 80.8%">Button Shack</button>
+          <button class="spot" data-place="pour" style="left: 33.2%; top: 88.6%">Pour</button>
+          <button class="spot sail" data-place="shift" style="left: 83.4%; top: 57%">Short Shift</button>
+        </div>
+        <form id="margin">
+          <fieldset>
+            <legend>Hands</legend>
+            <label><input type="radio" name="help" value="cruise" /><b>Cruise</b> one stick for both skis, most help with landings</label>
+            <label><input type="radio" name="help" value="session" /><b>Session</b> one stick on the ground, two in the air</label>
+            <label><input type="radio" name="help" value="feet" /><b>Both Feet</b> a stick for each ski, no help at all</label>
+          </fieldset>
+          <fieldset>
+            <legend>Legs</legend>
+            <label><input type="radio" name="limit" value="real" /><b>Real</b> a pro on the best day of their life</label>
+            <label><input type="radio" name="limit" value="pushed" /><b>Pushed</b> a pro with springs</label>
+            <label><input type="radio" name="limit" value="unreal" /><b>Unreal</b> somebody else’s legs entirely</label>
+          </fieldset>
+          <fieldset id="switches">
+            <legend>Also</legend>
+            <label><input type="checkbox" name="autoCrouch" /><b>Auto crouch</b> knees bend when you wind up</label>
+            <label><input type="checkbox" name="numbers" /><b>Numbers</b> speed, air time, spin</label>
+            <label><input type="checkbox" name="steady" /><b>Steady horizon</b> no lean, no sway</label>
+            <label><input type="checkbox" name="sound" /><b>Sound</b></label>
+          </fieldset>
+          <table id="keys">
+            <caption>Your body</caption>
+            <thead><tr><th></th><th>Keys</th><th>Pad</th></tr></thead>
+            <tbody>
+              <tr><th>Feet</th><td>W A S D, arrows</td><td>Sticks</td></tr>
+              <tr><th>Get small, let go to pop</th><td>Space</td><td>Both triggers</td></tr>
+              <tr><th>One hand</th><td>Z, X</td><td>One trigger</td></tr>
+              <tr><th>Shoulders</th><td>Q, E</td><td>Bumpers</td></tr>
+              <tr><th>Push</th><td>Shift</td><td>A or Cross</td></tr>
+              <tr><th>Bail</th><td>B</td><td>B or Circle</td></tr>
+              <tr><th>Marker, back to it</th><td>1, 2</td><td>D-pad up, down</td></tr>
+            </tbody>
+          </table>
+          <button type="button" id="test">Run the 60-second speed test</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="results" aria-label="Speed test">
+      <pre id="report"></pre>
+      <p><button id="copy">Copy</button> <button id="done">Done</button></p>
+    </section>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

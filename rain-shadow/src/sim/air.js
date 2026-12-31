@@ -1,0 +1,385 @@
+// The air. "You leave the lip with all the spin you will ever have. In the air you can only
+// change your shape: small is fast, big is slow." (p.46)
+//
+// The body is a torque-free spinning top: momentum L never changes, the shape does.
+//   turning = L * quick  +  long axis * (L along the long axis) * (SLIM - 1) * quick
+// `quick` runs from 1 stretched out to TUCK folded up. SLIM is how much more easily a body
+// twists than tumbles. Corks, rodeos and mistys are not coded anywhere: they are what this
+// line does when L points somewhere between straight up and sideways.
+//
+// All of it happens inside a frame that follows the flight path, tilted back with the lip at
+// the start and forward with the landing at the end, so one full turn is one full turn.
+
+import { HELP, LIMITS, RAD, DRAG_STANDING, DRAG_CROUCHED, GRAVITY, POP_LATE, POP_PERFECT } from './numbers.js';
+import * as W from './world.js';
+import {
+  clamp, copy, cross, dot, flatten, length, mix, qaxis, qbasis, qconj, qcopy, qmul, qnormalize,
+  qrotate, qset, qslerp, quat, ramp, set, smooth, toward, vec,
+} from './vec.js';
+
+export const TUCK = 2.4; // p.46: a full tuck turns a flip more than twice as fast
+export const SLIM = 3;
+const FLIP_SHARE = 0.69; // tucked flips top out at this share of the top spin speed
+const DROP_TILT = 26 * RAD; // how far a dropped shoulder tips the body in a flip
+
+const UP = vec(0, 1, 0);
+const AHEAD = vec(0, 0, -1);
+const _a = vec();
+const _b = vec();
+const _c = vec();
+const _q = quat();
+const _r = quat();
+const _g = W.makeSample();
+
+export function makeFlight() {
+  return {
+    L: vec(), // momentum, in the path frame, scaled so |L| is the tumbling speed stretched out
+    path: quat(), path0: quat(), path1: quat(), // the frame that follows the flight
+    trick: quat(), // the body inside that frame
+    lands: 0, // seconds from take-off to touchdown, as far as anyone can tell
+    spot: vec(), spotN: vec(0, 1, 0), spotV: vec(), // where, which way it faces, how fast
+    thrown: false, carry: 0,
+    dips: 0, turns: 0, // degrees tumbled and twisted
+    shoulder: 0, // how far a shoulder is dropped, signed
+    loose: false, // the bumper has been let go since the lip
+    helped: 0, // degrees of landing help used up
+    throw: { wind: 0, x: 0, y: 0, set: 0 }, // what the hands did at the lip
+    dir: 1, wind: 0, leanX: 0, leanY: 0,
+    bailed: false, trip: false, vault: false, switched: false,
+    popError: 0, popped: false, lipSpeed: 0, x: 0, z: 0, high: 0,
+  };
+}
+
+/** Fly on from here with nobody touching anything, and see where the skis meet the ground. */
+export function forecast(s, a) {
+  const p = _a;
+  const v = _b;
+  copy(p, s.p);
+  copy(v, s.v);
+  const dt = 1 / 80;
+  let t = 0;
+  let last = 1;
+  for (; t < 7; t += dt) {
+    const k = length(v) * DRAG_STANDING;
+    v.x -= v.x * k * dt;
+    v.y -= (GRAVITY + v.y * k) * dt;
+    v.z -= v.z * k * dt;
+    p.x += v.x * dt;
+    p.y += v.y * dt;
+    p.z += v.z * dt;
+    W.sample(p.x, p.z, _g);
+    const gap = (p.y - _g.y) * _g.ny - 0.95;
+    if (gap <= 0 && t > 0.04 && dot(v, set(_c, _g.nx, _g.ny, _g.nz)) < 0) {
+      t += (dt * gap) / Math.max(1e-6, last - gap); // back up to the moment of touching
+      break;
+    }
+    last = gap;
+  }
+  a.lands = s.airTime + Math.max(0.02, t + dt);
+  copy(a.spot, p);
+  set(a.spotN, _g.nx, _g.ny, _g.nz);
+  copy(a.spotV, v);
+}
+
+/** The orientation of somebody riding straight down the landing. */
+function aimPath(q, n, v) {
+  copy(_c, v);
+  if (_c.x * _c.x + _c.z * _c.z < 0.04) set(_c, -1, 0, 0);
+  flatten(_c, n);
+  return qbasis(q, n, _c);
+}
+
+/** Leaving the ground. `s.v` already has the pop in it. */
+export function takeOff(s, a, thrown, leanX, leanY, setDepth) {
+  s.airTime = 0;
+  a.dips = a.turns = a.shoulder = a.helped = 0;
+  a.loose = false;
+  a.x = s.p.x;
+  a.z = s.p.z;
+  a.high = s.p.y;
+  forecast(s, a);
+
+  aimPath(a.path0, s.n, s.v);
+  aimPath(a.path1, a.spotN, a.spotV);
+  qcopy(a.path, a.path0);
+
+  // The body as it stands on the lip, seen from the path.
+  qbasis(_q, s.n, s.f);
+  qaxis(_r, s.f.x, s.f.y, s.f.z, s.lean);
+  qmul(_q, _r, _q);
+  qconj(_r, a.path0);
+  qmul(a.trick, _r, _q);
+  qnormalize(a.trick);
+
+  const t = a.throw;
+  t.wind = thrown;
+  t.x = leanX;
+  t.y = leanY;
+  t.set = setDepth;
+  throwTrick(s, a);
+}
+
+/** Turn the wind-up and the lean into momentum. Runs once, at the lip (or at a late pop). */
+function throwTrick(s, a) {
+  const { wind: thrown, x: leanX, y: leanY, set: setDepth } = a.throw;
+  const top = LIMITS[s.limit].spin * RAD;
+  const spinMost = top / (SLIM * TUCK);
+  const flipMost = (top * FLIP_SHARE) / TUCK;
+  const way = s.switched ? -1 : 1;
+
+  let lean = Math.hypot(leanX, leanY) * setDepth;
+  lean = lean < 0.3 ? 0 : Math.min(1, (lean - 0.3) / 0.65);
+  let wind = Math.abs(thrown);
+  if (wind < 0.06) wind = 0;
+  const l = Math.hypot(leanX, leanY) || 1;
+  a.dir = thrown >= 0 ? 1 : -1;
+  // What the hands did, in the body's own terms. The name comes from this (p.53).
+  a.wind = wind;
+  a.leanX = (leanX / l) * lean * way;
+  a.leanY = (leanY / l) * lean * way;
+  // One pair of legs. Throwing everything at once gets you a bit more, not twice as much.
+  const effort = Math.hypot(wind, lean);
+  if (effort > 1.12) {
+    wind *= 1.12 / effort;
+    lean *= 1.12 / effort;
+  }
+
+  let y = a.dir * wind * spinMost;
+  let flat = lean * flipMost * (a.trip ? 1.55 : 1); // a trip turns your speed into the flip
+  const help = HELP[s.help];
+  a.thrown = wind > 0 || lean > 0;
+  // Leave the ground in the middle of a turn and a little of the turn comes with you.
+  a.carry = help.pickGrab ? 0 : s.swing * (help.landing > 0 ? 0.25 : 0.5);
+  const time = Math.max(0.3, a.lands - s.airTime);
+  let total = Math.hypot(flat, y);
+  if (help.landing > 0 && a.thrown) {
+    if (flat < flipMost * 0.05) {
+      flat = 0;
+      if (help.pickGrab) {
+        // Cruise throws the spin this jump has room for, stretched out.
+        const halves = Math.max(1, Math.round((Math.abs(y) * SLIM * time) / Math.PI));
+        const want = (halves * Math.PI) / (SLIM * time);
+        if (want < spinMost * 1.35) y = a.dir * want;
+      }
+    } else if (Math.abs(y) < spinMost * 0.05) {
+      y = 0;
+      if (help.pickGrab) flat = wholeTurns(flat, time, flipMost);
+    } else {
+      // An axis where every dip brings you round to straight or switch. Real skiers feel for
+      // this; thumbs can't, so anything but Both Feet does it for you.
+      let perDip = 1 + (Math.abs(y) / total) * (SLIM - 1);
+      perDip = clamp(Math.round(perDip * 2) / 2, 1.5, 2.5);
+      const up = (perDip - 1) / (SLIM - 1);
+      if (help.pickGrab) total = wholeTurns(total, time, flipMost);
+      y = a.dir * total * up;
+      flat = total * Math.sqrt(1 - up * up);
+    }
+  }
+  // Leaning back rolls you about your right side, leaning right about where you're heading.
+  set(a.L, (-leanY / l) * flat, y, (-leanX / l) * flat);
+  // You throw from the way you are standing, so a body already tipped over tips the axis too.
+  const up = qrotate(_a, a.trick, UP);
+  cross(_b, UP, up);
+  const sin = length(_b);
+  if (sin > 1e-4) {
+    qaxis(_q, _b.x / sin, _b.y / sin, _b.z / sin, Math.atan2(sin, up.y));
+    qrotate(a.L, _q, a.L);
+  }
+}
+
+/** The throw that finishes a whole number of turns stretched out, if this jump has the room. */
+function wholeTurns(speed, time, most) {
+  const turns = (speed * time) / (2 * Math.PI);
+  if (turns < 0.62) return speed; // too short a hop: you'll have to get small
+  let whole = Math.max(1, Math.round(turns));
+  while (whole > 1 && (whole * 2 * Math.PI) / time > most * 1.06) whole--; // more than you have
+  return (whole * 2 * Math.PI) / time;
+}
+
+/**
+ * Turn a body in the air for `dt` seconds. Tumbling happens about the momentum, twisting about
+ * the body's own long axis, and the two don't disturb each other, so this is exact however
+ * long dt is. Returns the twisting speed.
+ */
+function tumble(q, L, total, quick, dt) {
+  const up = qrotate(_b, q, UP);
+  const twist = dot(L, up) * (SLIM - 1) * quick;
+  qaxis(_q, L.x / total, L.y / total, L.z / total, total * quick * dt);
+  qmul(q, _q, q);
+  qaxis(_q, 0, 1, 0, twist * dt);
+  qmul(q, q, _q);
+  qnormalize(q);
+  return twist;
+}
+
+export function flyStep(s, a, h, dt) {
+  s.airTime += dt;
+  const t = s.airTime;
+
+  const k = length(s.v) * mix(DRAG_STANDING, DRAG_CROUCHED, s.tuck);
+  s.v.x -= s.v.x * k * dt;
+  s.v.y -= (GRAVITY + s.v.y * k) * dt;
+  s.v.z -= s.v.z * k * dt;
+  s.p.x += s.v.x * dt;
+  s.p.y += s.v.y * dt;
+  s.p.z += s.v.z * dt;
+  if (s.p.y > a.high) a.high = s.p.y;
+
+  if ((s.tick & 7) === 0) {
+    forecast(s, a);
+    aimPath(a.path1, a.spotN, a.spotV);
+  }
+  const left = Math.max(0, a.lands - t);
+  s.landIn = left;
+  qslerp(a.path, a.path0, a.path1, smooth(t / Math.max(0.05, a.lands)));
+
+  // Shape. Getting small takes a fifth of a second, opening up a little longer. A gentle squeeze
+  // just before touchdown is soft knees, not a tuck: arms stay out, so it doesn't spin you up.
+  const small = left < 0.3 ? clamp((h.squeeze - 0.6) * 2.5, 0, 1) : clamp(h.squeeze * 1.12, 0, 1);
+  s.tuck = toward(s.tuck, small, dt * (small > s.tuck ? 5.5 : 4.4));
+  const quick = 1 + (TUCK - 1) * s.tuck;
+
+  const total = length(a.L);
+  if (a.thrown) {
+    dropShoulder(a, h, qrotate(_a, a.trick, UP), total, dt);
+    const twist = tumble(a.trick, a.L, total, quick, dt);
+    a.dips += (total * quick * dt) / RAD;
+    a.turns += (twist * dt) / RAD;
+  } else {
+    // Nothing thrown, so you do what anybody does: get your feet back under you.
+    a.carry *= 1 - dt / 0.7;
+    qaxis(_q, 0, 1, 0, headingOf(a.trick) + a.carry * dt);
+    qslerp(a.trick, a.trick, _q, 1 - Math.exp(-dt / 0.2));
+  }
+  landingHelp(s, a, quick, left, dt);
+
+  qmul(s.q, a.path, a.trick);
+  qnormalize(s.q);
+
+  // Legs: folded in a tuck, reaching for the ground at the end unless you are still holding on.
+  const reach = left < 0.24 && s.tuck < 0.75 ? 0.98 : mix(0.93, 0.56, s.tuck);
+  s.leg = toward(s.leg, reach, dt * 3.4);
+}
+
+/** p.46: "Dropping a shoulder in the middle of a flip starts a twist." No new momentum. */
+function dropShoulder(a, h, up, total, dt) {
+  // The hand that threw the spin has to let go before it can drop a shoulder.
+  if (h.wind === 0) a.loose = true;
+  const goal = a.loose ? h.wind * DROP_TILT : 0;
+  const before = a.shoulder;
+  a.shoulder = toward(before, goal, (DROP_TILT / 0.16) * dt);
+  const by = a.shoulder - before;
+  if (by === 0) return;
+  cross(_b, up, a.L);
+  const across = length(_b);
+  if (across < total * 0.45) return; // an upright spin has no flip to turn into a twist
+  set(_b, _b.x / across, _b.y / across, _b.z / across);
+  qaxis(_q, _b.x, _b.y, _b.z, by);
+  qmul(a.trick, _q, a.trick);
+  qnormalize(a.trick);
+}
+
+/** Which way the skis point, left of the flight path, even when leaning far over. */
+function headingOf(q) {
+  const f = qrotate(_c, q, AHEAD);
+  const u = qrotate(_b, q, UP);
+  return Math.atan2(-(f.x - u.x * f.y), -(f.z - u.z * f.y));
+}
+
+/** The nearest orientation that lands: on your feet, straight or switch. */
+function upright(out, q) {
+  return qaxis(out, 0, 1, 0, Math.abs(headingOf(q)) > Math.PI / 2 ? Math.PI : 0);
+}
+
+const _help = quat();
+const _clean = quat();
+
+/** p.45: Cruise turns you up to 25 degrees toward clean, Session up to 10, Both Feet not at all. */
+function landingHelp(s, a, quick, left, dt) {
+  const most = HELP[s.help].landing * RAD;
+  if (most === 0 || left > 0.5 || left < 0.004 || a.helped >= most) return;
+  // How will this land if nothing changes?
+  qcopy(_help, a.trick);
+  const total = length(a.L);
+  if (a.thrown) tumble(_help, a.L, total, quick, left);
+  upright(_clean, _help);
+  // The turn from where you are heading to clean.
+  qconj(_help, _help);
+  qmul(_help, _clean, _help);
+  if (_help.w < 0) qset(_help, -_help.x, -_help.y, -_help.z, -_help.w);
+  const sin = Math.hypot(_help.x, _help.y, _help.z);
+  const off = 2 * Math.atan2(sin, _help.w);
+  if (off < 0.004 || off > most + LIMITS[s.limit].save * RAD * 1.5) return;
+  const by = Math.min((Math.min(off, most - a.helped) / Math.max(0.05, left)) * dt, 3.2 * dt);
+  a.helped += by;
+  qaxis(_help, _help.x / sin, _help.y / sin, _help.z / sin, by);
+  qmul(a.trick, _help, a.trick);
+  qnormalize(a.trick);
+}
+
+/** A pop that comes after the lip: fine for 50 ms, then worth less and less (p.44). */
+export function latePop(s, a, strength) {
+  if (a.popped || s.airTime > POP_LATE) return false;
+  const worth = 1 - ramp(s.airTime, POP_PERFECT, POP_LATE);
+  s.v.y += LIMITS[s.limit].pop * strength * worth;
+  a.popped = true;
+  a.popError = s.airTime;
+  forecast(s, a);
+  // The jump just got longer, so somebody who throws to fit the jump throws again.
+  const wasX = a.L.x, wasY = a.L.y, wasZ = a.L.z;
+  throwTrick(s, a);
+  if (HELP[s.help].landing === 0) set(a.L, wasX, wasY, wasZ);
+  return true;
+}
+
+const _n = vec();
+const _f = vec();
+const _r3 = vec();
+const _t = vec();
+export const judged = { heading: 0, pitch: 0, roll: 0, tilt: 0, drop: 0, short: 0, switched: false, speed: 0 };
+
+/**
+ * How far off is this landing? Heading against the way you are moving, lean against the slope,
+ * and the hit as a drop onto flat ground (p.46).
+ */
+export function measureLanding(s, a, g) {
+  set(_n, g.nx, g.ny, g.nz);
+  const up = qrotate(_a, s.q, UP);
+  qrotate(_f, s.q, AHEAD);
+  if (Math.abs(dot(_f, _n)) > 0.985) copy(_f, s.f);
+  flatten(_f, _n);
+  cross(_r3, _f, _n);
+  const down = -dot(s.v, _n);
+  copy(_t, s.v);
+  _t.x += _n.x * down;
+  _t.y += _n.y * down;
+  _t.z += _n.z * down;
+  const speed = length(_t);
+  let heading = 0;
+  let switched = false;
+  if (speed > 1.2) {
+    const ahead = dot(_t, _f);
+    const side = dot(_t, _r3);
+    heading = Math.atan2(side, ahead); // + when the skis have turned left of where you're going
+    if (Math.abs(heading) > Math.PI / 2) {
+      switched = true;
+      heading -= Math.sign(heading) * Math.PI;
+    }
+  } else {
+    switched = s.switched;
+  }
+  judged.heading = heading / RAD;
+  judged.switched = switched;
+  const over = dot(up, _n);
+  judged.pitch = Math.atan2(dot(up, _f), over) / RAD; // + is over the tips
+  judged.roll = Math.atan2(dot(up, _r3), over) / RAD;
+  judged.tilt = Math.acos(clamp(over, -1, 1)) / RAD;
+  judged.drop = (down * down) / (2 * GRAVITY);
+  // Short of the landing (1) or past it (-1), going by the way you were turning.
+  if (Math.abs(a.L.y) > 0.15 * length(a.L)) judged.short = -Math.sign(heading) * Math.sign(a.L.y);
+  else if (Math.abs(a.L.x) > 0.1) judged.short = Math.sign(judged.pitch) * (switched ? -1 : 1) * Math.sign(a.L.x);
+  else judged.short = 0;
+  judged.speed = speed;
+  return judged;
+}
+
