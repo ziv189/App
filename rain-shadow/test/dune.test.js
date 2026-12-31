@@ -3,7 +3,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  AIR, checkWords, DEG, dot, G, GROUND, HELPS, hit, HZ, list, near, normalAt, over, ride, round, startAt, tuck, turned,
+  AIR, checkWords, DEG, dot, G, GROUND, HELPS, hit, HZ, KMH, list, near, normalAt, over, ride, round, startAt, tuck, turned,
   under,
 } from './coach.js';
 import { SHIFT } from '../src/sim/world.js';
@@ -165,6 +165,30 @@ describe('Short Shift', () => {
   const knees = (pad, s) => {
     if (s.mode === AIR && s.landIn < 0.2) pad.lt = pad.rt = 0.4;
   };
+
+  test('p.42 "one push, one back flip": one push gets you to the edge, even with a sloppy thumb', (t) => {
+    for (const help of HELPS) {
+      const speeds = [];
+      for (const side of [-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6]) {
+        let brink = 0;
+        ride({
+          place: 'shift',
+          help,
+          seconds: 9,
+          player: (pad, now) => {
+            if (now > 0.3 && now < 0.4) pad.push = 1;
+            if (now > 0.1 && now < 2.5) pad.lx = pad.rx = side;
+          },
+          watch: (s) => {
+            if (!brink && s.base.x < SHIFT.brinkX) brink = s.speed * KMH;
+          },
+        });
+        over(brink, 15, `${help}, stick ${side} to the side: km/h at the brink`);
+        speeds.push(round(brink, 0));
+      }
+      t.diagnostic(`${help}: ${speeds.join(', ')} km/h at the brink`);
+    }
+  });
 
   test('p.51 brink butter: tips into the crest, spin on them, and the dune decides when you drop', (t) => {
     const said = new Set();

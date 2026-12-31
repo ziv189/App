@@ -19,6 +19,7 @@ import * as W from './world.js';
 
 const PUSH = 1.75; // m/s from one good push at a standstill
 const PUSH_TOP = 10.5; // skating gets you no faster than this
+const HEAVE = 1; // m/s more to get skis moving that stand in sand: one push has to be enough at Short Shift (p.42)
 const SHOVE = 0.34; // seconds from the press until the last of it has arrived
 export const STROKE = 0.62; // seconds between strokes when you keep pushing
 
@@ -225,7 +226,8 @@ export function push(s) {
   const rhythm = clamp((s.time - s.lastPush) / 0.5, 0.12, 1);
   const way = s.switched && s.speed > 0.6 ? -1 : 1;
   const going = dot(s.v, s.f) * way;
-  const worth = PUSH * rhythm * clamp(1 - going / PUSH_TOP, 0, 1);
+  const off = s.sand ? HEAVE * clamp(1 - Math.abs(going) / 2, 0, 1) : 0;
+  const worth = (PUSH + off) * rhythm * clamp(1 - going / PUSH_TOP, 0, 1);
   s.shove = s.shove - shoved(s) + worth * way; // with whatever is still to come of the last one
   s.lastPush = s.time;
   if (worth < 0.05) return; // too fast for your poles, so they stay out of the snow
