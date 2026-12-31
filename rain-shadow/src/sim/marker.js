@@ -2,7 +2,7 @@
 // always a second and a half away from trying again.
 
 import { AIR } from './legs.js';
-import { MARKER_TIME } from './numbers.js';
+import { HELP, MARKER_TIME } from './numbers.js';
 import * as W from './world.js';
 
 const ROLLING = 4; // m/s, about two good pushes
@@ -51,12 +51,20 @@ export function travel(s, place) {
   s.on('back');
 }
 
-export function backToMarker(s) {
+/** `alone` is 1 when nobody asked for it. */
+export function backToMarker(s, alone = 0) {
   if (!s.marker.set || s.going > 0) return;
+  // Three trips back and not one landing: on Cruise that marker is in a silly place. Start above the jump again.
+  s.trips = s.landedAt > s.cameAt && s.last.air > 0.42 ? 0 : s.trips + 1;
+  if (s.trips > 3 && HELP[s.help].pickGrab) {
+    s.trips = 0;
+    travel(s, W.isSand(s.p.x) ? 'shift' : 'pour');
+    if (s.going > 0) return;
+  }
   s.next = s.booked = '';
   s.going = FADE;
   s.toRolling = s.marker.rolling;
-  s.on('back');
+  s.on('back', alone);
 }
 
 export function arrive(s) {

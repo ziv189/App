@@ -1,13 +1,45 @@
 // Getting ready on the way in: crouching, winding up, leaning (p.44, steps 1 to 3).
 
 import { GROUND } from './legs.js';
-import { HELP, RAD, WIND_FULL } from './numbers.js';
+import { popWindow } from './lip.js';
+import { HELP, LIMITS, RAD, WIND_FULL } from './numbers.js';
 import { ramp, toward, turn } from './vec.js';
 
-const COME_ROUND = 90 * RAD; // how far a full wind-up brings the skis round before they leave
+export const COME_ROUND = 90 * RAD; // how far a full wind-up brings the skis round before they leave
+
+const GO = 0.8; // seconds of leaning forward that can still be the beginning of a trick
+const TAP = 0.6; // how good a pop a tap at the edge is
+
+/** With help on, nobody flips or trips from holding the key that gets them going. */
+export const justGoing = (s) => s.goes > GO && HELP[s.help].landing > 0;
+
+/**
+ * On Cruise, Space tapped at the edge like the jump key of any other game. There is no time to fold and
+ * stretch, so the tap is the pop itself, and a small one. Holding and letting go gives you more.
+ */
+function tapped(s, h) {
+  if (h.squeeze <= 0.1) s.tapped = false;
+  else if (!s.tapped && s.crouch < 0.05 && Math.max(h.left, h.right) > 0) {
+    const a = s.flight;
+    if (s.mode === GROUND && s.lipIn < 0.22) {
+      s.tapped = true;
+      s.popReady = TAP;
+      s.popError = -(popWindow(s) + 0.02);
+    } else if (s.mode !== GROUND && s.airTime < 0.2 && !a.popped && !a.trip && !a.butter && !a.plant) {
+      s.tapped = true;
+      s.v.y += LIMITS[s.limit].pop * TAP;
+      a.popped = true;
+      a.popError = a.window + 0.02;
+      s.on('pop', TAP, 0.06);
+    }
+  }
+  // Still holding on? Then it is a tuck.
+  if (s.tapped && (s.mode === GROUND || s.airTime < 0.2)) h.squeeze = h.grip = 0;
+}
 
 /** Crouching, leaning and letting go. True at the moment you let go of a crouch. */
 export function setUp(s, h, dt) {
+  if (HELP[s.help].pickGrab) tapped(s, h);
   s.crouch = toward(s.crouch, h.squeeze, dt * (h.squeeze > s.crouch ? 5.5 : 6.5));
   s.deepest = Math.max(s.crouch, s.deepest - dt * 1.2);
   if (s.mode === GROUND) s.tuck = toward(s.tuck, s.crouch, dt * 9);
@@ -35,8 +67,10 @@ export function setUp(s, h, dt) {
 
   // Leaning sets the axis of a trick, but the same stick steers. Back or forward is always
   // meant. Sideways only counts with a wind-up, or held hard on purpose, and never on Cruise.
+  // Forward that has been held all the way in means "go", not "flip": only the last moments throw (p.44, step 3).
+  s.goes = h.leanY > 0.35 ? s.goes + dt : 0;
   let x = h.leanX;
-  const y = Math.abs(h.leanY) < 0.35 ? 0 : h.leanY;
+  const y = Math.abs(h.leanY) < 0.35 || justGoing(s) ? 0 : h.leanY;
   s.aside = y === 0 && h.wind === 0 && Math.abs(x) > 0.8 ? s.aside + dt : 0;
   if (y === 0 && h.wind === 0) {
     if (HELP[s.help].pickGrab || s.aside < 0.2) x = 0;
@@ -54,6 +88,9 @@ export function setUp(s, h, dt) {
 }
 
 export function windUp(s, h, dt) {
+  // A bumper that is still down from the last trick is not a new wind-up.
+  if (h.wind === 0) s.windOld = false;
+  if (s.windOld) return;
   if (h.wind !== 0) {
     if (s.windDir !== h.wind) s.wind = s.windTime = 0;
     s.windDir = h.wind;
@@ -63,7 +100,7 @@ export function windUp(s, h, dt) {
   } else if (s.time - s.windHeld > 0.085 + s.lag) {
     // Let go with no jump coming and the skis swing round under you: a half turn on the snow.
     // Let go early before a jump and it unwinds into nothing: a safe straight air (p.53).
-    if (s.wind > 0.35 && s.pivot === 0 && s.butter === 0 && !s.byHand && s.lipIn > 0.9 && s.speed > 1) {
+    if (s.wind > 0.35 && s.pivot === 0 && s.butter === 0 && !(s.primed && s.byHand) && s.lipIn > 0.9 && s.speed > 1) {
       s.pivot = s.windDir * Math.PI;
       s.wind = 0;
       s.on('pivot');

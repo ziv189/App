@@ -4,6 +4,7 @@
 import { isSand } from '../sim/world.js';
 
 const STUCK = 60; // seconds
+const RUN_OUT = 7;
 
 export function makeHints(skier, devices) {
   const SAY = {
@@ -14,6 +15,8 @@ export function makeHints(skier, devices) {
   let still = 0;
   let dull = 0; // seconds of jumping without a single pop
   let skied = false;
+  let out = -1; // seconds since you landed and began to roll out
+  let alone = false; // just taken back without asking
 
   const say = (hint) => {
     if (hint.said) return '';
@@ -22,14 +25,27 @@ export function makeHints(skier, devices) {
   };
 
   return {
-    tell(type) {
-      if (type === 'pop') {
-        SAY.pop.said = true; // found it
+    tell(type, a, b) {
+      if (type === 'pop' && a > 0.7 && b !== 0.1) {
+        SAY.pop.said = true; // found it. A tap or a hop on the way doesn't count
         dull = 0;
-      }
+      } else if (type === 'land' && b) out = 0;
+      else if (type === 'back') {
+        out = -1;
+        if (a === 1) alone = true;
+        else SAY.back.said = true;
+      } else if (type === 'fall' || type === 'takeoff') out = -1;
     },
     /** What to say this frame, which is almost always nothing. */
     text(dt) {
+      // Without this one key a jump takes half a minute, with it eight seconds. So it is said once, as soon as
+      // you roll out for a while or are taken back without asking.
+      if (out >= 0) out += dt;
+      if (alone || out > RUN_OUT) {
+        alone = false;
+        out = -1;
+        return say(SAY.back);
+      }
       if (skier.speed > 1.5) {
         still = 0;
         skied = true;

@@ -2,10 +2,12 @@
 // in it, and always something you can do differently next time. It names the thing that went
 // wrong first: the pop, then the speed, then the shape, then the hands and knees.
 
-import { LIMITS, RAD } from './numbers.js';
+import { LIMITS, RAD, WIND_SLIP } from './numbers.js';
 import * as W from './world.js';
 import { SLIM, TUCK } from './air.js';
 import { landing } from './land.js';
+import { worthEarly, worthLate } from './lip.js';
+import { COME_ROUND } from './setup.js';
 import { length } from './vec.js';
 
 const ms = (seconds) => Math.round(Math.abs(seconds) * 100) * 10;
@@ -18,6 +20,31 @@ function popped(a) {
   return `Popped ${ms(a.popError)} ms ${a.popError > 0 ? 'late' : 'early'}`;
 }
 
+/** Seconds of air that a badly timed pop took away: less push, so less time for the same spin. */
+function airLost(s, a) {
+  const by = Math.abs(a.popError) - a.window;
+  if (!(by > 0)) return 0;
+  const kept = a.popError > 0 ? worthLate(by) : worthEarly(by);
+  return LIMITS[s.limit].pop * (1 - kept) * 0.35; // about a third of a second for every m/s
+}
+
+/** Stand up before the lip and your skis lose the head start they get on the ramp (`comeRound` in setup.js). In degrees. */
+function headStartLost(a) {
+  const { wind, x, y } = a.throw;
+  return a.popError < 0 && x === 0 && y === 0 ? Math.max(0, (Math.abs(wind) * COME_ROUND - Math.abs(a.ahead)) / RAD) : 0;
+}
+
+/** And how far it tipped you, in degrees (jump.js, lip.js). */
+const tipped = (a) => (a.popError > 0 ? 30 : 90) * Math.max(0, Math.abs(a.popError) - a.window);
+
+/** The pop, but only if it is to blame for at least half of what went wrong. */
+const blame = (a, cost, off) => (cost > off * 0.5 ? popped(a) : '');
+
+function slipped(a) {
+  const { wind, time } = a.throw;
+  return wind !== 0 && time > WIND_SLIP + 0.3 ? `Wound up for ${time.toFixed(1)} seconds, edges slip at ${WIND_SLIP}` : '';
+}
+
 /** Two halves of a sentence, or whichever half there is. */
 function because(cause, effect) {
   if (!cause) return `${effect.charAt(0).toUpperCase()}${effect.slice(1)}.`;
@@ -26,12 +53,13 @@ function because(cause, effect) {
 
 /** Turned too little or too much: what about your size would have fixed it? */
 function round(s, a, off, how, short) {
-  const quicker = ((length(a.L) * (TUCK - 1)) / RAD) * (Math.abs(a.dips) > 60 && Math.abs(a.turns) < 60 ? 1 : SLIM);
-  const time = Math.max(0.1, off / Math.max(60, quicker)).toFixed(1); // longer or shorter in a tuck
-  const pop = popped(a);
-  if (pop && short <= 0) return because(pop, `went ${how}`);
+  const spin = (length(a.L) / RAD) * (Math.abs(a.dips) > 60 && Math.abs(a.turns) < 60 ? 1 : SLIM); // degrees a second
+  const time = Math.max(0.1, off / Math.max(60, spin * (TUCK - 1))).toFixed(1); // longer or shorter in a tuck
   if (short > 0) {
+    const usual = (Math.abs(a.dips) + Math.abs(a.turns)) / s.airTime; // degrees a second, small and tall together
+    const pop = blame(a, airLost(s, a) * usual + headStartLost(a), off);
     if (pop) return because(pop, `landed ${how}`);
+    if (slipped(a)) return because(slipped(a), `landed ${how}`);
     if (a.smallAt < 0) return because('', `never got small, landed ${how}`);
     if (s.airTime - a.smallAt > 0.3) return because(`Opened up ${time} seconds early`, `landed ${how}`);
     return because('', `ran out of air, ${how}`);
@@ -44,14 +72,14 @@ function round(s, a, off, how, short) {
 function wrongPlace(s, a, drop) {
   const speed = kmh(a.lipSpeed);
   const short = s.p.x - W.POUR.knuckleX;
-  const pop = popped(a);
+  const pop = blame(a, airLost(s, a) * a.lipSpeed, Math.abs(short));
   const before = a.x - W.POUR.lipX; // meters before the lip that you left the snow
   if (before > 2 && before < 14 && Math.abs(a.z) > 2.5) return `Rode off the ${a.z > 0 ? 'left' : 'right'} side of the jump, not the end.`;
   if (Math.abs(before) > 2) return drop; // some other hop
   if (short > 0.3) {
     const how = `came up ${meters(short)} short`;
     if (pop) return because(pop, how);
-    if (!a.popped) return because(a.throw.set > 0 ? 'Never let go, so no pop' : 'Never got small, so no pop', how);
+    if (!a.popped) return because('No pop at the lip', how);
     return because(`Hit the lip at ${speed} km/h`, how);
   }
   const past = W.POUR.softEndX - s.p.x;
@@ -71,7 +99,7 @@ export function whyYouFell(kind, s, a, m) {
       const off = deg(m.heading);
       const last = dropped(s, a);
       if (last) return last;
-      if (m.short === 0) return because(popped(a), `landed ${off} degrees sideways`);
+      if (m.short === 0) return because('', `landed ${off} degrees sideways`);
       return round(s, a, off, `${off} degrees ${m.short > 0 ? 'short' : 'too far'}`, m.short);
     }
     case 'tilt': {
@@ -79,15 +107,15 @@ export function whyYouFell(kind, s, a, m) {
       if (last) return last;
       const off = deg(m.tilt);
       if (flipping && m.tilt > 135) {
-        const pop = popped(a) || (a.smallAt < 0 ? 'Never got small' : '');
-        return because(pop, `upside down after ${(Math.round(a.dips / 180) / 2).toFixed(1)} flips`);
+        return because(a.smallAt < 0 ? 'Never got small' : '', `upside down after ${(Math.round(a.dips / 180) / 2).toFixed(1)} flips`);
       }
       if (flipping && m.short !== 0) return round(s, a, off, `${off} degrees ${m.short > 0 ? 'short' : 'too far'}`, m.short);
       const pitch = landing.pitch;
       if (Math.abs(pitch) >= Math.abs(m.roll)) {
-        return because(popped(a), pitch > 0 ? `tips went in first, ${deg(pitch)} degrees too steep` : `came down on the tails, ${deg(pitch)} degrees off`);
+        const pop = blame(a, tipped(a), Math.abs(pitch));
+        return because(pop, pitch > 0 ? `tips went in first, ${deg(pitch)} degrees too steep` : `came down on the tails, ${deg(pitch)} degrees off`);
       }
-      return because(popped(a), `landed on your side, ${deg(m.roll)} degrees over`);
+      return because('', `landed on your side, ${deg(m.roll)} degrees over`);
     }
     case 'drop': {
       let line;
@@ -98,6 +126,8 @@ export function whyYouFell(kind, s, a, m) {
     }
     case 'tree':
       return `Tree, at ${kmh(s.speed)} km/h.`;
+    case 'edge':
+      return `Came down on the ${s.p.z > 0 ? 'left' : 'right'} edge of the jump, ${meters(Math.abs(s.p.z))} off the middle.`;
     case 'wall':
       return 'Skied into the side of the jump.';
     case 'tips':

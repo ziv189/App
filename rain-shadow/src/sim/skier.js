@@ -18,10 +18,11 @@ import * as W from './world.js';
 
 export { AIR, DOWN, GROUND };
 
-// On Cruise, this long stopped with your hands still takes you back to the marker by itself: soon after a
-// jump, because that run is over, and later if you are just looking around.
-const DONE = 3;
+// On Cruise, standing still takes you back to the marker by itself. If you simply ran out of hill that run is
+// over. If you braked, you wanted to stop there, so take your time.
+const DONE = 1.4;
 const IDLE = 10;
+const HANDS_OFF = 5; // seconds without touching anything: nobody braked
 
 const _g = W.makeSample();
 
@@ -96,6 +97,9 @@ export class Skier {
     this.popError = 0;
     this.said = { x: 0, y: 0, size: 0, at: -9 }; // the strongest lean of the last moments
     this.aside = 0; // how long the stick has been held hard to one side
+    this.goes = 0; // and how long forward
+    this.tapped = false; // the crouch that was a tap at the edge
+    this.trips = 0; // back to the marker without a single landing in between
 
     this.airTime = 0;
     this.landIn = 0;
@@ -121,6 +125,7 @@ export class Skier {
     this.booked = ''; // where to, once you have landed
     this.toRolling = false;
     this.idle = 0; // seconds stopped with hands still
+    this.rest = 0; // seconds since you touched anything
     this.cameAt = 0; // when you last came to the marker
 
     this.hands = makeHands();
@@ -169,12 +174,14 @@ export class Skier {
     this.speed = 0;
     set(this.footing, 0, 0, 0);
     this.wind = this.windTime = this.setting = 0;
+    this.windOld = false;
     this.windHeld = this.edgeAt = -9;
     this.lipIn = Infinity;
     this.primed = this.byHand = this.spent = false;
     this.gripTop = 0;
     this.popReady = this.popError = 0;
-    this.said.size = this.aside = 0;
+    this.said.size = this.aside = this.goes = 0;
+    this.tapped = false;
     this.airTime = this.landIn = 0;
     this.landedAt = this.kneesAt = -9;
     this.almost = false;
@@ -253,11 +260,12 @@ export class Skier {
     if ((this.tick & 31) === 0 && this.mode !== AIR && W.offTheMap(this.p.x, this.p.z)) backToMarker(this);
 
     // Somebody who has never played finds out what this is by doing nothing.
+    this.rest = h.busy ? 0 : this.rest + dt;
     const still = this.mode === GROUND && this.speed < 0.5 && !h.busy && this.going <= 0;
     this.idle = still && HELP[this.help].pickGrab ? this.idle + dt : 0;
-    if (this.idle > (this.landedAt > this.cameAt ? DONE : IDLE)) {
+    if (this.idle > (this.rest > HANDS_OFF ? DONE : IDLE)) {
       const m = this.marker;
-      if (Math.abs(this.p.x - m.x) + Math.abs(this.p.z - m.z) > 25) backToMarker(this);
+      if (Math.abs(this.p.x - m.x) + Math.abs(this.p.z - m.z) > 25) backToMarker(this, 1);
     }
   }
 

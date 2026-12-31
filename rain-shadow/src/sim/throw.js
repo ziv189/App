@@ -5,7 +5,7 @@ import { SLIM, TUCK } from './air.js';
 import { armSpin, butterSpin } from './brink.js';
 import { DRAG_STANDING, GRAVITY, HELP, LIMITS, RAD } from './numbers.js';
 import {
-  copy, cross, dot, flatten, length, qaxis, qbasis, qconj, qcopy, qmul, qnormalize, qrotate, quat, set, vec,
+  clamp, copy, cross, dot, flatten, length, qaxis, qbasis, qconj, qcopy, qmul, qnormalize, qrotate, quat, set, vec,
 } from './vec.js';
 import * as W from './world.js';
 
@@ -78,7 +78,11 @@ export function forecast(s, a) {
   }
   a.lands = s.airTime + Math.max(0.02, t + dt);
   copy(a.spot, p);
-  set(a.spotN, _g.nx, _g.ny, _g.nz);
+  // The jump is cut square. Nobody lies down in the air for its side walls, so lean no more than the hill does.
+  const across = W.isSand(p.x) ? _g.nz : clamp(_g.nz, -0.3, 0.3);
+  const up = Math.max(0.5, _g.ny);
+  const l = 1 / Math.hypot(_g.nx, up, across);
+  set(a.spotN, _g.nx * l, up * l, across * l);
   copy(a.spotV, v);
 }
 
@@ -190,7 +194,7 @@ function throwTrick(s, a) {
       // A little hop on the flat has room for exactly one half turn, if you wound up for it.
       y = wind > 0.45 ? (a.dir * Math.PI) / (SLIM * time) : 0;
       a.thrown = a.half = y !== 0;
-    } else a.snap = a.dir * wind * SNAP;
+    } else a.snap = a.dir * wind * SNAP * (s.sand ? 0.4 : 1); // sand gives your feet less to hold on to
   } else {
     a.snap = -a.ahead; // a flip starts from square feet
     if (wind > 0 && help.landing > 0) {

@@ -74,7 +74,7 @@ export function leave(s, popped) {
   const held = !onTheRamp && s.time - s.windHeld <= 0.085 + s.lag;
   const said = s.said;
   const fresh = !onTheRamp && s.time - said.at < 0.14 + s.lag;
-  a.throw.wind = held ? s.wind * s.windDir : 0;
+  a.throw.wind = held ? s.wind * s.windDir * (1 - 0.35 * s.tired) : 0; // skis that slip give your shoulders nothing to push on
   a.throw.time = s.windTime;
   a.throw.x = fresh && !a.trip ? said.x : 0;
   a.throw.y = a.trip ? 1 : fresh ? said.y : 0;
@@ -151,6 +151,10 @@ export function touchDown(s, g, h) {
   last.load = j.load;
   last.off = j.off;
 
+  if (!sand && g.ny < 0.75 && real) {
+    fall(s, 'edge', m);
+    return;
+  }
   if (j.kind && (real || (j.kind === 'tilt' && j.off > 2))) {
     fall(s, j.kind, m);
     return;
@@ -212,6 +216,7 @@ export function touchDown(s, g, h) {
   s.mode = GROUND;
   s.press = LEG_MOST * 0.6;
   s.primed = false;
+  s.windOld = real && h.wind !== 0;
   s.spent = true;
   s.gripTop = h.grip;
   s.popReady = s.popError = 0;

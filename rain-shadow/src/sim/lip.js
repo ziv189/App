@@ -59,6 +59,10 @@ export function popWindow(s) {
   return Math.max(POP_PERFECT, POP_REACH / Math.max(2, s.speed));
 }
 
+/** What is left of a pop that came `early` or `late`, in seconds outside the window. */
+export const worthEarly = (early) => (early <= 0 ? 1 : Math.max(0, 0.95 - 0.91 * (early / POP_EARLY)));
+export const worthLate = (late) => (late <= 0 ? 1 : Math.max(0, 0.94 * (1 - late / POP_LATE)));
+
 export function popStrength(s) {
   return 0.25 + 0.75 * ramp(s.deepest, 0.05, 0.85); // even a quick tap gives something
 }
@@ -74,8 +78,7 @@ export function letGoOfCrouch(s) {
   if (early <= POP_EARLY) {
     // Early costs direction (p.44): legs that straighten before the last, steepest meter of the
     // kicker push you flat instead of up.
-    const worth = early <= 0 ? 1 : Math.max(0, 0.95 - 0.91 * (early / POP_EARLY));
-    s.popReady = strength * worth;
+    s.popReady = strength * worthEarly(early);
     s.popError = -ahead;
     return 0;
   }
@@ -91,8 +94,7 @@ export function popLate(s) {
   const t = s.airTime - s.lag;
   const late = t - a.window;
   if (a.popped || a.trip || a.butter || a.plant || late > POP_LATE) return;
-  const worth = late <= 0 ? 1 : 0.94 * (1 - late / POP_LATE);
-  const strength = popStrength(s) * worth;
+  const strength = popStrength(s) * worthLate(late);
   s.v.y += LIMITS[s.limit].pop * strength;
   a.popped = true;
   a.popError = t;

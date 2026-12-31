@@ -66,7 +66,7 @@ async function boot() {
     devices.controller.tell(type, a, b, c);
     sound.tell(type, a, b, c, play.now);
     numbers.tell(type, a, b, c);
-    hints.tell(type);
+    hints.tell(type, a, b);
     if (type === 'place') document.body.dataset.side = play.side;
     if (speed) return; // nobody is learning anything from a test
     if (type === 'land') screens.say(c);

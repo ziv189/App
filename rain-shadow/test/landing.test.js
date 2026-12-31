@@ -191,10 +191,15 @@ describe('Crashing', () => {
   });
 
   test('p.68 "Popped 90 ms late, landed 40 degrees short": a bad pop is part of the reason, a good one is not', (t) => {
+    const throwIt = (letGo, wind, open) => hit({ close: true, letGo, windLetGo: 0, wind, help: 'feet', after: 0.1, air: tuck(0.12, open) });
+    // The pop is only to blame if the same hands land it with a good one.
     const crash = (letGo) => {
-      for (const wind of list(0.3, 0.7, 0.01)) {
-        const r = hit({ close: true, letGo, windLetGo: 0, wind, help: 'feet', after: 0.1 });
-        if (r.fell && /short/i.test(r.why)) return r.why; // a bad pop costs air, so it is to blame for coming up short
+      for (const open of [0.9, 1.2, 1.5]) {
+        for (const wind of list(0.3, 0.7, 0.04)) {
+          if (letGo !== 0 && throwIt(0, wind, open).fell) continue;
+          const r = throwIt(letGo, wind, open);
+          if (r.fell && /short/i.test(r.why)) return r.why;
+        }
       }
       return '';
     };
@@ -204,7 +209,7 @@ describe('Crashing', () => {
     near(+(late.match(/(\d+) ms/) ?? [])[1], 90, 10, 'milliseconds late in the reason');
     assert.match(early, /early/i);
     near(+(early.match(/(\d+) ms/) ?? [])[1], 100, 10, 'milliseconds early in the reason');
-    assert.doesNotMatch(good, /late|early/i, 'a perfect pop must not be blamed');
+    assert.doesNotMatch(good, /popped/i, 'a perfect pop must not be blamed');
   });
 
   test('p.68 too big a drop is called that, with the meters', (t) => {

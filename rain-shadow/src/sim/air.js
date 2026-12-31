@@ -85,7 +85,7 @@ export function flyStep(s, a, h, dt) {
   if (left < 0.3) small = clamp((h.squeeze - 0.6) * 2.5, 0, 1);
   if (soft && h.squeeze > 0.15 && Math.abs(a.L.y) > total * 0.9) small = s.tuck;
   s.tuck = toward(s.tuck, small, dt * (small > s.tuck ? FOLD : UNFOLD));
-  if (small > 0.4 && (a.popped || t > 0.25)) a.smallAt = t; // what is left of the run-in crouch doesn't count
+  if (small > 0.4 && t > 0.25) a.smallAt = t; // what is left of the run-in crouch doesn't count
   const quick = a.half ? 1 : 1 + (TUCK - 1) * s.tuck; // the half turn of a hop is exact, whatever your size
 
   if (a.thrown) {
@@ -104,10 +104,12 @@ export function flyStep(s, a, h, dt) {
     const off = headingOf(a.trick);
     const home = Math.abs(off) > Math.PI / 2 ? Math.sign(off) * Math.PI : 0;
     const swing = HELP[s.help].landing === 0 ? 0.9 : 0.3;
-    qaxis(_q, 0, 1, 0, home + (off - home) * (1 - dt / swing) + a.carry * dt);
+    // Each step only goes this small part of the way to the goal, so the goal lies that much further ahead.
+    const part = 1 - Math.exp(-dt / 0.2);
+    qaxis(_q, 0, 1, 0, home + (off - home) * (1 - dt / swing / part) + (a.carry * dt) / part);
     qaxis(_r, 1, 0, 0, a.tip);
     qmul(_q, _q, _r);
-    qslerp(a.trick, a.trick, _q, 1 - Math.exp(-dt / 0.2));
+    qslerp(a.trick, a.trick, _q, part);
   }
   landingHelp(s, a, quick, left, dt);
 

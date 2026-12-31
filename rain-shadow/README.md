@@ -59,7 +59,7 @@ tools/                     shoot.mjs films a bot, photo.mjs takes the opening ph
 ```
 
 `skier.on(type, a, b, c)` hears everything the moment it happens:
-`push(gain)`, `pop(strength, error)`, `takeoff(popped, error)`, `land(drop, grade, name)`, `knees`, `fall(impact, kind, skis that came off)`, `thump(speed)`, `grab`, `trip`, `pivot`, `slab(1 or 0)`, `crumble(amount)`, `plant(1 right arm, -1 left)`, `marker(1 if it keeps your speed)`, `back`, `arrive`, `place(name)`. A pop error under 0.05 is perfect, late is positive.
+`push(gain)`, `pop(strength, error)`, `takeoff(popped, error)`, `land(drop, grade, name)`, `knees`, `fall(impact, kind, skis that came off)`, `thump(speed)`, `grab`, `trip`, `pivot`, `slab(1 or 0)`, `crumble(amount)`, `plant(1 right arm, -1 left)`, `marker(1 if it keeps your speed)`, `back(1 if nobody asked for it)`, `arrive`, `place(name)`. A pop error under 0.05 is perfect, late is positive.
 
 ## Rules for whoever builds stage 2
 
