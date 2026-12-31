@@ -10,7 +10,7 @@ import { Skier } from '../src/sim/skier.js';
 import { POUR, SHIFT } from '../src/sim/world.js';
 
 /** Two minutes at a keyboard. `press(set, s, left, now, memo)` holds keys; `left` is seconds to the lip. */
-function keyboard(place, press, minutes = 2) {
+function keyboard(place, press, minutes = 2, knowsKey2 = true) {
   const s = new Skier();
   s.help = 'cruise';
   const on = {};
@@ -37,8 +37,10 @@ function keyboard(place, press, minutes = 2) {
     if (i % 4 === 0) {
       for (const k in pad) pad[k] = 0;
       press(set, s, (s.base.x - lip) / Math.max(1, -s.v.x), i / HZ, memo);
-      set('Digit2', s.mode === GROUND && s.landedAt > s.cameAt && s.time - s.landedAt > 1);
-      set('ShiftLeft', s.speed < 2 && (i / HZ) % 1 < 0.1);
+      if (knowsKey2) {
+        set('Digit2', s.mode === GROUND && s.landedAt > s.cameAt && s.time - s.landedAt > 1);
+        set('ShiftLeft', s.speed < 2 && (i / HZ) % 1 < 0.1);
+      }
       keys.read(pad, 4 / HZ);
       pad.lag = 0.03; // what a screen and a keyboard take
     }
@@ -69,6 +71,15 @@ describe('Beginners', () => {
       assert.deepEqual(falls, []);
     });
   }
+
+  test('p.29 somebody who never lets go of W, and has not found key 2, still gets jump after jump', (t) => {
+    for (const place of ['pour', 'shift']) {
+      const { airs, falls } = keyboard(place, (set) => set('KeyW', true), 2, false);
+      t.diagnostic(`${place}: ${airs.length} jumps in two minutes`);
+      over(airs.length, 5, `jumps, ${place}`);
+      assert.deepEqual(falls, [], place);
+    }
+  });
 
   test('p.67 Space tapped at the edge like any jump key is a small pop, holding and letting go is a big one', (t) => {
     const none = keyboard('pour', () => {});

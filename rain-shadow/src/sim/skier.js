@@ -23,6 +23,8 @@ export { AIR, DOWN, GROUND };
 const DONE = 1.4;
 const IDLE = 10;
 const HANDS_OFF = 5; // seconds without touching anything: nobody braked
+const POLING = 3; // seconds of holding forward and getting nowhere on the flat below a jump: out of hill, too
+const CRAWL = 4.2; // m/s, about as fast as poles get you there
 
 const _g = W.makeSample();
 
@@ -125,6 +127,7 @@ export class Skier {
     this.booked = ''; // where to, once you have landed
     this.toRolling = false;
     this.idle = 0; // seconds stopped with hands still
+    this.poling = 0; // seconds of getting nowhere with the key held
     this.rest = 0; // seconds since you touched anything
     this.cameAt = 0; // when you last came to the marker
 
@@ -185,7 +188,7 @@ export class Skier {
     this.airTime = this.landIn = 0;
     this.landedAt = this.kneesAt = -9;
     this.almost = false;
-    this.idle = 0;
+    this.idle = this.poling = 0;
     this.feet.lx = this.feet.ly = this.feet.rx = this.feet.ry = 0;
     clearHands(this);
     qbasis(this.q, this.n, this.f);
@@ -257,16 +260,21 @@ export class Skier {
     if (this.mode === GROUND && pad.push > 0.5 && (prev.push <= 0.5 || this.time - this.lastPush > STROKE)) push(this);
     if (pad.bail > 0.5 && prev.bail <= 0.5 && this.mode !== DOWN && this.going <= 0) fall(this, 'bail');
 
+    const m = this.marker;
     if ((this.tick & 31) === 0 && this.mode !== AIR && this.going <= 0 && W.offTheMap(this.p.x, this.p.z)) {
-      travel(this, W.isSand(this.p.x) ? 'shift' : 'pour'); // not to the marker: that may be out there too
+      if (!m.set || W.offTheMap(m.x, m.z)) travel(this, W.isSand(this.p.x) ? 'shift' : 'pour');
+      else backToMarker(this, 1);
     }
 
     // Somebody who has never played finds out what this is by doing nothing.
     this.rest = h.busy ? 0 : this.rest + dt;
     const still = this.mode === GROUND && this.speed < 0.5 && !h.busy && this.going <= 0;
-    this.idle = still && HELP[this.help].pickGrab ? this.idle + dt : 0;
-    if (this.idle > (this.rest > HANDS_OFF ? DONE : IDLE)) {
-      const m = this.marker;
+    const below = this.p.x < (this.sand ? W.SHIFT.brinkX : W.POUR.lipX);
+    const poling = this.mode === GROUND && this.speed < CRAWL && below && this.goes > 0 && Math.abs(h.leanX) < 0.3 && this.going <= 0;
+    const { pickGrab } = HELP[this.help];
+    this.idle = still && pickGrab ? this.idle + dt : 0;
+    this.poling = poling && pickGrab ? this.poling + dt : 0;
+    if (this.idle > (this.rest > HANDS_OFF ? DONE : IDLE) || this.poling > POLING) {
       if (Math.abs(this.p.x - m.x) + Math.abs(this.p.z - m.z) > 25) backToMarker(this, 1);
     }
   }

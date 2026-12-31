@@ -3,12 +3,12 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  AIR, checkWords, crooked, DEG, DOWN, G, GROUND, HZ, KMH, len, near, over, PLACES, ride, rolling, round, runIn,
-  runs, startAt, starts, turned, under,
+  AIR, checkWords, crooked, DEG, DOWN, G, GROUND, HELPS, HZ, KMH, len, near, over, PLACES, ride, rolling, round,
+  runIn, runs, startAt, starts, turned, under,
 } from './coach.js';
 import { SURFACES } from '../src/sim/numbers.js';
 import { makeShot, takeShot } from '../src/sim/shot.js';
-import { SHIFT } from '../src/sim/world.js';
+import { POUR, SHIFT } from '../src/sim/world.js';
 
 describe('The marker', () => {
   const press = (pad, key, t, at, long = 0.08) => {
@@ -169,6 +169,25 @@ describe('The marker', () => {
           }
         }
       }
+    }
+  });
+
+  test('skiing off the end of the map takes you to your own marker, and leaves it where you put it', () => {
+    for (const help of HELPS) {
+      const far = -900; // the drawn snow ends before this
+      const r = ride({
+        help,
+        seconds: 6,
+        setup: (s) => {
+          startAt(s, { x: POUR.lipX + 60, speed: 0 });
+          s.marker.rolling = false;
+          s.stand(far, 0, -1, 0);
+        },
+        player: () => {},
+        until: (s) => s.going === 0 && s.base.x > far + 100,
+      });
+      near(r.s.base.x, POUR.lipX + 60, 2, `${help}: back at the marker, x`);
+      near(r.s.marker.x, POUR.lipX + 60, 1, `${help}: the marker is still there, x`);
     }
   });
 
