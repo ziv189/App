@@ -11,7 +11,7 @@ import { comeRound, setUp, windUp } from './setup.js';
 import { onSnow } from './snow.js';
 import { fall } from './tumble.js';
 import {
-  addScaled, clamp, copy, cross, dot, flatten, length, mix, qaxis, qbasis, qmul, quat, ramp, scale, set, share,
+  addScaled, clamp, copy, cross, dot, flatten, length, mix, qaxis, qbasis, qmul, quat, ramp, scale, set, share, tilt,
   toward, turn, vec,
 } from './vec.js';
 import * as W from './world.js';
@@ -19,6 +19,8 @@ import * as W from './world.js';
 const PUSH = 1.75; // m/s from one good push at a standstill
 const PUSH_TOP = 7.5; // skating gets you no faster than this
 export const STROKE = 0.62; // seconds between strokes when you keep pushing
+
+const TIP_OVER = 9; // rad/s: how fast you can follow ground that bends. A crease takes a moment
 
 const _v = vec();
 const _q = quat();
@@ -102,6 +104,7 @@ export function groundStep(s, h, dt) {
   if (popped > 0) {
     // Away from a lip you push straight off the snow. Pushing straight up would brake you downhill.
     addScaled(v, n, LIMITS[s.limit].pop * popped);
+    addScaled(p, v, dt);
     leave(s, popped);
     return;
   }
@@ -109,14 +112,9 @@ export function groundStep(s, h, dt) {
   p.x += v.x * dt;
   p.y += v.y * dt;
   p.z += v.z * dt;
-  // The jump is cut square, taller than you (p.11). Ski into it and you stop where you are.
-  if (W.height(p.x, p.z) > p.y - 0.15) {
-    p.x -= v.x * dt;
-    p.z -= v.z * dt;
-    const hard = s.speed > 1.5;
-    v.x *= -0.2;
-    v.z *= -0.2;
-    if (hard) fall(s, 'wall');
+  const fast = s.speed;
+  if (hitWall(s, dt)) {
+    if (fast > 1.5) fall(s, 'wall');
     return;
   }
 
@@ -143,7 +141,7 @@ export function groundStep(s, h, dt) {
   }
 
   base.y = g.y;
-  copy(n, _v);
+  tilt(n, _v, TIP_OVER * dt);
   flatten(f, n);
   cross(r, f, n);
   s.leg = Math.max(FOLDED, leg);
@@ -181,6 +179,17 @@ export function groundStep(s, h, dt) {
   }
   const tree = W.treeAt(p.x, p.z, 0.24);
   if (tree) hitTree(s, tree);
+}
+
+/** The jump is cut square and taller than you (p.11). Run into it and you bounce off. True if you did. */
+export function hitWall(s, dt) {
+  const { p, v } = s;
+  if (W.height(p.x, p.z) <= p.y - 0.12) return false;
+  p.x -= v.x * dt;
+  p.z -= v.z * dt;
+  v.x *= -0.22;
+  v.z *= -0.22;
+  return true;
 }
 
 /** Nobody slides off while standing about. A push or a proper slope gets you going. */

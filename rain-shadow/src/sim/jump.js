@@ -7,7 +7,7 @@ import { judge, KEEPS, measureLanding, SHAKES } from './land.js';
 import { AIR, FOLDED, GROUND, LEG_MOST } from './legs.js';
 import { judgedPop, popLate, popWindow } from './lip.js';
 import { HELP, LIMITS, RAD } from './numbers.js';
-import { hitTree, kickSlab } from './ride.js';
+import { hitTree, hitWall, kickSlab } from './ride.js';
 import { setUp } from './setup.js';
 import { takeOff } from './throw.js';
 import { nameTrick } from './tricks.js';
@@ -88,6 +88,10 @@ export function airStep(s, h, dt) {
   s.kneesOpen = h.squeeze <= 0.05;
   if (setUp(s, h, dt)) popLate(s);
   flyStep(s, a, h, dt);
+  if (hitWall(s, dt)) {
+    fall(s, 'wall');
+    return;
+  }
   moveFeet(s, h, dt);
   s.speed = length(s.v);
   const flat = 1 - Math.min(1, dt * 9); // the skis level out, the feet come together
@@ -153,14 +157,23 @@ export function touchDown(s, g, h) {
   const { footing } = s;
   copy(footing, base);
   let leg = clamp((p.y - W.height(p.x, p.z)) * n.y, FOLDED, 1.02);
-  for (let i = 0; i < 3; i++) {
+  let miss = 0;
+  for (let i = 0; i < 4; i++) {
     base.x = p.x - n.x * leg;
     base.z = p.z - n.z * leg;
     W.sample(base.x, base.z, g);
-    leg += (p.y - n.y * leg - g.y) * g.ny;
+    miss = p.y - n.y * leg - g.y;
+    leg += miss * g.ny;
+  }
+  if (Math.abs(miss) > 0.02) {
+    // In a crease "straight down through your soles" can miss the ground. Then it is just down.
+    set(n, 0, 1, 0);
+    W.sample(p.x, p.z, g);
+    base.x = p.x;
+    base.z = p.z;
+    leg = p.y - g.y;
   }
   base.y = g.y;
-  set(n, g.nx, g.ny, g.nz);
   flatten(f, n);
   cross(r, f, n);
   set(footing, footing.x - base.x, footing.y - base.y, footing.z - base.z);

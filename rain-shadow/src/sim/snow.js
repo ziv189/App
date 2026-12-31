@@ -98,7 +98,8 @@ export function onSnow(s, h, help, dt, out) {
 
   // Sideways push asked for, against what there is. At 1 the ski is about to go.
   const asked = Math.abs(bend) * along * along;
-  const strain = clamp(asked / Math.max(1, holds), 0, 1.5);
+  // On Cruise it never comes to that, so there is nothing to warn of.
+  const strain = help.pickGrab ? 0 : clamp(asked / Math.max(1, holds), 0, 1.5);
   const warn = 0.7 * ramp(s.windTime, WIND_SLIP - 0.2, WIND_SLIP + 0.05); // felt just before it happens
   const says = ramp(speed, 4, 8) * (s.surface.grip > 3 ? 1 : 0.1); // powder never holds, so it has nothing to warn of
   s.looseL = Math.max(warn, ramp(strain * (0.6 + 0.8 * s.loadL), 0.72, 1.05)) * says;

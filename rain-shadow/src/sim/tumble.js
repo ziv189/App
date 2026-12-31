@@ -5,10 +5,12 @@ import { clearHands } from './feet.js';
 import { DOWN } from './legs.js';
 import { backToMarker, DOWN_TIME } from './marker.js';
 import { DRAG_STANDING, GRAVITY, SURFACES } from './numbers.js';
+import { hitWall } from './ride.js';
 import { clamp, cross, length, qnormalize, qrotate, qspin, toward, vec } from './vec.js';
 import * as W from './world.js';
 
 const AGAIN = 0.35; // after a fall, any button from here on means: again
+const RISE = 9; // m/s: how fast the snow can lift you back on top of it
 
 const DOWNWARD = vec(0, -1, 0);
 const UPWARD = vec(0, 1, 0);
@@ -52,18 +54,11 @@ export function downStep(s, h, pad, dt) {
   p.x += v.x * dt;
   p.y += v.y * dt;
   p.z += v.z * dt;
-  let g = W.sample(p.x, p.z, _g);
-  if (g.y - p.y > 0.5) {
-    // Ran into something steep, like the side of the jump. Bounce back off it.
-    p.x -= v.x * dt * 1.5;
-    p.z -= v.z * dt * 1.5;
-    v.x *= -0.25;
-    v.z *= -0.25;
-    g = W.sample(p.x, p.z, _g);
-  }
+  hitWall(s, dt);
+  const g = W.sample(p.x, p.z, _g);
   const gap = (p.y - g.y) * g.ny - 0.3;
   if (gap < 0) {
-    p.y = Math.max(p.y - gap / g.ny, g.y + 0.3);
+    p.y += Math.min(-gap / g.ny, RISE * dt);
     const into = v.x * g.nx + v.y * g.ny + v.z * g.nz;
     if (into < 0) {
       // Bounce a little, then grind along.

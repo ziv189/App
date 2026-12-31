@@ -111,7 +111,7 @@ export function judge(s, m, surface) {
   out.kind = '';
   if (out.off > 1) out.kind = offTilt > offHeading ? 'tilt' : 'heading';
   if (out.load > 1 && out.load > out.off) out.kind = 'drop';
-  else if (out.holding && m.drop > 0.5) out.kind = 'hand';
+  else if (out.holding && m.drop > (sand ? 1.4 : 0.5)) out.kind = 'hand'; // sand lets you keep it on
   else if (out.crossed && m.drop > 0.3) out.kind = 'crossed';
 
   if (out.kind) out.grade = 'crash';

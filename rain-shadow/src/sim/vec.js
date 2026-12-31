@@ -25,6 +25,15 @@ export function addScaled(o, a, k) {
   return o;
 }
 
+/** Turn the unit vector `o` toward the unit vector `to`, by this many radians at most. */
+export function tilt(o, to, most) {
+  const off = Math.hypot(to.x - o.x, to.y - o.y, to.z - o.z);
+  if (off <= most) return copy(o, to);
+  const k = most / off;
+  set(o, o.x + (to.x - o.x) * k, o.y + (to.y - o.y) * k, o.z + (to.z - o.z) * k);
+  return scale(o, 1 / length(o));
+}
+
 export function scale(o, k) {
   o.x *= k;
   o.y *= k;
