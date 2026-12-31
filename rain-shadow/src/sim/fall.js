@@ -24,8 +24,9 @@ function popped(a) {
 function airLost(s, a) {
   const by = Math.abs(a.popError) - a.window;
   if (!(by > 0)) return 0;
-  const kept = a.popError > 0 ? worthLate(by) : worthEarly(by);
-  return LIMITS[s.limit].pop * (1 - kept) * 0.35; // about a third of a second for every m/s
+  // Late also means that you have begun to drop before you push.
+  const gone = a.popError > 0 ? 1.12 - worthLate(by) : 1 - worthEarly(by);
+  return LIMITS[s.limit].pop * gone * 0.35; // about a third of a second for every m/s
 }
 
 /** Stand up before the lip and your skis lose the head start they get on the ramp (`comeRound` in setup.js). In degrees. */
@@ -57,8 +58,8 @@ function round(s, a, off, how, short) {
   const time = Math.max(0.1, off / Math.max(60, spin * (TUCK - 1))).toFixed(1); // longer or shorter in a tuck
   if (short > 0) {
     const usual = (Math.abs(a.dips) + Math.abs(a.turns)) / s.airTime; // degrees a second, small and tall together
-    // Let go late and you stay small for longer, which gives most of the spin back.
-    const pop = blame(a, airLost(s, a) * usual * (a.popError > 0 ? 0.25 : 1) + headStartLost(a), off);
+    // Let go late and you stay small for longer, which gives two thirds of the spin back.
+    const pop = blame(a, airLost(s, a) * usual * (a.popError > 0 ? 0.33 : 1) + headStartLost(a), off);
     if (pop) return because(pop, `landed ${how}`);
     if (slipped(a)) return because(slipped(a), `landed ${how}`);
     if (a.smallAt < 0) return because('', `never got small, landed ${how}`);
