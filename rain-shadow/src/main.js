@@ -67,10 +67,10 @@ async function boot() {
   play.watch((type, a, b, c) => {
     devices.controller.tell(type, a, b, c);
     sound.tell(type, a, b, c, play.now);
-    numbers.tell(type, a, b, c);
-    hints.tell(type, a, b);
     if (type === 'place') document.body.dataset.side = play.side;
     if (speed) return; // nobody is learning anything from a test
+    numbers.tell(type, a, b, c);
+    hints.tell(type, a, b);
     if (type === 'land') screens.say(c);
     else if (type === 'fall') screens.say(play.skier.why, 2.6); // the replay will say this one day
   });
@@ -186,6 +186,7 @@ function measured() {
 function menus() {
   const { menu, step, pick } = devices;
   const at = screens.screen;
+  const reading = at === 'results' && Math.abs(play.pad.ly) > 0.3; // that stick scrolls, it doesn't choose
   if (at === 'results') {
     screens.scroll(-(play.pad.ry || play.pad.ly) * 24);
     if (menu) quit();
@@ -197,7 +198,7 @@ function menus() {
     else go();
   }
   if (at === 'play') return;
-  if (step !== 0) screens.walk(step);
+  if (step !== 0 && !reading) screens.walk(step);
   if (pick) screens.pick();
 }
 

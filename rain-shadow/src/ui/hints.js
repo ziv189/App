@@ -1,5 +1,6 @@
 // "Button hints: none. If you are stuck for a minute, somebody says it once over the radio."
-// (p.7) Nobody has a voice in stage 1, so it is the one line on the left. Each is said once.
+// (p.7) Nobody has a voice in stage 1, so it is the one line on the left. Each is said once,
+// and again only to somebody who has been standing still for a whole minute.
 
 import { isSand } from '../sim/world.js';
 
@@ -17,9 +18,10 @@ export function makeHints(skier, devices) {
   let skied = false;
   let out = -1; // seconds since you landed and began to roll out
   let alone = false; // just taken back without asking
+  let fell = false; // a fall takes you back as well, and that teaches nobody the key
 
-  const say = (hint) => {
-    if (hint.said) return '';
+  const say = (hint, again = false) => {
+    if (hint.said && !again) return '';
     hint.said = true;
     return hint[devices.using];
   };
@@ -33,8 +35,12 @@ export function makeHints(skier, devices) {
       else if (type === 'back') {
         out = -1;
         if (a === 1) alone = true;
-        else SAY.back.said = true;
-      } else if (type === 'fall' || type === 'takeoff') out = -1;
+        else if (a === 0 && !fell) SAY.back.said = true; // found it. The map says "back" without a number
+        fell = false;
+      } else if (type === 'fall' || type === 'takeoff') {
+        out = -1;
+        fell = type === 'fall';
+      }
     },
     /** What to say this frame, which is almost always nothing. */
     text(dt) {
@@ -58,7 +64,7 @@ export function makeHints(skier, devices) {
       still = 0;
       const m = skier.marker;
       const away = Math.hypot(skier.p.x - m.x, skier.p.z - m.z) > 8;
-      return say(skied && away ? SAY.back : SAY.push);
+      return say(skied && away ? SAY.back : SAY.push, true); // stuck again is stuck again
     },
   };
 }

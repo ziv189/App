@@ -55,6 +55,14 @@ describe('Pace', () => {
     assert.deepEqual(tried, []);
   });
 
+  test('something else on the computer keeps getting in the way: smaller does not help, so the picture stays big', () => {
+    for (const every of [10, 15]) {
+      let n = 0;
+      const { scale } = machine({ cost: 6, seconds: 300, busy: (s) => (s % every > every - 2 && ++n % 6 === 0 ? 5 : 1) });
+      assert.equal(scale, 1, `two rough seconds in every ${every}`);
+    }
+  });
+
   test('ten bad seconds are not for ever', () => {
     const { scale, fps } = machine({ cost: 12, seconds: 200, busy: (s) => (s > 5 && s < 15 ? 2.5 : 1) });
     assert.equal(scale, 1);

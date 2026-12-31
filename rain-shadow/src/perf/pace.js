@@ -21,6 +21,7 @@ export function makePace(resize) {
   let spent = 0;
   let frames = 0;
   let late = 0;
+  let longest = 0;
   let before = 0; // the average frame before we began to draw smaller
   let tries = 0;
   let given = false; // it isn't the drawing
@@ -36,22 +37,27 @@ export function makePace(resize) {
 
   return (ms) => {
     if (ms > 250) {
-      spent = frames = late = 0; // a hidden tab, not a slow frame
+      spent = frames = late = longest = 0; // a hidden tab, not a slow frame
       return;
     }
     spent += ms;
     frames++;
+    longest = Math.max(longest, ms);
     if (ms > LATE) late++;
     if (spent < (grew ? GLANCE : WINDOW)) return;
-    const usual = spent / frames;
+    // One late frame in all that time is somebody else's, or comes from the new size itself.
+    const usual = (spent - longest) / Math.max(1, frames - 1);
+    const share = Math.max(0, late - 1) / frames;
     const span = spent;
-    const share = late / frames;
-    spent = frames = late = 0;
+    spent = frames = late = longest = 0;
     if (share < FEW) {
-      tries = 0;
-      given = grew = false;
+      grew = false;
       well += span;
-      if (scale === 1 || well < wait) return;
+      if (well < wait) return;
+      // All is well for long enough to forget what was tried. One good moment in between is not enough.
+      tries = 0;
+      given = false;
+      if (scale === 1) return;
       // Whatever slowed the machine down may be over. Try, and ask less often each time it wasn't.
       grew = true;
       draw(Math.min(1, scale / STEP));
