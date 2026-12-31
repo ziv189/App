@@ -18,6 +18,7 @@ const LENS = 100; // degrees, side to side
 
 const FEEL = {
   behind: 4.2, fast: 0.6, flying: 1.3, crouched: -0.25, landed: -0.7, // meters back
+  nearest: 2.8, // however you turn
   height: 0.85, side: 0.4, // meters above the snow, and off to one side
   rides: 0.3, // share of the jump the camera goes up with you
   // Where your middle sits in the picture: 0 is the top edge, 1 the bottom.
@@ -174,15 +175,13 @@ export function makeGlide(camera) {
     const side = FEEL.side + 0.07 * w1 + 0.03 * w2;
     let cx = at.x - dir.z * side;
     let cz = at.z + dir.x * side;
-    const down = s.mode === 2;
-    if (down) {
-      // Thrown back by a tree: wait there, don't ski into the skier.
-      const away = Math.hypot(cx - px, cz - pz) || 1;
-      const room = 3.2 * ramp(s.downTime, 0, 0.5);
-      if (away < room) {
-        cx = px + ((cx - px) / away) * room;
-        cz = pz + ((cz - pz) / away) * room;
-      }
+    const fell = s.mode === 2 ? ramp(s.downTime, 0, 0.4) : 0;
+    // Turn back up the hill, or get thrown back by a tree, and the camera waits. It never skis into you.
+    const away = Math.hypot(cx - px, cz - pz) || 1;
+    const room = FEEL.nearest + 0.4 * fell;
+    if (away < room) {
+      cx = px + ((cx - px) / away) * room;
+      cz = pz + ((cz - pz) / away) * room;
     }
 
     // How high. Low over the snow, a share of the jump, and at the end whatever it takes to see
@@ -242,7 +241,7 @@ export function makeGlide(camera) {
     pull(roll, clamp(lean, -FEEL.leanMost, FEEL.leanMost) + 0.018 * w1, 4.6, dt);
 
     // Toed in toward you, so you sit a little off center and what comes next has room.
-    const beyond = down ? 0 : 1.6;
+    const beyond = 1.6 * (1 - fell);
     const yaw = Math.atan2(-(px - cx + dir.x * beyond), -(pz - cz + dir.z * beyond));
     camera.position.set(cx, eyeY, cz);
     camera.rotation.set(pitch.x, yaw, -roll.x, 'YXZ');

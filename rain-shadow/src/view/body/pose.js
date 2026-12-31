@@ -100,7 +100,7 @@ export function makePose() {
     if (s.mode === 0) {
       bendDown(b, s, step);
       // Knees in the chest is as low as anybody sits.
-      wish[AT.sink] = Math.min(wish[AT.sink], Math.max(0, s.leg - 0.47));
+      wish[AT.sink] = Math.min(wish[AT.sink], Math.max(0, s.leg - 0.47 + 0.15 * Math.min(m.combL, m.combR))); // but in a layback you sit
     }
 
     if (fresh) start(b);

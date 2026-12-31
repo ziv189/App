@@ -211,11 +211,11 @@ export function onGround(g, s, m) {
   const tired = ramp(s.windTime, 1.1, 1.7);
   const k = 0.45 + 0.6 * ramp(speed, 1, 14) + 0.5 * ramp(speed, 14, 26) + rough + 0.9 * loose + 0.9 * slab + 1.2 * s.dig + 0.8 * tired;
   // "Arms are never still. They swing, reach and balance, and the two of them do different things" (p.12). On
-  // sand most of all: in Video 3 they are somewhere else every fifth of a second.
-  const busy = 1 + rolling * mix(2.4, 5.2, m.sand) * (1 - 0.45 * s.crouch) * (1 - 0.5 * s.setting);
+  // sand most of all (Video 3). On a fast run-in on snow they are calmer (Video 1 at 5 s).
+  const busy = 1 + rolling * mix(0.7, 5.2, m.sand) * (1 - 0.45 * s.crouch) * (1 - 0.5 * s.setting);
   alive(g, m, k * (1 - 0.35 * s.setting), 1, busy);
   // Now one hand leads, now the other.
-  const ahead = clamp(2.2 * wave(m.clock, 1.9, 3.1, 1.2), -1, 1) * rolling * mix(7, 15, m.sand) * RAD * (1 - 0.7 * low);
+  const ahead = clamp(2.2 * wave(m.clock, 1.9, 3.1, 1.2), -1, 1) * rolling * mix(4, 15, m.sand) * RAD * (1 - 0.7 * low);
   add(g, AT.swing, ahead, -ahead);
   if (loose > 0.05) {
     // That ski chatters before it goes (p.46).
@@ -374,7 +374,7 @@ export function inAir(g, s, m) {
   mixIn(g, FLOATS[m.lead], float);
   mixIn(g, WINGS[m.lead], float * m.wide);
   mixIn(g, P.REACH, down);
-  g[AT.skew] *= m.shifty * (1 - asked);
+  g[AT.skew] *= m.shifty * (1 - 0.8 * asked); // a little of it stays, so no two shifties are the same
   circles(g, s, m, up * (1 - down) * (1 - turning), big);
 
   // Turning over or round: long when open.
