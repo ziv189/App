@@ -1,0 +1,105 @@
+/* Almost nothing. A photo and one word, three words when you stop, and a sheet of paper. */
+
+@font-face { font-family: Overpass; font-weight: 600; src: url('./fonts/overpass-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: Overpass; font-weight: 800; src: url('./fonts/overpass-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: Odile; src: url('./fonts/la-belle-aurore-latin-400-normal.woff2') format('woff2'); }
+
+:root {
+  color-scheme: light;
+  --ink: #14181c;
+  --cloud: #c3cad1;
+  --snow: #f1f4f6;
+  --orange: #d9531e; /* orange belongs to Hollis, pink to Dry Hollis (p.71) */
+  --pink: #cf3f7a;
+  --haze: rgb(184 190 196); /* what is far away melts into this */
+  --paper: #efe7d6;
+  --pencil: #3c4650;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; user-select: none; -webkit-user-select: none; background: var(--cloud); color: var(--ink); font: 600 16px/1.35 Overpass, 'Helvetica Neue', Arial, sans-serif; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:disabled { cursor: default; }
+
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+#veil { position: fixed; inset: 0; background: var(--cloud); opacity: 0; pointer-events: none; }
+body[data-screen='play'] { cursor: none; }
+
+#line { position: fixed; left: 5vw; top: 6vh; max-width: 90vw; margin: 0; font-weight: 800; font-size: clamp(22px, 3.4vw, 46px); line-height: 1.08; opacity: 0; transition: opacity 0.12s; pointer-events: none; text-wrap: balance;
+  /* a little haze behind the letters: you never see it over snow or sky, and over dark trees you can still read */
+  text-shadow: 0 0 0.06em var(--haze), 0 0 0.12em var(--haze), 0 0 0.22em var(--haze), 0 0 0.38em var(--haze), 0 0 0.38em var(--haze), 0 0 0.6em var(--haze), 0 0 0.6em var(--haze), 0 0 0.9em var(--haze); }
+#line.on { opacity: 1; }
+#line.long { font-size: clamp(18px, 2.3vw, 34px); line-height: 1.14; } /* a sentence, not a name */
+body[data-side='sand'] { --haze: rgb(196 188 181); }
+body[data-side='sand'] #numbers { color: var(--snow); } /* the dune is dark down there */
+#numbers { position: fixed; left: 5vw; bottom: 5vh; margin: 0; font-variant-numeric: tabular-nums; white-space: pre; pointer-events: none; }
+
+section { position: fixed; inset: 0; visibility: hidden; opacity: 0; }
+body[data-screen='title'] #title, body[data-screen='pause'] #pause, body[data-screen='map'] #map, body[data-screen='results'] #results { visibility: visible; opacity: 1; }
+#title { transition: opacity 0.5s, visibility 0s 0.5s; } /* on its way out it stays until it has faded */
+body[data-screen='title'] #title { transition: opacity 0.5s; } /* and coming back it is there at once, or it can't take the focus */
+
+#title img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#ski { position: absolute; left: 4.5vw; bottom: 3vh; color: var(--snow); font-weight: 800; font-size: clamp(110px, 25vw, 380px); line-height: 0.8; letter-spacing: -0.03em; transition: opacity 0.4s, color 0.15s; }
+#ski:disabled { opacity: 0; }
+#ski:hover { color: var(--orange); }
+#ski:focus { outline: none; } /* it is the only thing there is to press */
+#sorry { position: absolute; left: 5vw; bottom: 8vh; max-width: 30ch; color: var(--snow); margin: 0; font-weight: 800; font-size: clamp(22px, 3.4vw, 46px); line-height: 1.12; }
+
+#pause { background: rgb(195 202 209 / 0.72); padding: 0 0 6vh 5vw; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+#pause button { font-weight: 800; font-size: clamp(56px, 11vw, 150px); line-height: 1; letter-spacing: -0.02em; padding: 0.02em 0; color: rgb(20 24 28 / 0.55); }
+#pause button:hover, #pause button:focus { color: var(--ink); outline: none; }
+
+#map { background: rgb(195 202 209 / 0.62); display: grid; place-items: center; padding: 2.5vh 2.5vw; }
+#paper {
+  width: min(1180px, 100%); max-height: 95vh; overflow: auto; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(270px, 1fr); color: var(--pencil);
+  /* folded in half twice and carried in a pocket since 1951 */
+  background:
+    linear-gradient(90deg, transparent calc(50% - 5px), rgb(90 70 40 / 0.1) 50%, rgb(255 255 255 / 0.5) calc(50% + 1px), transparent calc(50% + 7px)),
+    linear-gradient(transparent calc(50% - 5px), rgb(90 70 40 / 0.1) 50%, rgb(255 255 255 / 0.5) calc(50% + 1px), transparent calc(50% + 7px)),
+    var(--paper);
+  box-shadow: 0 2px 5px rgb(30 34 38 / 0.25), 0 24px 60px rgb(30 34 38 / 0.35);
+}
+#drawing { position: relative; align-self: center; }
+#ink { display: block; width: 100%; height: auto; }
+#ink path { fill: none; stroke: var(--pencil); stroke-linecap: round; stroke-linejoin: round; }
+#ink text { font-family: Odile, cursive; fill: var(--pencil); }
+
+.spot { position: absolute; transform: translate(-50%, -50%); font: 30px/1 Odile, cursive; padding: 9px 10px; white-space: nowrap; color: #1b232b; }
+.spot::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 6px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.2s; }
+.spot:hover::after, .spot:focus-visible::after { transform: scaleX(1); }
+.spot:focus-visible { outline: none; }
+.stove:hover, .stove:focus-visible, .spot:not(.sail):hover, .spot:not(.sail):focus-visible { color: var(--orange); }
+.sail:hover, .sail:focus-visible { color: var(--pink); }
+
+#margin { padding: 20px 24px 18px 6px; font-size: 14px; line-height: 1.3; }
+fieldset { border: 0; margin: 0 0 14px; padding: 0; }
+legend, caption { font: 27px/1 Odile, cursive; padding: 0 0 3px; text-align: left; color: #1b232b; }
+label { display: block; position: relative; padding: 3px 0 3px 22px; cursor: pointer; }
+label b { font-weight: 800; color: #1b232b; }
+label input { position: absolute; left: 0; top: 5px; width: 13px; height: 13px; margin: 0; appearance: none; border: 1.6px solid var(--pencil); border-radius: 50%; }
+label input[type='checkbox'] { border-radius: 1px; }
+label input:checked { background: var(--orange); border-color: var(--orange); }
+label input:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+#keys { border-collapse: collapse; width: 100%; font-size: 13px; }
+#keys th { font-weight: 600; text-align: left; }
+#keys td, #keys th { padding: 1.5px 8px 1.5px 0; vertical-align: top; }
+#keys td, #keys thead th { color: #1b232b; font-weight: 800; }
+#test { margin-top: 12px; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+#test:hover, #test:focus-visible { color: var(--orange); outline: none; }
+
+#results { background: var(--cloud); display: flex; flex-direction: column; }
+#report { flex: 1; overflow: auto; margin: 0; padding: 6vh max(5vw, calc(95vw - 74ch)) 24px 5vw; user-select: text; -webkit-user-select: text; font: 600 clamp(15px, 1.7vw, 21px)/1.5 Overpass, sans-serif; white-space: pre-wrap; font-variant-numeric: tabular-nums; }
+#results p { margin: 0; padding: 14px 5vw 22px; }
+#results button { font-weight: 800; font-size: 34px; margin-right: 28px; color: rgb(20 24 28 / 0.55); }
+#results button:hover, #results button:focus { color: var(--ink); outline: none; }
+
+@media (max-height: 640px) and (min-width: 861px) {
+  #drawing { align-self: start; position: sticky; top: 0; } /* the drawing stays while the margin scrolls */
+}
+@media (max-width: 860px) {
+  #paper { grid-template-columns: minmax(0, 1fr); }
+  #margin { padding: 0 20px 20px; }
+  .spot { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

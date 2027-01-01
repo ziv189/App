@@ -1,0 +1,238 @@
+// Rain Shadow, stage 1: one jump, one dune, gray boxes, two feet, one marker.
+//
+// This file is the front door: a photo and one word, then the skiing, then three words when
+// you stop. What happens while you ski is in play.js, and how skiing works is in sim/.
+
+import { makeStage } from './view/stage.js';
+import { makePlay } from './play.js';
+import { makeDevices } from './input/devices.js';
+import { makeScreens } from './ui/screens.js';
+import { loadSettings, saveSettings } from './ui/settings.js';
+import { makeHints } from './ui/hints.js';
+import { makeNumbers } from './ui/numbers.js';
+import { makePace } from './perf/pace.js';
+import { makeSpeedTest } from './perf/speedtest.js';
+import { makeSound } from './audio/sound.js';
+import { copyPad } from './sim/hands.js';
+
+const lab = location.hash.startsWith('#lab'); // the filming tool drives the game itself
+const settings = loadSettings();
+const devices = makeDevices(window);
+const sound = makeSound();
+const screens = makeScreens({
+  settings,
+  on: { ski, go, map: () => stop('map'), quit, place, test, setting },
+});
+let play = null;
+let speed = null; // the 60-second test, while it runs
+let left = false; // full screen ended while you were skiing
+
+boot().catch((e) => {
+  console.error(e);
+  screens.sorry('The graphics chip didn’t start. Close a few tabs, reload the page and try again.');
+});
+
+async function boot() {
+  if (!navigator.gpu || !(await navigator.gpu.requestAdapter().catch(() => null))) {
+    screens.sorry('This needs WebGPU, so open it in Chrome, Edge, Safari 26 or a new Firefox.');
+    return;
+  }
+  const stage = await makeStage(document.querySelector('#game'), lost);
+  play = makePlay(stage);
+  play.place('pour');
+  document.body.dataset.side = play.side;
+  play.fit();
+  addEventListener('resize', () => {
+    play.fit();
+    if (screens.screen !== 'play') stage.draw();
+  });
+  obey();
+
+  // "Draw everything once before the first run" (p.22), behind the photo, and wait for it.
+  play.show(0);
+  await stage.warmUp();
+
+  if (lab) {
+    window.lab = Object.assign(play, { screens, ready: true });
+    screens.show('play');
+    return;
+  }
+
+  const numbers = makeNumbers(play.skier);
+  const hints = makeHints(play.skier, devices);
+  const pace = makePace((smaller) => {
+    play.scale = smaller;
+    play.fit();
+  });
+  play.watch((type, a, b, c) => {
+    devices.controller.tell(type, a, b, c);
+    sound.tell(type, a, b, c, play.now);
+    if (type === 'place') document.body.dataset.side = play.side;
+    if (speed) return; // nobody is learning anything from a test
+    numbers.tell(type, a, b, c);
+    hints.tell(type, a, b);
+    if (type === 'land') screens.say(c);
+    else if (type === 'fall') screens.say(play.skier.why, 2.6); // the replay will say this one day
+  });
+
+  let last = performance.now();
+  stage.renderer.setAnimationLoop((t) => {
+    const dt = Math.min(0.1, Math.max(0, (t - last) / 1000));
+    const late = t - last;
+    last = t;
+    devices.read(play.pad, dt);
+    menus();
+    const skiing = screens.screen === 'play';
+    const still = Boolean(speed?.still); // the second part of the test: one moment, drawn over and over
+    devices.controller.feel(play.now, dt, skiing && !still);
+    if (!skiing) return; // the picture freezes
+    if (speed) {
+      if (speed.frame(t, dt)) measured();
+      else {
+        sound.hush(still);
+        sound.update(play.now, dt);
+      }
+      screens.update(dt, play.now.veil);
+      return;
+    }
+    if (!settings.helpChosen) follow();
+    play.advance(dt);
+    play.show(dt);
+    stage.draw();
+    sound.update(play.now, dt);
+    pace(late);
+    screens.update(dt, play.now.veil);
+    screens.say(hints.text(dt), 4);
+    screens.setNumbers(settings.numbers ? numbers.text(dt) : '');
+  });
+  screens.ready();
+}
+
+/** The graphics chip stopped answering. Rare, and nothing but a reload brings it back. */
+function lost() {
+  stop('title');
+  screens.sorry('The graphics chip stopped answering. Reload the page and ski on.');
+}
+
+// ------------------------------------------------------------------------------ the few words
+
+/** The click that starts the sound and fills the screen (p.23). */
+function ski() {
+  if (!play) return;
+  fillScreen();
+  sound.start();
+  go();
+}
+
+function fillScreen() {
+  left = false;
+  // Both can be refused, inside somebody else's page for example. The game doesn't mind.
+  document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(
+    () => navigator.keyboard?.lock?.(['Escape']).catch(() => {}),
+    () => {},
+  );
+}
+
+function go() {
+  // The button that closed the menu is still down. It has done its job, so it isn't a push or a bail as well.
+  copyPad(play.skier.prev, play.pad);
+  if (play.pad.push > 0.5) play.skier.lastPush = play.skier.time;
+  if (left && !document.fullscreenElement) fillScreen(); // Escape took it away in the middle of a run
+  screens.show('play');
+  devices.playing = true;
+  sound.hush(false);
+}
+
+function stop(screen) {
+  if (screens.screen === 'title') return;
+  if (speed) {
+    speed.stop(); // half a test is worth nothing
+    speed = null;
+  }
+  screens.show(screen);
+  devices.playing = false;
+  sound.hush(true);
+}
+
+function quit() {
+  screens.show('title');
+  devices.playing = false;
+  sound.hush(true);
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  play.place('pour'); // the next click on Ski starts where the first one did
+  play.show(0);
+  play.stage.draw();
+}
+
+function place(name) {
+  play.skier.travel(name);
+  go();
+}
+
+/** "One test run, every time" (p.23): the same minute of skiing, then four numbers to read. */
+function test() {
+  if (!play || speed) return;
+  go();
+  screens.setNumbers('');
+  speed = makeSpeedTest(play);
+  speed.start();
+}
+
+function measured() {
+  screens.report(speed.report());
+  stop('results');
+}
+
+function menus() {
+  const { menu, step, pick } = devices;
+  const at = screens.screen;
+  const reading = at === 'results' && Math.abs(play.pad.ly) > 0.3; // that stick scrolls, it doesn't choose
+  if (at === 'results') {
+    screens.scroll(-(play.pad.ry || play.pad.ly) * 24);
+    if (menu) quit();
+  } else if (menu === 'toggle') {
+    if (at === 'play') stop('pause');
+    else if (at === 'pause' || at === 'map') go();
+  } else if (menu === 'back' && (at === 'pause' || at === 'map')) {
+    if (at === 'map') stop('pause');
+    else go();
+  }
+  if (at === 'play') return;
+  if (step !== 0 && !reading) screens.walk(step);
+  if (pick) screens.pick();
+}
+
+function setting(name, value) {
+  settings[name] = value;
+  if (name === 'help') settings.helpChosen = true;
+  saveSettings(settings);
+  screens.fill();
+  obey();
+}
+
+function obey() {
+  if (!play) return;
+  play.skier.help = settings.help;
+  play.skier.limit = settings.limit;
+  play.skier.autoCrouch = settings.autoCrouch;
+  play.glide.steady = settings.steady;
+  sound.setVolume(settings.sound ? 1 : 0);
+}
+
+/** Until you pick a help level yourself, it goes by what is in your hands (p.45). */
+function follow() {
+  const help = devices.using === 'pad' ? 'session' : 'cruise';
+  if (help === settings.help) return;
+  settings.help = help;
+  play.skier.help = help;
+  screens.fill();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && screens.screen === 'play') stop('pause'); // hidden tabs stop (p.23)
+});
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement || screens.screen !== 'play') return;
+  left = true;
+  stop('pause');
+});

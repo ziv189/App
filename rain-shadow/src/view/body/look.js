@@ -1,0 +1,35 @@
+// Where the skier looks (p.44: "At about 900 degrees the landing comes into view"). Down the hill and into
+// the turn on the ground; in the air at the spot where the skis are going to come down.
+
+import { addScaled, clamp, copy, length, ramp, scale, set, vec } from '../../sim/vec.js';
+import { seen } from './frame.js';
+import { AT } from './poses.js';
+
+const _to = vec();
+const _at = { left: 0, up: 0 };
+
+export function lookAhead(b, s) {
+  const { wish } = b;
+  set(_to, s.v.x, s.v.y, s.v.z);
+  const speed = length(_to);
+  if (s.mode === 1) {
+    const t = Math.max(0.12, s.landIn);
+    set(_to, s.v.x * t, s.v.y * t - 4.9 * t * t - 0.9, s.v.z * t);
+  } else if (speed > 1.5) {
+    scale(_to, 14 / speed);
+    _to.y -= 1.6;
+    addScaled(_to, s.r, clamp(-s.swing * 3.2, -5, 5)); // into the turn, before the skis get there
+  } else {
+    copy(_to, s.f);
+    scale(_to, 14);
+    _to.y -= 1.2;
+  }
+  const far = length(_to);
+  if (far > 1e-3) scale(_to, 1 / far);
+  seen(_at, b.f.chest, _to);
+  // A neck only goes so far. What lies behind is left alone.
+  const can = 1 - ramp(Math.abs(_at.left), 1.7, 2.5);
+  const eyes = can * (s.mode === 2 ? 0.1 : 0.82);
+  wish[AT.look] = clamp(wish[AT.look] * (1 - 0.4 * can) + clamp(_at.left, -1.3, 1.3) * eyes, -1.35, 1.35);
+  wish[AT.nod] = clamp(wish[AT.nod] - clamp(_at.up, -0.9, 0.95) * eyes, -0.85, 0.75);
+}

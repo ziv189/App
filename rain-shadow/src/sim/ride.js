@@ -1,0 +1,283 @@
+// Skis on the ground. The weight rides on springy legs above the boots, and the snow or the sand
+// pushes back through the skis (snow.js, sand.js).
+
+import { armInCrest, brinkButter } from './brink.js';
+import { settleFeet } from './feet.js';
+import { leave } from './jump.js';
+import { FOLDED, GROUND, LANDED, LEG_B, LEG_K, LEG_MOST, LOW, SAND_STAND, STAND } from './legs.js';
+import { letGoOfCrouch, lookForLip } from './lip.js';
+import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, HELP, LIMITS } from './numbers.js';
+import { onSand } from './sand.js';
+import { comeRound, setUp, windUp } from './setup.js';
+import { onSnow } from './snow.js';
+import { fall } from './tumble.js';
+import {
+  addScaled, clamp, copy, cross, dot, flatten, length, mix, qaxis, qbasis, qmul, quat, ramp, scale, set, share,
+  smooth, tilt, toward, turn, vec,
+} from './vec.js';
+import * as W from './world.js';
+
+const PUSH = 1.75; // m/s from one good push at a standstill
+const PUSH_TOP = 10.5; // skating gets you no faster than this
+const HEAVE = 1; // m/s more to get skis moving that stand in sand: one push has to be enough at Short Shift (p.42)
+const SHOVE = 0.34; // seconds from the press until the last of it has arrived
+export const STROKE = 0.62; // seconds between strokes when you keep pushing
+
+const TIP_OVER = 5; // rad/s: how fast you can follow ground that bends. A crease takes a moment
+
+const _v = vec();
+const _q = quat();
+const _g = W.makeSample();
+
+export function groundStep(s, h, dt) {
+  const { p, v, n, f, r, base, out } = s;
+  const help = HELP[s.help];
+  const letGo = setUp(s, h, dt);
+  windUp(s, h, dt);
+  settleFeet(s, dt);
+  if (s.crouch > 0.15 || s.wind > 0 || (s.tick & 7) === 0) s.lipIn = lookForLip(s);
+  if (s.lipIn < 0.1) s.edgeAt = s.time + s.lipIn;
+  s.setting = s.crouch * ramp(s.lipIn, 0.75, 0.45);
+  s.shaky = Math.max(0, s.shaky - dt / 0.9);
+  // A moment too late to bend your knees is not too late: legs are springs.
+  if (s.almost) {
+    if (s.time - s.landedAt > 0.15) s.almost = false;
+    else if (h.squeeze > 0.05 && s.kneesOpen) {
+      s.almost = false;
+      s.last.grade = 'stomped';
+      s.shaky = 0;
+      s.on('knees');
+    }
+    s.kneesOpen = h.squeeze <= 0.05;
+  }
+
+  // Standing about on Cruise and leaning forward: push off for them, in good rhythm.
+  if (help.pickGrab && h.weightL > 0.5 && s.crouch < 0.2 && s.speed < 3 && s.time - s.lastPush > STROKE) push(s);
+
+  if (s.sand) onSand(s, h, help, dt, out);
+  else onSnow(s, h, help, dt, out);
+
+  // Hands on the snow: squeeze one trigger while leaning that way (p.44).
+  const low = Math.abs(s.lean);
+  const back = h.sitBack && s.speed > 2 && s.lipIn > 0.9; // p.55, a layback
+  const way = s.switched ? -1 : 1; // riding backward it is your other hand that hangs on that side
+  const reaches = s.speed > 2 && h.comb * s.lean * way > 0.16 ? h.comb * way : 0;
+  const stays = s.pivot !== 0 && h.comb !== 0 && Math.max(s.dragL, s.dragR) > 0.5; // "the hand stays down and the skis swing around it" (p.55)
+  const wantL = back || (stays ? s.dragL > s.dragR : reaches < 0) ? 1 : 0;
+  const wantR = back || (stays ? s.dragR > s.dragL : reaches > 0) ? 1 : 0;
+  s.dragL = toward(s.dragL, wantL, dt * 5);
+  s.dragR = toward(s.dragR, wantR, dt * 5);
+  s.combed = wantL !== wantR ? s.combed + dt : 0;
+  if (armInCrest(s) !== 0) {
+    leave(s, 0);
+    return;
+  }
+  const comb = Math.max(s.dragL, s.dragR);
+  if (comb > 0) out.swing *= 1 + 0.16 * comb * Math.min(1, low * 2);
+
+  // Turn the skis, tip the body.
+  const spinning = brinkButter(s, h, dt);
+  if (s.mode !== GROUND) return;
+  if (spinning) s.setting = 0;
+  else if (s.pivot !== 0) {
+    const go = Math.min(Math.abs(s.pivot), (s.sand ? 4.2 : 7.5) * dt) * Math.sign(s.pivot);
+    s.pivot -= go;
+    s.swing = go / dt;
+    if (Math.abs(s.pivot) < 1e-4) s.pivot = s.swing = 0;
+  } else s.swing += (out.swing * (1 - 0.5 * s.shaky) - s.swing) * share(dt, out.swingTime);
+  if (!spinning) {
+    turn(f, n, s.swing * dt);
+    comeRound(s, dt);
+  }
+  const w = out.leanSpeed;
+  s.leanRate += ((way * s.leanGoal - s.lean) * w * w - 1.75 * w * s.leanRate) * dt;
+  s.lean += s.leanRate * dt;
+  s.pitch *= 1 - Math.min(1, dt / 0.13);
+  s.sway *= 1 - Math.min(1, dt / 0.16);
+  scale(s.footing, 1 - Math.min(1, dt / 0.07));
+  const stance = s.sand ? -0.25 : 0;
+  s.weight += ((h.weightL + h.weightR) / 2 + stance - s.weight) * share(dt, 0.12);
+
+  // Legs. They hold you up, soak up bumps, and straighten in their own time. After a landing they go on giving
+  // for a quarter of a second: in the videos you are at your lowest a third of a second after the skis touch.
+  const stand = s.sand ? SAND_STAND : STAND;
+  const give = s.give * (1 - ramp(s.time - s.landedAt, 0.28, 0.34));
+  const long = s.kick !== 0 || s.butter !== 0; // over a hand, or stretched out over the tips of your skis
+  const want = long ? STAND : Math.min(mix(stand, LOW, s.crouch), mix(stand, LANDED, give));
+  s.legGoal = toward(s.legGoal, want, dt * (want < s.legGoal ? 2.4 : long ? 4 : 1.15));
+  if (s.legGoal > s.leg + 0.06) s.legGoal = Math.max(FOLDED, s.leg + 0.06);
+  const rise = dot(v, n);
+  const strong = LEG_MOST * LIMITS[s.limit].legs;
+  s.press = clamp(GRAVITY * n.y + LEG_K * (s.legGoal - s.leg) - LEG_B * rise, 0, strong);
+
+  // Pop. Near a lip it waits for the lip; anywhere else it happens now.
+  const popped = letGo && s.crouch > 0.06 && !spinning ? letGoOfCrouch(s) : 0;
+
+  if (s.shove !== 0) {
+    addScaled(v, f, shoved(s) - shoved(s, dt));
+    if (s.time - s.lastPush > SHOVE + dt) s.shove = 0;
+  }
+
+  // Everything that pushes on you.
+  const k = length(v) * mix(DRAG_STANDING, DRAG_CROUCHED, s.crouch);
+  v.x += (n.x * s.press + out.x - v.x * k) * dt;
+  v.y += (n.y * s.press + out.y - v.y * k - GRAVITY) * dt;
+  v.z += (n.z * s.press + out.z - v.z * k) * dt;
+  standStill(s);
+
+  if (popped > 0) {
+    // Away from a lip you push straight off the snow. Pushing straight up would brake you downhill.
+    addScaled(v, n, LIMITS[s.limit].pop * popped);
+    addScaled(p, v, dt);
+    leave(s, popped);
+    return;
+  }
+
+  p.x += v.x * dt;
+  p.y += v.y * dt;
+  p.z += v.z * dt;
+  const fast = s.speed;
+  if (hitWall(s, dt)) {
+    if (fast > 1.5) fall(s, 'wall');
+    return;
+  }
+
+  // Where are the boots now? Straight down through the soles onto the ground.
+  const oldY = base.y;
+  let leg = s.leg + rise * dt;
+  let g = _g;
+  for (let i = 0; i < 2; i++) {
+    base.x = p.x - n.x * leg;
+    base.z = p.z - n.z * leg;
+    g = W.sample(base.x, base.z, _g);
+    leg += (p.y - n.y * leg - g.y) * g.ny;
+  }
+  if (g.y - oldY > Math.hypot(v.x, v.z) * dt * 2.4 + 0.02 && s.speed > 1) {
+    fall(s, 'wall');
+    return;
+  }
+
+  // Is the ground dropping away faster than legs can follow?
+  set(_v, g.nx, g.ny, g.nz);
+  if (leg > 1.06 || (dot(v, _v) > 0.95 && leg > s.legGoal - 0.02)) {
+    leave(s, 0);
+    return;
+  }
+
+  base.y = g.y;
+  tilt(n, _v, TIP_OVER * dt);
+  flatten(f, n);
+  cross(r, f, n);
+  s.leg = Math.max(FOLDED, leg);
+  copy(p, base);
+  addScaled(p, n, s.leg);
+  s.surface = g.surface;
+  s.sand = g.surface.kind === 'sand';
+
+  const forward = dot(v, f);
+  s.speed = Math.hypot(forward, dot(v, r));
+  if (s.speed > 1.2 && s.butter === 0) s.switched = forward < (s.switched ? 0.3 : -0.3); // spinning on your tips is not riding backward
+
+  // The body leans on its feet; whatever a crooked landing left behind fades out.
+  const wobble = s.shaky * 0.16 * Math.sin((s.time - s.landedAt) * 15.7);
+  qbasis(s.q, n, f);
+  qaxis(_q, f.x, f.y, f.z, s.lean + s.sway + wobble);
+  qmul(s.q, _q, s.q);
+  qaxis(_q, r.x, r.y, r.z, -s.pitch);
+  qmul(s.q, _q, s.q);
+
+  // Hit the brink slowly and it crumbles under you. Hit it fast and it throws you (p.50).
+  if (s.sand && s.butter === 0 && s.speed < 3.2 && s.speed > 0.2 && W.onBrink(base.x, base.z)) {
+    if (W.crumble(base.z, dt * 2.2) < 1) s.on('crumble', 1 - s.speed / 3.2);
+    s.slab = Math.max(s.slab, 0.9); // and the falling sand takes you with it
+  }
+
+  if (s.sand && s.dig > 0.82) {
+    buryTips(s, h);
+    return;
+  }
+  s.splits = s.spread > 0.93 && s.speed > 4 && !s.sand ? s.splits + dt : 0;
+  if (s.splits > 0.7) {
+    fall(s, 'splits');
+    return;
+  }
+  const tree = W.treeAt(p.x, p.z, 0.24);
+  if (tree) hitTree(s, tree);
+}
+
+/** The jump is cut square and taller than you (p.11). Run into it and you bounce off. True if you did. */
+export function hitWall(s, dt) {
+  const { p, v } = s;
+  if (W.height(p.x, p.z) <= p.y - 0.12) return false;
+  p.x -= v.x * dt;
+  p.z -= v.z * dt;
+  v.x *= -0.22;
+  v.z *= -0.22;
+  return true;
+}
+
+/** Nobody slides off while standing about. A push or a proper slope gets you going. */
+export function standStill(s) {
+  const { v, n } = s;
+  if (s.speed > 0.35 || length(v) > 0.4 || s.time - s.lastPush < 0.4) return;
+  const downhill = Math.hypot(n.x, n.z); // sine of the slope
+  if (downhill < (s.sand ? 0.34 : 0.2) || Math.abs(s.f.x * n.x + s.f.z * n.z) < 0.1) {
+    const c = dot(v, n);
+    set(v, n.x * c, n.y * c, n.z * c);
+  }
+}
+
+/** Tap in rhythm to skate and pole (p.44), or keep holding. Mashing does nothing for you. */
+export function push(s) {
+  const rhythm = clamp((s.time - s.lastPush) / 0.5, 0.12, 1);
+  const way = s.switched && s.speed > 0.6 ? -1 : 1;
+  const going = dot(s.v, s.f) * way;
+  const off = s.sand ? HEAVE * clamp(1 - Math.abs(going) / 2, 0, 1) : 0;
+  const worth = (PUSH + off) * rhythm * clamp(1 - going / PUSH_TOP, 0, 1);
+  s.shove = s.shove - shoved(s) + worth * way; // with whatever is still to come of the last one
+  s.lastPush = s.time;
+  if (worth < 0.05) return; // too fast for your poles, so they stay out of the snow
+  s.stroke = s.time;
+  s.pushes++;
+  s.on('push', worth);
+}
+
+/** How much of the last push has arrived, now or a moment ago. It swells and fades like arms on two poles. */
+function shoved(s, ago = 0) {
+  return s.shove * smooth((s.time - ago - s.lastPush) / SHOVE);
+}
+
+export function kickSlab(s) {
+  s.slab = 3;
+  s.carpet = true;
+  s.slabbed = s.time;
+  s.on('slab', 1);
+}
+
+/** p.51: bury both tips on purpose at the bottom of a face and all your speed goes over. */
+export function buryTips(s, h) {
+  if ((h.weightL + h.weightR) / 2 < 0.7 || s.speed < 7) {
+    fall(s, 'tips');
+    return;
+  }
+  const { v, f } = s;
+  const speed = dot(v, f);
+  addScaled(v, f, -speed * 0.45);
+  v.y += Math.min(6.5, Math.abs(speed) * 0.45);
+  s.flight.trip = true;
+  leave(s, 1);
+  s.on('trip');
+}
+
+export function hitTree(s, tree) {
+  const { v, p } = s;
+  const dx = p.x - tree.x;
+  const dz = p.z - tree.z;
+  const l = Math.hypot(dx, dz) || 1;
+  const into = -(v.x * dx + v.z * dz) / l;
+  if (into <= 0) return;
+  const back = into > 2.6 ? 1.25 : 1;
+  v.x += (dx / l) * into * back;
+  v.z += (dz / l) * into * back;
+  if (into > 2.6) fall(s, 'tree');
+}

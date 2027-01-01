@@ -1,0 +1,243 @@
+// Leaving the ground, being in the air, and coming back down. The turning itself is in air.js, feet
+// and hands in feet.js, and what a landing costs in land.js.
+
+import { flyStep } from './air.js';
+import { armInCrest } from './brink.js';
+import { clearHands, moveFeet } from './feet.js';
+import { HAND, onTheArm } from './handplant.js';
+import { judge, KEEPS, measureLanding, SHAKES } from './land.js';
+import { AIR, FOLDED, GROUND, LEG_MOST } from './legs.js';
+import { judgedPop, popLate, popWindow } from './lip.js';
+import { HELP, LIMITS, RAD } from './numbers.js';
+import { hitTree, hitWall, kickSlab } from './ride.js';
+import { setUp } from './setup.js';
+import { takeOff } from './throw.js';
+import { nameTrick } from './tricks.js';
+import { fall } from './tumble.js';
+import { addScaled, clamp, copy, cross, dot, flatten, length, qrotate, ramp, set, toward, vec } from './vec.js';
+import * as W from './world.js';
+
+const DOWNWARD = vec(0, -1, 0);
+const AHEAD = vec(0, 0, -1);
+const _v = vec();
+const _g = W.makeSample();
+
+/** Leave the ground. `popped` is how hard you just hopped, 0 if the ground ran out. */
+export function leave(s, popped) {
+  const a = s.flight;
+  const help = HELP[s.help];
+  const lim = LIMITS[s.limit];
+  s.kick = 0;
+  const { v } = s;
+  const way = s.switched ? -1 : 1;
+  a.lipSpeed = s.speed;
+  a.window = popWindow(s);
+  a.popped = popped > 0;
+  a.popError = a.popped && s.popError < 0 ? s.popError : NaN;
+  a.drift = 0;
+  s.popped = !a.popped && s.popReady > 0; // the pop that waited for this lip
+  if (s.popped) {
+    popped = s.popReady;
+    a.popped = true;
+    a.popError = s.popError;
+    const early = -a.popError - a.window;
+    if (early > 0) {
+      const flat = Math.min(help.landing === 25 ? 2 : 3.4, (57.3 * s.speed * early) / 16) * RAD;
+      const level = Math.hypot(v.x, v.z);
+      const k = Math.cos(Math.atan2(v.y, level) - flat) / Math.cos(Math.atan2(v.y, level));
+      v.x *= k;
+      v.z *= k;
+      a.drift = Math.min(help.landing === 25 ? 4 : 9, early * 90) * RAD; // tips come up
+    }
+    v.y += lim.pop * popped;
+  } else if (!a.popped) {
+    a.popError = s.popError < 0 ? s.popError : NaN;
+  }
+  s.popReady = s.popError = 0;
+
+  a.butter = s.butter;
+  a.plant = a.butter || a.trip ? 0 : a.hand || armInCrest(s);
+  if (a.butter) s.ahead = s.round;
+  if (a.hand) s.on('plant', a.hand);
+  else if (a.plant) {
+    // The arm stops a part of you, and the rest goes over it the way you were facing.
+    const on = 0.85 * s.speed * way;
+    set(v, s.f.x * on, v.y + 2.6, s.f.z * on);
+    s.on('plant', a.plant);
+  }
+  if (a.butter || a.plant) s.primed = false; // the crest throws you, not your legs
+  s.butter = 0;
+  a.vault = a.popped && !a.trip && s.time - s.poled < 0.16 && s.lipIn > 0.7;
+  if (a.vault) v.y += 1.9; // up on the pole, with both skis hanging
+  a.switched = s.switched;
+
+  // Spin comes from the shoulders, and only if they are still wound at the lip. Let go on the
+  // way up the ramp and it's a hop: your mind has changed, and nothing gets thrown (p.53).
+  const onTheRamp = popped > 0 && !s.popped && s.lipIn < 1;
+  const held = !onTheRamp && s.time - s.windHeld <= 0.085 + s.lag;
+  const said = s.said;
+  const fresh = !onTheRamp && s.time - said.at < 0.14 + s.lag;
+  a.throw.wind = held ? s.wind * s.windDir * (1 - 0.35 * s.tired) : 0; // skis that slip give your shoulders nothing to push on
+  a.throw.time = s.windTime;
+  a.throw.x = fresh && !a.trip ? said.x : 0;
+  a.throw.y = a.trip ? 1 : fresh ? said.y : 0;
+  a.throw.set = a.trip ? 1 : ramp(Math.max(popped, s.crouch), 0.1, 0.5);
+  a.ahead = s.ahead; // how far the skis already came round on the snow
+  s.ahead = 0;
+  s.mode = AIR;
+  s.wind = s.windTime = s.setting = s.tired = 0;
+  s.lipIn = Infinity;
+  // Nothing touches the ground any more.
+  s.press = s.slipL = s.slipR = s.looseL = s.looseR = 0;
+  s.hard = s.dig = s.slab = s.shove = 0;
+  clearHands(s);
+  set(s.footing, 0, 0, 0);
+  takeOff(s, a);
+  s.lean = s.leanRate = s.pitch = s.sway = 0;
+  s.on('takeoff', popped, a.popError);
+  if (popped > 0) s.on('pop', popped, judgedPop(s));
+}
+
+export function airStep(s, h, dt) {
+  const a = s.flight;
+  if (h.squeeze > 0.05 && s.kneesOpen) s.kneesAt = s.time;
+  s.kneesOpen = h.squeeze <= 0.05;
+  if (setUp(s, h, dt)) popLate(s);
+  flyStep(s, a, h, dt);
+  if (hitWall(s, dt)) {
+    fall(s, 'wall');
+    return;
+  }
+  // Over one hand the stick and the trigger are still holding the arm down. On Both Feet they move your feet again
+  // as soon as it lets go, and then it can go wrong. With help on, nobody has to hurry.
+  if (a.hand === 0 || (s.airTime > HAND && HELP[s.help].landing === 0)) moveFeet(s, h, dt);
+  s.speed = length(s.v);
+  const flat = 1 - Math.min(1, dt * 9); // the skis level out, the feet come together
+  s.edgeL *= flat;
+  s.edgeR *= flat;
+  s.plow *= flat;
+  s.spread *= flat;
+  s.dragL = toward(s.dragL, 0, dt * 5);
+  s.dragR = toward(s.dragR, 0, dt * 5);
+
+  // The skis, seen from the body: straight down the legs.
+  const { p, base, q } = s;
+  qrotate(_v, q, DOWNWARD);
+  base.x = p.x + _v.x * s.leg;
+  base.y = p.y + _v.y * s.leg;
+  base.z = p.z + _v.z * s.leg;
+  const g = W.sample(base.x, base.z, _g);
+  const gap = (base.y - g.y) * g.ny;
+  const body = (p.y - W.height(p.x, p.z)) * g.ny;
+  const falling = s.v.x * g.nx + s.v.y * g.ny + s.v.z * g.nz < 0.2;
+  if ((gap <= 0 || body < 0.42) && falling && !onTheArm(s)) touchDown(s, g, h);
+  else if (s.airTime > 9) fall(s, 'lost');
+  else {
+    const tree = W.treeAt(p.x, p.z, 0.24);
+    if (tree && p.y - tree.y < tree.height) hitTree(s, tree);
+  }
+}
+
+export function touchDown(s, g, h) {
+  const a = s.flight;
+  const m = measureLanding(s, a, g);
+  const ground = g.surface;
+  const sand = ground.kind === 'sand';
+  const j = judge(s, m, ground);
+  const real = s.airTime > 0.42 || m.drop > 0.6; // anything less is a hop
+
+  const last = s.last;
+  last.air = s.airTime;
+  last.drop = m.drop;
+  last.popError = a.popError;
+  last.lipSpeed = a.lipSpeed;
+  last.far = Math.hypot(s.p.x - a.x, s.p.z - a.z);
+  last.degrees = Math.round(Math.abs(a.dips) + Math.abs(a.turns));
+  last.load = j.load;
+  last.off = j.off;
+
+  if (!sand && g.ny < 0.75 && real) {
+    fall(s, 'edge', m);
+    return;
+  }
+  if (j.kind && (real || (j.kind === 'tilt' && j.off > 2))) {
+    fall(s, j.kind, m);
+    return;
+  }
+
+  // Down on your feet. Soft ground takes the first part of the hit.
+  const { v, n, f, r, p, base } = s;
+  set(n, g.nx, g.ny, g.nz);
+  const down = -dot(v, n);
+  if (down > 0) addScaled(v, n, down * (1 - Math.sqrt(Math.min(1, 2.5 / ground.absorbs))));
+  qrotate(_v, s.q, AHEAD);
+  if (Math.abs(dot(_v, n)) < 0.985) copy(f, _v);
+  flatten(f, n);
+  cross(r, f, n);
+  // Come down crooked and the boots are not under you yet. The body stays where it is; the
+  // feet get there over the next tenth of a second.
+  const { footing } = s;
+  copy(footing, base);
+  let leg = clamp((p.y - W.height(p.x, p.z)) * n.y, FOLDED, 1.02);
+  let miss = 0;
+  for (let i = 0; i < 4; i++) {
+    base.x = p.x - n.x * leg;
+    base.z = p.z - n.z * leg;
+    W.sample(base.x, base.z, g);
+    miss = p.y - n.y * leg - g.y;
+    leg += miss * g.ny;
+  }
+  if (Math.abs(miss) > 0.02) {
+    // In a crease "straight down through your soles" can miss the ground. Then it is just down.
+    set(n, 0, 1, 0);
+    W.sample(p.x, p.z, g);
+    base.x = p.x;
+    base.z = p.z;
+    leg = p.y - g.y;
+  }
+  base.y = g.y;
+  flatten(f, n);
+  cross(r, f, n);
+  set(footing, footing.x - base.x, footing.y - base.y, footing.z - base.z);
+  s.leg = clamp(leg, FOLDED, 1.02);
+  s.legGoal = s.leg;
+  copy(p, base);
+  addScaled(p, n, s.leg);
+  s.surface = g.surface;
+  s.sand = g.surface.kind === 'sand';
+  s.switched = m.switched;
+  s.pitch = m.pitch * RAD;
+  s.sway = m.roll * RAD;
+  s.lean = s.leanRate = s.swing = s.pivot = 0;
+
+  // Small touches on the way over a bump are not landings.
+  const grade = real ? j.grade : '';
+  const keeps = KEEPS[grade] * (1 - 0.25 * Math.sin(Math.abs(m.heading) * RAD)) * (sand ? 0.95 : 1);
+  s.shaky = SHAKES[grade];
+  const keep = dot(v, n);
+  v.x = (v.x - n.x * keep) * keeps + n.x * keep;
+  v.y = (v.y - n.y * keep) * keeps + n.y * keep;
+  v.z = (v.z - n.z * keep) * keeps + n.z * keep;
+  s.mode = GROUND;
+  s.press = LEG_MOST * 0.6;
+  s.primed = false;
+  s.windOld = real && h.wind !== 0;
+  s.spent = true;
+  s.gripTop = h.grip;
+  s.popReady = s.popError = 0;
+  s.said.size = 0;
+  s.landedAt = s.time;
+  s.give = a.hand !== 0 ? 1 : real ? ramp(m.drop, 0.5, 0.9) * (m.switched ? 0.35 : 1) : 0; // backward, you bow instead
+  s.speed = Math.hypot(dot(v, f), dot(v, r));
+  if (grade === 'hand drag') {
+    if (m.roll < 0) s.dragL = 1;
+    else s.dragR = 1;
+  }
+  last.grade = grade;
+  last.name = real ? nameTrick(a, s.grabs, s.shape) : '';
+  s.almost = real && j.almost;
+  a.trip = false;
+  a.hand = 0;
+  if (sand && m.drop > 1.6 && Math.hypot(n.x, n.z) > 0.5 && s.time - s.slabbed > 4) kickSlab(s);
+  s.on('land', m.drop, grade, last.name);
+}
