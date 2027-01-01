@@ -1,0 +1,97 @@
+// How you get around in Salt Lick Park: the groomed runs between the spots, the road to Hollis, lamps, fences and signs.
+
+import { RAD } from '../../numbers.js';
+import { mapX, mapZ } from '../map.js';
+
+/**
+ * Small line: around the top of the lift, and then in long bends. The bends are there to keep you slow: straight down
+ * this hill you would come to Pinch at 80 km/h, and Pinch wants 35.
+ */
+const SMALL = [[2134, 3222], [2133, 3202], [2122, 3184], [2094, 3164], [2055, 3138], [2020, 3108], [1990, 3084], [1962, 3080], [1940, 3096], [1914, 3104], [1892, 3086], [1876, 3056], [1858, 3023], [1838, 2999], [1813, 2998], [1794, 3018], [1776, 3022], [1758, 3020]];
+/** Medium line: straight down beside the lift. */
+const MEDIUM = [[2094, 3164], [2062, 3156], [2030, 3138], [2000, 3130], [1972, 3140], [1948, 3162], [1916, 3172], [1884, 3160], [1862, 3132], [1840, 3122], [1818, 3130], [1804, 3150], [1786, 3160]];
+/** Three banked turns from Pinch to the first rail of Cutlery. */
+export const NOODLE = [[1606, 3020], [1586, 3036], [1572, 3066], [1558, 3092], [1538, 3102], [1521, 3088], [1514, 3058], [1508, 3018], [1499, 2984], [1482, 2962], [1462, 2960], [1450, 2976]];
+/** From the run-out of Second Helping around the corner into the pipe. */
+export const CORNER = [[1764, 3390], [1705, 3389], [1650, 3378], [1600, 3346], [1562, 3314], [1532, 3301]];
+
+/** The runs as they came out, for everything that stands beside them or on them. */
+export const made = {};
+
+/** A place on one of them: `s` meters along, `t` to the right, and the way the run goes there. */
+export function on(run, s, t = 0) {
+  const p = made[run].point(s, t);
+  return { x: mapX(p.x), z: mapZ(p.z), faces: (Math.atan2(p.fx, -p.fz) / RAD + 360) % 360 };
+}
+
+const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+/** A row of soft waves between two places along a run. */
+const waves = (from, to, long, high) => (s) => (s < from || s > to ? 0 : high * Math.sin(((s - from) / long) * Math.PI) ** 2);
+
+const crumbs = waves(98, 158, 15, 1.3);
+const doorstep = (s) => waves(90, 138, 16, 1.5)(s) + waves(400, 448, 16, 1.5)(s);
+/** The first bend goes through a knoll, so that nobody has to walk up it with their skis on. */
+const cutting = (s) => 4.6 * smooth(s / 34) * smooth((96 - s) / 46);
+
+export function shape(k) {
+  made.small = k.run({ name: 'the small line', path: SMALL, half: 12, blend: 18, calm: 20, rolls: (s) => crumbs(s) - cutting(s) });
+  made.medium = k.run({ name: 'the medium line', path: MEDIUM, half: 13, blend: 14, calm: 20 });
+  k.run({ name: 'to The Spill', path: [[2137, 3258], [2138, 3292], [2133, 3332], [2120, 3368], [2096, 3388]], half: 11, blend: 14, calm: 24 });
+  // In from The Front: from the foot of Clothesline through the forest to the top of Pinch.
+  made.door = k.run({ name: 'the back door', path: [[1934, 2476], [1912, 2600], [1880, 2710], [1872, 2800], [1856, 2890], [1832, 2962], [1808, 3000]], half: 9, blend: 16, calm: 50, rolls: doorstep });
+  k.run({ name: 'Spaghetti', path: NOODLE, half: 9, blend: 20, calm: 26 });
+  k.run({ name: 'from Shake to the pipe', path: [[1652, 3160], [1628, 3176], [1606, 3212], [1584, 3254], [1560, 3288], [1534, 3300]], half: 11, blend: 16, calm: 20 });
+  k.run({ name: 'from Pour to the pipe', path: [[1630, 3240], [1596, 3256], [1562, 3288], [1534, 3300]], half: 12, blend: 16, calm: 20 });
+  made.corner = k.run({ name: 'the corner into the pipe', path: CORNER, half: 15, blend: 18, calm: 20 });
+  // Everything ends at the foot of Button.
+  made.outpipe = k.run({ name: 'out of the pipe', path: [[1338, 3300], [1290, 3296], [1230, 3276], [1170, 3250], [1122, 3240]], half: 15, blend: 20, calm: 30 });
+  made.outsteel = k.run({ name: 'out of Cutlery', path: [[1404, 3160], [1392, 3176], [1362, 3180], [1322, 3160], [1284, 3138], [1262, 3130]], half: 9, blend: 14, calm: 24 });
+  k.run({ name: 'out of The Cellar', path: [[1206, 3130], [1176, 3146], [1148, 3184], [1124, 3226]], half: 9, blend: 14, calm: 20 });
+  made.tosteps = k.run({ name: 'from The Bag to the steps', path: [[1596, 3452], [1560, 3448], [1524, 3432], [1492, 3414]], half: 12, blend: 18, calm: 20 });
+  made.outgrind = k.run({ name: 'out of The Grinder', path: [[1262, 3408], [1222, 3392], [1184, 3340], [1152, 3282], [1120, 3250]], half: 10, blend: 16, calm: 24 });
+  // The road the salt comes up on. Downhill it goes to Hollis.
+  made.road = k.run({ name: 'the park road', path: [[1062, 3240], [1040, 3180], [1004, 3090], [927, 2897], [879, 2704], [840, 2472], [801, 2260]], half: 13, blend: 16, calm: 120, bank: 1 });
+  // All of them run into the yard, and it has to stay as level as it was.
+  k.level({ name: 'Button’s yard again', x: 1085, z: 3240, faces: 270, long: 80, wide: 44, blend: 24, groomed: true });
+}
+
+/** These have to wait until the big jump they start from is there. */
+export function after(k) {
+  k.run({ name: 'past Second Helping', path: [[1908, 3396], [1880, 3410], [1862, 3440], [1846, 3472], [1820, 3486], [1794, 3476], [1776, 3456], [1758, 3446], [1734, 3452]], half: 9, blend: 16, calm: 30 });
+  k.run({ name: 'from The Spill to Pour', path: [[1926, 3389], [1902, 3383], [1883, 3362], [1868, 3326], [1858, 3290], [1854, 3268]], half: 12, blend: 14, calm: 120 });
+}
+
+/** A soft bump at the edge of a run, to pop off without thinking about it. `side` is -1 left, 1 right. */
+function sideHit(k, run, s, side, high = 1.2) {
+  const at = on(run, s, side * (made[run].half - 1.5));
+  k.lump({ name: 'side hit', ...at, long: 5, wide: 3.4, high, kind: 'hill', made: 'groomed' });
+}
+
+export function build(k) {
+  k.clear({ path: [[1560, 3440], [1480, 3424], [1380, 3408], [1240, 3405]], half: 38 });
+  for (const [s, side] of [[250, 1], [290, -1], [330, 1]]) sideHit(k, 'small', s, side);
+  for (const [s, side] of [[185, 1], [250, -1]]) sideHit(k, 'medium', s, side);
+  for (const [s, side] of [[60, -1], [180, 1], [275, -1], [325, 1], [372, -1], [480, 1]]) sideHit(k, 'door', s, side);
+  for (const [s, side] of [[50, 1], [100, -1], [150, 1]]) sideHit(k, 'outpipe', s, side, 1.5);
+  for (const [s, side] of [[60, -1], [100, 1]]) sideHit(k, 'outsteel', s, side);
+  for (const [s, side] of [[50, 1], [100, -1]]) sideHit(k, 'tosteps', s, side);
+  for (const [s, side] of [[60, -1], [110, 1]]) sideHit(k, 'outgrind', s, side);
+  road(k);
+}
+
+/** A kilometer down to Hollis, and something to do every ten seconds of it. */
+function road(k) {
+  for (const [s, side] of [[90, 1], [150, -1], [215, 1], [430, -1], [520, 1], [700, -1], [780, 1], [880, -1]]) sideHit(k, 'road', s, side, 1.3);
+  const along = (a, b, t, high) => {
+    const points = [];
+    for (let s = a; s <= b; s += 8) { const p = on('road', s, t); points.push([p.x, p.z, s === a ? 0.15 : high]); }
+    return points;
+  };
+  k.rail({ name: 'the crash barrier', kind: 'flat', wide: 0.14, soft: true, points: along(286, 334, -7.5, 0.7) });
+  k.rail({ name: 'a log by the road', kind: 'log', points: along(600, 616, 6, 0.45) });
+  k.rail({ name: 'the other crash barrier', kind: 'flat', wide: 0.14, soft: true, points: along(812, 844, 7.5, 0.7) });
+  // What the plow left: a bank right across the road with a soft way up and a short way down.
+  const p = on('road', 388);
+  k.ramp({ name: 'the plow pile', ...p, half: 5, wall: 1.5, draw: (pen) => pen.arc(9, 16).line(3).arc(-20, 9).line(9) });
+  for (let s = 40; s < 1000; s += 120) for (const t of [-14.5, 14.5]) { const q = on('road', s, t); k.post({ name: 'snow pole', x: q.x, z: q.z, high: 2.6, trunk: 0.05, tone: 'wood' }); }
+}

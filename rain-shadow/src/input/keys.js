@@ -7,9 +7,9 @@ const STICKS = {
   ArrowLeft: ['rx', -1], ArrowRight: ['rx', 1], ArrowUp: ['ry', 1], ArrowDown: ['ry', -1],
 };
 const BUTTONS = {
-  KeyQ: 'lb', KeyE: 'rb', ShiftLeft: 'push', ShiftRight: 'push', KeyC: 'push', KeyB: 'bail', Digit1: 'drop', Digit2: 'back', KeyR: 'back',
+  KeyQ: 'lb', KeyE: 'rb', ShiftLeft: 'push', ShiftRight: 'push', KeyC: 'push', KeyB: 'bail', Digit1: 'drop', Digit2: 'back', KeyR: 'back', KeyF: 'hold',
 };
-const MENU = { Escape: 'toggle', KeyP: 'toggle' };
+const MENU = { Escape: 'toggle', KeyP: 'toggle', KeyM: 'map' };
 const USED = new Set([...Object.keys(STICKS), ...Object.keys(BUTTONS), 'Space', 'KeyZ', 'KeyX', 'KeyF', 'KeyG', 'Digit3', 'Digit4']);
 
 // "Ease each one in over a tenth of a second. Without that, every turn snaps." The tenth gets a
@@ -121,6 +121,7 @@ export function makeKeys(target) {
     if (down.KeyB) pad.bail = 1;
     if (down.Digit1) pad.drop = 1;
     if (down.Digit2 || down.KeyR) pad.back = 1;
+    if (down.KeyF) pad.hold = 1;
     // How long ago, in real time, the last key was let go: the browser only tells us once a frame.
     if (letGoAt > 0) pad.lag += Math.min(0.03, Math.max(0, (performance.now() - letGoAt) / 1000));
     letGoAt = 0;

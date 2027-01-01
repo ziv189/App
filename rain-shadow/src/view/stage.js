@@ -8,8 +8,8 @@ import {
 
 /** Two moods of gray, one for each side of the mountain. Real light comes in later stages. */
 export const MOODS = {
-  snow: { zenith: 0x7f8b98, horizon: 0xc3cad1, near: 60, far: 900, sun: 0xfff6ea, sunPower: 2.5, sky: 0xc9d4e0, bounce: 0xaeb6c0, fill: 1.25 },
-  sand: { zenith: 0xa9aeb4, horizon: 0xd0cbc6, near: 10, far: 210, sun: 0xfff0dd, sunPower: 2.3, sky: 0xd2d3d6, bounce: 0x9a8f84, fill: 1.2 },
+  snow: { zenith: 0x7f8b98, horizon: 0xc3cad1, near: 180, far: 5600, sun: 0xfff6ea, sunPower: 2.5, sky: 0xc9d4e0, bounce: 0xaeb6c0, fill: 1.25 },
+  sand: { zenith: 0xa9aeb4, horizon: 0xd0cbc6, near: 40, far: 3900, sun: 0xfff0dd, sunPower: 2.3, sky: 0xd2d3d6, bounce: 0x9a8f84, fill: 1.2 },
 };
 
 const SHADOW_HALF = 12; // meters around the skier that get shadows
@@ -33,7 +33,7 @@ export async function makeStage(canvas, onLost) {
   renderer.toneMapping = THREE.NoToneMapping;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(88, 1.6, 0.08, 4000);
+  const camera = new THREE.PerspectiveCamera(88, 1.6, 0.08, 12000);
 
   const zenith = uniform(new THREE.Color());
   const horizon = uniform(new THREE.Color());
@@ -81,19 +81,35 @@ export async function makeStage(canvas, onLost) {
     sun.position.copy(sun.target.position).addScaledVector(toSun, SHADOW_DEPTH * 0.5);
   }
 
-  function setMood(name) {
-    const m = MOODS[name];
-    zenith.value.setHex(m.zenith);
-    horizon.value.setHex(m.horizon);
-    near.value = m.near;
-    far.value = m.far;
-    sun.color.setHex(m.sun);
-    sun.intensity = m.sunPower;
-    fill.color.setHex(m.sky);
-    fill.groundColor.setHex(m.bounce);
-    fill.intensity = m.fill;
+  const mixed = new THREE.Color();
+  const blend = (out, k, key) => out.setHex(MOODS.snow[key]).lerp(mixed.setHex(MOODS.sand[key]), k);
+  const between = (k, key) => MOODS.snow[key] + (MOODS.sand[key] - MOODS.snow[key]) * k;
+  let mood = -1;
+  let clear = 1; // from high above you see further
+
+  /** From snow, 0, to sand, 1. At the ridge it changes over while you ski. */
+  function setMood(k) {
+    if (k === mood) return;
+    mood = k;
+    blend(zenith.value, k, 'zenith');
+    blend(horizon.value, k, 'horizon');
+    near.value = between(k, 'near') * clear;
+    far.value = between(k, 'far') * clear;
+    blend(sun.color, k, 'sun');
+    sun.intensity = between(k, 'sunPower');
+    blend(fill.color, k, 'sky');
+    blend(fill.groundColor, k, 'bounce');
+    fill.intensity = between(k, 'fill');
   }
-  setMood('snow');
+  setMood(0);
+
+  /** How much further than usual you can see. */
+  function haze(more) {
+    clear = more;
+    const k = mood;
+    mood = -1;
+    setMood(k);
+  }
 
   // Drawing with smooth edges needs four samples for every pixel. Only their average is worth
   // keeping, and on an Apple chip samples nobody keeps never leave the chip.
@@ -124,5 +140,5 @@ export async function makeStage(canvas, onLost) {
     }
   }
 
-  return { renderer, scene, camera, sun, toSun, follow, setMood, draw, warmUp };
+  return { renderer, scene, camera, sun, toSun, follow, setMood, haze, draw, warmUp };
 }

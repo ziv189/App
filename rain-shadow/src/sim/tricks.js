@@ -90,13 +90,19 @@ const TIMES = ['', '', 'double', 'triple', 'quad', 'quint', 'sextuple', 'septupl
  * @param t.trip a flip that came from burying the tips   @param t.vault went up on a pole
  * @param t.butter spun off the crest of a dune on the tips   @param t.plant over an arm in it
  * @param t.hand over one hand on the snow
+ * @param t.wall up over the edge of a wall   @param t.natural the half turn that comes by itself there, 180 left or -180 right
+ * @param t.fakie straight up and down again   @param t.deck came down next to the pipe, not in it
  * @param grabs names of the grabs held   @param shape seconds the feet spent in each shape
  */
 export function nameTrick(t, grabs, shape) {
   const said = [];
   if (t.switched) said.push('switch');
   const flips = t.dipsSeen;
-  const total = Math.round((Math.abs(t.dips) + Math.abs(t.turns)) / 180) * 180;
+  const own = Math.round((Math.abs(t.dips) + Math.abs(t.turns)) / 180) * 180; // what you threw yourself
+  // Up a wall forward and down forward is half a turn, and skiers count it once you add to it: your own 360 is a 540.
+  // Turn against it, up the hill, and it is an alley-oop.
+  const against = t.wall && own > 180 && t.turns * t.natural < 0;
+  const total = t.wall && t.natural && own ? Math.abs(own + (t.turns * t.natural < 0 ? -180 : 180)) : own;
   const tumbled = flips > 0;
   let plain = false;
 
@@ -116,10 +122,13 @@ export function nameTrick(t, grabs, shape) {
       said.push(t.leanY < 0 ? 'back flip' : 'front flip');
       said.push(twists === 0.5 ? 'late half' : twists === 1 ? 'late full' : `${twists} late twists`);
     } else {
-      said.push(t.dir > 0 ? 'left' : 'right');
+      said.push(against ? 'alley-oop' : t.dir > 0 ? 'left' : 'right');
       if (flips > 1) said.push(TIMES[Math.min(flips, 7)]);
       said.push(axisName(t), String(total));
     }
+  } else if (against) {
+    said.push('alley-oop');
+    if (total > 180) said.push(String(total));
   } else if (total >= 180) {
     said.push(t.dir > 0 ? 'left' : 'right', String(total));
   } else {
@@ -127,7 +136,8 @@ export function nameTrick(t, grabs, shape) {
   }
 
   const held = grabs.join(' to ');
-  if (held) said.push(held);
+  if (plain && t.wall) said.push(held ? `${held} air` : 'air', ...(t.deck ? ['onto the deck'] : t.fakie || own ? ['to fakie'] : []));
+  else if (held) said.push(held);
   else if (plain) said.push(t.vault ? 'pole vault' : feetName(shape));
   const line = said.join(' ');
   return line.charAt(0).toUpperCase() + line.slice(1);

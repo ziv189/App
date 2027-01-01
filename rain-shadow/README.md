@@ -1,8 +1,6 @@
-# Rain Shadow, stage 1
+# Rain Shadow, the whole map in gray boxes
 
-One jump, one dune, gray boxes. A freeski game that runs in the browser, built from the game bible of 31 December 2026. Page numbers in the code (p.44) are pages of that bible.
-
-The question stage 1 has to answer: is a straight air still fun after ten minutes? (p.73)
+A freeski game that runs in the browser, built from the game bible of 31 December 2026. Page numbers in the code (p.44) are pages of that bible. Stage 1 was one jump and one dune. Now the whole mountain stands around them, 6 by 4 kilometers, in gray boxes: all 64 spots of the bible's map, its 14 stops and 6 lifts, and 27 places that are not in the bible. No art yet on purpose. First it has to be right to ski.
 
 ## Run it
 
@@ -10,7 +8,7 @@ The question stage 1 has to answer: is a straight air still fun after ten minute
 npm install
 npm run dev        open the address it prints in Chrome, Edge, Safari 26 or a new Firefox
 npm run build      writes dist/, which works from any folder on any free host
-npm test           the rules of the bible as tests, about half a minute
+npm test           the rules of the bible as tests, and a test rider in every region. One to two minutes
 ```
 
 It needs WebGPU. There is no fallback on purpose (p.23).
@@ -29,11 +27,21 @@ Click **Ski**. You are already rolling at Pour.
 | Bail | B | B or Circle |
 | Drop a marker (hold: it keeps your speed) | 1 | D-pad up |
 | Back to the marker | 2 or R | D-pad down |
+| Hold on: at the foot of a lift it takes you up | F | Y or Triangle |
 | Go, Map, Quit | Esc or P | Menu or Options |
+| The map | M | |
 
-If your marker lies below the jump, go back to it twice in a row and you start above the jump again. On Cruise that happens by itself when you run out of hill.
+**Getting around.** The map has every place on it. Point at one and the margin says what there is to do, click it and you are there. `From above` shows the same places on the mountain itself. Ink is from the bible, pencil stars are ideas of ours.
 
-Lean back or forward as you let go and it is a flip. A flip to the side takes both sticks. Lean and wind up and it is a cork. Help level, legs, sound and the 60-second speed test are in the margin of the map.
+**Rails.** Ski at one, hold Space and let go at the edge before it. You slide by yourself. Sideways keeps your balance (Cruise does that for you), the shoulders turn you around on it, and letting go of a crouch pops you off.
+
+**Walls and pipes.** Hold one side to carve up that wall, hold the other to come back down.
+
+**Falling.** Near your marker you are back on it a second and a half later. Further than 260 m away you get up near where you fell and ski on. If your marker lies below a jump, go back to it twice in a row and you start above the jump again. On Cruise that happens by itself when you run out of hill.
+
+**Cruise** is the level with the most help, and where keyboards start. It lands you, finds the gaps between trees, and brushes off speed in time when you would fly past a landing.
+
+Lean back or forward as you let go and it is a flip. A flip to the side takes both sticks. Lean and wind up and it is a cork. Help level, legs, sound and the 60-second speed test are on the back of the map.
 
 On flat ground (p.55): lean and squeeze that hand to drag it. While it drags, wind up for a hand spin, or tap Push and you go over the top of that arm. Tap Push as you pop for a pole vault. Pull everything back with both hands down for a layback, tips in the air. On the crest of the dune (p.51, p.52): come slowly, press forward and wind up to spin on your tips until it gives way, or lean and squeeze one hand just before the edge to swing over your arm. At the bottom of the face, push both tips in for a trip flip (not on Cruise, where pushing forward only means go).
 
@@ -41,37 +49,59 @@ On flat ground (p.55): lean and squeeze that hand to drag it. While it drags, wi
 
 ```
 index.html, src/main.js    the front door: photo, three words, map, and the loop
-src/play.js                one skier, 240 steps a second, drawn between the last two
+src/play.js                one skier, 240 steps a second, drawn between the last two, and everything that watches them
 src/sim/                   the skiing. No three.js, no browser: it runs in Node and always gives the same answer
   numbers.js               every number the bible gives, in one place. Tune here first
   hands.js                 thumbs to body: what the three help levels really do
-  skier.js                 one skier, and which of three things is going on: riding, flying or tumbling
+  skier.js                 one skier, and which of four things is going on: riding, flying, sliding on a rail or tumbling
   ride.js, snow.js, sand.js   skis on the ground. Nothing in sand.js is borrowed from snow
+  steep.js, vert.js        walls and pipes: carving up, pumping, over the edge and back in
+  rail.js, rail*.js        getting on, staying on, turning, getting off, and what it was called
+  care.js                  what Cruise does for you: it looks ahead and brakes in time
   setup.js, lip.js         crouching, winding up, leaning, and letting go at the right moment
   throw.js, air.js         the trick you throw, and the one law that turns it into flips, corks and twists
   jump.js, feet.js, land.js   leaving the ground, two feet and two hands up there, and what a landing costs
-  tumble.js, marker.js     falling over, and being back for another try a second and a half later
+  tumble.js, marker.js     falling over, being back for another try, or getting up where you fell
   tricks.js, fall.js       names for what you did, reasons for what went wrong
-  brink.js                 two tricks that only a dune's crest can do
-  handplant.js             over one hand on flat snow
-  pour.js, shortshift.js   the shape of the jump and the dune. world.js puts them side by side
-src/view/                  everything you see. ground.js draws the same height the skis ride on, slump.js sinks it with the crest
-  glide.js                 the camera. spray.js and tracks.js are what the skis throw and leave
+  brink.js, handplant.js   tricks for a dune's crest and for flat snow
+  lift.js, traffic.js      holding on to a lift, and meeting something that moves
+  world.js                 one height for everything: what the skis ride on and what you see
+src/sim/land/              the mountain
+  mountain.js, map.js      its natural shape, read off the contour lines of the bible's map. noise.js roughens it
+  jobs.js, shapes.js       big jobs on the ground itself, and everything that stands on it. profile.js is the pen they are drawn with
+  rails.js, things.js      rails as lines in space, and posts, boxes, wires, signs
+  forest.js, hits.js       where the trees are, and small natural kickers
+  movers.js, wind.js       what moves by itself, and the gusts at Loudmouth
+  places.js                every place on the map. kit.js is what a region gets to build with
+  regions/                 who builds what: one file or a few for every region. Change a jump here
+src/view/                  everything you see
+  ground.js, rings.js      the mountain in ten rings around you, fine in the middle
+  nets.js, weave.js        everything that was built, as triangles that follow its real shape
+  forest.js, woods.js      near, middle and far trees. things.js and things/: rails, lamps, signs, huts, lifts
+  glide.js, above.js       the camera behind you, and the one in the sky
+  spray.js, tracks.js      what the skis throw and leave
   body.js, body/           the skier. poses.js holds every pose, most of them measured joint by joint in the clips;
                            layers.js says when each one is used, and springs take the body there
 src/audio/                 every sound, made on the spot from noise and waves
 src/input/                 keys, controller, rumble
-src/ui/                    the few words, Odile's map, settings
+src/ui/                    the few words, Odile's map (sheet.js, paper.js), settings
 src/perf/                  the 60-second run, its four numbers, and drawing smaller when frames run late
-test/                      the bible as tests, one file for each topic. coach.js tells the skier what to do, bots.js plays.
-                           body.test.js and camera.test.js look at what you see: nothing snaps, nothing is out of the picture
-tools/                     shoot.mjs films a bot, photo.mjs takes the opening photo, speed.mjs runs the speed test
+test/                      the bible as tests, one file for each topic, and one for each region (land.*.test.js).
+                           coach.js tells the skier what to do, bots.js plays
+tools/                     chart.mjs    a gray picture of any place from above, in a second, without a browser
+                           try.mjs      a test rider skis any line and says what happened
+                           check.mjs    every start, every rail, and tourists all over the mountain
+                           see.mjs      a picture from any camera. shoot.mjs films a bot, speed.mjs runs the speed test
 ```
 
 `skier.on(type, a, b, c)` hears everything the moment it happens:
-`push(gain)`, `pop(strength, error)`, `takeoff(popped, error)`, `land(drop, grade, name)`, `knees`, `fall(impact, kind, skis that came off)`, `thump(speed)`, `grab`, `trip`, `pivot`, `slab(1 or 0)`, `crumble(amount)`, `kick(1 right hand, -1 left: pushing off to go over it)`, `plant(1 right arm, -1 left)`, `marker(1 if it keeps your speed)`, `back(1 if nobody asked for it)`, `arrive`, `place(name)`. A pop error under 0.05 is perfect, late is positive.
+`push(gain)`, `pop(strength, error)`, `takeoff(popped, error)`, `land(drop, grade, name)`, `knees`, `fall(impact, kind, skis that came off)`, `thump(speed)`, `grab`, `trip`, `pivot`, `slab(1 or 0)`, `crumble(amount)`, `kick(1 right hand, -1 left: pushing off to go over it)`, `plant(1 right arm, -1 left)`, `rail(drop, material, name)`, `swap(1 or -1)`, `offrail(popped)`, `brush(x, y, z)` a tree, `shed(speed)` a roof or a cornice, `gust(strength)`, `marker(1 if it keeps your speed)`, `back(1 if nobody asked for it)`, `arrive`, `place(name)`. A pop error under 0.05 is perfect, late is positive.
 
-## Rules for whoever builds stage 2
+## Build something
+
+Open the file of a region in `src/sim/land/regions/`. Everything is in meters from the north-west corner of the map, x to the east and z to the south, the same numbers as on the bible's map. `k.jump`, `k.ramp`, `k.pipe`, `k.ridge`, `k.cliff`, `k.house`, `k.rail` and the others are explained in `land/shapes.js` and `land/rails.js`. Look at it with `node tools/chart.mjs 1740 3300 120`, ski it with `node tools/try.mjs pour --pop`, and run `node --test test/land.park.test.js`.
+
+## Rules for whoever builds the next stage
 
 1. Stop after each stage so Ziv can play it (p.73).
 2. `three/webgpu` and `three/tsl` only. No WebGLRenderer, ShaderMaterial or EffectComposer (p.23).

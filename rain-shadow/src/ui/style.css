@@ -13,6 +13,7 @@
   --pink: #cf3f7a;
   --haze: rgb(184 190 196); /* what is far away melts into this */
   --paper: #efe7d6;
+  --sand: #e7d8b8; /* the same paper on the side where somebody spilled the tea */
   --pencil: #3c4650;
 }
 
@@ -35,13 +36,13 @@ body[data-side='sand'] #numbers { color: var(--snow); } /* the dune is dark down
 #numbers { position: fixed; left: 5vw; bottom: 5vh; margin: 0; font-variant-numeric: tabular-nums; white-space: pre; pointer-events: none; }
 
 section { position: fixed; inset: 0; visibility: hidden; opacity: 0; }
-body[data-screen='title'] #title, body[data-screen='pause'] #pause, body[data-screen='map'] #map, body[data-screen='results'] #results { visibility: visible; opacity: 1; }
+body[data-screen='title'] #title, body[data-screen='pause'] #pause, body[data-screen='map'] #map, body[data-screen='above'] #above, body[data-screen='results'] #results { visibility: visible; opacity: 1; }
 #title { transition: opacity 0.5s, visibility 0s 0.5s; } /* on its way out it stays until it has faded */
 body[data-screen='title'] #title { transition: opacity 0.5s; } /* and coming back it is there at once, or it can't take the focus */
 
 #title img { width: 100%; height: 100%; object-fit: cover; display: block; }
 #ski { position: absolute; left: 4.5vw; bottom: 3vh; color: var(--snow); font-weight: 800; font-size: clamp(110px, 25vw, 380px); line-height: 0.8; letter-spacing: -0.03em; transition: opacity 0.4s, color 0.15s; }
-#ski:disabled { opacity: 0; }
+#ski:disabled { color: transparent; background: linear-gradient(90deg, var(--snow) calc(var(--built, 0) * 100%), rgb(241 244 246 / 0.2) calc(var(--built, 0) * 100%)); background-clip: text; -webkit-background-clip: text; } /* the word fills up while the mountain is built */
 #ski:hover { color: var(--orange); }
 #ski:focus { outline: none; } /* it is the only thing there is to press */
 #sorry { position: absolute; left: 5vw; bottom: 8vh; max-width: 30ch; color: var(--snow); margin: 0; font-weight: 800; font-size: clamp(22px, 3.4vw, 46px); line-height: 1.12; }
@@ -50,43 +51,116 @@ body[data-screen='title'] #title { transition: opacity 0.5s; } /* and coming bac
 #pause button { font-weight: 800; font-size: clamp(56px, 11vw, 150px); line-height: 1; letter-spacing: -0.02em; padding: 0.02em 0; color: rgb(20 24 28 / 0.55); }
 #pause button:hover, #pause button:focus { color: var(--ink); outline: none; }
 
-#map { background: rgb(195 202 209 / 0.62); display: grid; place-items: center; padding: 2.5vh 2.5vw; }
-#paper {
-  width: min(1180px, 100%); max-height: 95vh; overflow: auto; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(270px, 1fr); color: var(--pencil);
-  /* folded in half twice and carried in a pocket since 1951 */
+/* The map is a sheet of paper (p.71), three by two, with a margin on the right. Its size follows from the window. */
+#map { --side: clamp(214px, 19vw, 430px); --wide: min(97vw - var(--side), 96vh * 1.4838); --note: clamp(13.5px, 0.98vw, 22px); background: rgb(195 202 209 / 0.62); display: grid; place-items: center; }
+#paper { position: relative; isolation: isolate; display: flex; align-items: flex-start; color: var(--pencil); background: var(--paper); box-shadow: 0 2px 5px rgb(30 34 38 / 0.25), 0 24px 60px rgb(30 34 38 / 0.35); }
+#paper::after { content: ''; position: absolute; inset: 0; pointer-events: none; /* folded in half twice and carried in a pocket since 1951 */
   background:
-    linear-gradient(90deg, transparent calc(50% - 5px), rgb(90 70 40 / 0.1) 50%, rgb(255 255 255 / 0.5) calc(50% + 1px), transparent calc(50% + 7px)),
-    linear-gradient(transparent calc(50% - 5px), rgb(90 70 40 / 0.1) 50%, rgb(255 255 255 / 0.5) calc(50% + 1px), transparent calc(50% + 7px)),
-    var(--paper);
-  box-shadow: 0 2px 5px rgb(30 34 38 / 0.25), 0 24px 60px rgb(30 34 38 / 0.35);
-}
-#drawing { position: relative; align-self: center; }
-#ink { display: block; width: 100%; height: auto; }
-#ink path { fill: none; stroke: var(--pencil); stroke-linecap: round; stroke-linejoin: round; }
-#ink text { font-family: Odile, cursive; fill: var(--pencil); }
+    linear-gradient(90deg, transparent calc(50% - 5px), rgb(90 70 40 / 0.11) 50%, rgb(255 255 255 / 0.34) calc(50% + 1px), transparent calc(50% + 7px)),
+    linear-gradient(transparent calc(50% - 5px), rgb(90 70 40 / 0.11) 50%, rgb(255 255 255 / 0.34) calc(50% + 1px), transparent calc(50% + 7px)); }
 
-.spot { position: absolute; transform: translate(-50%, -50%); font: 30px/1 Odile, cursive; padding: 9px 10px; white-space: nowrap; color: #1b232b; }
-.spot::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 6px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.2s; }
-.spot:hover::after, .spot:focus-visible::after { transform: scaleX(1); }
-.spot:focus-visible { outline: none; }
-.stove:hover, .stove:focus-visible, .spot:not(.sail):hover, .spot:not(.sail):focus-visible { color: var(--orange); }
-.sail:hover, .sail:focus-visible { color: var(--pink); }
+#sheet { position: relative; flex: none; width: var(--wide); aspect-ratio: 6195 / 4175; }
+#ink, #ring, #words { position: absolute; inset: 0; width: 100%; height: 100%; }
+#ring, #words { z-index: 1; overflow: visible; pointer-events: none; }
+#words text { font-family: Odile, cursive; fill: var(--ink); }
+#words .title { fill: rgb(66 76 86); transition: fill 0.15s; }
+#words .title.here { fill: var(--ink); }
+#words .name { font-size: var(--name); opacity: 0; transition: opacity 0.12s; paint-order: stroke; stroke: var(--paper); stroke-width: calc(4px * var(--bold)); stroke-linejoin: round; }
+#words .name.sand { stroke: var(--sand); }
+#words .name.on { opacity: 1; }
+#words .leader { fill: none; stroke: var(--ink); stroke-width: calc(1.2px * var(--bold)); opacity: 0; }
+#words .leader.on { opacity: 1; }
+#words .leader path:first-child { stroke: var(--paper); stroke-width: calc(4px * var(--bold)); }
+#words .leader.sand path:first-child { stroke: var(--sand); }
 
-#margin { padding: 20px 24px 18px 6px; font-size: 14px; line-height: 1.3; }
-fieldset { border: 0; margin: 0 0 14px; padding: 0; }
-legend, caption { font: 27px/1 Odile, cursive; padding: 0 0 3px; text-align: left; color: #1b232b; }
-label { display: block; position: relative; padding: 3px 0 3px 22px; cursor: pointer; }
-label b { font-weight: 800; color: #1b232b; }
-label input { position: absolute; left: 0; top: 5px; width: 13px; height: 13px; margin: 0; appearance: none; border: 1.6px solid var(--pencil); border-radius: 50%; }
+/* A dot for every place. Ink for the ones in the bible, pencil for the rest. The region you are looking at is filled in. */
+.dot { position: absolute; z-index: 1; width: calc(var(--r) * 2); height: calc(var(--r) * 2); transform: translate(-50%, -50%); display: grid; place-items: center; outline: none; color: var(--ink); font: 800 calc(var(--r) * 1.18) / 1 Overpass, sans-serif; letter-spacing: -0.03em; }
+.dot svg { width: 100%; height: 100%; overflow: visible; stroke-linejoin: round; paint-order: stroke; }
+.spot { border: calc(1.5px * var(--bold)) solid var(--ink); border-radius: 50%; padding-top: 0.12em; background: #f7f1e4; }
+.spot.here { background: var(--ink); color: #f7f1e4; }
+.stop { width: calc(var(--r) * 2.3); height: calc(var(--r) * 2.6); }
+.stop svg { fill: var(--orange); stroke: var(--paper); stroke-width: 3px; }
+.stop.sail svg { fill: var(--pink); stroke: var(--sand); }
+.stop .pole { stroke: var(--ink); stroke-width: 2.4px; stroke-linecap: round; }
+.lift { width: calc(var(--r) * 1.2); height: calc(var(--r) * 1.2); border-radius: 50%; background: #ac242c; box-shadow: 0 0 0 calc(2px * var(--bold)) var(--paper); }
+.extra svg { fill: #f7f1e4; stroke: #747c84; stroke-width: 2.2px; }
+.extra.here svg { stroke: var(--ink); }
+
+/* The one with the focus: circled in pencil, orange on the side of Hollis and pink on the other (p.71). */
+#ring path { fill: none; stroke: var(--orange); stroke-width: calc(2.2px * var(--bold)); stroke-linecap: round; stroke-linejoin: round; }
+#ring .loop { stroke-dasharray: 1; }
+#ring .loop.sand { stroke: var(--pink); }
+#ring .arrow { stroke: #2a5d9c; stroke-width: calc(2px * var(--bold)); }
+#words .you { fill: #2a5d9c; font-size: calc(var(--name) * 1.1); }
+.spot.at { background: var(--orange); border-color: var(--orange); color: #fff; }
+.spot.sand.at { background: var(--pink); border-color: var(--pink); }
+.extra.at svg { stroke: var(--orange); }
+.extra.sand.at svg { stroke: var(--pink); }
+#words .name.at { fill: #b53e10; }
+#words .name.sand.at { fill: #a8245c; }
+
+#margin { position: relative; z-index: 1; width: var(--side); height: calc(var(--wide) / 1.4838); padding: calc(var(--note) * 1.5) calc(var(--note) * 1.5) calc(var(--note) * 1.4) calc(var(--note) * 0.6); display: flex; flex-direction: column; justify-content: space-between; gap: var(--note); font-size: var(--note); line-height: 1.36; }
+#margin h2, #margin p, #margin ul { margin: 0; padding: 0; }
+#note { min-height: 0; margin: -0.6em -0.5em 0; padding: 0.6em 0.5em 0; overflow: hidden auto; scrollbar-width: none; } /* a long text moves, the map never does */
+#who { font: 3.1em / 1 Odile, cursive; color: var(--ink); text-wrap: balance; }
+#who.long { font-size: 2.5em; }
+#margin #where { margin-top: 0.95em; font-size: 0.93em; }
+#margin #about { margin-top: 0.95em; font-weight: 800; font-size: 1.12em; line-height: 1.3; color: var(--ink); text-wrap: pretty; }
+#do { list-style: none; color: var(--ink); }
+#do li { position: relative; margin-top: 0.62em; padding-left: 1.5em; text-wrap: pretty; }
+#do li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 0.9em; height: 1.6px; border-radius: 1px; background: var(--orange); transform: rotate(-4deg); }
+#note.sand #do li::before { background: var(--pink); }
+#more { display: grid; justify-items: start; gap: 0.45em; }
+#more button { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; color: var(--ink); }
+#more button:hover { color: #b53e10; }
+#more button:focus { color: #b53e10; outline: none; text-decoration-thickness: 3px; }
+#regions { display: flex; align-items: last baseline; font: 1.9em / 1 Odile, cursive; color: var(--ink); } /* a name in two rows grows upward, so the arrows stay under the mouse */
+#regions button { width: 0.9em; height: 1em; margin-right: 0.1em; }
+#more #regions button:focus { outline: 2px solid var(--orange); border-radius: 50%; }
+#regions svg { width: 0.42em; height: 0.66em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#how { font-size: 0.87em; }
+
+/* On the back: how you ski, and the ink shining through from the front. */
+#back { display: none; position: absolute; inset: 0; z-index: 1; grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 1.12fr); gap: 0 5%; align-content: start; padding: 3.4% 5% 2.6%; font-size: calc(var(--note) * 1.1); line-height: 1.34; }
+#paper[data-side='back'] #back { display: grid; }
+#paper[data-side='back'] :is(#margin, #words, #ring, .dot) { visibility: hidden; }
+#paper[data-side='back'] #sheet { opacity: 0.09; pointer-events: none; transform: translateX(var(--side)) scaleX(-1); }
+fieldset { border: 0; margin: 0 0 1.5em; padding: 0; }
+legend, caption { font: 2em / 1 Odile, cursive; padding: 0 0 0.25em; text-align: left; color: var(--ink); }
+label { display: block; position: relative; padding: 0.24em 0 0.24em 1.6em; cursor: pointer; }
+label b { font-weight: 800; color: var(--ink); }
+label input { position: absolute; left: 0; top: 0.44em; width: 0.95em; height: 0.95em; margin: 0; appearance: none; border: 1.6px solid var(--pencil); border-radius: 50%; }
 label input[type='checkbox'] { border-radius: 1px; }
 label input:checked { background: var(--orange); border-color: var(--orange); }
-label input:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-#keys { border-collapse: collapse; width: 100%; font-size: 13px; }
+label input:disabled { opacity: 0.55; }
+label input:focus { outline: 2px solid var(--orange); outline-offset: 2px; }
+#keys { border-collapse: collapse; width: 100%; }
 #keys th { font-weight: 600; text-align: left; }
-#keys td, #keys th { padding: 1.5px 8px 1.5px 0; vertical-align: top; }
-#keys td, #keys thead th { color: #1b232b; font-weight: 800; }
-#test { margin-top: 12px; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
-#test:hover, #test:focus-visible { color: var(--orange); outline: none; }
+#keys td, #keys th { padding: 0.19em 0.8em 0.19em 0; vertical-align: top; }
+#keys td, #keys thead th { color: var(--ink); font-weight: 800; }
+#keys th:first-child { width: 46%; text-wrap: balance; }
+#keys tbody + tbody tr:first-child > * { padding-top: 0.95em; }
+#foot { grid-column: 1 / -1; align-self: end; margin: 0; display: flex; gap: 2.2em; }
+#foot button { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; color: var(--ink); }
+#foot button:hover { color: #b53e10; }
+#foot button:focus { color: #b53e10; outline: none; text-decoration-thickness: 3px; }
+
+/* In a window that is nearly square there is more room below the map than beside it. */
+@media (max-aspect-ratio: 145/100) {
+  #map { --side: 0px; --under: clamp(134px, 19.6vh, 240px); --wide: min(97vw, (96vh - var(--under)) * 1.4838); --note: clamp(12.5px, 1.44vw, 21px); }
+  #paper { flex-direction: column; }
+  #margin { width: var(--wide); height: var(--under); flex-direction: row; gap: 1.5em; padding: 0 1.4em 0.6em 1.6em; line-height: 1.24; }
+  #note { flex: 1; display: grid; grid-template: auto 1fr / 11.5em minmax(0, 1fr); gap: 0 1.4em; align-content: start; }
+  #who { font-size: 2.2em; }
+  #who.long { font-size: 1.9em; line-height: 0.95; }
+  #margin #where { grid-row: 2; margin-top: 0.9em; }
+  #margin #about { grid-area: 1 / 2; margin: 0; align-self: start; }
+  #margin #do { grid-area: 1 / 2 / 3 / 3; align-self: start; margin-top: 1.75em; columns: 2; column-gap: 1.3em; }
+  #do li { break-inside: avoid; margin-top: 0; padding-bottom: 0.35em; }
+  #more { flex: none; width: 13.5em; gap: 0.5em; align-content: start; }
+  #regions { font-size: 1.6em; align-items: first baseline; height: 2em; }
+  #how { display: none; }
+}
 
 #results { background: var(--cloud); display: flex; flex-direction: column; }
 #report { flex: 1; overflow: auto; margin: 0; padding: 6vh max(5vw, calc(95vw - 74ch)) 24px 5vw; user-select: text; -webkit-user-select: text; font: 600 clamp(15px, 1.7vw, 21px)/1.5 Overpass, sans-serif; white-space: pre-wrap; font-variant-numeric: tabular-nums; }
@@ -94,12 +168,26 @@ label input:focus-visible { outline: 2px solid var(--orange); outline-offset: 2p
 #results button { font-weight: 800; font-size: 34px; margin-right: 28px; color: rgb(20 24 28 / 0.55); }
 #results button:hover, #results button:focus { color: var(--ink); outline: none; }
 
-@media (max-height: 640px) and (min-width: 861px) {
-  #drawing { align-self: start; position: sticky; top: 0; } /* the drawing stays while the margin scrolls */
-}
-@media (max-width: 860px) {
-  #paper { grid-template-columns: minmax(0, 1fr); }
-  #margin { padding: 0 20px 20px; }
-  .spot { font-size: 22px; }
-}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* From above: the mountain itself, and a name at every place. */
+#above { pointer-events: none; }
+#above :is(button, p) { pointer-events: auto; }
+#above p { position: absolute; left: 5vw; bottom: 4vh; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3em 1.6em; font-size: clamp(14px, 1.1vw, 19px); text-shadow: 0 0 6px var(--haze), 0 0 12px var(--haze); }
+#above p button { font-weight: 800; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+#above p button:is(:hover, :focus) { color: #b53e10; outline: none; }
+.tag { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 5px; margin: -9px 0 0 -9px; height: 18px; white-space: nowrap; visibility: hidden; font-size: clamp(12px, 0.9vw, 15px); line-height: 1; will-change: transform; text-shadow: 0 0 3px var(--haze), 0 0 5px var(--haze), 0 0 9px var(--haze), 0 0 9px var(--haze); }
+.tag i { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font: 800 10px/1 Overpass, sans-serif; letter-spacing: -0.02em; text-shadow: none; background: #f7f1e4; border: 1.5px solid var(--ink); }
+.tag.spot { width: auto; height: 18px; border: 0; border-radius: 0; padding: 0; background: none; } /* on the paper map a spot is the circle itself */
+.tag.stop { width: auto; height: 18px; }
+.tag.lift { width: auto; height: 18px; border-radius: 0; background: none; box-shadow: none; }
+.tag.stop i { width: 13px; height: 13px; margin: 0 2.5px; background: var(--orange); border-color: #f7f1e4; }
+.tag.sand i { background: var(--pink); border-color: #f7f1e4; }
+.tag.lift i { width: 10px; height: 10px; margin: 0 4px; background: #ac242c; border-color: #f7f1e4; }
+.tag.extra i { width: 11px; height: 11px; margin: 0 3.5px; background: #f7f1e4; border-color: #747c84; }
+.tag.region { margin: 0; transform-origin: 0 0; font: clamp(26px, 2.6vw, 46px) / 1 Odile, cursive; color: rgb(40 48 56 / 0.85); cursor: default; }
+.tag.region i { display: none; }
+.tag.bare b { display: none; }
+.tag.bare:is(:hover, :focus) b { display: inline; }
+.tag:not(.region):is(:hover, :focus) { color: #b53e10; outline: none; z-index: 2; }
+body[data-screen='above'] #game { cursor: grab; }

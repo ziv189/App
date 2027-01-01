@@ -1,117 +1,137 @@
 // The ground. Physics and drawing both ask this file, so skis never sink or float (p.20:
 // "One height for everything").
 //
-// World axes: x east, y up, z south, in meters. Both spots face west, like on the map.
-// Button Shack's doorstep is the origin. Short Shift sits where the map puts it.
+// World axes: x east, y up, z south, in meters. Button Shack's doorstep is the origin. The mountain itself is in
+// land/mountain.js, what has been built on it in land/pieces.js, and who builds what where in land/regions/.
 
-import * as Pour from './pour.js';
 import * as Dune from './shortshift.js';
+import * as Forest from './land/forest.js';
+import * as Pour from './pour.js';
+import { hitAt, inTheWay, letThemBe, raise } from './land/hits.js';
+import { arrow } from './land/frames.js';
+import { makeKit } from './land/kit.js';
+import { mapX, mapZ, gx, gz } from './land/map.js';
+import { ground, groomed, prepare, ridgeLine, rock, snowLine, SQUARES } from './land/mountain.js';
+import { noise } from './land/noise.js';
+import { clock, movers } from './land/movers.js';
+import { near, pieces } from './land/pieces.js';
+import { extras, lifts, spots, stops } from './land/places.js';
+import { railsNear, rails } from './land/rails.js';
+import { regions } from './land/regions/index.js';
+import { postAt } from './land/things.js';
 import { SURFACES } from './numbers.js';
-import { makeRandom } from './random.js';
-
-const DUNE_X = 2604;
-const DUNE_Y = -200;
-const DUNE_Z = -640;
-const BORDER_X = 1300; // everything east of here belongs to the dune
 
 const EPS = 0.03;
+const _slope = { dx: 0, dz: 0 };
 
-export function isSand(x) {
-  return x > BORDER_X;
-}
+// --------------------------------------------------------------------------------------------- height
 
+/** How high the ground is, with everything that stands on it. */
 export function height(x, z) {
-  if (x > BORDER_X) return DUNE_Y + Dune.height(DUNE_X - x, DUNE_Z - z);
-  return Pour.height(-x, -z);
-}
-
-/** Height, normal, steepness and surface at a point. Fills `out`, allocates nothing. */
-export function sample(x, z, out) {
-  if (x > BORDER_X) {
-    const s = DUNE_X - x;
-    const t = DUNE_Z - z;
-    const y = Dune.height(s, t);
-    const ds = (Dune.height(s + EPS, t) - Dune.height(s - EPS, t)) / (2 * EPS);
-    const dt = (Dune.height(s, t + EPS) - Dune.height(s, t - EPS)) / (2 * EPS);
-    return finish(out, DUNE_Y + y, ds, dt, Dune.surface(s, t, Math.hypot(ds, dt)));
-  }
-  const s = -x;
-  const t = -z;
-  const y = Pour.height(s, t);
-  // Right at the lip only look back up the kicker: the far side is thin air.
-  let s0 = s - EPS;
-  let s1 = s + EPS;
-  if (s <= Pour.LIP.s && s1 > Pour.LIP.s) s1 = s;
-  else if (s > Pour.LIP.s && s0 <= Pour.LIP.s) s0 = s;
-  const ds = (Pour.height(s1, t) - Pour.height(s0, t)) / (s1 - s0);
-  const dt = (Pour.height(s, t + EPS) - Pour.height(s, t - EPS)) / (2 * EPS);
-  return finish(out, y, ds, dt, Pour.surface(s, t));
-}
-
-function finish(out, y, ds, dt, surface) {
-  // s runs to -x and t runs to -z, so the slopes flip twice and the normal is (ds, 1, dt).
-  const l = 1 / Math.sqrt(1 + ds * ds + dt * dt);
-  out.y = y;
-  out.nx = ds * l;
-  out.ny = l;
-  out.nz = dt * l;
-  out.surface = surface;
-  return out;
-}
-
-/** Past the end of what is drawn there is nothing to ski on. */
-export function offTheMap(x, z) {
-  if (x > BORDER_X) return Math.hypot(x - DUNE_X, z - DUNE_Z) > 900;
-  return x > 30 || x < -(Pour.RUN_END + 40) || Math.abs(z) > 120;
-}
-
-/** Past the lip, or down off the dune: from here the only way to another try is back up. */
-export const below = (x) => x < (isSand(x) ? SHIFT.brinkX : POUR.lipX);
-
-/** Down next to the landing instead of on it. */
-export function beside(x, z) {
-  return !isSand(x) && x < POUR.lipX && x > POUR.softEndX && Math.abs(z) > Pour.jumpHalf(-x).half;
-}
-
-/** Is this the crumbly edge at the top of the dune? */
-export function onBrink(x, z) {
-  if (x <= BORDER_X) return false;
-  const s = DUNE_X - x - Dune.BRINK.s;
-  return s > -1.5 && s < 0.7 && Math.abs(DUNE_Z - z) < 6;
-}
-
-/** Let the brink go a little more under somebody standing at z. Returns how far it has gone. */
-export function crumble(z, by) {
-  if (Dune.slump.amount === 0) Dune.slump.t = DUNE_Z - z;
-  Dune.slump.amount = Math.min(1, Dune.slump.amount + by);
-  return Dune.slump.amount;
-}
-
-/** The wind puts the brink back while you are on your way to the marker. */
-export function mendBrink() {
-  Dune.slump.amount = 0;
-}
-
-export const slump = Dune.slump;
-
-/** How much lower the sand is here than before the brink gave way. */
-export const sunk = (x, z) => (x > BORDER_X ? Dune.sunk(DUNE_X - x, DUNE_Z - z) : 0);
-
-export function makeSample() {
-  return { y: 0, nx: 0, ny: 1, nz: 0, surface: SURFACES.groomed };
+  let y = ground(x, z);
+  const hit = hitAt(x, z);
+  if (hit >= 0) y += raise(hit, x, z);
+  const list = near(x, z);
+  if (list) for (let i = 0; i < list.length; i++) y = list[i].at(x, z, y);
+  return y;
 }
 
 /**
- * Places you can stand. `x, z` is where the boots go, `fx, fz` is which way you face.
- * `shack` is the top of the run, `pour` the gate above the jump, `shift` the top of the dune.
- * `rolling` is where the game drops you in instead: halfway down the run-in and already moving,
- * at the speed one push would have given you there. Four seconds to the lip, every time.
+ * The same without the pieces that bring their own picture: that is what the rings of ground show (view/rings.js).
+ * Two more ways to ask, for whoever draws them: `order` from 1 on leaves out only the pieces that came after that number,
+ * and tells in `out.rise` how much that very piece adds. And -1 takes along everything soft enough for the rings.
  */
-export const PLACES = {
-  shack: { name: 'Button Shack', x: -6, z: 0, fx: -1, fz: 0 },
-  pour: { name: 'Pour', x: -(Pour.GATE.s + 0.4), z: 0, fx: -1, fz: 0, rolling: { x: -(Pour.LIP.s - 53), speed: 31 / 3.6 } },
-  shift: { name: 'Short Shift', x: DUNE_X - Dune.START_S, z: DUNE_Z, fx: -1, fz: 0 },
-};
+export function bare(x, z, order = 0, out = null) {
+  let y = ground(x, z);
+  const hit = hitAt(x, z);
+  if (hit >= 0) y += raise(hit, x, z);
+  const list = near(x, z);
+  if (list) {
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      if (p.net && (order < 0 ? !p.net.soft : p.order > order)) continue;
+      const before = y;
+      y = p.at(x, z, y);
+      if (out !== null && p.order === order) out.rise = y - before;
+    }
+  }
+  return y;
+}
+
+/** Height, which way it faces, and what it is made of. Fills `out`, allocates nothing. */
+export function sample(x, z, out) {
+  const list = near(x, z);
+  if (!list && hitAt(x, z) < 0) {
+    out.y = ground(x, z, _slope);
+    out.surface = nature(x, z, _slope.dx * _slope.dx + _slope.dz * _slope.dz);
+    out.cut = false;
+    out.mover = null;
+    return face(out, _slope.dx, _slope.dz);
+  }
+  const y = height(x, z);
+  const dx = slope(y - height(x - EPS, z), height(x + EPS, z) - y);
+  const dz = slope(y - height(x, z - EPS), height(x, z + EPS) - y);
+  out.y = y;
+  out.surface = null;
+  out.cut = false;
+  out.mover = null;
+  if (list) for (let i = list.length - 1; i >= 0; i--) {
+    const p = list[i];
+    if (!out.surface && p.made) {
+      out.surface = p.made(x, z, dx, dz);
+      if (out.surface && p.mover) out.mover = p.mover;
+    }
+    if (!out.cut && p.cut) out.cut = p.cut(x, z);
+  }
+  out.surface ||= nature(x, z, dx * dx + dz * dz);
+  return face(out, dx, dz);
+}
+
+/** How steep it is between two sides. Right at a clean edge only the side you stand on counts: the other is thin air, or a wall. */
+function slope(before, after) {
+  const a = before / EPS;
+  const b = after / EPS;
+  const steep = Math.max(Math.abs(a), Math.abs(b)) > 2.6 && Math.abs(a - b) > 1.2;
+  return steep ? (Math.abs(a) < Math.abs(b) ? a : b) : (a + b) / 2;
+}
+
+function face(out, dx, dz) {
+  const l = 1 / Math.sqrt(1 + dx * dx + dz * dz);
+  out.nx = -dx * l;
+  out.ny = l;
+  out.nz = -dz * l;
+  return out;
+}
+
+export function makeSample() {
+  return { y: 0, nx: 0, ny: 1, nz: 0, surface: SURFACES.groomed, cut: false, mover: null };
+}
+
+// -------------------------------------------------------------------------------------- what it is made of
+
+/** East of this the old lake left salt instead of sand. */
+export const saltEdge = (Z) => (Z < 2670 ? 5680 : Z > 2760 ? 4700 : 5680 - ((Z - 2670) / 90) * 980) + 14 * Math.sin(Z / 37);
+
+/** Nobody has built anything here: snow, sand, salt or rock. `steep` is the slope, squared. */
+function nature(x, z, steep) {
+  const X = mapX(x);
+  const Z = mapZ(z);
+  if (X > saltEdge(Z)) return SURFACES.saltflat;
+  if (X > snowLine(Z)) return steep > 0.18 ? SURFACES.loose : SURFACES.rippled;
+  if (groomed(x, z) > 0) return SURFACES.groomed;
+  if (steep > 2.4 || (X > 3000 && rock(X, Z) > 0.5)) return SURFACES.rock;
+  // The wind packs what lies near the ridge and beyond it. Below, it stays as it fell.
+  if (X + 60 * noise(X / 90, Z / 90, 7) > ridgeLine(Z) - 110) return SURFACES.slab;
+  return Math.hypot((X - 640) / 330, (Z - 2080) / 420) < 1 + 0.1 * noise(X / 40, Z / 40, 8) ? SURFACES.hardpack : SURFACES.powder;
+}
+
+export const isSand = (x, z) => mapX(x) > snowLine(mapZ(z));
+
+// ------------------------------------------------------------------------------------ the two from stage 1
+
+const DUNE_X = gx(5030);
+const DUNE_Y = -200;
+const DUNE_Z = gz(2600);
 
 export const POUR = {
   lipX: -Pour.LIP.s,
@@ -132,65 +152,172 @@ export const SHIFT = {
   toeX: DUNE_X - Dune.TOE.s,
 };
 
-// ---------------------------------------------------------------------------------------------
-// Trees: gray cones with a trunk you can hit. Planted once, the same way every time.
-
-export const TREES = plantTrees();
-const CELL = 8;
-const forest = new Map();
-for (const tree of TREES) {
-  const key = cellKey(tree.x, tree.z);
-  if (!forest.has(key)) forest.set(key, []);
-  forest.get(key).push(tree);
+/** Is this the crumbly edge at the top of the dune? */
+export function onBrink(x, z) {
+  const s = DUNE_X - x - Dune.BRINK.s;
+  return s > -1.5 && s < 0.7 && Math.abs(DUNE_Z - z) < 6;
 }
 
-function cellKey(x, z) {
-  return Math.floor(x / CELL) * 4096 + Math.floor(z / CELL);
+/** Let the brink go a little more under somebody standing at z. Returns how far it has gone. */
+export function crumble(z, by) {
+  if (Dune.slump.amount === 0) Dune.slump.t = DUNE_Z - z;
+  Dune.slump.amount = Math.min(1, Dune.slump.amount + by);
+  return Dune.slump.amount;
 }
 
-function plantTrees() {
-  const random = makeRandom(1951); // the year Odile drew the first map
-  const trees = [];
-  const plant = (s, t, tall) => {
-    trees.push({ x: -s, z: -t, y: Pour.height(s, t), height: tall, trunk: 0.13 + tall * 0.018 });
-  };
-  // Both edges of the run.
-  for (let s = 14; s < Pour.RUN_END - 30; s += 2.1) {
-    for (const side of [-1, 1]) {
-      for (let row = 0; row < 7; row++) {
-        const thin = row < 2 ? 0.42 : 0.62;
-        if (random() > thin) continue;
-        const t = Pour.center(s) + side * (Pour.TREE_LINE + row * 4.4 + random() * 3.6);
-        plant(s + random() * 2, t, 6 + random() * 7 + row * 0.5);
-      }
-    }
+/** The wind puts the brink back while you are on your way to the marker. */
+export function mendBrink() {
+  Dune.slump.amount = 0;
+}
+
+export const slump = Dune.slump;
+
+/** How much lower the sand is here than before the brink gave way. */
+export const sunk = (x, z) => (Dune.slump.amount > 0 && Math.abs(x - SHIFT.brinkX) < 8 && Math.abs(z - DUNE_Z) < 12 ? Dune.sunk(DUNE_X - x, DUNE_Z - z) : 0);
+
+// ------------------------------------------------------------------------------------------ everybody builds
+
+const world = { height, ground };
+const kits = regions.map((r) => makeKit(world, r.name));
+regions.forEach((r, i) => r.shape?.(kits[i]));
+regions.forEach((r, i) => r.build?.(kits[i]));
+
+/** Work out the whole mountain ahead of time, a part `n` of `PARTS` at a time, so nothing has to wait for it later. */
+export const PARTS = SQUARES;
+export { prepare };
+
+// --------------------------------------------------------------------------------------------------- places
+
+/**
+ * Places you can go to. `x, z` is where the boots go, `fx, fz` which way you face, `speed` how fast you already are.
+ * `end` is how many meters further on the only way to another try is back up.
+ */
+export const PLACES = {};
+for (const p of [...spots, ...stops, ...extras, ...lifts]) {
+  if (!p.start) continue;
+  const [fx, fz] = arrow(p.start.faces);
+  const { X, Z, speed, end, gate } = p.start;
+  PLACES[p.key] = { ...p, x: gx(X), z: gz(Z), fx, fz, speed, end, gate: gate && { x: gx(gate[0]), z: gz(gate[1]) } };
+}
+
+// Now that everything stands and everybody knows where they arrive, nature may have the rest.
+letThemBe((x, z) => {
+  for (const key in PLACES) {
+    // Around a start, and for the first meters of the way down from it.
+    const p = PLACES[key];
+    const on = (x - p.x) * p.fx + (z - p.z) * p.fz;
+    const aside = (z - p.z) * p.fx - (x - p.x) * p.fz;
+    if (on > -20 && on < 70 && Math.abs(aside) < 16) return true;
   }
-  // An island in the middle of the run, with gaps you can ski through.
-  const island = [
-    [122, -1.5], [128, 3.8], [131, -5.2], [137, -0.4], [141, 5.6], [146, -4.6],
-    [150, 1.4], [156, -2.2], [160, 4.4], [166, -0.8],
-  ];
-  for (const [s, off] of island) plant(s, Pour.center(s) + off, 7 + random() * 4);
-  return trees;
+  return Forest.cleared(x, z); // where a builder keeps trees away, something is going on already
+});
+
+/** Past the lip of the place you came for, or down off its dune: from here the only way to another try is back up. */
+export function below(x, z, home) {
+  const p = PLACES[home];
+  if (!p) return false;
+  const on = (x - p.x) * p.fx + (z - p.z) * p.fz;
+  return on > p.end && on < p.end + 420 && Math.abs((z - p.z) * p.fx - (x - p.x) * p.fz) < 200;
 }
 
-/** The first tree whose trunk is within `reach` of this point, or null. */
+/** Past the end of the map there is nothing to ski on. */
+export function offTheMap(x, z) {
+  const X = mapX(x);
+  const Z = mapZ(z);
+  return X < 60 || X > 6120 || Z < -60 || Z > 4060;
+}
+
+/** Is this the edge of a cliff or a cornice, give or take three meters? */
+export function onCliff(x, z) {
+  const list = near(x, z);
+  if (!list) return false;
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
+    if ((p.of || p).kind === 'cliff' && height(x, z) - ground(x, z) > 0.8) return true;
+  }
+  return false;
+}
+
+/** Inside a pipe: the way it runs here, how far along you are and how long it is, into `out`. False anywhere else. */
+export function pipeAt(x, z, out) {
+  const list = near(x, z);
+  if (list) for (let i = 0; i < list.length; i++) if (list[i].flow && list[i].flow(x, z, out)) return true;
+  return false;
+}
+
+/** The jump whose lip this is, give or take two meters, or null. */
+export function jumpAt(x, z) {
+  for (const p of pieces) {
+    if (!p.lip) continue;
+    const s = (x - p.lip.x) * p.frame.fx + (z - p.lip.z) * p.frame.fz;
+    const t = (z - p.lip.z) * p.frame.fx - (x - p.lip.x) * p.frame.fz;
+    if (s > -14 && s < 2 && Math.abs(t) < 9) return p;
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------------- what you can run into
+
+/** Groomed snow, roofs and ramps keep trees away. */
+const _g = makeSample();
+const planting = {
+  height,
+  free(x, z) {
+    if (groomed(x, z) > -5 || inTheWay(x, z)) return false;
+    const list = near(x, z);
+    const y = ground(x, z);
+    if (list) for (let i = 0; i < list.length; i++) if (!list[i].trees && Math.abs(list[i].at(x, z, y) - y) > 0.02) return false;
+    sample(x, z, _g);
+    return _g.ny > 0.72;
+  },
+};
+
+/** The trees of one square of 64 m: x, y, z, height and trunk of each, one after the other. */
+export const trees = (i, j) => Forest.plant(i, j, planting);
+export const WOODS = Forest.PATCH;
+/** The ones somebody planted by hand. */
+export const TREES = Forest.single;
+
+const _tree = { x: 0, y: 0, z: 0, height: 0, trunk: 0, name: 'tree' };
+
+/** The first thing standing within `reach` of this point, a tree, a lamp, a lift tower, or null. */
 export function treeAt(x, z, reach) {
-  if (x > BORDER_X) return null;
-  const cx = Math.floor(x / CELL);
-  const cz = Math.floor(z / CELL);
-  for (let i = -1; i <= 1; i++) {
-    for (let j = -1; j <= 1; j++) {
-      const list = forest.get((cx + i) * 4096 + cz + j);
-      if (!list) continue;
-      for (let k = 0; k < list.length; k++) {
-        const tree = list[k];
-        const dx = tree.x - x;
-        const dz = tree.z - z;
-        const r = tree.trunk + reach;
-        if (dx * dx + dz * dz < r * r) return tree;
+  const near = postAt(x, z, reach);
+  if (near) return near;
+  const i0 = Math.floor((x - 1) / WOODS);
+  const i1 = Math.floor((x + 1) / WOODS);
+  const j0 = Math.floor((z - 1) / WOODS);
+  const j1 = Math.floor((z + 1) / WOODS);
+  for (let i = i0; i <= i1; i++) {
+    for (let j = j0; j <= j1; j++) {
+      const list = trees(i, j);
+      for (let k = 0; k < list.length; k += 5) {
+        const dx = list[k] - x;
+        if (dx > 1.2 || dx < -1.2) continue;
+        const dz = list[k + 2] - z;
+        const r = list[k + 4] + reach;
+        if (dx * dx + dz * dz >= r * r) continue;
+        _tree.x = list[k];
+        _tree.y = list[k + 1];
+        _tree.z = list[k + 2];
+        _tree.height = list[k + 3];
+        _tree.trunk = list[k + 4];
+        return _tree;
       }
     }
   }
   return null;
 }
+
+/** What is rolling over this very point, or null. */
+export function moverAt(x, z, room) {
+  for (let i = 0; i < movers.length; i++) {
+    const m = movers[i].move(clock.t);
+    if (m.covers(x, z, room)) return m;
+  }
+  return null;
+}
+
+export { ground };
+export { gust } from './land/wind.js';
+export { clock, movers, pieces, rails, railsNear };

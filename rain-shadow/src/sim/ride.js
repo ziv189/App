@@ -2,6 +2,7 @@
 // pushes back through the skis (snow.js, sand.js).
 
 import { armInCrest, brinkButter } from './brink.js';
+import { brushOff, lookAfter } from './care.js';
 import { settleFeet } from './feet.js';
 import { leave } from './jump.js';
 import { FOLDED, GROUND, LANDED, LEG_B, LEG_K, LEG_MOST, LOW, SAND_STAND, STAND } from './legs.js';
@@ -9,15 +10,19 @@ import { letGoOfCrouch, lookForLip } from './lip.js';
 import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, HELP, LIMITS } from './numbers.js';
 import { onSand } from './sand.js';
 import { comeRound, setUp, windUp } from './setup.js';
+import { railsOnSnow } from './rail.js';
 import { onSnow } from './snow.js';
+import { remember } from './marker.js';
+import { aimUp, alongWall, followFall, steepness } from './steep.js';
 import { fall } from './tumble.js';
 import {
   addScaled, clamp, copy, cross, dot, flatten, length, mix, qaxis, qbasis, qmul, quat, ramp, scale, set, share,
   smooth, tilt, toward, turn, vec,
 } from './vec.js';
+import { PUSH } from './land/wind.js';
 import * as W from './world.js';
 
-const PUSH = 1.75; // m/s from one good push at a standstill
+const SHOVES = 1.75; // m/s from one good push at a standstill
 const PUSH_TOP = 10.5; // skating gets you no faster than this
 const HEAVE = 1; // m/s more to get skis moving that stand in sand: one push has to be enough at Short Shift (p.42)
 const SHOVE = 0.34; // seconds from the press until the last of it has arrived
@@ -38,6 +43,7 @@ export function groundStep(s, h, dt) {
   if (s.crouch > 0.15 || s.wind > 0 || (s.tick & 7) === 0) s.lipIn = lookForLip(s);
   if (s.lipIn < 0.1) s.edgeAt = s.time + s.lipIn;
   s.setting = s.crouch * ramp(s.lipIn, 0.75, 0.45);
+  lookAfter(s, h, dt);
   s.shaky = Math.max(0, s.shaky - dt / 0.9);
   // A moment too late to bend your knees is not too late: legs are springs.
   if (s.almost) {
@@ -54,8 +60,29 @@ export function groundStep(s, h, dt) {
   // Standing about on Cruise and leaning forward: push off for them, in good rhythm.
   if (help.pickGrab && h.weightL > 0.5 && s.crouch < 0.2 && s.speed < 3 && s.time - s.lastPush > STROKE) push(s);
 
+  s.piped = !s.sand && W.pipeAt(base.x, base.z, s.flow);
+  // On something that moves, your skis only know how fast you are going over it.
+  const { under } = s;
+  if (under) set(v, v.x - under.vx, v.y, v.z - under.vz);
   if (s.sand) onSand(s, h, help, dt, out);
-  else onSnow(s, h, help, dt, out);
+  else {
+    aimUp(s, h);
+    onSnow(s, h, help, dt, out);
+    followFall(s, out);
+  }
+  if (under) set(v, v.x + under.vx, v.y, v.z + under.vz);
+  if (s.care > 0) brushOff(s, out);
+  s.gust = W.gust(p.x, p.z, s.time);
+  out.x += PUSH * s.gust;
+  if (help.pickGrab) {
+    out.swing += aroundTrees(s, (h.rollL + h.rollR) / 2);
+    const hold = s.thick * Math.max(0, s.speed - 7.5) * 0.9;
+    if (hold > 0) {
+      out.x -= (v.x / s.speed) * hold;
+      out.y -= (v.y / s.speed) * hold;
+      out.z -= (v.z / s.speed) * hold;
+    }
+  }
 
   // Hands on the snow: squeeze one trigger while leaning that way (p.44).
   const low = Math.abs(s.lean);
@@ -118,8 +145,17 @@ export function groundStep(s, h, dt) {
     if (s.time - s.lastPush > SHOVE + dt) s.shove = 0;
   }
 
+  // On a wall the boots run along it, whatever the legs are doing.
+  if ((s.steep > 0 || (s.piped && s.speed > 3)) && popped === 0) {
+    const how = alongWall(s, out, dt);
+    if (how === 0) settle(s, h, dt);
+    else if (how > 0) leave(s, 0);
+    else fall(s, 'wall');
+    return;
+  }
+
   // Everything that pushes on you.
-  const k = length(v) * mix(DRAG_STANDING, DRAG_CROUCHED, s.crouch);
+  const k = length(v) * (mix(DRAG_STANDING, DRAG_CROUCHED, s.crouch) + (s.surface.deep || 0));
   v.x += (n.x * s.press + out.x - v.x * k) * dt;
   v.y += (n.y * s.press + out.y - v.y * k - GRAVITY) * dt;
   v.z += (n.z * s.press + out.z - v.z * k) * dt;
@@ -151,6 +187,7 @@ export function groundStep(s, h, dt) {
     base.z = p.z - n.z * leg;
     g = W.sample(base.x, base.z, _g);
     leg += (p.y - n.y * leg - g.y) * g.ny;
+    if (leg > 1.06) break; // over an edge: looking further down would only put the boots back on top of it
   }
   if (g.y - oldY > Math.hypot(v.x, v.z) * dt * 2.4 + 0.02 && s.speed > 1) {
     fall(s, 'wall');
@@ -165,6 +202,7 @@ export function groundStep(s, h, dt) {
   }
 
   base.y = g.y;
+  s.steep = steepness(g, base.x, base.z);
   tilt(n, _v, TIP_OVER * dt);
   flatten(f, n);
   cross(r, f, n);
@@ -173,7 +211,13 @@ export function groundStep(s, h, dt) {
   addScaled(p, n, s.leg);
   s.surface = g.surface;
   s.sand = g.surface.kind === 'sand';
+  s.under = g.mover;
+  settle(s, h, dt);
+}
 
+/** The boots are where they belong. Now the rest of you. */
+function settle(s, h, dt) {
+  const { p, v, n, f, r, base } = s;
   const forward = dot(v, f);
   s.speed = Math.hypot(forward, dot(v, r));
   if (s.speed > 1.2 && s.butter === 0) s.switched = forward < (s.switched ? 0.3 : -0.3); // spinning on your tips is not riding backward
@@ -203,6 +247,62 @@ export function groundStep(s, h, dt) {
   }
   const tree = W.treeAt(p.x, p.z, 0.24);
   if (tree) hitTree(s, tree);
+  else {
+    remember(s);
+    railsOnSnow(s, h, dt);
+  }
+  brush(s);
+}
+
+/** Close by a trunk you touch its branches, and "trees dump their snow when you brush them" (p.5). */
+export function brush(s) {
+  if ((s.tick & 7) !== 0 || s.speed < 3 || s.time - s.brushed < 0.35) return;
+  const tree = W.treeAt(s.p.x, s.p.z, 1.15);
+  if (!tree || tree.name !== 'tree') return;
+  s.brushed = s.time;
+  s.on('brush', tree.x, tree.y + Math.min(4.2, tree.height * 0.42), tree.z);
+}
+
+const GAPS = [0, 0.1, -0.1, 0.2, -0.2, 0.32, -0.32, 0.46, -0.46, 0.62, -0.62];
+
+/**
+ * Cruise looks out for trees with you. With a trunk in your way the skis turn a little to the nearest free gap, and to the
+ * side you are leaning to before the other one, and a stick held hard against it wins. Where trees stand close on all
+ * sides it also takes some speed off, as anybody would in there. In the lanes between them it does neither.
+ */
+function aroundTrees(s, steer) {
+  if (s.speed < 3 || s.lipIn < 0.3 || s.setting > 0.3) {
+    s.thick = 0;
+    return 0;
+  }
+  if ((s.tick & 7) === 0) {
+    const { p, v } = s;
+    const fast = Math.hypot(v.x, v.z) || 1;
+    const far = 4 + fast * 1.35;
+    const goal0 = -s.dodge;
+    let best = Infinity;
+    let goal = 0;
+    let shut = 0;
+    for (let i = 0; i < GAPS.length; i++) {
+      const a = GAPS[i];
+      const c = Math.cos(a) / fast;
+      const n = Math.sin(a) / fast;
+      const x = v.x * c - v.z * n; // turned to the right by a
+      const z = v.z * c + v.x * n;
+      let free = 1;
+      while (free < far && !W.treeAt(p.x + x * free, p.z + z * free, 0.62)) free += 0.9;
+      if (free < far * 0.8) shut++;
+      const cost = Math.abs(a) * 9 - Math.sign(a) * steer * 2.2 + Math.max(0, far - free) * 1.3 - (goal0 * a > 0 ? 1 : 0);
+      if (cost < best) {
+        best = cost;
+        goal = a;
+      }
+      if (i === 0 && free >= far) break;
+    }
+    s.dodge = -clamp(goal * 5.5, -2, 2);
+    s.thick = ramp(shut / GAPS.length, 0.3, 0.8);
+  }
+  return s.dodge * (s.dodge * steer > 0 ? 1 - ramp(Math.abs(steer), 0.5, 0.95) : 1); // steering right is negative here
 }
 
 /** The jump is cut square and taller than you (p.11). Run into it and you bounce off. True if you did. */
@@ -233,7 +333,7 @@ export function push(s) {
   const way = s.switched && s.speed > 0.6 ? -1 : 1;
   const going = dot(s.v, s.f) * way;
   const off = s.sand ? HEAVE * clamp(1 - Math.abs(going) / 2, 0, 1) : 0;
-  const worth = (PUSH + off) * rhythm * clamp(1 - going / PUSH_TOP, 0, 1);
+  const worth = (SHOVES + off) * rhythm * clamp(1 - going / PUSH_TOP, 0, 1);
   s.shove = s.shove - shoved(s) + worth * way; // with whatever is still to come of the last one
   s.lastPush = s.time;
   if (worth < 0.05) return; // too fast for your poles, so they stay out of the snow
@@ -276,8 +376,9 @@ export function hitTree(s, tree) {
   const l = Math.hypot(dx, dz) || 1;
   const into = -(v.x * dx + v.z * dz) / l;
   if (into <= 0) return;
-  const back = into > 2.6 ? 1.25 : 1;
+  const hurts = HELP[s.help].pickGrab ? 4.6 : 2.6; // m/s straight into it. Less is a shoulder on the bark
+  const back = into > hurts ? 1.25 : 1;
   v.x += (dx / l) * into * back;
   v.z += (dz / l) * into * back;
-  if (into > 2.6) fall(s, 'tree');
+  if (into > hurts) fall(s, 'tree');
 }

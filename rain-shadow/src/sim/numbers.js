@@ -26,13 +26,27 @@ export const HELP = {
   feet: { name: 'Both Feet', landing: 0, groundSticks: 2, airSticks: 2, pickGrab: false },
 };
 
-// p.47 and p.50. Friction, grip out of ten, and the hardest drop you can ride away from on Real.
+// p.47 and p.50. Friction, grip out of ten, and the hardest drop you can ride away from on Real. The last ones are not
+// in the bible's tables: what things are made of that people built.
 export const SURFACES = {
   groomed: { id: 0, kind: 'snow', friction: 0.04, grip: 8, absorbs: 3 },
   salted: { id: 1, kind: 'snow', friction: 0.035, grip: 8, absorbs: 2.5 },
-  powder: { id: 2, kind: 'snow', friction: 0.06, grip: 2, absorbs: 9 },
+  powder: { id: 2, kind: 'snow', friction: 0.06, grip: 2, absorbs: 9, deep: 0.004, bank: 0.55 }, // deep: "more when deep", drag on top of the air for every meter. bank: no edge holds in it, but a ski laid over pushes against the snow beside it
   loose: { id: 3, kind: 'sand', friction: 0.38, grip: 0, absorbs: 5 },
   rippled: { id: 4, kind: 'sand', friction: 0.4, grip: 1, absorbs: 3 },
+  hardpack: { id: 5, kind: 'snow', friction: 0.035, grip: 6, absorbs: 2.5 },
+  slab: { id: 6, kind: 'snow', friction: 0.05, grip: 5, absorbs: 4, deep: 0.004 }, // so 44 degrees top out near 110 km/h (p.63)
+  ice: { id: 7, kind: 'snow', friction: 0.02, grip: 2, absorbs: 1.5 },
+  salt: { id: 8, kind: 'salt', friction: 0.05, grip: 7, absorbs: 4 }, // Pile Nine "skis like firm spring snow in any weather" (p.43)
+  saltflat: { id: 9, kind: 'salt', friction: 0.22, grip: 6, absorbs: 2.5 },
+  rock: { id: 10, kind: 'hard', friction: 0.32, grip: 3, absorbs: 1.2 },
+  tin: { id: 11, kind: 'hard', friction: 0.05, grip: 2, absorbs: 2 }, // roofs, and a little snow on them
+  steel: { id: 12, kind: 'hard', friction: 0.045, grip: 1.5, absorbs: 1.8 },
+  wood: { id: 13, kind: 'hard', friction: 0.07, grip: 2.5, absorbs: 2 },
+  concrete: { id: 14, kind: 'hard', friction: 0.09, grip: 3, absorbs: 1.5 },
+  brine: { id: 15, kind: 'water', friction: 0.02, grip: 1, absorbs: 3 },
+  water: { id: 16, kind: 'water', friction: 0.02, grip: 1, absorbs: 3 },
+  bag: { id: 17, kind: 'bag', friction: 0.5, grip: 2, absorbs: 60 }, // the airbag behind The Bag
 };
 export const SURFACE_BY_ID = Object.values(SURFACES).sort((a, b) => a.id - b.id);
 

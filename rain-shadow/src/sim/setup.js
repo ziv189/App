@@ -80,7 +80,7 @@ export function setUp(s, h, dt) {
   s.aside = y === 0 && h.wind === 0 && h.both && Math.abs(x) > 0.8 ? s.aside + dt : 0;
   if (y === 0 && h.wind === 0) {
     if (HELP[s.help].pickGrab || s.aside < 0.2) x = 0;
-  } else if (Math.abs(x) < (y === 0 ? 0.6 : 0.3)) x = 0;
+  } else if (Math.abs(x) < (y === 0 ? 0.6 : 0.3) || (s.steep > 0 && !h.both)) x = 0; // one stick held to the side is what takes you up a wall
   // Remember the strongest lean of the last moments: thumbs leave the stick before the trigger.
   const said = s.said;
   const size = Math.hypot(x, y);

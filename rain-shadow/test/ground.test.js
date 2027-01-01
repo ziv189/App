@@ -8,6 +8,7 @@ import {
 } from './coach.js';
 import { SURFACES } from '../src/sim/numbers.js';
 import { makeShot, takeShot } from '../src/sim/shot.js';
+import { gx } from '../src/sim/land/map.js';
 import { POUR, SHIFT } from '../src/sim/world.js';
 
 describe('The marker', () => {
@@ -174,7 +175,7 @@ describe('The marker', () => {
 
   test('skiing off the end of the map takes you to your own marker, and leaves it where you put it', () => {
     for (const help of HELPS) {
-      const far = -900; // the drawn snow ends before this
+      const far = gx(20); // across the Coldwater, past the end of the map
       const r = ride({
         help,
         seconds: 6,
@@ -234,9 +235,9 @@ describe('The marker', () => {
 });
 
 describe('On the ground', () => {
-  const FLAT_SNOW = { x: -462, speed: 0 }; // 25 m of level snow at the end of Pour
+  const FLAT_SNOW = { x: gx(1122), speed: 0 }; // the level yard at the foot of Button
   const RUNOUT = { x: -408, speed: 9 }; // 6 degrees, plain sailing
-  const FLAT_SAND = { x: 2535, speed: 0 };
+  const FLAT_SAND = { x: SHIFT.x - 69, speed: 0 };
   const shot = makeShot();
 
   /** Lets the skier glide with these controls and reads the shot after some seconds. */
@@ -288,12 +289,12 @@ describe('On the ground', () => {
 
   test('p.49 from 60 km/h on the flat: 175 m to stop on snow', (t) => {
     // The 175 m belong to the "about 3 degrees" row above them: snow with a friction of 0.05 (p.47).
-    // Salt Lick Park is salted, 0.035 on p.47, so it runs further. Check that number, then the 175.
+    // The yard is groomed snow, 0.04 on p.47, so it runs further. Check that number, then the 175.
     const { friction, drag } = slowing('pour', FLAT_SNOW.x);
     const [salted, plain] = [stopping(friction, drag), stopping(0.05, drag)].map((meters) => round(meters, 0));
-    t.diagnostic(`salted snow: friction ${round(friction, 4)}, drag ${round(drag, 5)}, ${salted} m to stop`);
+    t.diagnostic(`groomed snow: friction ${round(friction, 4)}, drag ${round(drag, 5)}, ${salted} m to stop`);
     t.diagnostic(`snow with a friction of 0.05: ${plain} m`);
-    near(friction, SURFACES.salted.friction, 0.004, 'friction of salted snow (p.47)');
+    near(friction, SURFACES.groomed.friction, 0.004, 'friction of groomed snow (p.47)');
     near(stopping(0.05, drag), 175, 12, 'meters to stop on snow at 0.05');
   });
 
@@ -316,12 +317,12 @@ describe('On the ground', () => {
   test('p.49 sand needs about 21 degrees to keep you sliding, snow about 3', (t) => {
     const sand = Math.atan(slowing('shift', FLAT_SAND.x).friction) * DEG;
     const snow = Math.atan(slowing('pour', FLAT_SNOW.x).friction) * DEG;
-    t.diagnostic(`sand ${round(sand, 1)} degrees, salted snow ${round(snow, 1)} degrees`);
+    t.diagnostic(`sand ${round(sand, 1)} degrees, groomed snow ${round(snow, 1)} degrees`);
     near(sand, 21, 1.5, 'slope that keeps you sliding on sand');
     near(snow, 3, 1.5, 'slope that keeps you sliding on snow');
-    const gentle = ride({ place: 'shift', seconds: 6, setup: (s) => startAt(s, { x: 2612, speed: 4, way: [1, 0] }) });
+    const gentle = ride({ place: 'shift', seconds: 6, setup: (s) => startAt(s, { x: SHIFT.x + 8, speed: 4, way: [1, 0] }) });
     under(len(gentle.s.v), 0.1, 'speed left after gliding down the gentle 13 degree side, m/s');
-    const steep = ride({ place: 'shift', seconds: 1.2, setup: (s) => startAt(s, { x: 2580, speed: 3 }) });
+    const steep = ride({ place: 'shift', seconds: 1.2, setup: (s) => startAt(s, { x: SHIFT.x - 24, speed: 3 }) });
     over(len(steep.s.v), 4.5, 'speed after 1.2 s down the steep face from 3 m/s');
   });
 
@@ -337,7 +338,7 @@ describe('On the ground', () => {
       return at;
     };
     const ratios = [];
-    const spots = { level: [-462, 2535], steep: [-362.5, SHIFT.brinkX - 3] };
+    const spots = { level: [gx(1122), SHIFT.x - 69], steep: [-362.5, SHIFT.brinkX - 3] };
     for (const [where, speed] of [['level', 10], ['steep', 8], ['steep', 11]]) {
       const [a, b] = ['pour', 'shift'].map((place, i) => best(place, { x: spots[where][i], speed }));
       const times = b[45] / a[45];
@@ -352,7 +353,7 @@ describe('On the ground', () => {
 
   test('p.49 on snow you roll the ski onto its edge, on sand you keep it flat, lean and drift', (t) => {
     const snow = glide({ from: RUNOUT, help: 'session', keys: { lx: 1, rx: 1 } });
-    const sand = glide({ place: 'shift', from: { x: 2580, speed: 8 }, help: 'session', keys: { lx: 1, rx: 1 } });
+    const sand = glide({ place: 'shift', from: { x: SHIFT.x - 24, speed: 8 }, help: 'session', keys: { lx: 1, rx: 1 } });
     t.diagnostic(`edge ${round(snow.edgeR)} on snow, ${round(sand.edgeR)} on sand. Lean on sand ${round(sand.lean)} rad`);
     over(Math.abs(snow.edgeR), 0.7, 'edge on snow');
     under(Math.abs(sand.edgeR), Math.abs(snow.edgeR) * 0.6, 'edge on sand');
@@ -490,7 +491,7 @@ describe('On the ground', () => {
 
   test('p.74 thumb to ski in under 80 milliseconds', (t) => {
     const snow = glide({ from: RUNOUT, help: 'session', keys: { lx: 1 } });
-    const sand = glide({ place: 'shift', from: { x: 2580, speed: 8 }, help: 'session', keys: { lx: 1 } });
+    const sand = glide({ place: 'shift', from: { x: SHIFT.x - 24, speed: 8 }, help: 'session', keys: { lx: 1 } });
     const [edge, lean] = [snow.at.edgeL, sand.at.lean].map((seconds) => round(seconds * 1000, 0));
     t.diagnostic(`the edge moves after ${edge} ms on snow, the body leans after ${lean} ms on sand`);
     under(snow.at.edgeL, 0.08, 'seconds from the stick to the edge');

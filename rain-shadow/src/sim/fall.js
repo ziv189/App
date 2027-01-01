@@ -6,6 +6,7 @@ import { LIMITS, RAD, WIND_SLIP } from './numbers.js';
 import * as W from './world.js';
 import { SLIM, TUCK } from './air.js';
 import { landing } from './land.js';
+import { AIR } from './legs.js';
 import { worthEarly, worthLate } from './lip.js';
 import { COME_ROUND } from './setup.js';
 import { length } from './vec.js';
@@ -70,19 +71,32 @@ function round(s, a, off, how, short) {
   return because('', `went ${how}`);
 }
 
+/** A point seen from the lip of a jump: meters past it, and meters to its right. */
+const on = (j, x, z) => (x - j.lip.x) * j.frame.fx + (z - j.lip.z) * j.frame.fz;
+const aside = (j, x, z) => (z - j.lip.z) * j.frame.fx - (x - j.lip.x) * j.frame.fz;
+const hand = (t) => (t < 0 ? 'left' : 'right');
+
 /** Left at the lip and came down next to the landing: then that is the reason, not the body and not the pop. */
 function offTheSide(s, a) {
-  if (Math.abs(a.x - W.POUR.lipX) > 2 || !W.beside(s.p.x, s.p.z)) return '';
-  return `Came down ${meters(Math.abs(s.p.z))} to the ${s.p.z > 0 ? 'left' : 'right'}, off the side of the jump.`;
+  const j = W.jumpAt(a.x, a.z);
+  if (!j || Math.abs(on(j, a.x, a.z)) > 2) return '';
+  const far = on(j, s.p.x, s.p.z);
+  const t = aside(j, s.p.x, s.p.z);
+  if (far < 0 || j.lip.s + far > j.soft || Math.abs(t) <= j.halfAt(j.lip.s + far)) return '';
+  return `Came down ${meters(Math.abs(t))} to the ${hand(t)}, off the side of the jump.`;
 }
 
 /** Came down in the wrong place: how far short of the landing, or how far past it. */
 function wrongPlace(s, a, drop) {
+  const j = W.jumpAt(a.x, a.z);
+  if (!j) return drop; // some other hop
   const speed = kmh(a.lipSpeed);
-  const short = s.p.x - W.POUR.knuckleX;
+  const far = on(j, s.p.x, s.p.z);
+  const short = j.gap - far;
   const pop = blame(a, airLost(s, a) * a.lipSpeed, Math.abs(short));
-  const before = a.x - W.POUR.lipX; // meters before the lip that you left the snow
-  if (before > 2 && before < 14 && Math.abs(a.z) > 2.5) return `Rode off the ${a.z > 0 ? 'left' : 'right'} side of the jump, not the end.`;
+  const before = -on(j, a.x, a.z); // meters before the lip that you left the snow
+  const t = aside(j, a.x, a.z);
+  if (before > 2 && before < 14 && Math.abs(t) > 2.5) return `Rode off the ${hand(t)} side of the jump, not the end.`;
   if (Math.abs(before) > 2) return drop; // some other hop
   const side = offTheSide(s, a);
   if (side) return side;
@@ -92,9 +106,15 @@ function wrongPlace(s, a, drop) {
     if (!a.popped) return because('No pop at the lip', how);
     return because(`Hit the lip at ${speed} km/h`, how);
   }
-  const past = W.POUR.softEndX - s.p.x;
+  const past = j.lip.s + far - j.soft;
   if (past > 0) return `Hit the lip at ${speed} km/h, flew ${meters(past)} past the soft part.`;
   return drop;
+}
+
+function onTheEdge(s, a) {
+  const j = W.jumpAt(a.x, a.z);
+  const t = j ? aside(j, s.p.x, s.p.z) : 0;
+  return j ? `Came down on the ${hand(t)} edge of the jump, ${meters(Math.abs(t))} off the middle.` : 'Came down on the edge.';
 }
 
 export function whyYouFell(kind, s, a, m) {
@@ -138,22 +158,50 @@ export function whyYouFell(kind, s, a, m) {
       if (landing.folded) line = 'Legs already folded at touchdown. Nothing left to bend.';
       else if (!landing.knees && m.drop < landing.takes * 1.2) line = `Fell ${meters(m.drop)} onto straight legs.`;
       else line = `Fell ${meters(m.drop)}. ${LIMITS[s.limit].name} legs take ${landing.takes.toFixed(1)} here.`;
-      return W.isSand(s.p.x) || landing.folded ? line : wrongPlace(s, a, line);
+      return landing.folded ? line : wrongPlace(s, a, line);
     }
     case 'tree':
       return `Tree, at ${kmh(s.speed)} km/h.`;
     case 'edge':
-      return `Came down on the ${s.p.z > 0 ? 'left' : 'right'} edge of the jump, ${meters(Math.abs(s.p.z))} off the middle.`;
+      return onTheEdge(s, a);
+    case 'hit':
+      return `Hit by ${s.met}, at ${kmh(s.speed)} km/h.`;
     case 'wall':
       return 'Skied into the side of the jump.';
     case 'tips':
       return `Buried the tips at ${kmh(s.speed)} km/h. Weight back where the sand goes flat.`;
     case 'splits':
       return 'Feet kept drifting apart. Splits.';
+    case 'shins':
+    case 'across':
+    case 'short':
+    case 'hard':
+    case 'leaning':
+      return onTheRail(kind, s, a, m);
     case 'bail':
       return 'Bailed.';
     default:
       return 'Lost it.';
+  }
+}
+
+/** Meeting a rail the wrong way. `s.slide` still knows how (railaim.js, rail.js). */
+function onTheRail(kind, s, a, m) {
+  const o = s.slide;
+  switch (kind) {
+    case 'shins':
+      if (s.mode !== AIR) return `Skied into the rail at ${kmh(s.speed)} km/h. Its top is ${meters(o.up)} up.`;
+      return because(popped(a) || (a.popped ? '' : 'No pop at the edge'), `shins into the rail, ${meters(o.up)} too low`);
+    case 'across':
+      return `Met the rail ${deg(o.across)} degrees across it. Come in along it.`;
+    case 'short':
+      return `Skis ${deg(o.across)} degrees ${o.front ? 'short of' : 'past'} lying across the rail.`;
+    case 'hard':
+      return `Fell ${meters(m.drop)} onto ${o.made}. ${LIMITS[s.limit].name} legs take ${o.takes.toFixed(1)} there.`;
+    default: {
+      if (Math.abs(m.roll) > Math.abs(m.pitch)) return `Came onto the rail leaning ${deg(m.roll)} degrees to the ${hand(m.roll)}.`;
+      return `Came onto the rail ${m.pitch > 0 ? 'tips' : 'tails'} first, ${deg(m.pitch)} degrees off.`;
+    }
   }
 }
 

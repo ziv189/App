@@ -2,7 +2,8 @@
 // draws the skier between them, so 240 steps a second look smooth at any frame rate (p.22).
 
 import { KICK } from './handplant.js';
-import { AIR, GROUND } from './legs.js';
+import { AIR, GROUND, RAIL } from './legs.js';
+import { railKind } from './rail.js';
 import { copy, mix, qcopy, qslerp, quat, vec } from './vec.js';
 import { height } from './world.js';
 
@@ -12,10 +13,14 @@ const NUMS = [
   'edgeL', 'edgeR', 'loadL', 'loadR', 'slipL', 'slipR', 'looseL', 'looseR',
   'plow', 'spread', 'hard', 'dig', 'dragL', 'dragR',
   'wind', 'windDir', 'windTime', 'setting', 'airTime', 'landIn', 'downTime', 'veil', 'pivot', 'slab', 'shaky', 'tired',
-  'buttered', 'ahead',
+  'buttered', 'ahead', 'gust',
 ];
 const LATEST = ['mode', 'switched', 'sand', 'tick', 'lipIn', 'stroke', 'off', 'butter', 'going', 'cuts'];
 const FEET = ['lx', 'ly', 'rx', 'ry'];
+// On a rail: how far the skis are turned from the way you slide (left positive, in radians), balance (-1 about to fall off
+// the left side, 1 off the right), seconds on it, and meters along it.
+const RAILS = ['railTurn', 'railTip', 'railTime', 'railAt'];
+const SLIDE = ['turn', 'tip', 'time', 'at'];
 
 export function makeShot() {
   const s = { q: quat(), feet: { lx: 0, ly: 0, rx: 0, ry: 0 }, shoulder: 0, grabL: null, grabR: null, holdL: 0, holdR: 0, slideL: 0, slideR: 0 };
@@ -34,6 +39,9 @@ export function makeShot() {
   s.going = 0;
   s.cuts = 0;
   s.surface = 0;
+  for (const k of RAILS) s[k] = 0;
+  s.railKind = 0; // 0 none, 1 round, 2 flat, 3 box, 4 log, 5 wire, 6 edge
+  s.railMade = ''; // 'steel', 'plastic', 'wood'
   return s;
 }
 
@@ -63,6 +71,11 @@ export function takeShot(shot, skier) {
   shot.grabR = skier.grab[1].what;
   shot.holdR = skier.grab[1].hold;
   shot.slideR = skier.grab[1].slide;
+  const { slide } = skier;
+  const on = skier.mode === RAIL;
+  for (let i = 0; i < 4; i++) shot[RAILS[i]] = on ? slide[SLIDE[i]] : 0;
+  shot.railKind = on ? railKind(slide.rail) : 0;
+  shot.railMade = on ? slide.rail.made : '';
   return shot;
 }
 
@@ -94,5 +107,10 @@ export function blendShots(out, a, b, k) {
   out.vault = b.vault;
   out.grabL = b.grabL;
   out.grabR = b.grabR;
+  // Getting on and off is a cut in these, and so is a turn that passes straight backward.
+  const same = a.railKind !== 0 && b.railKind !== 0 && Math.abs(a.railTurn - b.railTurn) < 3 ? k : 1;
+  for (let i = 0; i < 4; i++) out[RAILS[i]] = mix(a[RAILS[i]], b[RAILS[i]], same);
+  out.railKind = b.railKind;
+  out.railMade = b.railMade;
   return out;
 }

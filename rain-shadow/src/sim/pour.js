@@ -37,10 +37,8 @@ const hill = drawProfile(0, 0, -2)
   .line(27)
   .arc(-6, 44)
   .line(48)
-  .arc(0, 90)
-  .line(26)
-  .arc(11, 60)
-  .line(40)
+  .arc(-12, 110) // and on down the park, to the pipe and the foot of Button
+  .line(60)
   .done();
 
 const k = hill.marks.kicker;
@@ -66,6 +64,11 @@ const DECK_HALF = 5;
 const LANDING_HALF = 8;
 export const GROOMED_HALF = 15;
 export const TREE_LINE = 21;
+/** Trees in the middle of the run: how far down, and how far off the middle. */
+export const ISLAND = [
+  [122, -1.5], [128, 3.8], [131, -5.2], [137, -0.4], [141, 5.6], [146, -4.6],
+  [150, 1.4], [156, -2.2], [160, 4.4], [166, -0.8],
+];
 
 const a = { y: 0, slope: 0 };
 const b = { y: 0, slope: 0 };
@@ -115,16 +118,20 @@ function ease(d) {
   return d - e / 2;
 }
 
-export function height(s, t) {
+/** What Wen pushed up on top of the hill: how much higher the jump is than the run under it. */
+export function raised(s, t) {
+  if (s <= k.s || s >= jump.endS) return 0;
+  const here = jumpWidth(s, t);
+  if (here <= 0) return 0;
+  hill.at(s, a);
+  jump.at(s, b);
+  return ease(b.y - a.y) * here;
+}
+
+/** The run without the jump. */
+export function run(s, t) {
   hill.at(s, a);
   let y = a.y;
-  if (s > k.s && s < jump.endS) {
-    const here = jumpWidth(s, t);
-    if (here > 0) {
-      jump.at(s, b);
-      y += ease(b.y - a.y) * here;
-    }
-  }
   // Beyond the corduroy the ground banks up on both sides, so the hill always leads you back.
   const off = Math.abs(t - center(s));
   if (off > GROOMED_HALF) {
@@ -138,6 +145,8 @@ export function height(s, t) {
   }
   return y;
 }
+
+export const height = (s, t) => run(s, t) + raised(s, t);
 
 export function surface(s, t) {
   const off = Math.abs(t - center(s));

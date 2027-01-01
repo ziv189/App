@@ -11,7 +11,7 @@ export function makePad() {
   return {
     lx: 0, ly: 0, rx: 0, ry: 0,
     lt: 0, rt: 0, lb: 0, rb: 0,
-    push: 0, bail: 0, drop: 0, back: 0,
+    push: 0, bail: 0, drop: 0, back: 0, hold: 0,
     lag: 0, // seconds between what the player saw and what their hands say now
   };
 }

@@ -9,6 +9,10 @@ const ROLLING = 4; // m/s, about two good pushes
 export const DOWN_TIME = 1.04; // how long you get to watch yourself fall
 export const FADE = MARKER_TIME - DOWN_TIME - 0.01; // then this long to be back on the marker, with a hair to spare
 
+const SAFE = 1.6; // seconds between two places the game remembers by itself
+const TOUR = 260; // meters from your marker: further than that, a fall is no failed try but a part of the way
+const UP = 5; // m/s, how fast you are moving again when you have got up
+
 export function makeMarker() {
   return { x: 0, y: 0, z: 0, fx: -1, fz: 0, rolling: false, vx: 0, vy: 0, vz: 0, set: false };
 }
@@ -49,15 +53,76 @@ export function travel(s, place) {
   s.booked = '';
   s.next = place;
   s.going = FADE;
-  s.toRolling = Boolean(W.PLACES[place].rolling);
+  s.toRolling = W.PLACES[place].speed > 0;
   s.on('back');
+}
+
+/** While all is well, remember where you are. Whoever falls on a tour gets up there. */
+export function remember(s) {
+  if (s.time - s.safeAt < SAFE || s.speed < 2 || s.shaky > 0.15 || Math.abs(s.lean) > 0.6 || s.time - s.landedAt < 0.8) return;
+  const [now, before] = s.safe;
+  Object.assign(before, now);
+  note(s, now, true);
+  s.safeAt = s.time;
+}
+
+const WAYS = [0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.15, -1.15, 1.5, -1.5];
+const AHEAD = 17; // meters that should be free in front of somebody who has just got up
+
+/** Turn a place to the nearest way that has nothing standing in it, or you would only meet the same tree again. */
+function freeWay(at) {
+  let best = -1;
+  let fx = at.fx;
+  let fz = at.fz;
+  for (let i = 0; i < WAYS.length && best < AHEAD; i++) {
+    const c = Math.cos(WAYS[i]);
+    const n = Math.sin(WAYS[i]);
+    const x = at.fx * c - at.fz * n;
+    const z = at.fz * c + at.fx * n;
+    let free = 0;
+    let y = at.y;
+    while (free < AHEAD) {
+      const px = at.x + x * (free + 1);
+      const pz = at.z + z * (free + 1);
+      const h = W.height(px, pz);
+      if (h - y > 0.7 || W.treeAt(px, pz, 0.8)) break;
+      y = h;
+      free++;
+    }
+    if (free > best) {
+      best = free;
+      fx = x;
+      fz = z;
+    }
+  }
+  at.fx = fx;
+  at.fz = fz;
+}
+
+const touring = (s) => {
+  const m = s.marker;
+  return !m.set || Math.hypot(s.p.x - m.x, s.p.z - m.z) > TOUR;
+};
+
+/** You have fallen, and seen enough of it. Near your marker that means another try. Out on the mountain you just get up. */
+export function afterFall(s) {
+  const at = s.safe[1].set ? s.safe[1] : s.safe[0];
+  if (!at.set || !touring(s) || Math.hypot(s.p.x - at.x, s.p.z - at.z) > TOUR || s.going > 0) {
+    backToMarker(s);
+    return;
+  }
+  s.next = s.booked = '';
+  s.getUp = true;
+  s.going = FADE;
+  s.toRolling = true;
+  s.on('back', 2);
 }
 
 /** `alone` is 1 when nobody asked for it. */
 export function backToMarker(s, alone = 0) {
   if (!s.marker.set || s.going > 0) return;
   const m = s.marker;
-  const below = W.below(m.x);
+  const below = W.below(m.x, m.z, s.home);
   // You came back, did nothing, and want back again. With the jump above you that means back up:
   // "You are never more than two button presses from your next try" (p.29).
   const nothing = s.onMarker && s.rest > s.time - s.cameAt;
@@ -66,10 +131,11 @@ export function backToMarker(s, alone = 0) {
   s.trips = lost ? s.trips + 1 : 0;
   if (s.mode !== AIR && ((nothing && below) || (s.trips > 3 && HELP[s.help].pickGrab))) {
     s.trips = 0;
-    travel(s, W.isSand(m.x) ? 'shift' : 'pour');
+    travel(s, s.home);
     return;
   }
   s.next = s.booked = '';
+  s.getUp = false;
   s.going = FADE;
   s.toRolling = s.marker.rolling;
   s.on('back', alone);
@@ -88,21 +154,32 @@ export function backAlone(s, h, dt) {
   const { mode, marker, p } = s;
   if (mode === AIR && s.airTime > 0.42) s.flown = true;
   if ((s.tick & 31) === 0 && mode !== AIR && s.going <= 0 && W.offTheMap(p.x, p.z)) {
-    if (!marker.set || W.offTheMap(marker.x, marker.z)) travel(s, W.isSand(p.x) ? 'shift' : 'pour');
+    if (!marker.set || W.offTheMap(marker.x, marker.z)) travel(s, s.home);
     else backToMarker(s, 1);
   }
   const waiting = mode === GROUND && s.going <= 0 && HELP[s.help].pickGrab;
   const still = waiting && s.speed < 1;
-  const poling = waiting && s.speed < CRAWL && h.leanY > 0.35 && Math.abs(h.leanX) < 0.3 && W.below(p.x);
+  const poling = waiting && s.speed < CRAWL && h.leanY > 0.35 && Math.abs(h.leanX) < 0.3 && W.below(p.x, p.z, s.home);
+  const away = Math.hypot(p.x - marker.x, p.z - marker.z);
   s.idle = still ? s.idle + dt : 0;
   s.poling = poling ? s.poling + dt : Math.max(0, s.poling - dt);
+  // Further away than that it is no try any more but a tour. Stand there and look at the mountain for as long as you like.
+  if (away > TOUR && s.poling <= POLING) return;
   if (s.idle > (s.rest - s.idle > ROLLED ? DONE : IDLE) || s.poling > POLING) {
-    if (Math.abs(p.x - marker.x) + Math.abs(p.z - marker.z) > 25 || W.below(marker.x)) backToMarker(s, 1);
+    if (away > 25 || W.below(marker.x, marker.z, s.home)) backToMarker(s, 1);
   }
 }
 
 export function arrive(s) {
-  if (s.next) {
+  if (s.getUp) {
+    s.getUp = false;
+    const at = s.safe[1].set ? s.safe[1] : s.safe[0];
+    freeWay(at);
+    s.stand(at.x, at.z, at.fx, at.fz);
+    s.roll(s.f.x * UP, s.f.y * UP, s.f.z * UP);
+    s.safe[0].set = s.safe[1].set = false; // fall again at once and it is the marker after all
+    s.safeAt = s.time;
+  } else if (s.next) {
     s.goTo(s.next, true);
     s.next = '';
     s.onMarker = false;

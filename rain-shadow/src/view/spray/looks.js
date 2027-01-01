@@ -2,7 +2,7 @@
 
 import * as THREE from 'three/webgpu';
 import {
-  Fn, attribute, cameraPosition, cameraProjectionMatrix, cameraWorldMatrix, dot, exp, float, max, mix,
+  Fn, abs, attribute, cameraPosition, cameraProjectionMatrix, cameraWorldMatrix, color, dot, exp, float, max, mix,
   positionGeometry, saturate, screenSize, sin, smoothstep, sqrt, step, uniform, varyingProperty, vec2, vec3,
 } from 'three/tsl';
 
@@ -29,13 +29,18 @@ function flown(look) {
   const shape = attribute('shape', 'vec4'); // radius, growth (dust) or trail (grains), how solid, 0 dust or 1 grain
   const floor = attribute('floor', 'vec4'); // the ground below: height, two slopes. And a number of its own
   const grain = shape.w;
+  const sand = step(shape.z, -0.0001).toVar();
+  const pick = (get) => mix(get(look.airs.snow), get(look.airs.sand), sand);
   const age = look.clock.sub(born.w).toVar();
   const part = saturate(age.div(max(thrown.w, 0.001))).toVar();
   const alive = step(0, age).mul(step(age, thrown.w));
 
   // Thrown hard, slowed by the air, and in the end carried by it. Dust also curls a little.
-  const drag = mix(look.drag.x, look.drag.y, grain).toVar();
-  const end = mix(look.dustEnd, look.grainEnd, grain).toVar();
+  const drag = mix(pick((a) => float(a.dustDrag)), pick((a) => float(a.grainDrag)), grain).toVar();
+  // The speed the air brings each of them to in the end.
+  const dustEnd = pick(({ wind: [x, y, z], dustFall }) => vec3(x, y - dustFall, z));
+  const grainEnd = pick(({ wind: [x, , z], grainDrag }) => vec3(x * 0.3, -9.81 / grainDrag, z * 0.3));
+  const end = mix(dustEnd, grainEnd, grain).toVar();
   const left = exp(drag.mul(age).negate()).toVar(); // of the speed it was thrown with
   const curl = sin(born.yzx.mul(2.1).add(floor.w.mul(vec3(2.1, 1.3, 1.7))).add(age.mul(vec3(1.7, 1.1, 1.4))));
   const at = born.xyz
@@ -47,10 +52,10 @@ function flown(look) {
 
   // Dust thins out as it spreads. Grains stay what they are until they are down.
   const thin = part.oneMinus().pow(1.4).mul(smoothstep(0, 0.05, age)).mul(shape.x.div(max(size, 0.001)).pow(0.4));
-  const solid = shape.z.mul(mix(thin, smoothstep(1, 0.7, part), grain)).mul(alive);
+  const solid = abs(shape.z).mul(mix(thin, smoothstep(1, 0.7, part), grain)).mul(alive);
   const above = (p) => p.y.sub(floor.x).sub(floor.y.mul(p.x.sub(born.x))).sub(floor.z.mul(p.z.sub(born.z)));
   const speed = mix(end, thrown.xyz, left);
-  return { at, speed, size, solid, grain, trail: shape.y.mul(grain), above, slope: floor.yz, own: floor.w };
+  return { at, speed, size, solid, grain, trail: shape.y.mul(grain), above, slope: floor.yz, own: floor.w, sand };
 }
 
 /**
@@ -75,7 +80,7 @@ export function dotLook(look, light) {
   const vHigh = varyingProperty('float', 'vHigh'); // meters above the ground
   const vSoft = varyingProperty('float', 'vSoft'); // over how many meters it melts into the ground
   const vSun = varyingProperty('vec3', 'vSun'); // where the sun is, seen from the dot
-  const vKind = varyingProperty('vec2', 'vKind'); // dust or grain, and its own number
+  const vKind = varyingProperty('vec3', 'vKind'); // dust or grain, its own number, and snow or sand
 
   const m = new THREE.MeshBasicNodeMaterial(SOFT);
   const right = cameraWorldMatrix.element(0).xyz;
@@ -105,7 +110,7 @@ export function dotLook(look, light) {
     vSolid.assign(solid);
     vHigh.assign(bit.above(here));
     vSoft.assign(size.mul(0.9).add(0.01));
-    vKind.assign(vec2(bit.grain, bit.own));
+    vKind.assign(vec3(bit.grain, bit.own, bit.sand));
     const sun = vec2(right.dot(light.toSun), up.dot(light.toSun));
     vSun.assign(vec3(sun.dot(along), sun.dot(across), back.dot(light.toSun)));
     return mix(cameraPosition, here, step(0.008, solid)); // what nobody can see shrinks to a point
@@ -125,7 +130,9 @@ export function dotLook(look, light) {
   const lit = mix(float(0.82), saturate(facing.mul(0.5).add(0.5)).pow(1.4), round);
   const low = mix(0.62, 1, smoothstep(0, 1.2, vHigh)); // the bottom of a cloud stands in its own shade
   const own = vKind.y.mul(0.16).add(0.88); // no two puffs quite the same
-  m.colorNode = mix(look.dust, look.grain, vKind.x).mul(light.sky.add(light.sun.mul(lit))).mul(low).mul(own);
+  const { snow, sand } = look.airs;
+  const paint = mix(mix(color(snow.dust), color(snow.grain), vKind.x), mix(color(sand.dust), color(sand.grain), vKind.x), vKind.z);
+  m.colorNode = paint.mul(light.sky.add(light.sun.mul(lit))).mul(low).mul(own);
   return m;
 }
 
@@ -133,6 +140,8 @@ export function dotLook(look, light) {
 export function shadeLook(look, light) {
   const vAt = varyingProperty('vec2', 'vAt');
   const vDark = varyingProperty('float', 'vDark');
+  const vSand = varyingProperty('float', 'vSand');
+  const { snow, sand } = look.airs;
   const m = new THREE.MeshBasicNodeMaterial(SOFT);
   m.polygonOffset = true;
   m.polygonOffsetFactor = -2;
@@ -146,12 +155,13 @@ export function shadeLook(look, light) {
     const wide = size.mul(1.3).add(high.mul(0.15)).toVar();
     const o = vec3(positionGeometry.x, 0, positionGeometry.y).mul(wide);
     const foot = at.sub(light.toSun.mul(high.div(max(steep, 0.2)))).add(o).toVar();
-    const dark = bit.solid.mul(allowed(look, bit)).mul(size.div(wide)).mul(look.shade).toVar();
+    const dark = bit.solid.mul(allowed(look, bit)).mul(size.div(wide)).mul(mix(float(snow.shade), float(sand.shade), bit.sand)).toVar();
     vAt.assign(positionGeometry.xy);
     vDark.assign(dark);
+    vSand.assign(bit.sand);
     return mix(cameraPosition, foot.sub(vec3(0, above(foot).sub(0.02), 0)), step(0.008, dark));
   })();
-  m.colorNode = look.ground.mul(light.sky);
+  m.colorNode = mix(color(snow.ground), color(sand.ground), vSand).mul(light.sky);
   m.opacityNode = vDark.mul(saturate(dot(vAt, vAt).oneMinus()).pow(1.5));
   return m;
 }

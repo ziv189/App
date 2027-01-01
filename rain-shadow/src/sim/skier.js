@@ -1,23 +1,26 @@
 // The skier: one body on two feet, 240 steps a second (p.22).
 //
-// This file holds everything there is to know about one skier, and decides which of three things is
-// going on: riding (ride.js), flying (jump.js) or tumbling (tumble.js). How a jump is set up is in
-// setup.js, when you let go is in lip.js, and the way back for another try is in marker.js.
+// This file holds everything there is to know about one skier, and decides which of four things is
+// going on: riding (ride.js), flying (jump.js), sliding on a rail (rail.js) or tumbling (tumble.js). How a
+// jump is set up is in setup.js, when you let go is in lip.js, and the way back for another try is in marker.js.
 
 import { clearHands, makeHand } from './feet.js';
 import { handPlant, kickOver } from './handplant.js';
 import { copyPad, makeHands, makePad, readHands } from './hands.js';
 import { airStep } from './jump.js';
-import { AIR, GROUND, DOWN, SAND_STAND, STAND } from './legs.js';
+import { AIR, GROUND, DOWN, RAIL, SAND_STAND, STAND } from './legs.js';
+import { holdOn } from './lift.js';
 import { arrive, backAlone, backToMarker, dropMarker, FADE, makeMarker, note, travel } from './marker.js';
 import { GRAVITY, MARKER_HOLD, SKIS, STEP, SURFACES } from './numbers.js';
+import { forgetRail, makeSlide, railStep } from './rail.js';
 import { groundStep, kickSlab, push, STROKE } from './ride.js';
 import { makeFlight } from './throw.js';
+import { meetMovers } from './traffic.js';
 import { downStep, fall } from './tumble.js';
 import { addScaled, copy, cross, dot, flatten, length, qbasis, quat, set, vec } from './vec.js';
 import * as W from './world.js';
 
-export { AIR, DOWN, GROUND };
+export { AIR, DOWN, GROUND, RAIL };
 
 const _g = W.makeSample();
 
@@ -40,6 +43,10 @@ export class Skier {
     this.q = quat(); // the whole body
     this.surface = SURFACES.salted;
     this.sand = false;
+    this.under = null; // the moving thing you stand on
+    this.met = ''; // and the one that ran into you
+    this.brushed = -9; // when you last touched the branches of a tree
+    this.gust = 0; // how hard the wind blows, 0 to 1
     this.ski = SKIS.no4;
 
     this.leg = STAND;
@@ -55,6 +62,11 @@ export class Skier {
     this.weight = 0; // tails -1 to tips 1
     this.crouch = 0;
     this.deepest = 0; // how low you were a moment ago, which is what a pop has to spend
+    this.steep = 0; // how much of a wall you are on, 0 to 1 (steep.js)
+    this.pumped = 0; // what its bend has pressed into your legs, 0 to 1
+    this.bend = 0; // and how hard it presses right now, in m/s²
+    this.piped = false; // inside a pipe, which runs the way `flow` says
+    this.flow = { fx: 0, fz: 0, s: 0, long: 0 };
     this.tuck = 0;
     this.edgeL = this.edgeR = 0;
     this.loadL = this.loadR = 0.5;
@@ -111,6 +123,7 @@ export class Skier {
     this.kneesOpen = true;
     this.almost = false; // landed right in every way but the knees
     this.flight = makeFlight();
+    this.slide = makeSlide(); // on a rail
     this.last = { air: 0, name: '', grade: '', drop: 0, popError: NaN, lipSpeed: 0, degrees: 0, far: 0, load: 0, off: 0 };
     this.grab = [makeHand(), makeHand()]; // left hand, right hand
     this.grabs = []; // names earned in this air
@@ -127,6 +140,7 @@ export class Skier {
     this.going = 0; // seconds left of that trip
     this.next = ''; // where to, if it isn't the marker
     this.booked = ''; // where to, once you have landed
+    this.home = 'pour'; // the place you last went to on the map
     this.toRolling = false;
     this.idle = 0; // seconds stopped with hands still
     this.poling = 0; // seconds of getting nowhere with the key held
@@ -145,6 +159,12 @@ export class Skier {
 
     this.marker = makeMarker();
     this.seen = makeMarker(); // where you were when you reached for the marker
+    this.safe = [makeMarker(), makeMarker()]; // the last two places where all was well, the newer one first
+    this.safeAt = -9;
+    this.dodge = 0; // rad/s that Cruise turns you away from a trunk, left positive...
+    this.care = this.careful = 0; // how hard Cruise brakes for you because of what comes next, and how hard it wants to
+    this.thick = 0; // ...and how close the trees stand around you, 0 to 1
+    this.getUp = false; // on a tour you get up where you fell instead of going back to the marker
     this.out = { x: 0, y: 0, z: 0, swing: 0, swingTime: 0.1, leanSpeed: 10 };
 
     /** Told about everything that happens. The list is in the README. */
@@ -169,7 +189,7 @@ export class Skier {
     this.mode = GROUND;
     this.press = GRAVITY;
     this.swing = this.lean = this.leanRate = this.leanGoal = this.pitch = this.sway = this.shaky = 0;
-    this.weight = this.crouch = this.deepest = this.tuck = this.edgeL = this.edgeR = 0;
+    this.weight = this.crouch = this.deepest = this.steep = this.pumped = this.bend = this.tuck = this.edgeL = this.edgeR = 0;
     this.slipL = this.slipR = this.looseL = this.looseR = 0;
     this.plow = this.spread = this.splits = this.hard = this.dig = this.dragL = this.dragR = 0;
     this.pivot = this.slab = this.ahead = this.tired = this.shove = this.heels = this.kick = 0;
@@ -177,6 +197,7 @@ export class Skier {
     this.butter = this.buttered = this.round = this.combed = 0;
     this.flight.hand = 0; // whatever was going on up there is over
     this.flight.trip = false;
+    forgetRail(this);
     this.slabbed = -9;
     this.carpet = false;
     this.switched = false;
@@ -213,10 +234,12 @@ export class Skier {
   goTo(place, rolling = false) {
     W.mendBrink();
     const at = W.PLACES[place];
-    const drop = rolling && at.rolling;
-    this.stand(drop ? drop.x : at.x, at.z, at.fx, at.fz);
-    if (drop) this.roll(this.f.x * drop.speed, this.f.y * drop.speed, this.f.z * drop.speed);
-    note(this, this.marker, Boolean(drop));
+    const moving = rolling && at.speed > 0;
+    const from = moving || !at.gate ? at : at.gate;
+    this.home = place;
+    this.stand(from.x, from.z, at.fx, at.fz);
+    if (moving) this.roll(this.f.x * at.speed, this.f.y * at.speed, this.f.z * at.speed);
+    note(this, this.marker, moving);
     this.on('place', place);
   }
 
@@ -224,6 +247,7 @@ export class Skier {
     const dt = STEP;
     this.tick++;
     this.time += dt;
+    W.clock.t = this.time;
     this.lag = pad.lag;
     const h = readHands(this.hands, pad, this.help, this.autoCrouch, this.mode === AIR);
     this.buttons(pad, h, dt);
@@ -242,9 +266,11 @@ export class Skier {
       }
     }
 
+    meetMovers(this);
     if (this.mode === GROUND) kickOver(this);
     if (this.mode === GROUND) groundStep(this, h, dt);
     else if (this.mode === AIR) airStep(this, h, dt);
+    else if (this.mode === RAIL) railStep(this, h, dt);
     else downStep(this, h, pad, dt);
     if (this.booked && this.mode !== AIR) travel(this, this.booked);
     copyPad(this.prev, pad);
@@ -253,6 +279,7 @@ export class Skier {
   buttons(pad, h, dt) {
     const prev = this.prev;
     if (pad.back > 0.5 && prev.back <= 0.5) backToMarker(this);
+    if (pad.hold > 0.5 && prev.hold <= 0.5) holdOn(this);
     // Tap to drop a marker, hold to drop one that remembers how fast you were going. Either way
     // it is the moment you reached for it that counts.
     if (pad.drop > 0.5) {

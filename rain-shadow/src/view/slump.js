@@ -9,7 +9,7 @@ const amount = uniform(0).onRenderUpdate(() => W.slump.amount);
 const across = uniform(0).onRenderUpdate(() => W.slump.t);
 
 /** At this place in the world: how much lower the sand is now, in y, and how steeply that begins, in x and z. */
-const hollow = Fn(([p]) => {
+export const hollow = Fn(([p]) => {
   const t = float(W.SHIFT.z).sub(p.z).toVar();
   const along = float(W.SHIFT.brinkX).sub(p.x).sub(t.mul(t).div(260)); // the crest is a curve
   const u = along.div(SLUMP.long);

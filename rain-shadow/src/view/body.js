@@ -79,9 +79,10 @@ export function makeBody(scene) {
     group,
     pose,
 
-    setOutfit(name) {
-      const white = name === 'white';
-      outfit.value = white ? 1 : 0;
+    /** Black, 0, to white, 1. In between one changes into the other. */
+    setOutfit(k) {
+      const white = k > 0.5;
+      outfit.value = k;
       // Hood behind the helmet on snow, over the head on sand (p.24).
       const [from, count] = white ? shape.draw.white : shape.draw.black;
       geometry.setDrawRange(from, count);

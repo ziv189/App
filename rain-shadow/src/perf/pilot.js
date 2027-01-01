@@ -24,7 +24,7 @@ export const RUN = 60; // seconds
 const LIP = Pour.LIP.s; // meters down the hill from Button Shack
 const GATE = Pour.GATE.s;
 const LONG = Math.ceil(LIP) + 2;
-const TREES = W.TREES.filter((t) => -t.x > 5 && -t.x < GATE && Math.abs(-t.z - Pour.center(-t.x)) < Pour.GROOMED_HALF - 2);
+const TREES = Pour.ISLAND.map(([s, off]) => ({ x: -s, z: -(Pour.center(s) + off) }));
 const TREES_FROM = Math.min(...TREES.map((t) => -t.x)) - 6;
 const TREES_TO = Math.max(...TREES.map((t) => -t.x)) + 4;
 

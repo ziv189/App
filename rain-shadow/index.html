@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <title>Rain Shadow</title>
-    <meta name="claude:search" content="Rain Shadow, a freeski game that runs in the browser. Stage 1 is a gray world with one jump on snow, called Pour, and one 25 m practice dune, called Short Shift. You ski with two feet on a controller or a keyboard, drop a marker and try the same jump again. It also holds a 60-second speed test that reports frame time and memory." />
-    <meta name="description" content="A browser freeski game. Stage 1: one jump on snow and one practice dune, in gray boxes." />
+    <meta name="claude:search" content="Rain Shadow, a freeski game that runs in the browser. The whole mountain in gray boxes, 6 by 4 km: a snow town with rails, roofs and stairs, a park with jumps and a pipe, forest, cliffs, a ridge, steep chutes, sand dunes and an old saltworks. A paper map with every place on it takes you anywhere. You ski on a keyboard or a controller, drop a marker and try the same jump again. It also holds a 60-second speed test that reports frame time and memory." />
+    <meta name="description" content="A browser freeski game: a whole mountain in gray boxes, snow on one side and sand on the other." />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="/src/ui/style.css" />
   </head>
@@ -28,15 +28,35 @@
       <button data-do="quit">Quit</button>
     </section>
 
-    <section id="map" aria-label="Odile's map">
-      <div id="paper">
-        <div id="drawing">
-          <svg id="ink" viewBox="0 0 1200 800" aria-hidden="true"></svg>
-          <button class="spot stove" data-place="shack" style="left: 51.6%; top: 80.8%">Button Shack</button>
-          <button class="spot" data-place="pour" style="left: 33.2%; top: 88.6%">Pour</button>
-          <button class="spot sail" data-place="shift" style="left: 83.4%; top: 57%">Short Shift</button>
+    <section id="map" aria-label="Odile’s map">
+      <div id="paper" data-side="front">
+        <!-- The dots are put on it by src/ui/sheet.js, one for every place there is. -->
+        <div id="sheet">
+          <canvas id="ink" aria-hidden="true"></canvas>
+          <svg id="ring" aria-hidden="true"><path class="loop" pathLength="1" /><path class="arrow" /></svg>
+          <svg id="words" aria-hidden="true"></svg>
         </div>
-        <form id="margin">
+        <div id="margin">
+          <div id="note" aria-live="polite">
+            <h2 id="who"></h2>
+            <p id="where"></p>
+            <p id="about"></p>
+            <ul id="do"></ul>
+          </div>
+          <div id="more">
+            <p id="regions">
+              <button type="button" id="before" aria-label="The region before"><svg viewBox="0 0 12 18"><path d="M9.5 1.8L2.6 9.3L9.2 16.4" /></svg></button>
+              <button type="button" id="after" aria-label="The next region"><svg viewBox="0 0 12 18"><path d="M2.6 1.6L9.5 8.8L2.9 16.6" /></svg></button>
+              <span id="region"></span>
+            </p>
+            <button type="button" data-do="above">From above</button>
+            <button type="button" id="over">Settings and keys</button>
+            <p id="how"></p>
+          </div>
+        </div>
+        <!-- On the back of the sheet: how you ski, and with which keys. -->
+        <form id="back">
+          <div>
           <fieldset>
             <legend>Hands</legend>
             <label><input type="radio" name="help" value="cruise" /><b>Cruise</b> one stick for both skis, most help with landings</label>
@@ -56,6 +76,7 @@
             <label><input type="checkbox" name="steady" /><b>Steady horizon</b> no lean, no sway</label>
             <label><input type="checkbox" name="sound" /><b>Sound</b></label>
           </fieldset>
+          </div>
           <table id="keys">
             <caption>Your body</caption>
             <thead><tr><th></th><th>Keys</th><th>Pad</th></tr></thead>
@@ -68,11 +89,24 @@
               <tr><th>Bail</th><td>B</td><td>B or Circle</td></tr>
               <tr><th>Marker, hold to keep your speed</th><td>1</td><td>D-pad up</td></tr>
               <tr><th>Back to it</th><td>2</td><td>D-pad down</td></tr>
+              <tr><th>The map</th><td>M</td><td>Menu, then Map</td></tr>
+            </tbody>
+            <tbody>
+              <tr><th>On a rail: balance</th><td>A, D</td><td>Stick sideways</td></tr>
+              <tr><th>Turn on it</th><td>Q, E</td><td>Bumpers</td></tr>
+              <tr><th>Pop off it</th><td>Let go of Space</td><td>Let go of the triggers</td></tr>
+              <tr><th>Hold on, and at the foot of a lift it takes you up</th><td>F</td><td>Y or Triangle</td></tr>
             </tbody>
           </table>
-          <button type="button" id="test">Run the 60-second speed test</button>
+          <p id="foot"><button type="button" id="front">Back to the map</button> <button type="button" id="test">Run the 60-second speed test</button></p>
         </form>
       </div>
+    </section>
+
+    <!-- The mountain from above, with a name at every place. Nothing here but those and two lines of text. -->
+    <section id="above" aria-label="From above">
+      <div id="names"></div>
+      <p><span id="hold">Drag to move. Right button to turn. Wheel to get closer. Click a name and you are there.</span><button type="button" id="whole">All of it</button><button type="button" id="down">Back to the map</button></p>
     </section>
 
     <section id="results" aria-label="Speed test">

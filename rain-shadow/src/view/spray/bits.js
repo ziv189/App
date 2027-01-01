@@ -14,17 +14,12 @@ const GRAINS = 2980;
 
 const WIDE = 16; // numbers that describe one bit
 
-export function makeBits(scene, random) {
+/** `airs` is { snow, sand }: how each side of the mountain flies (spray.js). */
+export function makeBits(scene, random, airs) {
   const clock = uniform(0);
   const look = {
     clock,
-    dust: uniform(new THREE.Color()),
-    grain: uniform(new THREE.Color()),
-    ground: uniform(new THREE.Color()),
-    shade: uniform(0),
-    drag: uniform(new THREE.Vector2(1, 1)), // of dust, of grains
-    dustEnd: uniform(new THREE.Vector3()), // the speed the air brings each of them to in the end
-    grainEnd: uniform(new THREE.Vector3()),
+    airs,
     skier: uniform(new THREE.Vector3()),
     camera: uniform(new THREE.Vector3()), // how fast the camera goes, which is about as fast as the skier
   };
@@ -61,7 +56,7 @@ export function makeBits(scene, random) {
   const last = { time: 0 }; // when the last bit in the air will be gone
 
   const bits = {
-    air: null,
+    air: airs.snow, // what is thrown from now on. A bit of sand is kept with its `solid` below zero
 
     /**
      * A new bit at p with speed v, `ago` seconds old already. It lands on the ground around `g`.
@@ -102,7 +97,7 @@ export function makeBits(scene, random) {
       data[o + 7] = life;
       data[o + 8] = size;
       data[o + 9] = more;
-      data[o + 10] = solid;
+      data[o + 10] = air === airs.sand ? -solid : solid;
       data[o + 11] = kind;
       data[o + 12] = floor - sx * x - sz * z;
       data[o + 13] = sx;
@@ -148,18 +143,6 @@ export function makeBits(scene, random) {
         r.fresh = r.size; // send all the zeros too, or old bits would wake up when the clock gets to them again
       }
       bits.send();
-    },
-
-    setAir(air) {
-      bits.air = air;
-      const [x, y, z] = air.wind;
-      look.dust.value.setHex(air.dust);
-      look.grain.value.setHex(air.grain);
-      look.ground.value.setHex(air.ground);
-      look.shade.value = air.shade;
-      look.drag.value.set(air.dustDrag, air.grainDrag);
-      look.dustEnd.value.set(x, y - air.dustFall, z);
-      look.grainEnd.value.set(x * 0.3, -9.81 / air.grainDrag, z * 0.3);
     },
   };
   return bits;

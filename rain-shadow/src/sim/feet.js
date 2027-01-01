@@ -37,7 +37,7 @@ export function moveFeet(s, h, dt) {
   const { feet, shape } = s;
   const L = s.grab[0];
   const R = s.grab[1];
-  const home = homeward(s.help, s.landIn);
+  const home = homeward(s.flight.wall && help.landing > 0 ? 'cruise' : s.help, s.landIn);
   const free = s.airTime > 0.1 && (help.landing < 25 || s.landIn > 0.34);
   const left = wants(L, h.left) && free;
   const right = wants(R, h.right) && free;
@@ -48,6 +48,8 @@ export function moveFeet(s, h, dt) {
   let ly = h.footLY;
   let rx = h.footRX;
   let ry = h.footRY;
+  // Out of a pipe one stick pushed aside is the next turn, not a shape.
+  if (s.flight.wall && (help.airSticks === 1 ? lx === rx : Math.abs(rx) < 0.2)) lx = rx = 0;
   if (left || right) {
     if (help.pickGrab && Math.abs(lx) + Math.abs(ly) + Math.abs(rx) + Math.abs(ry) < 0.6) {
       // Cruise picks a grab and puts the feet where it needs them.

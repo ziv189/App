@@ -1,26 +1,36 @@
-// Everything that isn't skiing: the photo with one word, the three words, the paper map, and
-// the report of a speed test. While you ski there is nothing here at all (p.7).
+// Everything that isn't skiing: the photo with one word, the three words, the paper map with the settings on its back,
+// and the report of a speed test. While you ski there is nothing here at all (p.7).
 
-import { drawMap } from './paper.js';
+import { makeSheet } from './sheet.js';
 
 const $ = (q) => document.querySelector(q);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+// The arrows, and the keys under your left hand, lead around like a stick does. Q and E are the bumpers.
+const WAYS = { ArrowRight: [1, 0], KeyD: [1, 0], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowDown: [0, 1], KeyS: [0, 1], ArrowUp: [0, -1], KeyW: [0, -1] };
 
-export function makeScreens({ settings, on }) {
-  drawMap($('#ink'));
+/** `hands()` is 'keys' or 'pad', `skier()` the one on the mountain. Both are asked when the map opens. */
+export function makeScreens({ settings, on, hands = () => 'keys', skier = () => null }) {
+  const sheet = makeSheet({ go: (key) => on.place(key), hands, skier });
   const ski = $('#ski');
   const line = $('#line');
   const numbers = $('#numbers');
   const veil = $('#veil');
-  const margin = $('#margin');
+  const paper = $('#paper');
+  const back = $('#back');
   const report = $('#report');
   let screen = 'title';
   let lineLeft = 0;
   let veiled = 0;
 
   ski.addEventListener('click', () => on.ski());
-  for (const b of document.querySelectorAll('[data-do]')) b.addEventListener('click', () => on[b.dataset.do]());
-  for (const b of document.querySelectorAll('[data-place]')) b.addEventListener('click', () => on.place(b.dataset.place));
+  for (const b of document.querySelectorAll('[data-do]')) b.addEventListener('click', () => on[b.dataset.do]?.());
+  $('#before').addEventListener('click', () => sheet.step(-1));
+  $('#after').addEventListener('click', () => sheet.step(1));
+  $('#over').addEventListener('click', () => turn());
+  $('#front').addEventListener('click', () => turn());
   $('#test').addEventListener('click', () => on.test());
+  $('#whole').addEventListener('click', () => on.whole());
+  $('#down').addEventListener('click', () => on.map());
   $('#done').addEventListener('click', () => on.quit());
   $('#copy').addEventListener('click', async () => {
     try {
@@ -40,16 +50,21 @@ export function makeScreens({ settings, on }) {
     e.preventDefault();
     scroll(by);
   });
-  // Arrows, and the keys under your left hand, walk through the words like a stick does.
   addEventListener('keydown', (e) => {
-    if ((screen !== 'pause' && screen !== 'map') || document.activeElement?.tagName !== 'BUTTON') return;
-    const way = { ArrowDown: 1, ArrowRight: 1, KeyS: 1, KeyD: 1, ArrowUp: -1, ArrowLeft: -1, KeyW: -1, KeyA: -1 }[e.code];
-    if (!way || e.ctrlKey || e.metaKey || e.altKey) return;
-    e.preventDefault();
-    if (!e.repeat) walk(way); // nor does a key you are still holding from skiing
+    if ((screen !== 'pause' && screen !== 'map') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.activeElement?.tagName === 'INPUT') return; // a switch has keys of its own
+    const way = WAYS[e.code];
+    const digit = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
+    const map = screen === 'map' && paper.dataset.side === 'front';
+    if (way) {
+      e.preventDefault();
+      // A key you are still holding from skiing leads nowhere, but on the map holding one means: further.
+      if (!e.repeat || map) steer(...way);
+    } else if (map && digit) sheet.type(digit[1]);
+    else if (map && (e.code === 'KeyQ' || e.code === 'KeyE') && !e.repeat) sheet.step(e.code === 'KeyE' ? 1 : -1);
   });
-  margin.addEventListener('submit', (e) => e.preventDefault());
-  margin.addEventListener('change', (e) => {
+  back.addEventListener('submit', (e) => e.preventDefault());
+  back.addEventListener('change', (e) => {
     const { name, type, checked, value } = e.target;
     on.setting(name, type === 'checkbox' ? checked : value);
   });
@@ -57,16 +72,35 @@ export function makeScreens({ settings, on }) {
   function show(name) {
     screen = name;
     document.body.dataset.screen = name;
-    if (name === 'pause') $('[data-do="go"]').focus({ preventScroll: true });
-    else if (name === 'map') $('[data-place="pour"]').focus({ preventScroll: true });
-    else if (name === 'title') ski.focus({ preventScroll: true });
+    if (name === 'pause') {
+      $('[data-do="go"]').focus({ preventScroll: true });
+      setTimeout(sheet.prepare, 80); // most people who stop want the map next, so it is drawn by the time they ask
+    } else if (name === 'map') {
+      paper.dataset.side = 'front';
+      sheet.open();
+    } else if (name === 'title') ski.focus({ preventScroll: true });
     else if (name === 'results') $('#copy').focus({ preventScroll: true });
+    else if (name === 'above') $('#down').focus({ preventScroll: true });
     else $('#game').focus({ preventScroll: true });
     if (name !== 'play') quiet();
   }
 
+  /** The settings are on the back of the sheet, so they take nothing away from the map. */
+  async function turn() {
+    const to = paper.dataset.side === 'front' ? 'back' : 'front';
+    const swing = (from, till, easing) => paper.animate(
+      [{ transform: `perspective(2600px) rotateY(${from}deg)` }, { transform: `perspective(2600px) rotateY(${till}deg)` }],
+      { duration: 130, easing },
+    ).finished.catch(() => {});
+    if (!calm.matches) await swing(0, to === 'back' ? 88 : -88, 'ease-in');
+    paper.dataset.side = to;
+    if (to === 'back') $('#back input:checked').focus({ preventScroll: true });
+    else sheet.back();
+    if (!calm.matches) swing(to === 'back' ? -88 : 88, 0, 'ease-out');
+  }
+
   function fill() {
-    for (const input of margin.elements) {
+    for (const input of back.elements) {
       if (input.type === 'radio') input.checked = settings[input.name] === input.value;
       else if (input.type === 'checkbox') input.checked = Boolean(settings[input.name]);
       // Cruise always bends your knees when you wind up, and the box says so.
@@ -104,18 +138,41 @@ export function makeScreens({ settings, on }) {
     if (by !== 0) report.scrollTop += by;
   }
 
-  /** With a controller in your hands, the stick walks through the words and A picks one. */
+  /** One word or switch on, or back. */
   function walk(step) {
-    const places = [...document.querySelectorAll(`#${screen} button, #${screen} input`)].filter((e) => !e.disabled);
+    const places = [...document.querySelectorAll(screen === 'map' ? '#back button, #back input' : `#${screen} button`)].filter((e) => !e.disabled);
     if (!places.length) return;
     const at = places.indexOf(document.activeElement);
     places[(at + step + places.length) % places.length].focus();
   }
 
+  /** A push on the stick or an arrow, y pointing down: to the next place, word or switch in that direction. */
+  function steer(dx, dy) {
+    const step = Math.sign(Math.abs(dx) > Math.abs(dy) ? dx : dy);
+    if (screen !== 'map' || paper.dataset.side === 'back') return walk(step);
+    const words = [...document.querySelectorAll('#margin button')];
+    const at = words.indexOf(document.activeElement);
+    // Past the last place on the right, or at the bottom, comes the margin.
+    if (at < 0) {
+      if (!sheet.move(dx, dy) && step > 0) words[0].focus();
+    } else if (dx < -0.5 || at + step < 0) sheet.back();
+    else words[Math.min(words.length - 1, at + step)].focus();
+  }
+
   return {
-    show, fill, say, quiet, update, walk, scroll,
+    show, fill, say, quiet, update, steer, scroll, turn,
     get screen() {
       return screen;
+    },
+    get turned() {
+      return paper.dataset.side === 'back';
+    },
+    page(by) {
+      if (screen === 'map' && paper.dataset.side === 'front') sheet.step(by);
+    },
+    /** How far the mountain is, 0 to 1, while the photo is up. */
+    progress(part) {
+      ski.style.setProperty('--built', part.toFixed(3));
     },
     ready() {
       ski.disabled = false;

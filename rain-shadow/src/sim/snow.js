@@ -34,6 +34,7 @@ export function onSnow(s, h, help, dt, out) {
   const sideways = ramp(Math.abs(steer), 0.25, 0.7);
   const hard = slow * sideways;
   let plow = slow * (1 - sideways);
+  if (s.care > 0) plow = Math.max(plow, s.care * (1 - 0.5 * sideways)); // Cruise brakes for you (care.js)
   if (help.groundSticks === 2) plow = Math.min(Math.max(0, h.rollL * way), Math.max(0, -h.rollR * way));
   const spread = help.groundSticks === 2 ? Math.min(Math.max(0, -h.rollL * way), Math.max(0, h.rollR * way)) : 0;
   s.plow += (plow - s.plow) * Math.min(1, dt / 0.12);
@@ -58,13 +59,13 @@ export function onSnow(s, h, help, dt, out) {
   s.tired = ramp(s.windTime, WIND_SLIP, WIND_SLIP + 0.7);
   // Swinging the skis round, they are flat and free.
   const loose = s.pivot !== 0 || s.ahead !== 0 ? 0.12 : 1 - 0.85 * s.tired;
-  const gripScale = GRIP * s.surface.grip * loose;
+  const gripScale = (GRIP * s.surface.grip + (s.surface.bank || 0)) * loose;
   const holds = press * (0.25 * loose + gripScale); // the most sideways push this snow gives
 
   let bend = s.loadL * curve(s.edgeL) + s.loadR * curve(s.edgeR);
   bend *= 1 + 0.22 * tips - 0.15 * tails;
-  if (help.pickGrab) {
-    // Cruise never asks the snow for more than it has.
+  if (help.pickGrab || (s.piped && help.groundSticks === 1)) {
+    // Cruise never asks the snow for more than it has. In a pipe Session doesn't either: there the stick only says where to.
     const most = (0.82 * holds) / Math.max(4, along * along);
     bend = clamp(bend, -most, most);
   }

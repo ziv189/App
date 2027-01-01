@@ -78,7 +78,7 @@ describe('Beginners', () => {
     for (const place of ['pour', 'shift']) {
       const { airs, falls } = keyboard(place, (set) => set('KeyW', true), 2, false);
       t.diagnostic(`${place}: ${airs.length} jumps in two minutes`);
-      over(airs.length, 5, `jumps, ${place}`);
+      over(airs.length, place === 'pour' ? 2 : 5, `jumps, ${place}`); // Pour's run goes on down the whole park now
       assert.deepEqual(falls, [], place);
     }
   });

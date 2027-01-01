@@ -6,7 +6,7 @@ import {
   checkWords, crooked, fromClean, G, HELPS, hit, HZ, LANDING_HELP, LIMIT, LIMITS, list, near, over, ride, round,
   tuck, under,
 } from './coach.js';
-import { POUR } from '../src/sim/world.js';
+import { POUR, SHIFT } from '../src/sim/world.js';
 
 describe('Landing', () => {
   // Upright spins of every size with nobody helping: they come down at every angle there is.
@@ -115,7 +115,7 @@ describe('Landing', () => {
   };
   const flats = {
     'salted snow, 2.5 m': [{ place: 'pour', flat: true, from: { x: -462, speed: 4 } }, 2.5],
-    'rippled sand, 3 m': [{ place: 'shift', flat: true, from: { x: 2520, speed: 9 } }, 3],
+    'rippled sand, 3 m': [{ place: 'shift', flat: true, from: { x: SHIFT.x - 84, speed: 9 } }, 3],
   };
   for (const [name, [plan, wanted]] of Object.entries(flats)) {
     test(`p.47 and p.50 the hardest drop you can ride away from on Real: ${name}`, (t) => {

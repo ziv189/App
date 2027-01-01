@@ -77,7 +77,7 @@ describe('Short Shift', () => {
       place: 'shift',
       seconds: 4,
       help: 'feet',
-      setup: (s) => startAt(s, { x: 2574, speed: 8 }),
+      setup: (s) => startAt(s, { x: SHIFT.x - 30, speed: 8 }),
       player: (pad, t) => (pad.ly = pad.ry = y),
       watch: (s) => {
         if (s.mode === AIR && last) front -= dot(turned(last, s.q), { x: 0, y: 0, z: -1 });

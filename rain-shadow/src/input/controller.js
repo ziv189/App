@@ -6,7 +6,7 @@ import { makeRumble } from './rumble.js';
 // Sticks never rest exactly in the middle. On a Mac the system has already taken care of most of
 // that, so take away as little as possible.
 const DEAD = /Mac/.test(navigator.userAgent) ? 0.06 : 0.1;
-const BUTTON = { push: 0, bail: 1, lb: 4, rb: 5, lt: 6, rt: 7, start: 9, up: 12, down: 13, left: 14, right: 15 };
+const BUTTON = { push: 0, bail: 1, hold: 3, lb: 4, rb: 5, lt: 6, rt: 7, start: 9, up: 12, down: 13, left: 14, right: 15 };
 
 export function makeController() {
   const rumble = makeRumble();
@@ -15,11 +15,14 @@ export function makeController() {
   const was = new Uint8Array(20);
   const c = {
     touched: 0, connected: false, menu: '', step: 0, pick: false,
+    wayX: 0, wayY: 0, // the same step as a direction, for the map. y points down
+    page: 0, turn: false, // the bumpers, and Y or Triangle, on the map
     steering: false, // the stick is still pushed from skiing, so it doesn't walk through the words yet
   };
   const stick = { x: 0, y: 0 };
   let gamepad = null;
   let stepWait = 0;
+  let stepped = false; // the stick has led somewhere since it was last in the middle
 
   function readStick(x, y) {
     const l = Math.hypot(x, y);
@@ -48,8 +51,8 @@ export function makeController() {
 
   c.read = (pad, dt) => {
     c.menu = '';
-    c.step = 0;
-    c.pick = false;
+    c.step = c.wayX = c.wayY = c.page = 0;
+    c.pick = c.turn = false;
     const list = navigator.getGamepads ? navigator.getGamepads() : [];
     gamepad = null;
     for (let i = 0; i < list.length; i++) {
@@ -75,6 +78,7 @@ export function makeController() {
     if (held(BUTTON.rb) > 0.5) pad.rb = 1;
     if (held(BUTTON.push) > 0.5) pad.push = 1;
     if (held(BUTTON.bail) > 0.5) pad.bail = 1;
+    if (held(BUTTON.hold) > 0.5) pad.hold = 1;
     if (held(BUTTON.up) > 0.5) pad.drop = 1;
     if (held(BUTTON.down) > 0.5) pad.back = 1;
 
@@ -85,20 +89,22 @@ export function makeController() {
     if (pressed(BUTTON.start)) c.menu = 'toggle';
     if (pressed(BUTTON.push)) c.pick = true;
     if (pressed(BUTTON.bail)) c.menu = c.menu || 'back';
+    if (pressed(3)) c.turn = true; // Y or Triangle
+    c.page = (pressed(BUTTON.rb) ? 1 : 0) - (pressed(BUTTON.lb) ? 1 : 0);
     stepWait = Math.max(0, stepWait - dt);
-    let step = 0;
-    if (pressed(BUTTON.down) || pressed(BUTTON.right)) step = 1;
-    if (pressed(BUTTON.up) || pressed(BUTTON.left)) step = -1;
-    if (step === 0 && stepWait === 0 && !c.steering) {
-      if (menuY < -0.6 || menuX > 0.6) step = 1;
-      else if (menuY > 0.6 || menuX < -0.6) step = -1;
-      if (step !== 0) stepWait = 0.24;
+    c.wayX = (pressed(BUTTON.right) ? 1 : 0) - (pressed(BUTTON.left) ? 1 : 0);
+    c.wayY = (pressed(BUTTON.down) ? 1 : 0) - (pressed(BUTTON.up) ? 1 : 0);
+    if (c.wayX === 0 && c.wayY === 0 && stepWait === 0 && !c.steering && Math.hypot(menuX, menuY) > 0.6) {
+      c.wayX = menuX;
+      c.wayY = -menuY;
+      stepWait = stepped ? 0.2 : 0.4; // a nudge is one step. Holding on means: further
+      stepped = true;
     }
+    c.step = Math.sign(Math.abs(c.wayX) > Math.abs(c.wayY) ? c.wayX : c.wayY);
     if (Math.abs(menuY) < 0.3 && Math.abs(menuX) < 0.3) {
       stepWait = 0;
-      c.steering = false;
+      stepped = c.steering = false;
     }
-    c.step = step;
   };
 
   // ------------------------------------------------------------------------------- feeling it

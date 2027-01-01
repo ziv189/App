@@ -16,11 +16,15 @@
 
 import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, HELP, LIMITS, RAD } from './numbers.js';
 import { carried, rollOver } from './handplant.js';
+import { CARRY, LIFT } from './land/wind.js';
+import { turnOff } from './railoff.js';
 import { aimPath, forecast } from './throw.js';
+import { keepIn, stepOut, wallPath } from './vert.js';
 import {
   clamp, cross, dot, length, mix, qaxis, qconj, qcopy, qmul, qnormalize, qrotate, qset, qslerp, qtoward, quat, ramp, set,
   smooth, toward, vec,
 } from './vec.js';
+import * as W from './world.js';
 
 export const TUCK = 2.4; // p.46: a full tuck turns a flip more than twice as fast
 export const SLIM = 3;
@@ -65,6 +69,11 @@ export function flyStep(s, a, h, dt) {
   s.v.x -= s.v.x * k * dt;
   if (!onArm) s.v.y -= (GRAVITY + s.v.y * k) * dt;
   s.v.z -= s.v.z * k * dt;
+  s.gust = W.gust(s.p.x, s.p.z, s.time);
+  if (s.gust > 0) {
+    s.v.x += CARRY * s.gust * dt;
+    s.v.y += LIFT * s.gust * dt;
+  }
   s.p.x += s.v.x * dt;
   s.p.y += s.v.y * dt;
   s.p.z += s.v.z * dt;
@@ -77,7 +86,11 @@ export function flyStep(s, a, h, dt) {
   const left = Math.max(0, a.lands - t);
   s.landIn = left;
   // In the smallest hops nobody knows where they end, so don't follow every new guess at once.
-  qtoward(a.path, qslerp(_q, a.path0, a.path1, smooth(t / Math.max(0.05, a.lands))), FOLLOW * dt);
+  if (a.wall) {
+    stepOut(s, a, dt);
+    keepIn(s, a, left, dt);
+    qtoward(a.path, wallPath(_q, a, t), FOLLOW * dt);
+  } else qtoward(a.path, qslerp(_q, a.path0, a.path1, smooth(t / Math.max(0.05, a.lands))), FOLLOW * dt);
 
   // Shape. Getting small takes a fifth of a second, opening up a little longer. A gentle squeeze
   // just before touchdown is soft knees, not a tuck: the legs go down and the arms stay as they
@@ -93,6 +106,7 @@ export function flyStep(s, a, h, dt) {
   const quick = a.half ? 1 : 1 + (TUCK - 1) * s.tuck; // the half turn of a hop is exact, whatever your size
 
   if (a.hand !== 0) rollOver(s, a, dt);
+  else if (a.planned) turnOff(s, a, left, dt);
   else if (a.thrown) {
     dropShoulder(s, a, h, qrotate(_a, a.trick, UP), total, dt);
     if ((s.tick & 7) === 0 && HELP[s.help].landing > 0) useArms(s, a, total, left);
@@ -116,18 +130,19 @@ export function flyStep(s, a, h, dt) {
     qmul(_q, _q, _r);
     qslerp(a.trick, a.trick, _q, part);
   }
-  if (a.hand === 0) landingHelp(s, a, quick, left, dt);
+  if (a.hand === 0 && !a.planned) landingHelp(s, a, quick, left, dt);
 
   qmul(s.q, a.path, a.trick);
   qnormalize(s.q);
   // Feet over your head, or not? A trick is called by the times you really went under (p.58).
-  const upY = 1 - 2 * (s.q.x * s.q.x + s.q.z * s.q.z);
+  const from = a.wall ? a.trick : s.q; // off a wall you lie in the air anyway, so there it is your own turning that counts
+  const upY = 1 - 2 * (from.x * from.x + from.z * from.z);
   if (upY < 0 && !a.under) a.dipsSeen++;
   a.under = upY < (a.under ? 0.2 : 0);
 
   // Legs: folded in a tuck, reaching for the ground at the end unless you are still holding on.
-  const reach = a.hop ? a.stands : left < 0.24 && h.squeeze < 0.6 ? 0.98 : mix(0.93, 0.56, s.tuck);
-  s.leg = toward(s.leg, reach, dt * 3.4);
+  const reach = a.hop ? a.stands : left < 0.24 && h.squeeze < 0.6 ? (a.wall && !a.deck ? a.reach + 0.01 : 0.98) : mix(0.93, 0.56, s.tuck);
+  s.leg = toward(s.leg, a.rail === null ? reach : Math.min(reach, a.fits), dt * 3.4);
 }
 
 /** The shoulders swing back, and the skis come round to meet them. */
@@ -197,9 +212,11 @@ function headingOf(q) {
   return Math.atan2(-(f.x - u.x * f.y), -(f.z - u.z * f.y));
 }
 
-/** The nearest orientation that lands: on your feet, straight or switch. */
-function upright(out, q) {
-  return qaxis(out, 0, 1, 0, Math.abs(headingOf(q)) > Math.PI / 2 ? Math.PI : 0);
+/** The nearest orientation that lands: on your feet, straight or switch. On a rail the skis may lie across it too. */
+function upright(out, q, rail) {
+  const heading = headingOf(q);
+  if (rail !== null) return qaxis(out, 0, 1, 0, (Math.round(heading / (Math.PI / 2)) * Math.PI) / 2);
+  return qaxis(out, 0, 1, 0, Math.abs(heading) > Math.PI / 2 ? Math.PI : 0);
 }
 
 const _help = quat();
@@ -213,7 +230,7 @@ function landingHelp(s, a, quick, left, dt) {
   qcopy(_help, a.trick);
   const total = length(a.L);
   if (a.thrown) tumble(_help, a.L, total, quick, a.slim, left);
-  upright(_clean, _help);
+  upright(_clean, _help, a.rail);
   // The turn from where you are heading to clean.
   qconj(_help, _help);
   qmul(_help, _clean, _help);

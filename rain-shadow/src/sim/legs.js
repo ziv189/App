@@ -1,8 +1,9 @@
-// The skier's legs in numbers, and the three things they can be doing.
+// The skier's legs in numbers, and the four things they can be doing.
 
 export const GROUND = 0;
 export const AIR = 1;
 export const DOWN = 2; // fell over
+export const RAIL = 3; // sliding on one (rail.js)
 
 // Height of your middle above the skis, in meters.
 export const STAND = 0.92;

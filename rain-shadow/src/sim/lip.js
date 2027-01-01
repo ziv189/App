@@ -2,13 +2,18 @@
 // direction." (p.44) Everything about when you let go is in this file.
 
 import { GRAVITY, LIMITS, POP_EARLY, POP_LATE, POP_PERFECT, POP_REACH, RAD } from './numbers.js';
+import { PUSH } from './railoff.js';
+import { lipAbove, wallAhead } from './steep.js';
 import { lateThrow } from './throw.js';
 import * as W from './world.js';
 import { ramp } from './vec.js';
 
+const UP_A_WALL = 0.5; // seconds before the edge of a wall from which standing up still pops you, a little
+
 /** Seconds until the ground falls away in front of you, or Infinity. */
 export function lookForLip(s) {
   const { v, base } = s;
+  if (s.steep > 0.4) return lipAbove(s);
   if (Math.hypot(v.x, v.z) < 2) return Infinity;
   // Go along the path in fiftieths of a second. As soon as the ground four steps on lies clearly
   // under where you would fly to, there is an edge in between.
@@ -26,7 +31,11 @@ export function lookForLip(s) {
   const fall = 0.5 * GRAVITY * (4 * lag) * (4 * lag);
   for (let i = 0; i < 56; i++) {
     const slope = y1 - y0;
-    if (y1 + slope * 4 - fall - y5 > 0.045) return i * lag + findEdge(s, x, z);
+    if (y1 + slope * 4 - fall - y5 > 0.045) {
+      const on = findEdge(s, x, z);
+      const up = slope > lag * 2 ? wallAhead(s, x + v.x * on, z + v.z * on) : -1;
+      return up < 0 ? i * lag + on : up;
+    }
     x += sx;
     z += sz;
     y0 = y1;
@@ -73,6 +82,13 @@ export function letGoOfCrouch(s) {
   const lip = past >= 0 && past < 0.08 ? -past : s.lipIn;
   if (!s.byHand && lip > 0.9) return 0; // the knees only bent for a wind-up
   const strength = popStrength(s);
+  if (s.steep > 0 || (s.piped && s.speed > 3)) {
+    // Standing up on a wall is how you get your speed back (steep.js). It never hops you off it, and near the edge it is the pop.
+    const early = Math.max(0, lip + s.lag - popWindow(s));
+    s.popReady = early < UP_A_WALL ? strength * (1 - 0.7 * (early / UP_A_WALL)) : 0;
+    s.popError = early < UP_A_WALL ? -Math.min(lip + s.lag, popWindow(s)) : 0;
+    return 0;
+  }
   const ahead = lip + s.lag; // by the picture they saw, the lip was this far off
   const early = ahead - popWindow(s);
   if (early <= POP_EARLY) {
@@ -95,7 +111,7 @@ export function popLate(s) {
   const late = t - a.window;
   if (a.popped || a.trip || a.butter || a.plant || late > POP_LATE) return;
   const strength = popStrength(s) * worthLate(late);
-  s.v.y += LIMITS[s.limit].pop * strength;
+  s.v.y += (LIMITS[s.limit].pop + (a.fromRail ? PUSH : 0)) * strength;
   a.popped = true;
   if (a.leant) s.tuck = 0; // legs that push are long
   a.popError = t;

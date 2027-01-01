@@ -2,6 +2,7 @@
 // (p.7) Nobody has a voice in stage 1, so it is the one line on the left. Each is said once,
 // and again only to somebody who has been standing still for a whole minute.
 
+import { liftAt } from '../sim/lift.js';
 import { isSand } from '../sim/world.js';
 
 const STUCK = 60; // seconds
@@ -14,6 +15,8 @@ export function makeHints(skier, devices) {
     pop: { keys: 'Hold Space on the way in. Let go at the edge.', pad: 'Squeeze the triggers on the way in. Let go at the edge.', said: false },
   };
   let still = 0;
+  let lift = null; // the one you are standing at
+  const offered = new Set(); // everybody finds out about a lift once
   let dull = 0; // seconds of jumping without a single pop
   let skied = false;
   let out = -1; // seconds since you landed and began to roll out
@@ -52,11 +55,19 @@ export function makeHints(skier, devices) {
         out = -1;
         return say(SAY.back);
       }
+      const here = skier.speed < 5 && skier.mode === 0 ? liftAt(skier.p.x, skier.p.z) : null;
+      if (here !== lift) {
+        lift = here;
+        if (here && !offered.has(here.key)) {
+          offered.add(here.key);
+          return `${devices.using === 'pad' ? 'Y or Triangle' : 'F'}: ${here.name} takes you ${here.reach > 20 ? 'to the other side' : 'up'}.`;
+        }
+      }
       if (skier.speed > 1.5) {
         still = 0;
         skied = true;
         dull += dt;
-        if (dull < STUCK || SAY.pop.said || isSand(skier.p.x) || skier.mode !== 0 || skier.lipIn < 6) return '';
+        if (dull < STUCK || SAY.pop.said || isSand(skier.p.x, skier.p.z) || skier.mode !== 0 || skier.lipIn < 6) return '';
         return say(SAY.pop);
       }
       still += dt;

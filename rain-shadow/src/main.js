@@ -1,10 +1,11 @@
-// Rain Shadow, stage 1: one jump, one dune, gray boxes, two feet, one marker.
+// Rain Shadow: the whole map in gray boxes.
 //
 // This file is the front door: a photo and one word, then the skiing, then three words when
 // you stop. What happens while you ski is in play.js, and how skiing works is in sim/.
 
 import { makeStage } from './view/stage.js';
 import { makePlay } from './play.js';
+import { makeAbove } from './view/above.js';
 import { makeDevices } from './input/devices.js';
 import { makeScreens } from './ui/screens.js';
 import { loadSettings, saveSettings } from './ui/settings.js';
@@ -14,6 +15,7 @@ import { makePace } from './perf/pace.js';
 import { makeSpeedTest } from './perf/speedtest.js';
 import { makeSound } from './audio/sound.js';
 import { copyPad } from './sim/hands.js';
+import { PLACES } from './sim/world.js';
 
 const lab = location.hash.startsWith('#lab'); // the filming tool drives the game itself
 const settings = loadSettings();
@@ -21,11 +23,16 @@ const devices = makeDevices(window);
 const sound = makeSound();
 const screens = makeScreens({
   settings,
-  on: { ski, go, map: () => stop('map'), quit, place, test, setting },
+  hands: () => devices.using,
+  skier: () => play?.skier,
+  on: { ski, go, map: () => stop('map'), quit, place, above, whole: () => sky.whole(), test, setting },
 });
 let play = null;
+let sky = null; // the view from above
 let speed = null; // the 60-second test, while it runs
 let left = false; // full screen ended while you were skiing
+let here = 'pour'; // the place you last came to
+let asked = false; // you picked the next one on the map
 
 boot().catch((e) => {
   console.error(e);
@@ -38,14 +45,19 @@ async function boot() {
     return;
   }
   const stage = await makeStage(document.querySelector('#game'), lost);
-  play = makePlay(stage);
+  const made = makePlay(stage);
+  await made.build((part) => screens.progress(part));
+  play = made;
+  sky = makeAbove({ stage, show: play.from, root: document.querySelector('#names'), pick: place });
   play.place('pour');
   document.body.dataset.side = play.side;
   play.fit();
   addEventListener('resize', () => {
     play.fit();
+    sky.fit(innerWidth, innerHeight);
     if (screens.screen !== 'play') stage.draw();
   });
+  sky.fit(innerWidth, innerHeight);
   obey();
 
   // "Draw everything once before the first run" (p.22), behind the photo, and wait for it.
@@ -67,8 +79,13 @@ async function boot() {
   play.watch((type, a, b, c) => {
     devices.controller.tell(type, a, b, c);
     sound.tell(type, a, b, c, play.now);
-    if (type === 'place') document.body.dataset.side = play.side;
     if (speed) return; // nobody is learning anything from a test
+    if (type === 'place') {
+      // Back up at the same place is another try, and nobody has to be told where that is.
+      if (screens.screen === 'play' && (asked || a !== here)) screens.say(PLACES[a].name);
+      here = a;
+      asked = false;
+    }
     numbers.tell(type, a, b, c);
     hints.tell(type, a, b);
     if (type === 'land') screens.say(c);
@@ -85,6 +102,10 @@ async function boot() {
     const skiing = screens.screen === 'play';
     const still = Boolean(speed?.still); // the second part of the test: one moment, drawn over and over
     devices.controller.feel(play.now, dt, skiing && !still);
+    if (sky.on) {
+      sky.update(dt, play.pad);
+      stage.draw();
+    }
     if (!skiing) return; // the picture freezes
     if (speed) {
       if (speed.frame(t, dt)) measured();
@@ -98,6 +119,7 @@ async function boot() {
     if (!settings.helpChosen) follow();
     play.advance(dt);
     play.show(dt);
+    if (document.body.dataset.side !== play.side) document.body.dataset.side = play.side;
     stage.draw();
     sound.update(play.now, dt);
     pace(late);
@@ -134,6 +156,7 @@ function fillScreen() {
 }
 
 function go() {
+  land();
   // The button that closed the menu is still down. It has done its job, so it isn't a push or a bail as well.
   copyPad(play.skier.prev, play.pad);
   if (play.pad.push > 0.5) play.skier.lastPush = play.skier.time;
@@ -145,6 +168,7 @@ function go() {
 
 function stop(screen) {
   if (screens.screen === 'title') return;
+  land();
   if (speed) {
     speed.stop(); // half a test is worth nothing
     speed = null;
@@ -155,6 +179,7 @@ function stop(screen) {
 }
 
 function quit() {
+  land();
   screens.show('title');
   devices.playing = false;
   sound.hush(true);
@@ -165,8 +190,26 @@ function quit() {
 }
 
 function place(name) {
+  asked = true;
   play.skier.travel(name);
   go();
+}
+
+/** The whole mountain from the sky, starting above the skier. The skiing waits. */
+function above() {
+  stop('above');
+  play.stage.haze(2.4);
+  sky.start(play.now.p);
+}
+
+/** Put the camera back behind the skier. */
+function land() {
+  if (!sky?.on) return;
+  sky.stop();
+  play.stage.haze(1);
+  play.fit();
+  play.show(0);
+  play.stage.draw();
 }
 
 /** "One test run, every time" (p.23): the same minute of skiing, then four numbers to read. */
@@ -184,21 +227,30 @@ function measured() {
 }
 
 function menus() {
-  const { menu, step, pick } = devices;
+  const { menu, step, pick, page } = devices;
   const at = screens.screen;
   const reading = at === 'results' && Math.abs(play.pad.ly) > 0.3; // that stick scrolls, it doesn't choose
   if (at === 'results') {
     screens.scroll(-(play.pad.ry || play.pad.ly) * 24);
     if (menu) quit();
+  } else if (at === 'above') {
+    if (menu) stop('map');
+    return; // the sticks fly
+  } else if (menu === 'map' && at !== 'title') {
+    if (at === 'map') go();
+    else stop('map');
   } else if (menu === 'toggle') {
     if (at === 'play') stop('pause');
     else if (at === 'pause' || at === 'map') go();
   } else if (menu === 'back' && (at === 'pause' || at === 'map')) {
-    if (at === 'map') stop('pause');
-    else go();
+    if (at === 'pause') go();
+    else if (screens.turned) screens.turn();
+    else stop('pause');
   }
   if (at === 'play') return;
-  if (step !== 0 && !reading) screens.walk(step);
+  if (step !== 0 && !reading) screens.steer(devices.wayX, devices.wayY);
+  if (page !== 0) screens.page(page);
+  if (devices.turn && at === 'map') screens.turn();
   if (pick) screens.pick();
 }
 

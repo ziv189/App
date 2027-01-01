@@ -3,7 +3,8 @@
 import { whyYouFell } from './fall.js';
 import { clearHands } from './feet.js';
 import { DOWN } from './legs.js';
-import { backToMarker, DOWN_TIME } from './marker.js';
+import { afterFall, DOWN_TIME } from './marker.js';
+import { forgetRail } from './rail.js';
 import { DRAG_STANDING, GRAVITY, SURFACES } from './numbers.js';
 import { hitWall } from './ride.js';
 import { clamp, cross, length, qnormalize, qrotate, qspin, toward, vec } from './vec.js';
@@ -12,7 +13,7 @@ import * as W from './world.js';
 // "Your skis come off when the force passes your binding setting" (p.68): the hit, and a part of the speed
 // that depends on what caught you. All in m/s.
 const BINDING = 6.5;
-const WRENCH = { bail: 0, tree: 0.7, wall: 0.7, tips: 0.8, splits: 0.7 };
+const WRENCH = { bail: 0, tree: 0.7, wall: 0.7, tips: 0.8, splits: 0.7, hit: 0.6, shins: 0.7, across: 0.5 };
 const AGAIN = 0.35; // after a fall, any button from here on means: again
 const RISE = 9; // m/s: how fast the snow can lift you back on top of it
 
@@ -25,6 +26,7 @@ export function fall(s, kind, m) {
   if (s.mode === DOWN) return;
   const a = s.flight;
   s.why = whyYouFell(kind, s, a, m);
+  forgetRail(s);
   s.last.grade = 'crash';
   s.last.name = '';
   s.mode = DOWN;
@@ -106,5 +108,5 @@ export function downStep(s, h, pad, dt) {
   s.base.z = p.z + _v.z * s.leg;
   s.speed = length(v);
   const pressed = (pad.push > 0.5 && prev.push <= 0.5) || (Math.max(pad.lt, pad.rt) > 0.5 && Math.max(prev.lt, prev.rt) <= 0.5);
-  if (s.downTime > DOWN_TIME || (s.downTime > AGAIN && pressed)) backToMarker(s);
+  if (s.downTime > DOWN_TIME || (s.downTime > AGAIN && pressed)) afterFall(s);
 }

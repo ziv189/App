@@ -76,7 +76,7 @@ export function makeSpeedTest(play, short = {}) {
     saved = {
       skier: remember(skier),
       slump: { ...W.slump },
-      sand: W.isSand(skier.p.x),
+      sand: W.isSand(skier.p.x, skier.p.z),
       step: Object.hasOwn(skier, 'step') ? skier.step : null,
       tell: skier.on,
       scale: play.scale,

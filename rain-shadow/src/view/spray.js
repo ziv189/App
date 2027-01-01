@@ -38,7 +38,7 @@ function sum(out, a, i, b = NOTHING, j = 0, c = NOTHING, k = 0, d = NOTHING, l =
 
 export function makeSpray(scene) {
   const random = makeRandom(1892);
-  const bits = makeBits(scene, random);
+  const bits = makeBits(scene, random, AIR);
   const lumps = makeLumps(scene, random);
   const ground = { ...W.makeSample(), x: 0, z: 0 }; // under the skier, read once a frame
 
@@ -176,7 +176,7 @@ export function makeSpray(scene) {
   }
 
   /** Just off the ground, what was lying on the skis streams off their tails and stays hanging there. */
-  function shed(s, dt) {
+  function trail(s, dt) {
     const left = 1 - s.airTime / (s.sand ? 0.6 : 0.35);
     if (left <= 0) return;
     const much = left * (s.sand ? 1 : 0.4) * V.ramp(s.speed, 2, 7) * (s.hand !== 0 ? 0.25 : 1);
@@ -268,12 +268,58 @@ export function makeSpray(scene) {
     }
   }
 
+  /** A spruce lets go of its snow: it comes down in a veil, mostly after you have gone. */
+  function veil(x, y, z) {
+    for (let i = 0; i < 5; i++) {
+      V.set(jet.from, x + (random() - 0.5) * 1.7, y - i * 0.45, z + (random() - 0.5) * 1.7);
+      V.set(jet.go, 0, -1.2, 0);
+      nozzle(0.7, 0.5, 0.2, 1.3);
+      blow(16, 9, 1.2);
+    }
+  }
+
+  /** The edge of a roof or a cornice comes down behind you (p.37: "Your own snow is coming down behind you"). */
+  function shed(s, wide) {
+    V.set(way, s.v.x, 0, s.v.z);
+    if (V.length(way) < 0.1) V.copy(way, s.f);
+    V.normalize(way);
+    V.set(beside, -way.z, 0, way.x);
+    for (let i = 0; i < 9; i++) {
+      const o = (i / 8) * 2 - 1;
+      sum(jet.from, s.base, 1, beside, o * wide, way, -0.3 - 0.5 * random());
+      sum(jet.go, way, 0.6 + 1.5 * random(), s.n, 0.3);
+      nozzle(0.5, 0.2, 0.1, 1.1);
+      blow(18, 5, 5);
+    }
+  }
+
+  /** Snow on its way over the pass, low over the ground, whenever a gust comes through. */
+  function blowing(s, dt) {
+    const many = s.gust * 130 * dt;
+    for (let n = Math.floor(many + random()); n > 0; n--) {
+      const x = s.p.x + (random() - 0.75) * 26;
+      const z = s.p.z + (random() - 0.5) * 18;
+      V.set(jet.from, x, W.height(x, z) + 0.15 + 1.1 * random() * random(), z);
+      V.set(jet.go, 9 + 13 * s.gust, 0.4, 1.5 * (random() - 0.5));
+      nozzle(1.2, 0.8, 0.7, 1.5);
+      blow(1.6, 0.8, 0);
+    }
+  }
+
+  /** "Loose snow you knock off follows you down the hill" (p.48): on steep untracked snow it runs along beside you. */
+  function sluff(s, dt) {
+    const steep = V.ramp(Math.hypot(ground.nx, ground.nz), 0.5, 0.72);
+    if (steep <= 0 || s.speed < 4 || !(s.surface === 2 || s.surface === 6)) return;
+    const cut = Math.min(1, Math.abs(s.slipL) + Math.abs(s.slipR) + Math.abs(s.edgeL) * 1.5);
+    boil(s, dt * steep * (0.12 + 0.5 * cut));
+  }
+
   // ------------------------------------------------------------------------------- every frame
 
   // Things that happened since the last frame. They wait here until the skier's new place is known.
-  const due = { pop: 0, land: 0, thump: 0, slab: 0, arm: 0 };
+  const due = { pop: 0, land: 0, thump: 0, slab: 0, arm: 0, shed: 0 };
 
-  function tell(type, a, b) {
+  function tell(type, a, b, c) {
     if (type === 'pop') {
       // Perfect is a plume, near enough is a puff, and too late is nothing at all. A hop with no lip
       // under it comes as exactly 0.1 (`judgedPop` in sim/lip.js), and gets its puff too.
@@ -283,11 +329,15 @@ export function makeSpray(scene) {
     } else if (type === 'land') due.land = Math.max(due.land, a, 0.02);
     else if (type === 'fall' || type === 'thump') due.thump = Math.max(due.thump, a, 1.5);
     else if (type === 'plant') due.arm = 0.5; // an arm going into the crest throws sand like two skis
+    else if (type === 'brush') veil(a, b, c);
+    else if (type === 'shed') due.shed = 3.2;
     else if (type === 'slab') due.slab = 0.5; // half a second's worth when it breaks loose, and when it breaks up
   }
 
   function update(s, dt, { feet, arms }) {
     bits.begin(s, dt);
+    bits.air = s.sand ? AIR.sand : AIR.snow;
+    lumps.color.value.setHex(bits.air.lump);
     const me = s.mode === 2 ? s.p : s.base;
     W.sample(me.x, me.z, ground);
     ground.x = me.x;
@@ -298,8 +348,9 @@ export function makeSpray(scene) {
       hand(s, -1, s.dragL, arms[0].fist, dt);
       hand(s, 1, s.dragR, arms[1].fist, dt);
       if (s.slab > 0 || due.slab > 0) boil(s, dt + due.slab);
+      else if (!s.sand) sluff(s, dt);
     } else if (s.mode === 1) {
-      shed(s, dt);
+      trail(s, dt);
       if (s.hand !== 0 && s.airTime < HAND) onOneHand(s, arms[s.hand < 0 ? 0 : 1].fist, dt);
     }
     else if (s.mode === 2) plough(s, dt);
@@ -307,7 +358,9 @@ export function makeSpray(scene) {
     if (due.land > 0) landed(s, due.land);
     if (due.arm > 0 && s.hand === 0) landed(s, due.arm);
     if (due.thump > 0) thump(s, due.thump);
-    due.pop = due.land = due.thump = due.slab = due.arm = 0;
+    if (due.shed > 0) shed(s, due.shed);
+    if (s.gust > 0.12) blowing(s, dt);
+    due.pop = due.land = due.thump = due.slab = due.arm = due.shed = 0;
     lumps.move(dt);
     bits.send();
   }
@@ -317,11 +370,5 @@ export function makeSpray(scene) {
     lumps.clear();
   }
 
-  function setMood(name) {
-    bits.setAir(AIR[name]);
-    lumps.color.value.setHex(AIR[name].lump);
-  }
-  setMood('snow');
-
-  return { update, tell, clear, setMood };
+  return { update, tell, clear };
 }

@@ -11,7 +11,7 @@
 import * as THREE from 'three/webgpu';
 import {
   abs, attribute, color, cross, dFdx, dFdy, dot, exp, float, length, max, min, mix, mx_noise_float, normalViewGeometry,
-  positionView, saturate, sign, smoothstep, uniform, vec2,
+  positionView, saturate, sign, smoothstep, step, uniform, vec2,
 } from 'three/tsl';
 import { HAND } from '../sim/handplant.js';
 import * as V from '../sim/vec.js';
@@ -29,19 +29,13 @@ const HEEL = 0.045; // the ankle sits this far behind the middle of the boot
 const SKI = 0.88; // half the length of a ski
 
 // How each side marks, and how long the wind takes to fill a track: never on snow.
-const GROUNDS = {
-  snow: { floor: 0x6c7783, bank: 0xd3d9df, banks: 0.3, fill: 0 },
-  sand: { floor: 0x473e36, bank: 0xa0968a, banks: 0.8, fill: 1 / 32 },
-};
+const SNOW = { floor: 0x6c7783, bank: 0xd3d9df, banks: 0.3, fill: 0 };
+const SAND = { floor: 0x473e36, bank: 0xa0968a, banks: 0.8, fill: 1 / 32 }; // `banks` is how much a straight line pushes up on both sides
 
 export function makeTracks(scene) {
   const look = {
     clock: uniform(0),
     oldest: uniform(-100), // the next piece to go was laid at this time
-    fill: uniform(0),
-    banks: uniform(0), // how much a straight line pushes up on both sides
-    floor: uniform(new THREE.Color()),
-    bank: uniform(new THREE.Color()),
   };
 
   const data = new Float32Array(PIECES * PIECE); // zeros draw nothing
@@ -117,6 +111,8 @@ export function makeTracks(scene) {
       data.set(p.b, o + WIDE);
       data.set(left, o + WIDE * 2);
       data.set(right, o + WIDE * 3);
+      // Sand is kept as a groove with a width below zero. All four corners agree, so no piece is half of each.
+      if (ground.surface.kind === 'sand') for (let k = 0; k < 4; k++) data[o + WIDE * k + 7] *= -1;
       if (moved < STEP) return; // this piece is still growing
       p.piece = -1;
     } else left[8] = right[8] = 0; // a line begins with nothing
@@ -283,16 +279,7 @@ export function makeTracks(scene) {
     loose.clear();
   }
 
-  function setMood(name) {
-    const g = GROUNDS[name];
-    look.floor.value.setHex(g.floor);
-    look.bank.value.setHex(g.bank);
-    look.banks.value = g.banks;
-    look.fill.value = g.fill;
-  }
-  setMood('snow');
-
-  return { update, setMood, clear };
+  return { update, clear };
 }
 
 /** Put something flat on the ground: drawn right after it, and under everything that stands on it. */
@@ -334,7 +321,7 @@ function tipped(height) {
 /** Meters across one pixel, for something measured in meters. */
 const across = (x) => length(vec2(dFdx(x), dFdy(x)));
 
-function trackLook({ clock, oldest, fill, banks, floor, bank }) {
+function trackLook({ clock, oldest }) {
   const m = new THREE.MeshLambertNodeMaterial();
   sinks(m);
   const groove = attribute('groove', 'vec4');
@@ -344,18 +331,20 @@ function trackLook({ clock, oldest, fill, banks, floor, bank }) {
   const depth = groove.z;
 
   // Sand runs back in from both walls, and the banks blow flat.
-  const open = saturate(clock.sub(laid.x).mul(fill)).oneMinus().toVar();
-  const half = groove.y.mul(open).toVar();
+  const sand = step(groove.y, 0);
+  const wide = abs(groove.y).toVar();
+  const open = saturate(clock.sub(laid.x).mul(sand).mul(SAND.fill)).oneMinus().toVar();
+  const half = wide.mul(open).toVar();
   const pixel = across(x).toVar();
   const wall = max(float(0.016), pixel.mul(0.8)).toVar();
   const inside = smoothstep(half.add(wall), half.sub(wall), at).mul(smoothstep(0, 0.15, open)).toVar();
 
   const lumps = mx_noise_float(vec2(laid.y.mul(9), x.mul(14))).mul(0.5).add(0.75);
-  const high = max(groove.w.mul(sign(x)).mul(0.9).add(banks), 0).mul(lumps).mul(open).toVar();
+  const high = max(groove.w.mul(sign(x)).mul(0.9).add(mix(float(SNOW.banks), SAND.banks, sand)), 0).mul(lumps).mul(open).toVar();
   const ridge = exp(at.sub(half).sub(0.034).div(0.026).pow(2).negate()).mul(high).toVar();
 
   // A sideways ski leaves scratches along its way instead of one clean groove.
-  const patch = smoothstep(0.12, 0.4, groove.y).toVar();
+  const patch = smoothstep(0.12, 0.4, wide).toVar();
   const scratch = mx_noise_float(vec2(x.mul(34), laid.y.mul(0.5))).mul(patch).toVar();
 
   // Light and shade from the shape: tip the normal by the slope of the groove and its banks.
@@ -366,8 +355,10 @@ function trackLook({ clock, oldest, fill, banks, floor, bank }) {
   // One line is a gray shade. A hundred on top of each other are a worn rut, never a black hole.
   const dug = inside.mul(depth).mul(scratch.mul(0.35).add(1)).mul(mix(0.62, 0.32, patch));
   const pushed = min(ridge, 1).mul(depth.mul(0.7).add(0.2)).mul(inside.oneMinus());
-  const edge = smoothstep(groove.y.add(RIM), groove.y.add(RIM - 0.025), at); // nothing left at the ribbon's edge
+  const edge = smoothstep(wide.add(RIM), wide.add(RIM - 0.025), at); // nothing left at the ribbon's edge
   const going = smoothstep(oldest, oldest.add(4), laid.x); // the oldest meters fade before they go
+  const floor = mix(color(SNOW.floor), color(SAND.floor), sand);
+  const bank = mix(color(SNOW.bank), color(SAND.bank), sand);
   m.colorNode = mix(floor, bank, saturate(pushed.div(max(dug.add(pushed), 0.001))));
   m.opacityNode = saturate(dug.add(pushed)).mul(edge).mul(going);
   return m;

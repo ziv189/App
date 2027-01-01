@@ -5,16 +5,23 @@ import { flyStep } from './air.js';
 import { armInCrest } from './brink.js';
 import { clearHands, moveFeet } from './feet.js';
 import { HAND, onTheArm } from './handplant.js';
+import { popThatLands } from './care.js';
 import { judge, KEEPS, measureLanding, SHAKES } from './land.js';
 import { AIR, FOLDED, GROUND, LEG_MOST } from './legs.js';
 import { judgedPop, popLate, popWindow } from './lip.js';
-import { HELP, LIMITS, RAD } from './numbers.js';
+import { HELP, LIMITS, RAD, SURFACES } from './numbers.js';
+import { forgetRail, railsInTheAir } from './rail.js';
+import { aimAtRail } from './railaim.js';
+import { nameSlide } from './railname.js';
+import { comesRound } from './railoff.js';
 import { hitTree, hitWall, kickSlab } from './ride.js';
 import { setUp } from './setup.js';
+import { STEEP } from './steep.js';
 import { takeOff } from './throw.js';
 import { nameTrick } from './tricks.js';
 import { fall } from './tumble.js';
-import { addScaled, clamp, copy, cross, dot, flatten, length, qrotate, ramp, set, toward, vec } from './vec.js';
+import { backOnWall, overTheEdge } from './vert.js';
+import { addScaled, clamp, copy, cross, dot, flatten, length, qrotate, ramp, set, toward, turn, vec } from './vec.js';
 import * as W from './world.js';
 
 const DOWNWARD = vec(0, -1, 0);
@@ -35,13 +42,16 @@ export function leave(s, popped) {
   a.popped = popped > 0;
   a.popError = a.popped && s.popError < 0 ? s.popError : NaN;
   a.drift = 0;
+  a.rail = a.leaves = null;
+  a.planned = a.beside = a.fromRail = a.quiet = false;
+  a.wall = overTheEdge(s);
   s.popped = !a.popped && s.popReady > 0; // the pop that waited for this lip
   if (s.popped) {
     popped = s.popReady;
     a.popped = true;
     a.popError = s.popError;
     const early = -a.popError - a.window;
-    if (early > 0) {
+    if (early > 0 && !a.wall) {
       const flat = Math.min(help.landing === 25 ? 2 : 3.4, (57.3 * s.speed * early) / 16) * RAD;
       const level = Math.hypot(v.x, v.z);
       const k = Math.cos(Math.atan2(v.y, level) - flat) / Math.cos(Math.atan2(v.y, level));
@@ -49,7 +59,7 @@ export function leave(s, popped) {
       v.z *= k;
       a.drift = Math.min(help.landing === 25 ? 4 : 9, early * 90) * RAD; // tips come up
     }
-    v.y += lim.pop * popped;
+    v.y += lim.pop * (a.wall ? popped : popThatLands(s, popped));
   } else if (!a.popped) {
     a.popError = s.popError < 0 ? s.popError : NaN;
   }
@@ -78,6 +88,7 @@ export function leave(s, popped) {
   const said = s.said;
   const fresh = !onTheRamp && s.time - said.at < 0.14 + s.lag;
   a.throw.wind = held ? s.wind * s.windDir * (1 - 0.35 * s.tired) : 0; // skis that slip give your shoulders nothing to push on
+  a.sideways = Math.abs(a.throw.wind) > 0.2; // and then a rail is met with the skis across it
   a.throw.time = s.windTime;
   a.throw.x = fresh && !a.trip ? said.x : 0;
   a.throw.y = a.trip ? 1 : fresh ? said.y : 0;
@@ -95,6 +106,8 @@ export function leave(s, popped) {
   takeOff(s, a);
   s.lean = s.leanRate = s.pitch = s.sway = 0;
   s.on('takeoff', popped, a.popError);
+  // Loose snow lies on every roof and every cornice, and it comes along.
+  if (s.surface.id === SURFACES.tin.id || W.onCliff(s.base.x, s.base.z)) s.on('shed', a.lipSpeed);
   if (popped > 0) s.on('pop', popped, judgedPop(s));
 }
 
@@ -103,6 +116,7 @@ export function airStep(s, h, dt) {
   if (h.squeeze > 0.05 && s.kneesOpen) s.kneesAt = s.time;
   s.kneesOpen = h.squeeze <= 0.05;
   if (setUp(s, h, dt)) popLate(s);
+  if (a.rail !== null) aimAtRail(s, a, dt);
   flyStep(s, a, h, dt);
   if (hitWall(s, dt)) {
     fall(s, 'wall');
@@ -110,7 +124,10 @@ export function airStep(s, h, dt) {
   }
   // Over one hand the stick and the trigger are still holding the arm down. On Both Feet they move your feet again
   // as soon as it lets go, and then it can go wrong. With help on, nobody has to hurry.
-  if (a.hand === 0 || (s.airTime > HAND && HELP[s.help].landing === 0)) moveFeet(s, h, dt);
+  // Coming off a rail the sticks are still holding your balance. They move your feet once they have been let go, and in
+  // a short hop not at all.
+  if (a.quiet && a.lands > 0.5 && Math.abs(h.footLX) + Math.abs(h.footLY) + Math.abs(h.footRX) + Math.abs(h.footRY) < 0.6) a.quiet = false;
+  if (!a.quiet && (a.hand === 0 || (s.airTime > HAND && HELP[s.help].landing === 0))) moveFeet(s, h, dt);
   s.speed = length(s.v);
   const flat = 1 - Math.min(1, dt * 9); // the skis level out, the feet come together
   s.edgeL *= flat;
@@ -126,11 +143,12 @@ export function airStep(s, h, dt) {
   base.x = p.x + _v.x * s.leg;
   base.y = p.y + _v.y * s.leg;
   base.z = p.z + _v.z * s.leg;
+  if (railsInTheAir(s, h, dt)) return;
   const g = W.sample(base.x, base.z, _g);
   const gap = (base.y - g.y) * g.ny;
   const body = (p.y - W.height(p.x, p.z)) * g.ny;
   const falling = s.v.x * g.nx + s.v.y * g.ny + s.v.z * g.nz < 0.2;
-  if ((gap <= 0 || body < 0.42) && falling && !onTheArm(s)) touchDown(s, g, h);
+  if (a.wall && !a.deck ? backOnWall(s, a, g) : (gap <= 0 || body < 0.42) && falling && !onTheArm(s)) touchDown(s, g, h);
   else if (s.airTime > 9) fall(s, 'lost');
   else {
     const tree = W.treeAt(p.x, p.z, 0.24);
@@ -140,11 +158,13 @@ export function airStep(s, h, dt) {
 
 export function touchDown(s, g, h) {
   const a = s.flight;
+  const rest = comesRound(s, a);
   const m = measureLanding(s, a, g);
   const ground = g.surface;
   const sand = ground.kind === 'sand';
   const j = judge(s, m, ground);
   const real = s.airTime > 0.42 || m.drop > 0.6; // anything less is a hop
+  const slid = s.slide.line; // off a rail, and now it is time to say what that was
 
   const last = s.last;
   last.air = s.airTime;
@@ -156,7 +176,7 @@ export function touchDown(s, g, h) {
   last.load = j.load;
   last.off = j.off;
 
-  if (!sand && g.ny < 0.75 && real) {
+  if (g.cut && g.ny < 0.75 && real) {
     fall(s, 'edge', m);
     return;
   }
@@ -178,7 +198,8 @@ export function touchDown(s, g, h) {
   // feet get there over the next tenth of a second.
   const { footing } = s;
   copy(footing, base);
-  let leg = clamp((p.y - W.height(p.x, p.z)) * n.y, FOLDED, 1.02);
+  const wall = n.y < STEEP && !g.cut; // there the ground straight below you says nothing about how far your legs reach
+  let leg = wall ? s.leg : clamp((p.y - W.height(p.x, p.z)) * n.y, FOLDED, 1.02);
   let miss = 0;
   for (let i = 0; i < 4; i++) {
     base.x = p.x - n.x * leg;
@@ -187,7 +208,7 @@ export function touchDown(s, g, h) {
     miss = p.y - n.y * leg - g.y;
     leg += miss * g.ny;
   }
-  if (Math.abs(miss) > 0.02) {
+  if (Math.abs(miss) * (wall ? n.y : 1) > 0.02) {
     // In a crease "straight down through your soles" can miss the ground. Then it is just down.
     set(n, 0, 1, 0);
     W.sample(p.x, p.z, g);
@@ -209,9 +230,14 @@ export function touchDown(s, g, h) {
   s.pitch = m.pitch * RAD;
   s.sway = m.roll * RAD;
   s.lean = s.leanRate = s.swing = s.pivot = 0;
+  if (rest !== 0) {
+    turn(f, n, -rest);
+    cross(r, f, n);
+    s.pivot = rest;
+  }
 
   // Small touches on the way over a bump are not landings.
-  const grade = real ? j.grade : '';
+  const grade = real ? j.grade : slid ? (j.kind ? 'sketchy' : j.grade) : '';
   const keeps = KEEPS[grade] * (1 - 0.25 * Math.sin(Math.abs(m.heading) * RAD)) * (sand ? 0.95 : 1);
   s.shaky = SHAKES[grade];
   const keep = dot(v, n);
@@ -222,7 +248,7 @@ export function touchDown(s, g, h) {
   s.press = LEG_MOST * 0.6;
   s.primed = false;
   s.windOld = real && h.wind !== 0;
-  s.spent = true;
+  s.spent = !a.wall; // in a pipe the squeeze that softened this landing is the crouch for the next wall
   s.gripTop = h.grip;
   s.popReady = s.popError = 0;
   s.said.size = 0;
@@ -234,10 +260,12 @@ export function touchDown(s, g, h) {
     else s.dragR = 1;
   }
   last.grade = grade;
-  last.name = real ? nameTrick(a, s.grabs, s.shape) : '';
+  last.name = slid ? nameSlide(s, a, m.switched) : real ? nameTrick(a, s.grabs, s.shape) : '';
+  if (slid) forgetRail(s);
   s.almost = real && j.almost;
   a.trip = false;
   a.hand = 0;
   if (sand && m.drop > 1.6 && Math.hypot(n.x, n.z) > 0.5 && s.time - s.slabbed > 4) kickSlab(s);
   s.on('land', m.drop, grade, last.name);
+  if (ground.id === SURFACES.tin.id) s.on('shed', 2);
 }

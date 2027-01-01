@@ -12,10 +12,14 @@ export function makeDevices(target) {
   const devices = {
     controller,
     using: 'keys',
-    /** What the menus should do this frame: 'toggle', 'back' or nothing, a step, a pick. */
+    /** What the menus should do this frame: 'toggle', 'back', 'map' or nothing, a step, a pick. */
     menu: '',
     step: 0,
     pick: false,
+    wayX: 0, // the step as a direction, y pointing down
+    wayY: 0,
+    page: 0, // one region on, or back
+    turn: false, // turn the sheet over
     set playing(on) {
       keys.playing = on;
       controller.steering = true;
@@ -36,6 +40,10 @@ export function makeDevices(target) {
       devices.menu = keys.menu || controller.menu;
       devices.step = controller.step;
       devices.pick = controller.pick;
+      devices.wayX = controller.wayX;
+      devices.wayY = controller.wayY;
+      devices.page = controller.page;
+      devices.turn = controller.turn;
       keys.menu = '';
     },
   };
