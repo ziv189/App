@@ -20,7 +20,9 @@ const FEEL = {
   behind: 4.2, fast: 0.6, flying: 0.7, closer: -0.8, crouched: -0.25, landed: -0.7, // meters back
   nearest: 2.8, // however you turn
   height: 0.85, side: 0.4, // meters above the snow, and off to one side
-  aside: 1.3, // further off your line as a jump goes on, so that you don't hide your own landing
+  // Further off your line as a jump goes on, so that you don't hide your own landing. Only a little: the filmers go one
+  // to three meters, but from there half of you is a dark shape in front of dark trees.
+  aside: 0.4,
   rides: 0.52, // share of the jump the camera goes up with you
   // Where your middle sits in the picture: 0 is the top edge, 1 the bottom.
   flat: 0.53, slope: 0.62, rising: 0.45, falling: 0.38,
