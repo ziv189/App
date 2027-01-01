@@ -1,7 +1,8 @@
 // A shot is everything drawing needs to know about one moment. The game keeps the last two and
 // draws the skier between them, so 240 steps a second look smooth at any frame rate (p.22).
 
-import { AIR } from './legs.js';
+import { KICK } from './handplant.js';
+import { AIR, GROUND } from './legs.js';
 import { copy, mix, qcopy, qslerp, quat, vec } from './vec.js';
 import { height } from './world.js';
 
@@ -28,7 +29,7 @@ export function makeShot() {
   s.stroke = -9;
   s.off = 0;
   s.butter = 0;
-  s.plant = s.hand = 0;
+  s.plant = s.hand = s.kick = s.leans = 0;
   s.vault = false;
   s.going = 0;
   s.cuts = 0;
@@ -53,6 +54,8 @@ export function takeShot(shot, skier) {
   shot.shoulder = skier.flight.shoulder;
   shot.plant = skier.mode === AIR ? skier.flight.plant : 0;
   shot.hand = skier.mode === AIR ? skier.flight.hand : 0;
+  shot.kick = skier.kick * Math.min(1, (skier.time - skier.kickedAt) / KICK);
+  shot.leans = skier.mode === GROUND && skier.time - skier.said.at < 0.2 ? skier.said.size : 0;
   shot.vault = skier.mode === AIR && skier.flight.vault;
   shot.grabL = skier.grab[0].what;
   shot.holdL = skier.grab[0].hold;
@@ -86,6 +89,8 @@ export function blendShots(out, a, b, k) {
   out.surface = b.surface;
   out.plant = b.plant;
   out.hand = b.hand;
+  out.kick = b.kick;
+  out.leans = b.leans;
   out.vault = b.vault;
   out.grabL = b.grabL;
   out.grabR = b.grabR;

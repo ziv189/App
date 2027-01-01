@@ -99,6 +99,16 @@ export const LANDED = pose({
   R: { swing: -14, out: 36, bend: 50, turn: 0, wrist: -22, knee: 12 },
 });
 
+/**
+ * Down backward you don't sit, you bow: nearly straight legs, one foot behind the other, the back flat within a
+ * fifth of a second, one hand down in front of the boots (five landings in three clips). After a spin to the left.
+ */
+export const BACKED = pose({
+  hipPitch: 39, pitch: 77, hipYaw: -3, yaw: -8, roll: 5, nod: -14, shift: 0.01,
+  L: { swing: -34, out: 38, bend: 36, turn: 2, wrist: -10, footX: 0.07, footZ: 0.1, toe: 3, knee: 1 },
+  R: { swing: 30, out: 3, bend: 26, turn: 2, wrist: 20, footX: 0.07, footZ: -0.1, toe: 3, knee: 1 },
+});
+
 /** Shoulders wound up to the right, for a spin to the left. mirror() for the other way. */
 export const WOUND = pose({
   hipPitch: 25, pitch: 44, hipYaw: -15, yaw: -46, roll: 5, look: 34, shift: 0.02,
@@ -107,20 +117,27 @@ export const WOUND = pose({
 });
 
 /**
- * Setting a spin to the left on the way up a jump: tall over the right leg, the left one braced far out with its
- * ski brushing across, chest wound to the right (nine more clips, all of them). It is the braced ski that turns you.
+ * Setting a spin to the left on the way up a jump: tall, feet more than a meter apart with the skis still running
+ * side by side, chest wound to the right (six of the nine later clips, and nobody does it any other way).
  */
 export const SET = pose({
-  hipPitch: 8, pitch: 15, hipYaw: -12, yaw: -36, look: 34, nod: -3, sink: 0,
-  L: { swing: 34, out: -6, bend: 52, turn: 34, wrist: -30, footX: 0.52, footZ: -0.05, toe: -34, edge: -14, knee: -4 },
-  R: { swing: -18, out: 34, bend: 30, turn: 0, wrist: -10, footX: 0.22, footZ: 0.05, toe: -4, edge: -8, knee: 6 },
+  hipPitch: 5, pitch: 15, hipYaw: -10, yaw: -48, look: 42, nod: -4, sink: 0,
+  L: { swing: 36, out: -14, bend: 40, turn: 24, wrist: -30, footX: 0.47, footZ: -0.05, knee: -2 },
+  R: { swing: -30, out: 28, bend: 32, turn: 6, wrist: -10, footX: 0.34, footZ: 0.05, knee: 5 },
 });
 
 /** Letting that spin go, right at the lip: the chest is thrown round far ahead of the hips, one arm swings across. */
 export const FLUNG = pose({
-  hipPitch: 11, pitch: 20, hipYaw: 18, yaw: 64, roll: -7, look: 12, nod: 20,
+  hipPitch: 8, pitch: 22, hipYaw: 20, yaw: 92, roll: -6, look: 6, nod: 16,
   L: { swing: -44, out: 24, bend: 26, turn: 10, wrist: -8 },
   R: { swing: 98, out: -8, bend: 30, turn: 0, wrist: -34 },
+});
+
+/** The same for a cork: the chest drops level over the feet before the skis have left, arms out like a propeller. */
+export const DIVED = pose({
+  hipPitch: 28, pitch: 64, hipYaw: 18, yaw: 82, roll: -8, look: 4, nod: 4,
+  L: { swing: -50, out: 70, bend: 10, turn: 0, wrist: -16 },
+  R: { swing: 34, out: 40, bend: 12, turn: 0, wrist: -20 },
 });
 
 export const PLOW = pose({
@@ -229,15 +246,39 @@ export const SPIN_TIGHT = pose({
   R: { swing: 56, out: -4, bend: 84, turn: 44, wrist: -30, footZ: -0.05, tip: -12, knee: 4 },
 });
 
+/** The last third of a second of an upright spin: one arm straight up, the other low, eyes over the shoulder on the snow. */
+export const SPIN_HOME = pose({
+  hipPitch: 1, pitch: 20, roll: -4, yaw: -8, look: 40, nod: 14,
+  L: { swing: 14, out: 18, bend: 38, turn: 12, wrist: -20, knee: 5 },
+  R: { swing: -8, out: 126, bend: 34, turn: 0, wrist: 0, knee: 6 },
+});
+
+// ------------------------------------------------------------------------------------------- on the tips
+// Turning left on the tips of the skis where the snow or the sand drops away. Not a squat but a plank: the legs stay
+// long and the whole body lies out over the tips, chest level (one of the later clips, off a round crest).
+
+export const ON_TIPS = pose({
+  shift: 0.8, sink: -0.02, hipPitch: 50, pitch: 62, roll: -6, yaw: -12, nod: -14, look: 14,
+  L: { swing: -36, out: 34, bend: 24, turn: 10, wrist: -20, footX: -0.03, knee: 3 },
+  R: { swing: 104, out: 52, bend: 22, turn: 10, wrist: -6, footX: -0.03, knee: 3 },
+});
+
+/** Half way round the arms change places, and the chest goes on ahead of the hips. */
+export const OFF_TIPS = pose({
+  shift: 0.84, sink: 0.02, hipPitch: 52, pitch: 68, roll: 6, yaw: 30, nod: -18, look: 32,
+  L: { swing: 106, out: 50, bend: 20, turn: 10, wrist: -4, footX: -0.05, knee: 4 },
+  R: { swing: -34, out: 36, bend: 30, turn: 0, wrist: -20, footX: -0.05, knee: 3 },
+});
+
 // ------------------------------------------------------------------------------------------- corks
 // All to the left. The numbers were fitted joint by joint to a double cork in one of the later clips, and
 // the other corks go through the same shapes. The seconds are his, counted from the lip.
 
-/** 0.3 s: the chest folds over the skis, both arms hang. */
+/** 0.1 to 0.3 s: the feet are pulled up behind at once, tips hanging, and the chest folds over them. */
 export const BOWED = pose({
-  hipPitch: 16, pitch: 40, yaw: 22, look: 14, nod: 8,
-  L: { swing: 26, out: 24, bend: 22, turn: 0, wrist: -14, footZ: -0.04, tip: -10, footX: -0.03, knee: 6 },
-  R: { swing: 34, out: 26, bend: 22, turn: 4, wrist: -20, footZ: -0.07, tip: -12, footX: -0.03, knee: 6 },
+  hipPitch: 16, pitch: 40, yaw: 24, look: 14, nod: 8,
+  L: { swing: 26, out: 24, bend: 22, turn: 0, wrist: -14, footZ: -0.16, tip: -22, footX: -0.03, knee: 6 },
+  R: { swing: 34, out: 26, bend: 22, turn: 4, wrist: -20, footZ: -0.13, tip: -20, footX: -0.03, knee: 6 },
 });
 
 /** 0.5 s: chest thrown round ahead of the hips. One leg long, the other folded, arms trailing. */
@@ -261,11 +302,32 @@ export const X = pose({
   R: { swing: 40, out: 16, bend: 4, turn: 0, wrist: 0, footX: -0.16, footY: -0.01, footZ: -0.06, toe: -20, tip: -6, edge: 4, knee: 4 },
 });
 
-/** The last half second: folded over at the hips with long legs reaching down for the snow, arms out wide. */
+/** Between the two dips, upright for a moment: still small, but the hips open, heels under the seat, skis like scissors. */
+export const HEELS = pose({
+  hipPitch: -30, pitch: -4, roll: 20, hipRoll: 10, yaw: 4, nod: -8, shift: -0.08,
+  L: { swing: -20, out: 58, bend: 44, turn: 0, wrist: -14, footX: -0.06, footZ: 0.14, toe: -8, tip: 12, knee: 4 },
+  R: { swing: 10, out: 14, bend: 24, turn: 0, wrist: -14, footX: -0.06, footZ: -0.18, toe: -8, tip: -20, knee: 4 },
+});
+
+/** The last third of a second and the touch: chest still level, long legs, one arm straight up, the other hanging to the snow. */
 export const PIKED = pose({
-  hipPitch: 22, pitch: 62, yaw: 8, look: -4, nod: 0,
-  L: { swing: 12, out: 62, bend: 28, turn: 8, wrist: -14, footZ: -0.05, tip: -5, knee: 7 },
-  R: { swing: 44, out: 78, bend: 38, turn: 0, wrist: -28, footZ: -0.09, tip: 8, knee: 9 },
+  hipPitch: 24, pitch: 72, roll: 12, nod: -14, shift: 0.01,
+  L: { swing: 58, out: 96, bend: 26, turn: 6, wrist: -20, footZ: -0.04, tip: -3, knee: 7 },
+  R: { swing: 4, out: 54, bend: 30, turn: 10, wrist: -24, footZ: -0.06, tip: 8, knee: 6 },
+});
+
+/** A third of a second after the touch: down on the heels, one hand ahead at the knee, the other behind the hip. */
+export const CORK_LOW = pose({
+  hipPitch: 18, pitch: 48, roll: 6, yaw: -4, nod: -4, look: -8, shift: -0.07,
+  L: { swing: -20, out: 14, bend: 32, turn: -20, wrist: -16, footZ: -0.03, knee: 9 },
+  R: { swing: 50, out: 8, bend: 34, turn: 4, wrist: -40, footZ: 0.05, knee: 12 },
+});
+
+/** And up again with open arms, into the first turn. */
+export const RISEN = pose({
+  hipPitch: 10, pitch: 20, yaw: 16, roll: -3, nod: 8, look: -16,
+  L: { swing: 66, out: 72, bend: 36, turn: -14, wrist: -14, footZ: -0.05, knee: 8 },
+  R: { swing: 34, out: 74, bend: 48, turn: -6, wrist: -22, footZ: 0.02, knee: 10 },
 });
 
 /** The left shoulder dropped in the middle of a flip: one arm up, one down across the body (p.46). */
@@ -276,27 +338,41 @@ export const DROPPED = pose({
 });
 
 // ---------------------------------------------------------------------------------- over one hand
-// Written for the left hand. The seconds are counted from kicking off.
+// Written for the left hand, from a film of it, joint by joint. The seconds are counted from the skis leaving the snow.
 
-/** 0.15 s: the body is a plank on its way down onto that hand, legs together behind it. */
+/** -0.1 s: long legs push him over onto that hand, the other arm swings up. */
+export const KICKED = pose({
+  hipPitch: 6, pitch: 25, roll: -4, yaw: 20, skew: -4,
+  L: { swing: 25, out: 91, bend: 5, turn: -9, footX: -0.02, knee: 4 },
+  R: { swing: -10, out: 80, bend: 20, turn: 0, footX: -0.03, knee: 5 },
+});
+
+/** 0.1 s: the body is level, a straight arm takes it, and the knees are folding already. */
 export const TOPPLE = pose({
-  hipPitch: 4, pitch: 12, roll: -16, hipRoll: -5, yaw: -10, look: -10,
-  L: { swing: 16, out: 84, bend: 4, turn: 0, wrist: -60, footX: -0.05, footZ: -0.02, tip: -6, knee: 2 },
-  R: { swing: -34, out: 66, bend: 36, turn: 0, wrist: 6, footX: -0.05, footZ: -0.08, tip: -10, knee: 4 },
+  hipPitch: 4, pitch: 10, roll: 10, yaw: 19, skew: -4, look: -6, tilt: 8,
+  L: { swing: 20, out: 99, bend: 2, turn: -5, footX: -0.05, tip: -6, knee: 3 },
+  R: { swing: 4, out: 87, bend: 30, turn: 0, footX: -0.03, footZ: -0.04, tip: -8, knee: 4 },
 });
 
-/** 0.45 s: upside down on a straight arm, knees bent, skis up, the free hand at the chest. */
+/** 0.4 s: upside down on a straight arm, the trunk bent sideways over it, skis level above, the free hand at the chest. */
 export const OVER = pose({
-  hipPitch: 10, pitch: 18, roll: -10, hipRoll: -2, yaw: 8, nod: -16,
-  L: { swing: 172, out: 8, bend: 4, turn: 0, wrist: 40, footX: -0.05, footY: 0.1, footZ: -0.3, tip: -62, knee: 6 },
-  R: { swing: 46, out: 18, bend: 104, turn: 34, wrist: -30, footX: -0.05, footY: 0.06, footZ: -0.34, tip: -66, knee: 8 },
+  hipPitch: 19, pitch: 34, roll: 32, yaw: -13, nod: 9, look: -10, tilt: 7,
+  L: { swing: 32, out: 138, bend: 16, turn: 0, wrist: -20, footX: -0.1, tip: -8, knee: -2 },
+  R: { swing: 40, out: 12, bend: 115, turn: 20, wrist: 10, footX: 0.03, tip: -10, knee: 2 },
 });
 
-/** 0.75 s: folded, skis coming round underneath, the free hand going ahead for the landing. */
+/** 0.6 s: the arm has pushed off. A ball, chest on the knees. */
+export const BALL = pose({
+  hipPitch: 21, pitch: 53, roll: -9, yaw: -15, nod: -5,
+  L: { swing: 71, out: 5, bend: 55, turn: -22, wrist: 60, tip: -6, knee: 5 },
+  R: { swing: 10, out: 27, bend: 62, turn: 25, wrist: 48, footX: -0.03, tip: -6, knee: 7 },
+});
+
+/** 0.85 s and on: the legs come down, the free hand's pole goes into the snow ahead. */
 export const DROP = pose({
-  hipPitch: 24, pitch: 56, nod: -4,
-  L: { swing: 40, out: 34, bend: 40, turn: 6, wrist: -20, footZ: -0.06, tip: -12, knee: 8 },
-  R: { swing: 84, out: 26, bend: 22, turn: 0, wrist: 20, footZ: -0.02, tip: -8, knee: 10 },
+  hipPitch: 14, pitch: 40, roll: 6, yaw: -9, nod: -4,
+  L: { swing: 40, out: 25, bend: 57, turn: 20, wrist: -10, footX: -0.05, tip: -4, knee: 7 },
+  R: { swing: 24, out: 45, bend: 32, turn: 22, wrist: 0, footX: -0.03, tip: -4, knee: 9 },
 });
 
 // ------------------------------------------------------------------------------------- gone wrong

@@ -13,6 +13,7 @@ import {
   abs, attribute, color, cross, dFdx, dFdy, dot, exp, float, length, max, min, mix, mx_noise_float, normalViewGeometry,
   positionView, saturate, sign, smoothstep, uniform, vec2,
 } from 'three/tsl';
+import { HAND } from '../sim/handplant.js';
 import * as V from '../sim/vec.js';
 import * as W from '../sim/world.js';
 import { sinks } from './slump.js';
@@ -221,7 +222,7 @@ export function makeTracks(scene) {
       lift(rightSki);
     }
     const both = drag > 0 && Math.min(s.dragL, s.dragR) > 0.3;
-    if (s.hand !== 0 && s.airTime < 0.6) {
+    if (s.hand !== 0 && s.airTime < HAND) {
       // Going over one hand: the glove slides along under you (sim/handplant.js).
       const { fist } = arms[s.hand < 0 ? 0 : 1];
       runs(v.x, 0, v.z, n);

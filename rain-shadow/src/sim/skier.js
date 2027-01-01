@@ -5,7 +5,7 @@
 // setup.js, when you let go is in lip.js, and the way back for another try is in marker.js.
 
 import { clearHands, makeHand } from './feet.js';
-import { handPlant } from './handplant.js';
+import { handPlant, kickOver } from './handplant.js';
 import { copyPad, makeHands, makePad, readHands } from './hands.js';
 import { airStep } from './jump.js';
 import { AIR, GROUND, DOWN, SAND_STAND, STAND } from './legs.js';
@@ -74,6 +74,8 @@ export class Skier {
     this.buttered = 0; // for how long
     this.round = 0; // and how far, in radians
     this.combed = 0; // seconds that one hand has been on the ground
+    this.kick = 0; // pushing off to go over that hand: -1 the left one, 1 the right one...
+    this.kickedAt = -9; // ...since when
     this.slab = 0; // seconds left on loose sand
     this.carpet = false; // a whole sheet of it that you kicked loose yourself (p.51)
     this.slabbed = -9;
@@ -169,7 +171,7 @@ export class Skier {
     this.weight = this.crouch = this.deepest = this.tuck = this.edgeL = this.edgeR = 0;
     this.slipL = this.slipR = this.looseL = this.looseR = 0;
     this.plow = this.spread = this.splits = this.hard = this.dig = this.dragL = this.dragR = 0;
-    this.pivot = this.slab = this.ahead = this.tired = this.shove = this.heels = 0;
+    this.pivot = this.slab = this.ahead = this.tired = this.shove = this.heels = this.kick = 0;
     this.heelsAt = -9;
     this.butter = this.buttered = this.round = this.combed = 0;
     this.slabbed = -9;
@@ -237,6 +239,7 @@ export class Skier {
       }
     }
 
+    if (this.mode === GROUND) kickOver(this);
     if (this.mode === GROUND) groundStep(this, h, dt);
     else if (this.mode === AIR) airStep(this, h, dt);
     else downStep(this, h, pad, dt);

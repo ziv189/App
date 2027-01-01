@@ -4,11 +4,12 @@
 import { leave } from './jump.js';
 import { SLIM } from './air.js';
 import { justGoing } from './setup.js';
-import { ramp, scale, set, turn } from './vec.js';
+import { mix, ramp, scale, set, turn } from './vec.js';
 import * as W from './world.js';
 
 const SLOW = 4.2; // m/s: faster than this the brink throws you before you can spin on it
-const SPIN = 5.6; // rad/s on the tips of your skis
+const SPIN = 7.4; // rad/s on the tips of your skis at first...
+const RESTS = 4.2; // ...and when you lie on them, waiting for the crest to give
 const GIVES = 1.15; // how fast the crest gives way under them, in crests a second. Some places hold longer
 const PUNCH = 0.8; // seconds: an arm that has been dragging longer than this is only dragging
 const LEAST = 3; // m/s: slower than this there is nothing to swing
@@ -29,7 +30,7 @@ export function brinkButter(s, h, dt) {
     s.primed = false; // this crouch was for the spin
   }
   s.buttered += dt;
-  const by = s.butter * SPIN * ramp(s.buttered, 0, 0.2) * dt;
+  const by = s.butter * mix(SPIN, RESTS, ramp(s.buttered, 0.4, 0.65)) * ramp(s.buttered, 0, 0.18) * dt;
   turn(s.f, s.n, by);
   s.round += by;
   s.swing = by / dt;

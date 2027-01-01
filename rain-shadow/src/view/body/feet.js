@@ -176,8 +176,9 @@ export function placeSkis(b, s, dt) {
     want -= m.fold * 0.31 + 0.04 * s.tuck;
     // "Stretch, fold, stretch" (p.12): going over and not small, the legs are as long as they get.
     want = mix(want, 1.0, ramp(Math.abs(m.flip), 0.9, 2.4) * (1 - s.tuck) * (1 - b.near));
+    want = mix(want, 0.6, m.folds);
     want = mix(want, b.deep, b.deepK);
-    if (s.hand !== 0) want = mix(mix(0.95, 0.66, ramp(s.airTime, 0.14, 0.4)), 0.5, ramp(s.airTime, 0.48, 0.68));
+    if (s.hand !== 0) want = mix(mix(mix(0.9, 0.62, ramp(s.airTime, 0.01, 0.18)), 0.5, ramp(s.airTime, 0.3, 0.56)), 0.72, ramp(s.airTime, 0.62, 0.78));
   } else if (s.mode === 2) want = 0.55 + 0.1 * Math.sin(m.clock * 6.1);
   if (air) {
     // A leg is a spring too: it takes a tenth of a second to get long, less if it was let go on purpose.
@@ -219,7 +220,7 @@ export function placeSkis(b, s, dt) {
       const edge = (i === 0 ? s.edgeL : s.edgeR) * way;
       // Wedge: tips together, tails apart. Splits: feet drifting away from each other.
       const wide = out + 0.2 * s.plow + 0.36 * s.spread * s.spread + 0.1 * s.spread;
-      layOnSnow(foot, s, wide, ahead, x[AT.skew], yaw - side * (-0.384 * s.plow + 0.16 * s.spread), edge * 0.92 + side * x[AT.edge[i]], Math.max(0, x[AT.footY[i]] - 0.004), s.butter === 0 ? -0.36 * Math.min(m.combL, m.combR) * ramp(m.landed, 0.25, 0.7) : 0.27 * ramp(s.buttered, 0, 0.2));
+      layOnSnow(foot, s, wide, ahead, x[AT.skew], yaw - side * (-0.384 * s.plow + 0.16 * s.spread), edge * 0.92 + side * x[AT.edge[i]], Math.max(0, x[AT.footY[i]] - 0.004), s.butter === 0 ? -0.36 * Math.min(m.combL, m.combR) * ramp(m.landed, 0.25, 0.7) : clamp(0.45 + 0.6 * m.back, 0.2, 0.7) * ramp(s.buttered, 0, 0.2));
       if (c < 1) {
         set(foot.at, mix(_air.x, foot.at.x, c), mix(_air.y, foot.at.y, c), mix(_air.z, foot.at.z, c));
         copyFrame(_to, foot.ski);

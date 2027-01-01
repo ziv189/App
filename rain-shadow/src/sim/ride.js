@@ -100,8 +100,9 @@ export function groundStep(s, h, dt) {
   // for a quarter of a second: in the videos you are at your lowest a third of a second after the skis touch.
   const stand = s.sand ? SAND_STAND : STAND;
   const give = s.give * (1 - ramp(s.time - s.landedAt, 0.28, 0.34));
-  const want = Math.min(mix(stand, LOW, s.crouch), mix(stand, LANDED, give));
-  s.legGoal = toward(s.legGoal, want, dt * (want < s.legGoal ? 2.4 : 1.15));
+  const long = s.kick !== 0 || s.butter !== 0; // over a hand, or stretched out over the tips of your skis
+  const want = long ? STAND : Math.min(mix(stand, LOW, s.crouch), mix(stand, LANDED, give));
+  s.legGoal = toward(s.legGoal, want, dt * (want < s.legGoal ? 2.4 : long ? 4 : 1.15));
   if (s.legGoal > s.leg + 0.06) s.legGoal = Math.max(FOLDED, s.leg + 0.06);
   const rise = dot(v, n);
   const strong = LEG_MOST * LIMITS[s.limit].legs;

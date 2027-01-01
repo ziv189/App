@@ -3,15 +3,20 @@
 
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AIR, GROUND, len, over, ride, rolling, round, startAt, under } from './coach.js';
+import { AIR, DEG, DOWN, dot, GROUND, len, over, ride, rolling, round, startAt, under } from './coach.js';
 import { hit } from './bots.js';
 import { makeShot, takeShot } from '../src/sim/shot.js';
+import { height, SHIFT } from '../src/sim/world.js';
 import { makePose } from '../src/view/body/pose.js';
 import { SIZE } from '../src/view/body/skeleton.js';
 
 const minus = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
 const apart = (a, b) => len(minus(a, b));
 const copy = (p) => ({ x: p.x, y: p.y, z: p.z });
+const between = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 });
+/** Degrees between the line from a to b and straight up, and in the corner a-b-c. */
+const fromPlumb = (a, b) => Math.acos((b.y - a.y) / apart(a, b)) * DEG;
+const corner = (a, b, c) => Math.acos(dot(minus(a, b), minus(c, b)) / apart(a, b) / apart(c, b)) * DEG;
 const LIMBS = [['hip', 'knee', SIZE.thigh], ['knee', 'ankle', SIZE.shin], ['shoulder', 'elbow', SIZE.upperArm], ['elbow', 'fist', SIZE.forearm + SIZE.palm]];
 
 /** Sixty pictures a second of one run, from the start until `until` or the end. */
@@ -96,6 +101,29 @@ const filmed = (name) => {
 };
 
 describe('The body', () => {
+  test('whatever happens, there is a body: crashes, bailing out, riding backward, every grab, sand', () => {
+    const grabs = [[0, 0, 0, 0], [0.9, 0.2, -0.9, 0], [0, -0.7, 0, -0.7], [0, -1, 0, -1], [0, 0, 0, 0.9], [-0.8, -0.8, 0, 0], [0, 0.9, 0, 0], [0, 0.9, 0, 0.9], [-0.9, -0.9, -0.9, -0.9]];
+    const runs = grabs.flatMap((feet) => [['lt'], ['rt'], ['lt', 'rt']].map((keys) => off({}, (pad, t, s) => {
+      if (s.mode !== AIR || s.airTime < 0.3 || s.airTime > 1.6) return;
+      for (const k of keys) pad[k] = 1;
+      [pad.lx, pad.ly, pad.rx, pad.ry] = feet;
+    })));
+    const crash = { ...off({ hold: 0.33, y: -1 }), seconds: 9 }; // over and round, and nowhere near finished
+    const bail = off({}, (pad, t, s) => { if (s.mode === AIR && s.airTime > 0.8 && s.airTime < 0.9) pad.bail = 1; });
+    const backward = off({ hold: 0.5, tuck: [0.2, 0.9, 0.8] });
+    const sand = { place: 'shift', seconds: 9, player: ((bot, memory) => (pad, t, s) => bot(pad, s, memory, t))(hit({ pushes: 1, hold: 0.8 }), {}) };
+    const seen = new Set();
+    for (const run of [...runs, crash, bail, backward, sand]) {
+      const { r, pictures } = film(run);
+      for (const e of r.heard('fall')) seen.add(e.b);
+      for (const { t, mode, j } of pictures) {
+        seen.add(`mode ${mode}`);
+        for (const k in j) assert.ok(len(j[k]) < 1e5, `${k} is nowhere at ${round(t)} s, mode ${mode}`); // also catches what is not a number
+      }
+    }
+    assert.ok(seen.has(`mode ${DOWN}`), 'nobody fell, so falling was not looked at');
+  });
+
   test('p.12 nothing snaps: no joint ever changes its speed by more than a quick kick does', (t) => {
     for (const name in RUNS) {
       const { r, pictures } = filmed(name);
@@ -146,6 +174,48 @@ describe('The body', () => {
     }
   });
 
+  test('down backward you bow over long legs, you do not sit down', (t) => {
+    const { r, pictures } = film(off({ hold: 0.5, tuck: [0.2, 0.9, 0.8] }));
+    assert.match(r.heard('land').find((e) => e.c).c, /900/);
+    const touch = pictures.findIndex((p, i) => p.mode === GROUND && i > pictures.findIndex((q) => q.big));
+    const at = pictures.find((p) => p.t >= pictures[touch].t + 0.3).j;
+    const bow = fromPlumb(at.hips, at.neck);
+    const long = apart(at.hips, between(at.footL, at.footR));
+    t.diagnostic(`0.3 s after the touch: chest ${round(bow, 0)} degrees from plumb, hips ${round(long)} m over the skis`);
+    over(bow, 45, 'degrees the chest is folded'); // 59 to 80 in five landings of three clips
+    over(long, 0.8, 'meters from the skis to the hips'); // 0.85 to 0.93
+  });
+
+  test('over one hand the arm is straight and the head stays off the snow', (t) => {
+    const { pictures } = film(RUNS['hand plant on the left']);
+    const start = pictures.find((p) => p.t > 7 && p.mode === AIR).t;
+    const on = pictures.filter((p) => p.t >= start + 0.08 && p.t <= start + 0.42);
+    const bent = on.map(({ j }) => 180 - corner(j.shoulderL, j.elbowL, j.fistL));
+    const low = Math.min(...on.map(({ j }) => j.head.y - height(j.head.x, j.head.z)));
+    t.diagnostic(`elbow bent by ${round(Math.max(...bent), 0)} degrees at the most, head never under ${round(low)} m`);
+    under(Math.max(...bent), 50, 'degrees in the elbow that carries you'); // 0 to 19 in the film
+    over(low, 0.5, 'meters from the head to the snow'); // 0.7
+  });
+
+  test('p.51 brink butter: stretched out over the tips, not crouching on them', (t) => {
+    const pressed = [];
+    const { r, pictures } = film({
+      place: 'shift',
+      seconds: 3,
+      setup: (s) => startAt(s, { x: SHIFT.brinkX + 2, speed: 3.2 }),
+      player: (pad, now, s) => {
+        if (s.mode === GROUND) Object.assign(pad, { lb: 1, ly: 0.9 });
+        pressed.push(s.butter !== 0 && s.buttered > 0.35);
+      },
+    });
+    const { j } = pictures[Math.floor(pressed.lastIndexOf(true) / 4) - 12];
+    const long = apart(j.hips, between(j.ankleL, j.ankleR));
+    const chest = fromPlumb(j.hips, j.neck);
+    t.diagnostic(`hips ${round(long)} m from the boots, chest ${round(chest, 0)} degrees from plumb; ${r.heard('land').find((e) => e.b)?.c ?? ''}`);
+    over(long, 0.82, 'meters from the boots to the hips'); // 0.92 to 0.98 in the clip, in taller boots
+    over(chest, 50, 'degrees the chest lies over');
+  });
+
   test('a landing goes on for a third of a second, and standing up again takes longer', (t) => {
     const { pictures } = filmed('straight air');
     const flight = pictures.findIndex((p) => p.big);
@@ -160,4 +230,13 @@ describe('The body', () => {
     under(at(0.6), 0.65, 'still low after 0.6 seconds, m'); // 0.47
     over(at(1), 0.7, 'up again after a second, m'); // 0.80
   });
+});
+
+test('every pose the body asks for exists', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const folder = new URL('../src/view/body/', import.meta.url);
+  const poses = await import('../src/view/body/poses.js');
+  for (const file of readdirSync(folder)) {
+    for (const [, name] of readFileSync(new URL(file, folder), 'utf8').matchAll(/\bP\.([A-Z_]+)\b/g)) assert.ok(name in poses, `${file} wants the pose ${name}`);
+  }
 });

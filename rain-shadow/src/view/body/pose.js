@@ -111,11 +111,11 @@ export function makePose() {
       if (m.left) leaveSnow(b);
       const pop = 1 - ramp(m.pop, 0.1, 0.4);
       const hit = 1 - ramp(m.landed, 0.05, 0.4);
-      const whip = 1 - ramp(m.whip, 0.1, 0.4);
+      const whip = 1 - ramp(m.whip, 0.25, 0.5);
       const push = 1 - ramp(m.push, 0.3, 0.6);
       const comb = Math.max(m.combL, m.combR);
-      const fall = s.mode === 2 ? 0.5 : 0;
-      quick[TRUNK] = 1 + 0.9 * pop + 0.35 * hit + 0.6 * whip + 0.7 * push + 0.5 * comb + fall;
+      const fall = s.mode === 2 ? 0.5 : s.kick !== 0 || s.hand !== 0 ? 0.9 : 0;
+      quick[TRUNK] = 1 + 0.9 * pop + 0.35 * hit + 0.9 * whip + 0.7 * push + 0.5 * comb + fall;
       quick[ARM] = 1 + 0.55 * pop + 0.35 * hit + 0.9 * whip + 1.1 * push + fall;
       quick[LEG] = 1 + 0.5 * pop + 0.6 * hit + fall;
       quick[HEAD] = 1 + fall;

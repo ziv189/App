@@ -1,7 +1,8 @@
 // What the body remembers from one picture to the next: how long ago it landed and how hard, how
 // fast it is turning, which arm led last time. The moment itself (shot) knows none of that.
 
-import { clamp, copy, dot, qconj, qcopy, qmul, quat, ramp, share, toward, vec } from '../../sim/vec.js';
+import { HAND } from '../../sim/handplant.js';
+import { clamp, copy, dot, mix, qconj, qcopy, qmul, quat, ramp, share, toward, vec } from '../../sim/vec.js';
 import { makeRandom } from '../../sim/random.js';
 
 export function makeMemory() {
@@ -17,7 +18,9 @@ export function makeMemory() {
     early: 0, late: 0, // let go too soon or too late for the lip, 0 to 1
     whip: 9, whipSize: 0, whipDir: 1, // the same for the shoulders
     loose: 0, // how far they have come unwound already, still on the lip
-    tall: 0, set: 0, // standing tall and wide on the way up a jump, braced for a spin, 0 to 1
+    tall: 0, set: 0, toe: 0, // standing tall and wide on the way up a jump, braced for a spin, 0 to 1
+    dive: 0, // going over as well: the chest drops level right at the lip
+    folds: 0, // knees pulled up whatever the triggers say, in the first and the last part of a cork
     crouch: 0, peak: 0, wind: 0, windDir: 1,
     sand: 0,
     hard: 0, slipTo: 0, // sliding sideways: how much, and which way it really goes, + to the left
@@ -26,12 +29,15 @@ export function makeMemory() {
     push: 9, pushes: 0, // seconds since the last push, and how many there were
     flip: 0, spin: 0, // turning in the air, rad/s: backward, to the left
     tumble: 0, // and head over heels, whichever way
+    up: 1, // how upright the body is: 1 standing, -1 upside down
     turned: 1, // which way the last turn went
     back: 0, // how far the whole body is tipped back from upright
     air: 0, // length of this flight
     fold: 0, // knees drawn up by themselves, 0 to 1
     lead: 0, wide: 0, windows: 0, shifty: 1, // how this jump is flown, see takeOff()
     uneven: 0, second: 0, // coming down on one ski first, and which one is late
+    corked: 0, // coming down folded over, out of a cork
+    short: 0, // radians the skis still have to come round when they touch
     round: [0, 0], // how far round the arms have gone, rolling the windows down
     calm: 1, // 0 while something holds the eyes
     v: vec(), q: quat(),
@@ -46,6 +52,7 @@ export function remember(m, s, body, dt) {
   m.clock += dt;
   const was = m.mode;
   m.left = s.mode !== 0 && was === 0;
+  m.up = body.u.y;
   m.touched = s.mode === 0 && was === 1;
   m.mode = s.mode;
   m.landed += dt;
@@ -83,7 +90,7 @@ export function remember(m, s, body, dt) {
   if (m.left && s.mode === 1) takeOff(m, s);
   // The very first moment in the air nobody has worked out yet where it ends.
   if (s.mode === 1) m.air = s.landIn > 0.002 || !m.left ? Math.max(0.25, s.airTime + s.landIn) : 0.8;
-  else m.fold = 0;
+  else m.fold = m.folds = 0;
   if (s.mode !== 1) m.round[0] = m.round[1] = 0;
   if (m.touched) {
     m.landed = 0;
@@ -94,13 +101,21 @@ export function remember(m, s, body, dt) {
     m.bad = ramp(Math.max(Math.abs(s.pitch), Math.abs(s.sway), s.speed > 2 ? aside : 0), 0.06, 0.3) * ramp(m.hit, 0.15, 0.5);
   }
   if (s.wind > 0) m.windDir = s.windDir;
+  // Winding up on the way to a lip you first stand up tall, and only then the feet part: a little for a small
+  // spin, more than a meter for a big one. On the last meters they come together again.
+  const big = ramp(s.wind, 0.2, 0.68);
+  m.tall = s.mode === 0 ? ramp(s.wind, 0.03, 0.35) * ramp(s.lipIn, 1.2, 0.75) : 0;
+  m.set = m.tall * big * ramp(s.lipIn, 0.05, 0.2);
+  m.toe = m.tall * big * ramp(s.lipIn, 0.32, 0.08); // only now the skis begin to turn in
   // On the last meters of the lip the skis already swing round. The shoulders go first.
-  m.loose = s.mode === 0 && s.wind > 0.05 ? Math.max(ramp(m.spin * m.windDir, 1.2, 4), m.set > 0 ? ramp(s.lipIn, 0.3, 0.14) : 0) : 0;
-  if (m.loose > 0.5 && m.whip > 0.6) startWhip(m, s.wind);
+  const early = mix(0.6, 1, big);
+  m.loose = s.mode === 0 && s.wind > 0.05 ? Math.max(ramp(m.spin * m.windDir, 1.2, 4), m.tall > 0 ? ramp(s.lipIn, 0.3 * early, 0.14 * early) : 0) : 0;
+  if (m.loose > 0.5) {
+    if (m.whip > 0.6) startWhip(m, s.wind);
+    else m.whipSize = Math.max(m.whipSize, Math.min(1, 0.35 + s.wind));
+  }
   m.wind = s.wind;
-  // The feet come together right at the lip.
-  m.tall = s.mode === 0 ? ramp(s.wind, 0.05, 0.75) * ramp(s.lipIn, 1.2, 0.75) : 0;
-  m.set = m.tall * ramp(s.lipIn, 0.01, 0.12);
+  if (s.mode === 0) m.dive = ramp(s.leans, 0.3, 0.6) * ramp(s.wind, 0.3, 0.6) * ramp(s.lipIn, 0.16, 0.05);
 
   // Sideways. The way it really goes, seen from the skis.
   const way = s.switched ? -1 : 1;
@@ -128,9 +143,10 @@ export function remember(m, s, body, dt) {
   m.combL = toward(m.combL, wantL ? 1 : 0, dt * (wantL ? 7 : 2.6));
   m.combR = toward(m.combR, wantR ? 1 : 0, dt * (wantR ? 7 : 2.6));
   if (s.mode !== 0) m.combL = m.combR = 0;
+  else if (s.kick !== 0) m[s.kick < 0 ? 'combL' : 'combR'] = 1;
   if (s.hand !== 0) {
     // The hand you are going over stays down until you are past it.
-    const down = 1 - ramp(s.airTime, 0.56, 0.68);
+    const down = 1 - ramp(s.airTime, HAND - 0.06, HAND + 0.14);
     if (s.hand < 0) m.combL = down;
     else m.combR = down;
   }
@@ -149,7 +165,7 @@ function takeOff(m, s) {
   // Legs straight before the lip came: nothing left to push with, and the skis throw you back.
   m.early = m.pop < 0.6 ? ramp(m.pop, 0.06, 0.2) : 0;
   if (m.pop > 0.6) m.late = 0;
-  m.uneven = 0;
+  m.uneven = m.corked = m.short = 0;
   m.windows = random() < (s.sand ? 0.55 : 0.2) || m.early > 0.4 ? 1 : 0;
   if (m.wind > 0.06 && m.whip > 0.6) startWhip(m, m.wind);
 }
@@ -168,7 +184,7 @@ export function forget(m, s) {
   m.hit = m.offPitch = m.offSway = m.bad = m.early = m.late = m.popSize = m.whipSize = 0;
   m.crouch = s.crouch;
   m.save = 0;
-  m.peak = m.wind = m.hard = m.slipTo = m.over = m.tall = m.set = m.combL = m.combR = m.flip = m.spin = m.tumble = m.fold = m.uneven = 0;
+  m.peak = m.wind = m.hard = m.slipTo = m.over = m.tall = m.set = m.toe = m.dive = m.folds = m.combL = m.combR = m.flip = m.spin = m.tumble = m.fold = m.uneven = m.corked = m.short = 0;
   m.sand = s.sand ? 1 : 0;
   m.round[0] = m.round[1] = 0;
   copy(m.v, s.v);

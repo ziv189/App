@@ -18,15 +18,24 @@ const WOUND = both(P.WOUND);
 const SET = both(P.SET);
 const WIDE = both(P.SPIN_WIDE);
 const FLUNG = both(P.FLUNG);
+const DIVED = both(P.DIVED);
 const TIGHT = both(P.SPIN_TIGHT);
 const DROPPED = both(P.DROPPED);
 const BOWED = both(P.BOWED);
 const SPLIT_LEGS = both(P.SPLIT_LEGS);
 const CROSSED = both(P.CROSSED);
 const X = both(P.X);
+const HEELS = both(P.HEELS);
 const PIKED = both(P.PIKED);
+const CORK_LOW = both(P.CORK_LOW);
+const RISEN = both(P.RISEN);
 const SWITCH = both(P.SWITCH);
+const BACKED = both(P.BACKED);
+const HOME = both(P.SPIN_HOME);
+const ON_TIPS = both(P.ON_TIPS);
+const OFF_TIPS = both(P.OFF_TIPS);
 const COMB = both(P.COMB);
+const KICKED = both(P.KICKED);
 
 const wave = (t, a, b, c) => 0.5 * Math.sin(t * a + c) + 0.32 * Math.sin(t * b + 2.1 * c) + 0.18 * Math.sin(t * (a + b) * 0.83 + 4.7 * c);
 
@@ -164,7 +173,8 @@ export function onGround(g, s, m) {
   // Riding backward: half open, looking over a shoulder.
   if (m.over > 0.01) {
     const p = SWITCH[m.overDir > 0 ? 0 : 1];
-    const k = m.over * (1 - 0.45 * s.crouch);
+    // Down backward, the eyes stay on the snow at the ski tips first.
+    const k = m.over * (1 - 0.45 * s.crouch) * (m.hit > 0.3 ? ramp(m.landed, 0.45, 1) : 1);
     g[AT.yaw] += p[AT.yaw] * k;
     g[AT.hipYaw] += p[AT.hipYaw] * k;
     g[AT.look] += p[AT.look] * k;
@@ -183,21 +193,6 @@ export function onGround(g, s, m) {
     g[AT.sink] -= 0.04 * Math.sin(Math.min(Math.PI, Math.abs(s.pivot)));
   }
 
-  if (s.butter !== 0) {
-    // Up on the tips on a crest that is going: chest over them, boots behind, both arms out for balance.
-    const k = ramp(s.buttered, 0, 0.22);
-    const d = s.butter;
-    g[AT.pitch] += 17 * RAD * k;
-    g[AT.hipPitch] += 9 * RAD * k;
-    g[AT.shift] += 0.1 * k;
-    g[AT.yaw] += d * 24 * RAD * k;
-    g[AT.look] += d * 26 * RAD * k;
-    add(g, AT.footZ, -0.24 * k, -0.24 * k);
-    add(g, AT.out, 40 * RAD * k, 40 * RAD * k);
-    add(g, AT.swing, (18 - d * 34) * RAD * k, (18 + d * 34) * RAD * k);
-    add(g, AT.bend, -14 * RAD * k, -14 * RAD * k);
-  }
-
   windingUp(g, s, m);
   pushing(g, s, m);
   standing(g, s, m, 1 - rolling);
@@ -210,9 +205,29 @@ export function onGround(g, s, m) {
   if (m.combR - lay > 0.01) mixUpper(g, COMB[0], (m.combR - lay) * 0.85);
   mixIn(g, P.LAYBACK, lay);
 
+  if (s.kick !== 0) {
+    // Long legs push the whole body up over the hand.
+    const k = ramp(Math.abs(s.kick), 0, 0.5);
+    mixIn(g, KICKED[s.kick < 0 ? 0 : 1], k);
+    g[AT.sink] -= 0.3 * k;
+  }
   letGo(g, m, 0.75);
+  mixUpper(g, DIVED[m.windDir > 0 ? 0 : 1], m.dive);
   // Braced for a spin you stand tall, however deep the crouch is that the legs are loading, and taller toward the lip.
-  if (m.tall > 0) g[AT.sink] = mix(g[AT.sink], s.leg - 0.8 - 0.1 * ramp(s.lipIn, 0.25, 0.02), m.tall);
+  if (m.tall > 0) g[AT.sink] = mix(g[AT.sink], s.leg - 0.88 - 0.08 * ramp(s.lipIn, 0.3, 0.05), m.tall);
+
+  if (s.butter !== 0) {
+    // Stretched out over the tips on a crest that is going.
+    const dir = s.butter > 0 ? 0 : 1;
+    mixIn(g, ON_TIPS[dir], ramp(s.buttered, 0, 0.2));
+    mixIn(g, OFF_TIPS[dir], ramp(s.buttered, 0.42, 0.56));
+    // Those are for level snow. What the crest already tips you forward by, you don't have to lean.
+    const part = clamp(1 + m.back / PLANK, 0.3, 1.12);
+    g[AT.shift] *= part;
+    g[AT.sink] -= 0.35 * (1 - part);
+    g[AT.hipPitch] *= part;
+    g[AT.pitch] += (part - 1) * PLANK;
+  }
 
   // On a slope the whole body stands square to the snow. The chest doesn't go all the way with it:
   // on the dune in Video 3 it is only 10 to 20 degrees ahead of the slope.
@@ -258,13 +273,12 @@ function windingUp(g, s, m) {
   const w = s.wind;
   if (w <= 0.001) return;
   const k = Math.min(1, w * 1.15);
-  const set = m.set;
-  mixUpper(g, WOUND[s.windDir > 0 ? 0 : 1], k * (2 - k) * 0.95 * (1 - m.loose) * (1 - set));
-  if (set > 0) {
-    const p = SET[s.windDir > 0 ? 0 : 1];
-    mixLegs(g, p, set);
-    mixUpper(g, p, set * (1 - m.loose));
-  }
+  const dir = s.windDir > 0 ? 0 : 1;
+  const set = Math.max(m.set, 0.6 * m.tall);
+  mixUpper(g, WOUND[dir], k * (2 - k) * 0.95 * (1 - m.loose) * (1 - set));
+  mixUpper(g, SET[dir], set * (1 - m.loose));
+  mixLegs(g, SET[dir], m.set);
+  if (m.toe > 0) add(g, AT.toe, (dir === 0 ? -20 : -12) * RAD * m.toe, (dir === 0 ? -12 : -20) * RAD * m.toe);
   // Past 1.2 seconds it starts to shake.
   const late = ramp(s.windTime, 1.1, 2);
   if (late > 0) g[AT.yaw] += 3 * RAD * late * Math.sin(m.clock * 31);
@@ -340,22 +354,42 @@ function landing(g, s, m) {
   const t = m.landed;
   if (t > 2) return;
   const hit = m.hit;
-  if (m.uneven > 0) g[AT.footY[m.second]] += LATE_SKI * m.uneven * (1 - ramp(t, 0.02, 0.13));
+  if (m.uneven > 0) {
+    g[AT.footY[m.second]] += LATE_SKI * m.uneven * (1 - ramp(t, 0.02, 0.13));
+    g[AT.skew] += m.short * (1 - ramp(t, 0, 0.1));
+  }
   const hold = 0.1 + 0.34 * hit;
   const k = Math.min(1, 0.3 + 0.85 * hit) * (1 - ramp(t, hold, hold + 0.45));
-  mixIn(g, m.lead ? LANDED_M : P.LANDED, k * (1 - 0.8 * s.crouch));
+  // Coming out of a turn the feet drift apart as you go down, and take half a second to find each other again.
+  const drift = (0.03 + 0.12 * m.uneven) * Math.min(1, hit * 1.5) * ramp(t, 0.02, 0.2) * (1 - ramp(t, 0.35, 0.75));
+  add(g, AT.footX, drift, drift);
+  const way = m.uneven > 0 ? 1 - m.second : m.overDir > 0 ? 0 : 1;
+  const back = s.switched ? ramp(hit, 0.15, 0.45) : 0;
+  const over = m.corked * Math.min(1, 0.4 + hit) * (1 - back);
+  if (over > 0) {
+    const calm = (1 - s.crouch) * (1 - s.wind); // unless the next thing is coming already
+    mixIn(g, PIKED[way], over * (1 - ramp(t, 0.04, 0.2)));
+    mixUpper(g, CORK_LOW[way], over * ramp(t, 0.04, 0.18) * (1 - ramp(t, 0.42, 0.62)));
+    mixUpper(g, RISEN[way], over * calm * ramp(t, 0.5, 0.75) * (1 - ramp(t, 1.05, 1.35)));
+  }
+  mixIn(g, m.lead ? LANDED_M : P.LANDED, k * (1 - 0.8 * s.crouch) * (1 - over) * (1 - back));
+  if (back > 0) {
+    const bow = back * ramp(t, 0.01, 0.1) * (1 - ramp(t, 0.42, 0.85)) * (1 - 0.8 * s.crouch);
+    mixIn(g, BACKED[way], bow);
+    g[AT.sink] = mix(g[AT.sink], s.leg - 0.7, bow * (1 - ramp(hit, 0.85, 1.15))); // a really hard one folds the knees as well
+  }
   if (k > 0 && hit > 0.75) g[AT.sink] += 0.06 * (hit - 0.75) * k;
   const f = 1 - ramp(t, 0.2, 1.15);
   if (f <= 0) return;
   // Whatever was crooked is caught with the arms: the high side reaches out.
-  const over = m.offPitch * f; // + over the tips
+  const tips = m.offPitch * f; // + over the tips
   const to = m.offSway * f; // + falling to the right
   g[AT.roll] -= to * 0.9;
   g[AT.hipRoll] += to * 0.4;
-  add(g, AT.out, 2.6 * Math.max(0, to) + 0.8 * Math.abs(over), 2.6 * Math.max(0, -to) + 0.8 * Math.abs(over));
-  add(g, AT.swing, -2.2 * over + 1.4 * Math.max(0, to), -2.6 * over + 1.4 * Math.max(0, -to));
-  g[AT.pitch] -= over * 0.9;
-  g[AT.shift] -= over * 0.14;
+  add(g, AT.out, 2.6 * Math.max(0, to) + 0.8 * Math.abs(tips), 2.6 * Math.max(0, -to) + 0.8 * Math.abs(tips));
+  add(g, AT.swing, -2.2 * tips + 1.4 * Math.max(0, to), -2.6 * tips + 1.4 * Math.max(0, -to));
+  g[AT.pitch] -= tips * 0.9;
+  g[AT.shift] -= tips * 0.14;
   if (m.bad < 0.02) return;
   const fight = m.bad * f;
   const w = t * 15.7; // two and a half times a second
@@ -370,6 +404,8 @@ function landing(g, s, m) {
 }
 const LANDED_M = P.mirror(P.LANDED);
 const LATE_SKI = 0.17; // meters
+const PLANK = 54 * RAD; // how far over the legs lie in a butter
+const SHORT = 26 * RAD; // how far from straight the skis come down after a spin. They skid the rest (five landings in four clips)
 
 /** Legs and arms after a pop: up and ahead, all at once, then gone again. Shoulders the same way. */
 function letGo(g, m, share) {
@@ -377,22 +413,24 @@ function letGo(g, m, share) {
   if (m.whip < 0.5) {
     const dir = m.whipDir > 0 ? 0 : 1;
     mixUpper(g, WIDE[dir], m.whipSize * (1 - ramp(m.whip, 0.16, 0.5)));
-    mixUpper(g, FLUNG[dir], m.whipSize * m.whipSize * ramp(m.whip, 0.02, 0.16) * (1 - ramp(m.whip, 0.24, 0.46)));
+    mixUpper(g, FLUNG[dir], m.whipSize * m.whipSize * ramp(m.whip, 0.02, 0.16) * (1 - ramp(m.whip, 0.24, 0.42)));
   }
 }
 
 // --------------------------------------------------------------------------------------- in the air
 
-/** Over one hand on the snow: topple, stand on it, drop out of it. */
+/** Over one hand on the snow: topple, stand on it, push off it, drop out of it. */
 const TOPPLE = both(P.TOPPLE);
 const OVER = both(P.OVER);
+const BALL = both(P.BALL);
 const DROP = both(P.DROP);
 function overHand(g, s, m) {
   const t = s.airTime;
   const side = s.hand < 0 ? 0 : 1;
   copyIn(g, TOPPLE[side]);
-  mixIn(g, OVER[side], ramp(t, 0.16, 0.42));
-  mixIn(g, DROP[side], ramp(t, 0.47, 0.66));
+  mixIn(g, OVER[side], ramp(t, 0.1, 0.32));
+  mixIn(g, BALL[side], ramp(t, 0.44, 0.58));
+  mixIn(g, DROP[side], ramp(t, 0.64, 0.8));
   m.fold = 0;
   alive(g, m, 0.6, 0);
 }
@@ -433,8 +471,11 @@ export function inAir(g, s, m) {
   mixIn(g, WIDE[dir], spinning * (1 - 0.45 * flipping));
   // Going over and round at once: bow over the skis, then the chest goes round first and one leg stays long.
   const corking = ramp(m.tumble, 1.6, 3) * ramp(Math.abs(m.spin), 0.7, 2) * ramp(all, 0.6, 1.1);
-  mixIn(g, BOWED[dir], corking * ramp(t, 0.1, 0.26));
-  mixIn(g, SPLIT_LEGS[dir], corking * ramp(t, 0.28, 0.46));
+  mixIn(g, BOWED[dir], Math.max(corking, m.dive) * ramp(t, 0.04, 0.18));
+  mixIn(g, SPLIT_LEGS[dir], corking * ramp(t, 0.34, 0.52));
+  // The long leg and the folded one change places, over and over.
+  mixLegs(g, SPLIT_LEGS[1 - dir], corking * ramp(t, 0.34, 0.52) * ramp(Math.sin((t - 0.45) * 8.4), 0.1, -0.5));
+  m.folds = Math.max(Math.max(corking, m.dive) * ramp(t, 0.02, 0.14) * (1 - ramp(t, 0.36, 0.56)), corking * mix(0.5, 1, s.tuck) * ramp(left, 0.8, 0.6) * (1 - ramp(left, 0.34, 0.1)));
 
   // Small: a ball in a flip, arms in for a spin.
   const tuck = s.tuck;
@@ -444,13 +485,16 @@ export function inAir(g, s, m) {
     const small = tuck * corking * ramp(t, 0.4, 0.7);
     mixIn(g, CROSSED[dir], small);
     mixIn(g, X[dir], small * ramp(t, 1, 1.25));
+    // Never a frozen ball: between the dips the hips open for a moment.
+    mixIn(g, HEELS[dir], small * ramp(m.up, 0.1, 0.7) * ramp(t, 0.5, 0.8));
     mixIn(g, TIGHT[dir], tuck * spinning * (1 - 0.6 * flipping) * (1 - corking));
   }
 
   // One shoulder dropped: one arm up, the other down across the body.
   if (s.shoulder !== 0) mixUpper(g, DROPPED[s.shoulder > 0 ? 0 : 1], Math.min(1, Math.abs(s.shoulder) / 0.42));
 
-  letGo(g, m, (1 - 0.4 * turning) * (1 - corking * ramp(t, 0.07, 0.2)));
+  letGo(g, m, (1 - 0.4 * turning) * (1 - corking * ramp(t, 0.14, 0.3)));
+  mixUpper(g, DIVED[m.whipDir > 0 ? 0 : 1], m.dive * (1 - ramp(t, 0.06, 0.24)));
   // The jump tips the whole body back at the lip and forward on the way down. The chest stays more
   // upright than that.
   const upright = clamp(m.back, -0.7, 0.7) * (1 - turning) * (1 - 0.6 * tuck);
@@ -463,12 +507,16 @@ export function inAir(g, s, m) {
     add(g, AT.tip, (15 * m.early - 14 * m.late) * RAD * start, (12 * m.early - 14 * m.late) * RAD * start);
     add(g, AT.footZ, 0.1 * m.early * start, 0.08 * m.early * start);
   }
-  // Out of a cork you come down folded over, long legs first.
-  mixIn(g, PIKED[dir], corking * ramp(left, 0.62, 0.34) * (1 - ramp(tuck, 0.3, 0.7)) * (1 - ramp(left, 0.12, 0.03)));
+  // Out of a cork you come down folded over, long legs first. The chest is the last thing that comes up.
+  m.corked = corking * ramp(left, 0.62, 0.34) * (1 - ramp(tuck, 0.3, 0.7)) * ramp(all, 0.9, 1.4);
+  mixIn(g, PIKED[dir], m.corked);
   // Feet first, arms out, eyes on the snow.
-  mixIn(g, P.REACH, (1 - 0.75 * corking) * ramp(left, 0.36, 0.1) * (1 - 0.85 * ramp(tuck, 0.3, 0.8)) * ramp(all, 0.3, 0.7));
+  mixIn(g, P.REACH, (1 - m.corked) * ramp(left, 0.36, 0.1) * (1 - 0.85 * ramp(tuck, 0.3, 0.8)) * ramp(all, 0.3, 0.7));
+  mixUpper(g, HOME[dir], spinning * (1 - corking) * big * ramp(left, 0.42, 0.28) * (1 - ramp(left, 0.09, 0.02)) * (1 - ramp(tuck, 0.5, 0.8)));
   // Out of a spin one ski comes down first. The other is still a hand's width up.
   m.uneven = Math.max(spinning, corking);
+  m.short = -Math.sign(m.spin) * SHORT * m.uneven * ramp(all, 0.8, 1.3);
+  g[AT.skew] += m.short * ramp(left, 0.3, 0.1);
   m.second = dir === 0 ? 1 : 0;
   g[AT.footY[m.second]] += LATE_SKI * m.uneven * ramp(left, 0.4, 0.12) * ramp(all, 0.5, 0.9);
   alive(g, m, 0.9 + 0.5 * float, 1);

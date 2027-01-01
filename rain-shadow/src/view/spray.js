@@ -3,6 +3,7 @@
 //
 // This is what throws it: skis, a glove, a landing, a fall. The three sizes themselves are in spray/.
 
+import { HAND } from '../sim/handplant.js';
 import { POP_PERFECT } from '../sim/numbers.js';
 import { makeRandom } from '../sim/random.js';
 import * as V from '../sim/vec.js';
@@ -164,20 +165,21 @@ export function makeSpray(scene) {
     blow(more * 170, more * 26, more * 2);
   }
 
-  /** All of you on one glove: it digs in, and a tail of snow comes up behind it. */
+  /** All of you on one glove: a puff where it goes in, and a low tail of snow behind it. Nothing hides the skier. */
   function onOneHand(s, fist, dt) {
     V.copy(jet.from, fist);
-    sum(jet.go, s.v, 0.45, s.n, 0.6 + 0.1 * s.speed);
-    nozzle(0.14 * s.speed, 0, 0, 0.7);
+    sum(jet.go, s.v, 0.35, s.n, 0.3 + 0.05 * s.speed);
+    nozzle(0.08 * s.speed, 0, 0, 0.5);
     along(s.r, 0.05, s.v, dt);
-    blow(300 * dt, 40 * dt, 5 * dt);
+    const much = s.airTime < 0.08 ? 1 : 0.35;
+    blow(150 * much * dt, 40 * much * dt, 5 * much * dt);
   }
 
   /** Just off the ground, what was lying on the skis streams off their tails and stays hanging there. */
   function shed(s, dt) {
     const left = 1 - s.airTime / (s.sand ? 0.6 : 0.35);
     if (left <= 0) return;
-    const much = left * (s.sand ? 1 : 0.4) * V.ramp(s.speed, 2, 7);
+    const much = left * (s.sand ? 1 : 0.4) * V.ramp(s.speed, 2, 7) * (s.hand !== 0 ? 0.25 : 1);
     V.qrotate(way, s.q, AHEAD);
     sum(jet.from, s.base, 1, way, -0.6);
     sum(jet.go, s.v, 0.85);
@@ -298,7 +300,7 @@ export function makeSpray(scene) {
       if (s.slab > 0 || due.slab > 0) boil(s, dt + due.slab);
     } else if (s.mode === 1) {
       shed(s, dt);
-      if (s.hand !== 0 && s.airTime < 0.6) onOneHand(s, arms[s.hand < 0 ? 0 : 1].fist, dt);
+      if (s.hand !== 0 && s.airTime < HAND) onOneHand(s, arms[s.hand < 0 ? 0 : 1].fist, dt);
     }
     else if (s.mode === 2) plough(s, dt);
     if (due.pop > 0.02) popped(s, due.pop);

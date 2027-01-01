@@ -2,7 +2,7 @@
 // whole turn"), or a pole that is planted. When a hand has to be somewhere, it really gets there: a ski comes
 // up to meet it, and for the snow the whole trunk comes down.
 
-import { snowAt } from './here.js';
+import { rideableAt, snowAt } from './here.js';
 import { addScaled, clamp, copy, dot, length, mix, ramp, scale, set, tilt, vec } from '../../sim/vec.js';
 import { reachArm, swingArm } from './arms.js';
 import { fitFeet } from './balance.js';
@@ -25,6 +25,7 @@ export function makeHands() {
     holding: new Float64Array(2), // how far each hand has closed round a ski, 0 to 1...
     closing: new Float64Array(2), // ...and how fast it is closing
     kept: [null, null], // what it is, or was a moment ago
+    held: 0, // seconds since the fingers closed
     slide: new Float64Array(2), // and how far along the ski from the usual place
     goals: [vec(), vec()], // where on the ski the fingers go
     dip: new Float64Array(1), // how much further the trunk has to bend for a hand to reach the snow
@@ -44,7 +45,7 @@ export function emptyHands(b) {
   const { hands, m } = b;
   hands.holding.fill(0);
   hands.closing.fill(0);
-  hands.dip[0] = 0;
+  hands.dip[0] = hands.held = 0;
   hands.pushed = m.pushes;
   for (let i = 0; i < 2; i++) {
     hands.kept[i] = null;
@@ -83,11 +84,15 @@ export function takeHold(b, s, dt) {
   b.deepK = k;
   if (k === 0) return;
   const hold = HOLDS[kept[i].name];
-  let p = i === 1 ? hold.right : hold.left;
   // Bow and arrow: whichever foot is ahead.
-  if (kept[i].on === 2 && s.feet.ry > s.feet.ly + 0.3) p = p === hold.right ? hold.left : hold.right;
-  for (let j = 0; j < COUNT; j++) wish[j] += (p[j] - wish[j]) * k;
-  b.deep = hold.deep;
+  const right = (i === 1) !== (kept[i].on === 2 && s.feet.ry > s.feet.ly + 0.3);
+  const p = right ? hold.right : hold.left;
+  const q = right ? hold.rightUp : hold.leftUp;
+  // First small. Then, each time the head is up and there is time for it, longer and looser.
+  b.hands.held = holding[i] > 0.6 ? b.hands.held + dt : 0;
+  const open = ramp(m.up, 0.1, 0.75) * ramp(b.hands.held, 0.05, 0.4) * ramp(m.air, 1.1, 1.6);
+  for (let j = 0; j < COUNT; j++) wish[j] += (p[j] + (q[j] - p[j]) * open - wish[j]) * k;
+  b.deep = mix(hold.deep, hold.deepUp, open);
   if (kept[i].on === 2) return;
   // The other arm is never held the same way twice.
   const o = 1 - i;
@@ -229,7 +234,7 @@ function combSnow(b, s, arm, k) {
     _p.x = mix(_p.x, arm.root.x - (s.v.z / l) * off, over);
     _p.z = mix(_p.z, arm.root.z + (s.v.x / l) * off, over);
   }
-  _p.y = snowAt(_p.x, _p.z) + GLOVE;
+  _p.y = under(s, _p) + GLOVE;
   go(arm, _p, k * k * (3 - 2 * k));
 }
 
@@ -252,10 +257,13 @@ function crestArm(b, s, arm, dt) {
 const _hint = vec();
 const _out = vec();
 
+/** The snow under a hand or an elbow. While you ride, the foot of a wall is no snow to lift them onto. */
+const under = (s, p) => (s.mode === 0 ? rideableAt(p.x, p.z) : snowAt(p.x, p.z));
+
 /** Neither a fist nor an elbow goes into the ground. The elbow remembers how far it was lifted, so it doesn't jump. */
 function outOfTheSnow(s, arm, dt) {
   const { fist, elbow } = arm;
-  const low = snowAt(fist.x, fist.z) + 0.04 - fist.y;
+  const low = under(s, fist) + 0.04 - fist.y;
   if (low > 0) {
     copy(_touch, fist);
     _touch.y += low;
@@ -270,7 +278,7 @@ function outOfTheSnow(s, arm, dt) {
       addScaled(_hint, s.n, arm.up);
       reachArm(arm, _touch, _hint);
     }
-    if (elbow.y - snowAt(elbow.x, elbow.z) > 0.05) return;
+    if (elbow.y - under(s, elbow) > 0.05) return;
     arm.up += 0.14;
     if (n > 5) _touch.y += 0.03;
   }

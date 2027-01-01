@@ -27,6 +27,7 @@ export function leave(s, popped) {
   const a = s.flight;
   const help = HELP[s.help];
   const lim = LIMITS[s.limit];
+  s.kick = 0;
   const { v } = s;
   const way = s.switched ? -1 : 1;
   a.lipSpeed = s.speed;
@@ -224,7 +225,7 @@ export function touchDown(s, g, h) {
   s.popReady = s.popError = 0;
   s.said.size = 0;
   s.landedAt = s.time;
-  s.give = real ? Math.min(1, m.drop / 0.8) : 0;
+  s.give = a.hand !== 0 ? 1 : real ? ramp(m.drop, 0.5, 0.9) * (m.switched ? 0.35 : 1) : 0; // backward, you bow instead
   s.speed = Math.hypot(dot(v, f), dot(v, r));
   if (grade === 'hand drag') {
     if (m.roll < 0) s.dragL = 1;

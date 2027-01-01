@@ -17,10 +17,10 @@ const RAD = Math.PI / 180;
 const LENS = 100; // degrees, side to side
 
 const FEEL = {
-  behind: 4.2, fast: 0.6, flying: 1.3, crouched: -0.25, landed: -0.7, // meters back
+  behind: 4.2, fast: 0.6, flying: 1.2, closer: -0.5, crouched: -0.25, landed: -0.7, // meters back
   nearest: 2.8, // however you turn
   height: 0.85, side: 0.4, // meters above the snow, and off to one side
-  rides: 0.3, // share of the jump the camera goes up with you
+  rides: 0.55, // share of the jump the camera goes up with you
   // Where your middle sits in the picture: 0 is the top edge, 1 the bottom.
   flat: 0.53, slope: 0.62, rising: 0.45, falling: 0.38,
   skyMin: 0.12, skyMax: 0.83, // the horizon stays between these: always some sky, always some ground
@@ -162,10 +162,13 @@ export function makeGlide(camera) {
 
     // How far back. Short hops barely move the camera, a real jump sends it back for the view.
     const flight = flying ? s.airTime + s.landIn : 0;
-    const big = flying ? ramp(flight, 0.45, 1.2) : 0;
+    const big = flying && s.hand === 0 ? ramp(flight, 0.45, 1.2) : 0; // over one hand you rise, and the camera just watches
     const sees = big * (flying && landing ? ramp(s.landIn, 0.62 * flight + 0.35, 0.55) : 0);
     const level = flying ? 1 : Math.sqrt(Math.max(0.3, s.n.y));
-    const distance = (FEEL.behind + FEEL.fast * ramp(s.speed, 8, 17) + FEEL.crouched * s.crouch + FEEL.landed * ramp(settle, 0, 0.5)) * level + FEEL.flying * big * ramp(airTime, 0.2, 1.1);
+    // A jump is filmed from closer, and only when the landing comes the camera drops back (five of the later clips).
+    const part = flying ? airTime / Math.max(0.1, flight) : 0;
+    const jump = flying ? big * (FEEL.closer * (1 - ramp(part, 0.35, 0.6)) + FEEL.flying * ramp(part, 0.45, 0.85)) : FEEL.closer * ramp(s.lipIn, 0.7, 0.25) * ramp(s.speed, 7, 11);
+    const distance = (FEEL.behind + FEEL.fast * ramp(s.speed, 8, 17) + FEEL.crouched * s.crouch + FEEL.landed * ramp(settle, 0, 0.5)) * level + jump;
     pull(back, distance, settle > 0 ? 5.5 : 3.4, dt);
 
     behind(px, pz, back.x);

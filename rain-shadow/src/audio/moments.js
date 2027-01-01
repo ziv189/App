@@ -60,13 +60,12 @@ export function makeMoments(rig, ride, random) {
     burst(ANY.dig, now, 0.1, side * 0.4);
   }
 
-  /** Skis kicked off the snow, the glove taking the weight a moment later, and clothes going over the top. */
+  /** The glove takes the weight a moment after the skis have left, and clothes go over the top. */
   function overHand(now, side, s) {
-    burst(under(s).shove, now, 0.05, -side * 0.2, 1.4);
-    hit(shorts.pat, now + 0.11, 0.24, 0.8, 5200, side < 0 ? 0 : 1);
-    hit(shorts.thump, now + 0.11, 0.07, 1.3, 420);
-    burst(under(s).shove, now + 0.13, 0.03, side * 0.4, 2.6, 0.8);
-    burst(ANY.cloth, now + 0.42, 0.022, side * 0.1);
+    hit(shorts.pat, now + 0.07, 0.24, 0.8, 5200, side < 0 ? 0 : 1);
+    hit(shorts.thump, now + 0.07, 0.07, 1.3, 420);
+    burst(under(s).shove, now + 0.09, 0.03, side * 0.4, 2.6, 0.8);
+    burst(ANY.cloth, now + 0.38, 0.022, side * 0.1);
   }
 
   /** A half turn on the ground: the skis swing round, and the sound goes round with them. */
@@ -131,6 +130,7 @@ export function makeMoments(rig, ride, random) {
         case 'pivot': return pivot(now, s);
         case 'slab': return slab(a, now, s);
         case 'crumble': return ride.crumble(a);
+        case 'kick': return burst(under(s).shove, now, 0.05, -a * 0.2, 1.4);
         case 'plant': return plant(now, a, s);
         case 'marker': return marker(a, now, s);
         case 'back': return back(now);

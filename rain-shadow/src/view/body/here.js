@@ -17,8 +17,8 @@ export function snowAt(x, z) {
 }
 
 /**
- * Under a ski that is on the ground. Snow you can ride never curves up by more than a hand's width within the
- * length of a ski. Whatever does is the foot of a wall, and a ski that touches one is not lifted by it.
+ * Under a ski or a glove while you are on the ground. Snow you can ride never curves up by more than a hand's width
+ * within the length of a ski. Whatever does is the foot of a wall, and what touches one is not lifted onto it.
  */
 export function rideableAt(x, z) {
   const { base, n } = on;

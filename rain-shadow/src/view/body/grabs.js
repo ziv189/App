@@ -4,6 +4,9 @@
 //
 // edge: which side of that ski the fingers go round, 1 its right, -1 its left, 0 the very end.
 // deep: how far under the middle of the body the skis are pulled (m).
+//
+// A grab is not one shape. Tipped over you are a ball. Each time the head comes up you get longer, one leg
+// hangs, and you look for the snow (four of the later clips). That second shape is `up`.
 
 import { mirror, pose } from './poses.js';
 
@@ -17,21 +20,45 @@ const TABLE = {
       L: { ...free, footX: -0.02, footZ: -0.02, tip: -4, knee: 8 },
       R: { swing: 0, out: 26, bend: 10, footX: 0.05, footY: 0.09, footZ: -0.1, tip: -8, edge: -16, knee: 30 },
     },
+    up: {
+      deep: 0.6,
+      body: {
+        hipPitch: 12, pitch: 34, roll: 19, hipRoll: 8, yaw: -12, nod: 18, look: 14,
+        L: { swing: 34, out: 46, bend: 42, turn: 10, wrist: -16, footX: -0.08, footY: -0.17, footZ: 0.02, toe: -12, tip: -4, knee: 2 },
+        R: { swing: -4, out: 30, bend: 10, footX: 0.13, footY: 0.18, footZ: -0.16, toe: 12, tip: -20, edge: -20, knee: 34 },
+      },
+    },
   },
   mute: {
     edge: -1, deep: 0.5,
     body: {
       hipPitch: 18, pitch: 50, roll: -2, yaw: 16, nod: 2, skew: 4,
-      L: { ...free, swing: 30, out: 86, footX: -0.24, footY: 0.13, footZ: 0.05, toe: -34, tip: 6, edge: -8, knee: -4 },
-      R: { swing: 40, out: 2, bend: 10, footX: -0.2, footY: -0.05, footZ: -0.05, toe: -22, tip: -4, knee: 4 },
+      L: { ...free, swing: 50, out: 104, bend: 34, footX: -0.24, footY: 0.13, footZ: 0.05, toe: -26, tip: 6, edge: -8, knee: -4 },
+      R: { swing: 40, out: 2, bend: 10, footX: -0.2, footY: -0.05, footZ: -0.05, toe: -16, tip: -4, knee: 4 },
+    },
+    up: { // a big X
+      deep: 0.6,
+      body: {
+        hipPitch: 18, pitch: 46, roll: 2, yaw: 12, nod: 18, look: 12,
+        L: { swing: 18, out: 56, bend: 46, turn: 8, wrist: -10, footX: -0.22, footY: 0.06, footZ: 0.06, toe: -44, tip: 6, edge: -8, knee: -2 },
+        R: { swing: 36, out: 2, bend: 8, footX: -0.18, footY: -0.14, footZ: -0.06, toe: -34, tip: -6, knee: 4 },
+      },
     },
   },
-  japan: {
-    edge: 1, deep: 0.52,
+  japan: { // one long leg ahead, the other folded, and the skis make an X
+    edge: 1, deep: 0.56,
     body: {
-      hipPitch: 6, pitch: 30, roll: 20, hipRoll: 6, yaw: -16, nod: -4, skew: 12,
-      L: { ...free, swing: 128, out: 58, footX: -0.13, footY: 0.13, footZ: -0.2, toe: -8, tip: -20, edge: -26, knee: -2 },
-      R: { swing: -20, out: 20, bend: 10, footX: 0.05, footY: 0.02, footZ: 0.04, toe: 4, tip: -8, knee: 22 },
+      hipPitch: 16, pitch: 50, roll: 10, hipRoll: 3, yaw: -34, nod: 10, look: -4,
+      L: { ...free, swing: 90, out: 50, footX: -0.05, footY: 0.17, footZ: -0.04, toe: 8, tip: -26, edge: -10, knee: 4 },
+      R: { swing: -18, out: 24, bend: 10, footX: 0.03, footY: -0.02, footZ: 0.14, toe: -14, tip: 2, knee: 10 },
+    },
+    up: {
+      deep: 0.66,
+      body: {
+        hipPitch: 20, pitch: 54, roll: 6, hipRoll: 2, yaw: -40, nod: 14, look: -6,
+        L: { ...free, swing: 46, out: 40, bend: 32, footX: -0.03, footY: 0.18, footZ: 0, toe: 12, tip: -28, edge: -4, knee: 6 },
+        R: { swing: -18, out: 24, bend: 10, footX: 0.02, footY: -0.06, footZ: 0.18, toe: -16, tip: 5, knee: 6 },
+      },
     },
   },
   critical: {
@@ -45,9 +72,10 @@ const TABLE = {
   tail: {
     edge: 1, deep: 0.6,
     body: {
-      hipPitch: -6, pitch: 2, roll: 12, yaw: -30, hipYaw: -10, nod: -8,
-      L: { ...free, swing: 100, out: 50, footZ: -0.2, footY: 0.1, tip: -44, footX: -0.02, knee: 2 },
-      R: { swing: -52, out: 24, bend: 10, footZ: -0.22, footY: 0.14, tip: -50, footX: 0.02, knee: 8 },
+      // Both feet back, and the skis cross: both clips that show one do that.
+      hipPitch: -9, hipRoll: 2, hipYaw: 0, pitch: 6, roll: 10, yaw: -28, nod: -2, look: -10,
+      L: { ...free, swing: 70, out: 78, footX: -0.09, footY: 0.02, footZ: -0.1, toe: -26, tip: -20, edge: 16, knee: 8 },
+      R: { swing: -58, out: 30, bend: 12, footX: -0.07, footY: 0.13, footZ: -0.16, toe: -20, tip: -50, knee: 5 },
     },
   },
   blunt: {
@@ -98,9 +126,11 @@ const TABLE = {
   },
 };
 
-/** name: { right, left (poses), edge, deep }, ready to mix in. */
+/** name: { right, left (poses), edge, deep, and the same three with the head up }, ready to mix in. */
 export const HOLDS = {};
 for (const name in TABLE) {
-  const right = pose(TABLE[name].body);
-  HOLDS[name] = { right, left: mirror(right), edge: TABLE[name].edge, deep: TABLE[name].deep };
+  const { body, edge, deep, up = { deep: deep + 0.06, body } } = TABLE[name];
+  const right = pose(body);
+  const rightUp = pose(up.body);
+  HOLDS[name] = { edge, right, left: mirror(right), deep, rightUp, leftUp: mirror(rightUp), deepUp: up.deep };
 }
