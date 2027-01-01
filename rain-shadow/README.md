@@ -1,6 +1,6 @@
 # Rain Shadow, the whole map in gray boxes
 
-A freeski game that runs in the browser, built from the game bible of 31 December 2026. Page numbers in the code (p.44) are pages of that bible. Stage 1 was one jump and one dune. Now the whole mountain stands around them, 6 by 4 kilometers, in gray boxes: all 64 spots of the bible's map, its 14 stops and 6 lifts, and 40 places that are not in the bible. Five of those are the south side of Salt Lick Park: an easy, a medium and a hard line of jumps, a spine, and one gap that is almost too far. No art yet on purpose. First it has to be right to ski.
+A freeski game that runs in the browser, built from the game bible of 31 December 2026. Page numbers in the code (p.44) are pages of that bible. Stage 1 was one jump and one dune. Now the whole mountain stands around them, 6 by 4 kilometers: all 64 spots of the bible's map, its 14 stops and 6 lifts, and 40 places that are not in the bible. Five of those are the south side of Salt Lick Park: an easy, a medium and a hard line of jumps, a spine, and one gap that is almost too far. No art yet on purpose. First it has to be right to ski.
 
 ## Run it
 
@@ -96,6 +96,12 @@ tools/                     chart.mjs    a gray picture of any place from above, 
 
 `skier.on(type, a, b, c)` hears everything the moment it happens:
 `push(gain)`, `pop(strength, error)`, `takeoff(popped, error)`, `land(drop, grade, name)`, `knees`, `fall(impact, kind, skis that came off)`, `thump(speed)`, `grab`, `trip`, `pivot`, `slab(1 or 0)`, `crumble(amount)`, `kick(1 right hand, -1 left: pushing off to go over it)`, `plant(1 right arm, -1 left)`, `rail(drop, material, name)`, `swap(1 or -1)`, `offrail(popped)`, `brush(x, y, z)` a tree, `shed(speed)` a roof or a cornice, `gust(strength)`, `marker(1 if it keeps your speed)`, `back(1 if nobody asked for it)`, `arrive`, `place(name)`. A pop error under 0.05 is perfect, late is positive.
+
+## How it looks, and how to make it again
+
+It is the last light of the day. The sun stands still, so most of the light is worked out ahead of time. Everything in `public/real/` comes out of a script in `art/`, run with Blender as a Python module (`pip install bpy`): the sky and the light (`sky.py`, `light_up.py`, `light.py`), the color of the film (`grade.py`), the snow (`snow*.py`), the spruces (`spruce*.py`), the park (`things_*.py`), the skier (`skier*.py`) and the clouds of snow (`powder*.py`). The first lines of each file say what it needs. `art/SOURCES.md` lists the free photos behind it. What the game does with them is in `src/view/real/`.
+
+If you change the ground, trees or poles in Salt Lick Park, run `node tools/place.mjs`, then `art/light_up.py` and `art/light.py`, or the shadows stay where they were.
 
 ## Build something
 
