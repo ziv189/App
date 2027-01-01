@@ -22,7 +22,7 @@ export function makeFoot(side) {
     tip: 0, tail: 0, // how far each end is bent up, radians
     roll: 0,
     splay: 0.01, up: 0.01, // how far the knee above it leans out to the right, and is held off the snow
-    points: vec(0, 0, -1), knows: false, // which way the knee above it pointed in the last picture of a fall
+    points: vec(0, 0, -1), knows: false, // which way the knee above it pointed in the last picture
     weight: makeWeight(), // the boot when nobody controls it any more
   };
 }

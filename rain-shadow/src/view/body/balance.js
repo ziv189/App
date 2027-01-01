@@ -112,11 +112,23 @@ export function kneesUp(b, dt) {
       foot.up += 0.12;
       bendLeg(b, i, foot.up);
     }
-    // Like the elbows in hands.js: a knee comes round, it never flips to the other side.
+  }
+}
+
+const ROUND = 16; // radians a second, seen from the hips: how fast a knee swings round
+const _from = vec();
+
+/** Like the elbows in hands.js: a knee comes round, it never flips to the other side. */
+export function kneesRound(b, dt) {
+  const { r, u, a } = b.f.hips;
+  for (let i = 0; i < 2; i++) {
+    const foot = b.feet[i];
     const leg = b.legs[i];
-    if (foot.knows && dt > 0) reach(leg, b.hipJoint[i], foot.ankle, tilt(foot.points, leg.out, 13 * dt));
+    const { points } = foot; // where it pointed in the last picture, in the hips' own arrows
+    set(_from, r.x * points.x + u.x * points.y + a.x * points.z, r.y * points.x + u.y * points.y + a.y * points.z, r.z * points.x + u.z * points.y + a.z * points.z);
+    if (foot.knows && dt > 0 && 2 - 2 * dot(leg.out, _from) > ROUND * dt * ROUND * dt) reach(leg, b.hipJoint[i], foot.ankle, tilt(_from, leg.out, ROUND * dt));
     foot.knows = true;
-    copy(foot.points, leg.out);
+    set(points, dot(leg.out, r), dot(leg.out, u), dot(leg.out, a));
   }
 }
 

@@ -11,7 +11,7 @@
 import { clamp, copy, ramp, set, turn, vec } from '../../sim/vec.js';
 import { dressArm, makeArm, restPole } from './arms.js';
 import {
-  balance, bendLeg, fitFeet, keepOut, kneesUp, placeTrunk, placeWeight, pointKnees,
+  balance, bendLeg, fitFeet, keepOut, kneesRound, kneesUp, placeTrunk, placeWeight, pointKnees,
 } from './balance.js';
 import { writeBones } from './bones.js';
 import { clearCloth, makeCloth, moveHem, moveHood, movePole, plantPole } from './cloth.js';
@@ -135,11 +135,11 @@ export function makePose() {
     }
     bendLeg(b, 0);
     bendLeg(b, 1);
-    if (s.mode !== 2) for (let i = 0; i < 2; i++) { copy(b.feet[i].points, b.legs[i].out); b.feet[i].knows = true; }
     if (s.mode === 2) {
       kneesUp(b, step);
       dropGear(b, s, step);
     }
+    kneesRound(b, step);
     placeHands(b, s, step, fresh);
     dragAlong(b, s, step);
     writeBones(b, s, step);
