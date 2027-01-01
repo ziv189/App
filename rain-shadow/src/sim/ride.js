@@ -60,8 +60,10 @@ export function groundStep(s, h, dt) {
   // Hands on the snow: squeeze one trigger while leaning that way (p.44).
   const low = Math.abs(s.lean);
   const back = h.sitBack && s.speed > 2 && s.lipIn > 0.9; // p.55, a layback
-  const wantL = back || (h.comb < 0 && s.lean < -0.16 && s.speed > 2) ? 1 : 0;
-  const wantR = back || (h.comb > 0 && s.lean > 0.16 && s.speed > 2) ? 1 : 0;
+  const way = s.switched ? -1 : 1; // riding backward it is your other hand that hangs on that side
+  const reaches = s.speed > 2 && h.comb * s.lean * way > 0.16 ? h.comb * way : 0;
+  const wantL = back || reaches < 0 ? 1 : 0;
+  const wantR = back || reaches > 0 ? 1 : 0;
   s.dragL = toward(s.dragL, wantL, dt * 5);
   s.dragR = toward(s.dragR, wantR, dt * 5);
   s.combed = wantL !== wantR ? s.combed + dt : 0;
@@ -86,7 +88,6 @@ export function groundStep(s, h, dt) {
     turn(f, n, s.swing * dt);
     comeRound(s, dt);
   }
-  const way = s.switched ? -1 : 1;
   const w = out.leanSpeed;
   s.leanRate += ((way * s.leanGoal - s.lean) * w * w - 1.75 * w * s.leanRate) * dt;
   s.lean += s.leanRate * dt;

@@ -241,7 +241,7 @@ function combSnow(b, s, arm, k) {
   if (s.hand !== 0) {
     // Going over it: from there the hand glides in ahead of you, to the side, and the body swings past above it.
     const l = Math.hypot(s.v.x, s.v.z) || 1;
-    const off = (0.4 - s.airTime) * arm.side;
+    const off = (0.4 - s.airTime) * arm.side * (s.switched ? -1 : 1);
     const over = ramp(s.airTime, 0, 0.18);
     _p.x = mix(_p.x, arm.root.x - (s.v.z / l) * off, over);
     _p.z = mix(_p.z, arm.root.z + (s.v.x / l) * off, over);

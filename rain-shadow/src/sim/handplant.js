@@ -80,7 +80,8 @@ export function rollOver(s, a, dt) {
   a.over = t >= 1 ? 1 : a.over + ((1 - a.over) * QUICKER * t ** (QUICKER - 1) * (dt / a.lands)) / Math.max(1e-6, 1 - goal);
   a.over = Math.min(1, a.over);
   qslerp(a.trick, a.lean, STRAIGHT, smooth(t));
-  qmul(a.trick, qaxis(_q, 0, 0, 1, -a.hand * 2 * Math.PI * a.over), a.trick);
+  const side = a.switched ? -a.hand : a.hand; // riding backward, your right hand is the one on the left
+  qmul(a.trick, qaxis(_q, 0, 0, 1, -side * 2 * Math.PI * a.over), a.trick);
   qnormalize(a.trick);
   a.dips = 360 * a.over;
   s.tuck = toward(s.tuck, s.airTime < 0.03 ? 0 : s.airTime < HAND ? 0.65 : 1, dt * 4.5);

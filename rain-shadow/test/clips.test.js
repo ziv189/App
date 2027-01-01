@@ -6,15 +6,19 @@ import assert from 'node:assert/strict';
 import { AIR, checkWords, GROUND, HELPS, near, over, ride, rolling, round, startAt, under } from './coach.js';
 import { height, POUR, SHIFT } from '../src/sim/world.js';
 
+/** Where the head points. */
+const up = ({ x, y, z, w }) => ({ x: 2 * (x * y - w * z), z: 2 * (y * z + w * x) });
+
 /** Rolls along, drags the hand on that side, and taps Push. */
-function handPlant({ x = -480, z = 0, help = 'session', side = -1, speed = 9, drag = true, push = true } = {}) {
+function handPlant({ x = -480, z = 0, help = 'session', side = -1, speed = 9, drag = true, push = true, switched = false } = {}) {
   let top = 0;
+  let lies = 0; // how far over the body lies to the left a tenth of a second later, 1 is flat
   let off = NaN;
   let down = NaN;
   const r = ride({
     help,
     seconds: 4,
-    setup: (s) => startAt(s, { x, z, speed }),
+    setup: (s) => startAt(s, { x, z, speed, switched }),
     player: (pad, t) => {
       if (t < 0.2 || t > 1.6) return;
       if (drag) {
@@ -27,10 +31,11 @@ function handPlant({ x = -480, z = 0, help = 'session', side = -1, speed = 9, dr
       if (s.mode === AIR) {
         if (Number.isNaN(off)) off = t;
         top = Math.max(top, s.p.y - height(s.p.x, s.p.z));
+        if (t < off + 0.15) lies = (up(s.q).x * s.v.z - up(s.q).z * s.v.x) / Math.hypot(s.v.x, s.v.z);
       } else if (!Number.isNaN(off) && Number.isNaN(down)) down = t;
     },
   });
-  return { r, top, air: down - off, name: r.heard('land').find((e) => e.b)?.c ?? '', plants: r.heard('plant') };
+  return { r, top, lies, air: down - off, name: r.heard('land').find((e) => e.b)?.c ?? '', plants: r.heard('plant') };
 }
 
 describe('Over one hand', () => {
@@ -46,6 +51,21 @@ describe('Over one hand', () => {
           near(air, 0.87, 0.08, `${label}: seconds with the skis off the snow`); // 0.97 in both clips, where the snow falls away
           near(top, 1.08, 0.06, `${label}: how high the middle of the body gets, m`);
         }
+      }
+    }
+  });
+
+  test('p.44 riding backward your other hand hangs on that side, and you go over it the same way', () => {
+    for (const help of HELPS) {
+      for (const side of [-1, 1]) {
+        const label = `${help}, ${side < 0 ? 'left' : 'right'} trigger`;
+        const ahead = handPlant({ help, side, speed: 12 });
+        const back = handPlant({ help, side, speed: 12, switched: true });
+        assert.ok(!back.r.fell, `${label}: ${back.r.s.why}`);
+        assert.equal(back.name, 'Switch hand plant', label);
+        assert.equal(back.plants[0]?.a, -side, `${label}: the hand that carries`);
+        over(-side * ahead.lies, 0.75, `${label}: how flat you lie over that side, riding forward`);
+        over(-side * back.lies, 0.75, `${label}: and riding backward`);
       }
     }
   });
