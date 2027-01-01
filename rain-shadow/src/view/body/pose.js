@@ -8,7 +8,7 @@
 //
 // No three.js in here, so all of it can be checked without a browser. Nothing is made after makePose().
 
-import { clamp, copy, ramp, set, vec } from '../../sim/vec.js';
+import { clamp, copy, ramp, set, turn, vec } from '../../sim/vec.js';
 import { dressArm, makeArm, restPole } from './arms.js';
 import {
   balance, bendLeg, fitFeet, keepOut, kneesUp, placeTrunk, placeWeight, pointKnees,
@@ -90,6 +90,7 @@ export function makePose() {
     const { m, body, wish, quick } = b;
     standAt(s);
     fromQuat(body, s.q);
+    whirl(body, s, m);
     const fresh = s.cuts !== m.cuts;
     if (fresh) forget(m, s);
     const step = fresh ? 0 : dt;
@@ -145,6 +146,21 @@ export function makePose() {
   }
 
   return b;
+}
+
+const WHIRL = (55 * Math.PI) / 180;
+
+/**
+ * In a cork the chest goes first and the legs whip round after it, a seventh of a turn in the first tenths of a second
+ * (five of the later clips). Physics knows nothing of it and doesn't have to: it takes the next second to catch up.
+ */
+function whirl(body, s, m) {
+  if (s.mode !== 1 || m.dive === 0) return;
+  const t = s.airTime;
+  const by = m.whipDir * m.dive * WHIRL * ramp(t, -0.02, 0.19) * (1 - ramp(t, 0.35, 0.65 * m.air));
+  if (by === 0) return;
+  turn(body.r, body.u, by);
+  turn(body.a, body.u, by);
 }
 
 /** Put somewhere else: stand there as if nothing had happened. */

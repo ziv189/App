@@ -93,7 +93,13 @@ export function takeHold(b, s, dt) {
   const open = ramp(m.up, 0.1, 0.75) * ramp(b.hands.held, 0.05, 0.4) * ramp(m.air, 1.1, 1.6);
   for (let j = 0; j < COUNT; j++) wish[j] += (p[j] + (q[j] - p[j]) * open - wish[j]) * k;
   b.deep = mix(hold.deep, hold.deepUp, open);
-  if (kept[i].on === 2) return;
+  if (kept[i].on === 2) {
+    // Both skis held: the knees take turns.
+    const turns = 0.06 * k * ramp(b.hands.held, 0.05, 0.4) * Math.sin(m.clock * 4.3);
+    wish[AT.footY[0]] += turns;
+    wish[AT.footY[1]] -= turns;
+    return;
+  }
   // The other arm is never held the same way twice.
   const o = 1 - i;
   wish[AT.swing[o]] += (m.wide - 0.35) * 0.9 * k;
