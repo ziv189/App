@@ -8,6 +8,7 @@ import * as around from './park-around.js';
 import * as jumps from './park-jumps.js';
 import * as rails from './park-rails.js';
 import * as snow from './park-snow.js';
+import * as south from './park-south.js';
 import * as ways from './park-ways.js';
 
 export const name = 'park';
@@ -18,6 +19,7 @@ export function shape(k) {
   ways.after(k);
   rails.shape(k);
   snow.shape(k);
+  south.shape(k);
   // The floor of the pipe has to fall evenly, or nobody gets six hits out of it.
   k.line({ name: 'under Deep Sink', x: 1540, z: 3300, faces: 270, half: 26, blend: 26, draw: (p) => p.line(210, -18) });
 }
@@ -31,6 +33,7 @@ export function build(k) {
   jumps.build(k);
   rails.build(k);
   snow.build(k);
+  south.build(k);
   ways.build(k);
   around.build(k);
 }

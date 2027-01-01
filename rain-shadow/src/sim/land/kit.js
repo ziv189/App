@@ -4,6 +4,7 @@
 // every region before anything is built. `build(k)` puts things on top of it. What each block does is in shapes.js.
 
 import { belt } from './belts.js';
+import { beBrave } from './brave.js';
 import { frame } from './frames.js';
 import { clearings, single, thickets } from './forest.js';
 import * as jobs from './jobs.js';
@@ -63,6 +64,9 @@ export function makeKit(world, region) {
       extras.push(place);
       return place;
     },
+
+    /** Between these map points Cruise neither brakes for you nor holds back your pop. */
+    brave: ({ x0, x1, z0, z1 }) => beBrave({ x0: gx(x0), x1: gx(x1), z0: gz(z0), z1: gz(z1) }),
 
     /** No trees in a circle, or in a strip along map points. */
     clear({ x, z, r, path = null, half = 0 }) {

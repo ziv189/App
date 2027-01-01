@@ -6,6 +6,7 @@
 // ground for example, it leaves you alone: you wanted to go there.
 
 import { DRAG_STANDING, GRAVITY, LIMITS } from './numbers.js';
+import { braveAt } from './land/brave.js';
 import { clamp, toward } from './vec.js';
 import * as W from './world.js';
 
@@ -86,7 +87,7 @@ const fine = (s, brake, pop) => ghost(s, brake, pop).load <= ENOUGH;
 
 /** How hard the skis have to brake now, 0 to 1. */
 function needed(s, h) {
-  if (s.speed < 7 || s.steep > 0 || s.piped || s.under || s.thick > 0.4) return 0;
+  if (s.speed < 7 || braveAt(s.base.x, s.base.z) || s.steep > 0 || s.piped || s.under || s.thick > 0.4) return 0;
   const pop = LIMITS[s.limit].pop;
   const pops = h.squeeze > 0.3 ? pop : 0;
   if (fine(s, 0, pops)) return 0;
@@ -121,7 +122,7 @@ export function brushOff(s, out) {
  * the moment you leave the ground.
  */
 export function popThatLands(s, strength) {
-  if (s.help !== 'cruise') return strength;
+  if (s.help !== 'cruise' || braveAt(s.base.x, s.base.z)) return strength;
   const pop = LIMITS[s.limit].pop;
   for (let k = 1; k > 0.2; k -= 0.25) if (fine(s, 0, pop * strength * k)) return strength * k;
   return strength * clamp(found.load > 1.6 ? 0.2 : 1, 0, 1);

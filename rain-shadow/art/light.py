@@ -13,7 +13,7 @@ from export import save_picture
 
 src, out = sys.argv[1], sys.argv[2]; spp = int(sys.argv[3]) if len(sys.argv) > 3 else 48
 AZ, EL = 254, 1.9
-X0, Z0, LONG, WIDE = -760, -256, 1024, 512
+X0, Z0, LONG, WIDE = -960, -256, 1280, 832
 PX = int(sys.argv[4]) if len(sys.argv) > 4 else 4  # pixels for a meter
 
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; p = P.read(src)
@@ -38,7 +38,7 @@ def cone():
         for i in range(n): a = i / n * 6.283 + k; rr = r * (1 if i % 2 else .45); v.append((rr * math.cos(a), rr * math.sin(a), y0))
         v.append((0, 0, y0 + .13)); f += [(b + i, b + (i + 1) % n, b + n) for i in range(n)]
     m = bpy.data.meshes.new('cone'); m.from_pydata(v, [], f); m.materials.append(dark); return m
-P.scatter('t', cone(), [(t[0], t[1] - .1, t[2], random.random() * 6.28, t[3]) for t in p['trees'] if -1500 < t[0] < 330 and -620 < t[2] < 640])
+P.scatter('t', cone(), [(t[0], t[1] - .1, t[2], random.random() * 6.28, t[3]) for t in p['trees'] if -1500 < t[0] < 330 and -620 < t[2] < 760])
 
 cd = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', cd); sc.collection.objects.link(cam); sc.camera = cam
 cd.type = 'ORTHO'; cd.ortho_scale = LONG; cam.location = (X0 + LONG / 2, -(Z0 + WIDE / 2), 900); cd.clip_end = 3000

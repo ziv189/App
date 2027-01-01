@@ -14,8 +14,8 @@ import { near, pieces } from '../src/sim/land/pieces.js';
 const out = resolve(process.argv[2] ?? 'art/out');
 mkdirSync(out, { recursive: true });
 
-/** Button Shack, the run-in, Pour, its landing and what you see beside them. */
-export const PLACE = { x0: -640, x1: 120, z0: -260, z1: 260 };
+/** Button Shack, the run-in, Pour, its landing and what you see beside them, and the four lines on the south side. */
+export const PLACE = { x0: -960, x1: 200, z0: -260, z1: 560 };
 /** What throws shadows into it: the sun stands low in the west. */
 export const AROUND = { x0: -1700, x1: 420, z0: -900, z1: 1000 };
 /** The whole mountain, for the long view. */

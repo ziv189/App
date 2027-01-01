@@ -13,7 +13,7 @@ const sin = (a) => Math.sin(a * RAD);
  * big ones here need a shorter `flat` and a `round` with a wider bend, so that somebody who forgets to pop comes down
  * on a slope and not on a table. `gap` is from the lip to where the landing is as steep as it gets, `fade` how long it goes on.
  */
-function kicker(k, { name, x, z, faces, gap, lip, r, half, deck = half + 1.8, land = half + 5, flat, round, down, fade, drop = 0.2 }) {
+export function kicker(k, { name, x, z, faces, gap, lip, r, half, deck = half + 1.8, land = half + 5, flat, round, down, fade, drop = 0.2 }) {
   // The kicker ends at the lip, so first find out where it has to begin.
   let back = r * (sin(lip) + 0.08);
   for (let i = 0; i < 5; i++) {

@@ -17,7 +17,7 @@ export const SKY = [0.81, 1.57, 3.59];
 export const EXPOSURE = 0.42;
 
 /** shade.webp: where its corner lies and how large it is, in meters. */
-const SHADE = { x0: -760, z0: -256, long: 1024, wide: 512 };
+const SHADE = { x0: -960, z0: -256, long: 1280, wide: 832 };
 const shade = texture(new THREE.DataTexture(new Uint8Array([255, 255, 0, 255]), 1, 1));
 
 export function setShade(t) {

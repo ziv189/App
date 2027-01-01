@@ -14,7 +14,7 @@ export const GRINDER = { x: 1386, z: 3408, faces: 270 };
  * beginning at [s, t, height], which stays straight wherever the snow goes. `flush` is for one with a `step` in front: it
  * begins on top of the step, so you can simply ride on, slow or fast, and nobody runs into its end. Popping works as well.
  */
-function steel(k, f, { s = 0, t = 0, up = 0.45, points = null, kinks = null, flush = false, ...o }) {
+export function steel(k, f, { s = 0, t = 0, up = 0.45, points = null, kinks = null, flush = false, ...o }) {
   const at = (a, b) => k.from(f.x, f.z, f.faces, a, b);
   const begin = at(s - 0.62, t);
   if (points) {
@@ -35,7 +35,7 @@ function steel(k, f, { s = 0, t = 0, up = 0.45, points = null, kinks = null, flu
 }
 
 /** The little kicker in front of a rail. It ends half a meter before it, as high as the steel. Its sides are soft. */
-function step(k, f, { s, t = 0, half = 1.3, lip = 8, r = 9 }) {
+export function step(k, f, { s, t = 0, half = 1.3, lip = 8, r = 9 }) {
   const place = (a) => k.from(f.x, f.z, f.faces, a, t);
   const before = place(s - 3.5);
   const after = place(s - 2.5);
@@ -85,7 +85,7 @@ function grinder(k) {
   const f = GRINDER;
   for (const t of [-4, 4]) step(k, f, { s: 0, t, half: 1.8 });
   // The long dark box: down, flat, down, flat, down. 20 m.
-  steel(k, f, { name: 'the long box', flush: true, kind: 'box', wide: 0.5, t: -4, up: 0.45, tone: 'dark', kinks: [[3.6, -12], [4, 0], [4, -20], [4, 0], [3.9, -20]] });
+  steel(k, f, { name: 'the long box', flush: true, kind: 'box', wide: 0.5, t: -4, up: 0.49, tone: 'dark', kinks: [[3.6, -12], [4, 0], [4, -20], [4, 0], [3.9, -20]] });
   // The worm lies right on the snow. You ride onto it, and wherever it crosses your way you ride over it.
   steel(k, f, { name: 'the worm', kind: 'round', soft: true, points: [[0, 0, 0.1], [3, 0.2, 0.22], [7, 1.1, 0.25], [12, 2.6, 0.25], [18, 2.2, 0.25], [24, -1, 0.25], [30, -2.8, 0.25], [36, -0.8, 0.22]] });
   steel(k, f, { name: 'the waterfall', flush: true, kind: 'flat', t: 4, up: 0.45, kinks: [[3.4, 0], [2, -32], [3.4, 0], [2, -32], [3.4, 0], [1.6, -32]] });
