@@ -298,15 +298,15 @@ export const SPLIT_LEGS = pose({
 /** 0.9 s: as small as it gets, skis crossing, one hand down at them, the other arm high over the head. */
 export const CROSSED = pose({
   hipPitch: 20, pitch: 42, yaw: 14, look: 4, nod: 4,
-  L: { swing: 14, out: 142, bend: 34, turn: -10, wrist: 6, footX: -0.15, footY: 0.11, footZ: 0.07, toe: -30, tip: 2, edge: -8, knee: -4 },
-  R: { swing: 40, out: 5, bend: 10, turn: 0, wrist: -6, footX: -0.12, footY: -0.02, footZ: -0.02, toe: -16, tip: -5, knee: 4 },
+  L: { swing: 14, out: 142, bend: 34, turn: -10, wrist: 6, footX: -0.075, footY: 0.11, footZ: 0.07, toe: -30, tip: 2, edge: -8, knee: -4 },
+  R: { swing: 40, out: 5, bend: 10, turn: 0, wrist: -6, footX: -0.06, footY: -0.02, footZ: -0.02, toe: -16, tip: -5, knee: 4 },
 });
 
 /** 1.3 s and on: the skis make a big X, both hands are down at them, and the head looks round for the snow. */
 export const X = pose({
   hipPitch: 25, pitch: 46, yaw: 30, look: 28, nod: 12,
-  L: { swing: 46, out: 8, bend: 24, turn: 2, wrist: 4, footX: -0.2, footY: 0.1, footZ: 0.13, toe: -42, tip: 14, edge: -8, knee: -4 },
-  R: { swing: 40, out: 16, bend: 4, turn: 0, wrist: 0, footX: -0.16, footY: -0.01, footZ: -0.06, toe: -20, tip: -6, edge: 4, knee: 4 },
+  L: { swing: 46, out: 8, bend: 24, turn: 2, wrist: 4, footX: -0.1, footY: 0.1, footZ: 0.13, toe: -42, tip: 14, edge: -8, knee: -4 },
+  R: { swing: 40, out: 16, bend: 4, turn: 0, wrist: 0, footX: -0.08, footY: -0.01, footZ: -0.06, toe: -20, tip: -6, edge: 4, knee: 4 },
 });
 
 /** Between the two dips, upright for a moment: still small, but the hips open, heels under the seat, skis like scissors. */

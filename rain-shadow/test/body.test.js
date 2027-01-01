@@ -204,6 +204,25 @@ describe('The body', () => {
     }
   });
 
+  test('a crash tumbles and slides, it never shakes', (t) => {
+    const said = [];
+    for (const [name, o] of [['720 that never got small', { hold: 0.85 }], ['back flip let go too late', { y: -1, tuck: [0.3, 1.9, 1] }], ['front flip', { y: 1 }], ['loop', { x: -1, y: 0 }]]) {
+      const { r, pictures } = film({ ...off(o), seconds: 8 });
+      if (r.heard('fall').length === 0) continue;
+      const high = pictures.filter((p) => p.mode === DOWN).map((p) => p.j.hips.y - p.from.y);
+      let flicks = 0; // the hips up and straight back again, by more than five centimeters
+      for (let i = 2; i < high.length; i++) {
+        const a = high[i - 1] - high[i - 2];
+        const b = high[i] - high[i - 1];
+        if (a * b < 0 && Math.min(Math.abs(a), Math.abs(b)) > 0.05) flicks++;
+      }
+      said.push(`${name} ${flicks}`);
+      under(flicks, 5, `${name}: times the hips flick up and straight back`); // 13 before, until the trip back to the marker
+    }
+    t.diagnostic(`flicks: ${said.join(', ')}`);
+    over(said.length, 2, 'crashes to look at');
+  });
+
   test('out of a cork the chest is up at the touch, and then it gives more than the knees do', (t) => {
     const { pictures } = film(off({ hold: 0.9, x: -0.35, y: -0.55, tuck: [0.25, 1.3, 0.8] }));
     const touch = pictures.findIndex((p, i) => p.mode === GROUND && i > pictures.findIndex((q) => q.big));

@@ -129,7 +129,8 @@ export function remember(m, s, body, dt) {
   m.hard = ramp(Math.abs(m.slipTo), 0.35, 1.0) * ramp(s.speed, 1, 3.5) * (s.pivot === 0 ? 1 : 0);
 
   m.sand = toward(m.sand, s.sand ? 1 : 0, dt * 4);
-  // Landing backward out of a left turn the eyes stay on the hill over the right shoulder.
+  // Swinging round on the snow the eyes stay on the hill, over the other shoulder. Out of a spin in the air the chest
+  // goes on the way it was going, and so does the look (four clips, and none against it).
   let backward = s.switched && s.mode === 0;
   if (s.mode === 1 && s.landIn < 0.55 && body.u.y > 0.5) {
     // Will the skis point uphill by the time they touch? Then look round already.
@@ -137,7 +138,7 @@ export function remember(m, s, body, dt) {
     backward = Math.cos(end) < -0.35;
     m.miss = Math.abs(Math.asin(Math.sin(end)));
   }
-  if (backward && m.over < 0.02) m.overDir = -m.turned;
+  if (backward && m.over < 0.02) m.overDir = s.mode === 1 || m.landed < 1 ? m.turned : -m.turned;
   m.over = toward(m.over, backward ? 1 : 0, dt * 4.5);
   // A hand that saves a landing stays down for a moment, although physics is done with it at once.
   if (m.touched && Math.max(s.dragL, s.dragR) > 0.5) m.save = 0.6;

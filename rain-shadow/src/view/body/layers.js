@@ -418,7 +418,7 @@ function landing(g, s, m) {
 const LANDED_M = P.mirror(P.LANDED);
 const LATE_SKI = 0.17; // meters
 const PLANK = 54 * RAD; // how far over the legs lie in a butter
-const SHORT = 20 * RAD; // how far from straight the skis come down after a good spin. They skid the rest (five landings in four clips)
+const SHORT = 14 * RAD; // how far from straight the skis come down after a good spin. They skid the rest. In the clips it is 20 to 30, but you read your angle off them
 
 /** Legs and arms after a pop: up and ahead, all at once, then gone again. Shoulders the same way. */
 function letGo(g, m, share) {
@@ -509,7 +509,9 @@ export function inAir(g, s, m) {
 
   // Two skis are hardly ever side by side up there, in none of the clips. Your own feet go before that, and so do grabs.
   const spun = spinning * (1 - corking) * ramp(t, 0.16, 0.4) * ramp(left, 0.26, 0.55) * ramp(all, 0.8, 1.4);
-  scissor(g, (Math.max(0.9 * spun, 0.45 * flipping * (1 - corking) * up * (1 - down)) + 0.35 * float * (1 - turning)) * (1 - asked), m.lead);
+  // And they never stand still: slowly the legs change places.
+  const beat = Math.cos(Math.max(0, t - 0.5) * 3.3);
+  scissor(g, (Math.max(0.95 * spun, 0.5 * flipping * (1 - corking) * up * (1 - down)) + 0.38 * float * (1 - turning)) * (1 - asked) * Math.abs(beat), beat > 0 ? m.lead : 1 - m.lead);
 
   letGo(g, m, (1 - 0.4 * turning) * (1 - corking * ramp(t, 0.14, 0.3)));
   mixUpper(g, DIVED[m.whipDir > 0 ? 0 : 1], m.dive * (1 - ramp(t, 0.06, 0.24)));

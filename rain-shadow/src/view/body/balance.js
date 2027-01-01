@@ -84,7 +84,8 @@ export function pointKnees(b, dt, fresh) {
   const { x, f } = b;
   for (let i = 0; i < 2; i++) {
     const foot = b.feet[i];
-    const want = 0.7 * dot(foot.ski.a, f.hips.r) + foot.side * Math.tan(clamp(x[AT.knee[i]], -0.6, 0.9));
+    const out = foot.side * 0.7 * dot(foot.ski.a, f.hips.r) + Math.tan(clamp(x[AT.knee[i]], -0.6, 0.9));
+    const want = foot.side * (b.m.mode === 1 ? Math.max(0.02, out) : out); // up there skis cross, knees don't: one would go through the other
     foot.splay += (want - foot.splay) * (fresh ? 1 : share(dt, 0.03));
   }
 }
@@ -215,7 +216,7 @@ export function keepOut(b, s, dt) {
   const { lift, at, arms } = b;
   let need = 0;
   if (s.mode !== 0 && s.p.y - snowAt(s.p.x, s.p.z) < 1.6) {
-    need = Math.max(under(at.head, 0.16), under(at.hips, 0.17), under(at.back, 0.17));
+    need = Math.max(0, under(at.head, 0.16), under(at.hips, 0.17), under(at.back, 0.17)); // below 0 it would drop the lift at once, and shake
     for (let i = 0; i < 2; i++) need = Math.max(need, under(arms[i].root, 0.11));
   }
   if (need > 0) {

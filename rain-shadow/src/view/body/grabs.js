@@ -74,8 +74,8 @@ const TABLE = {
     body: {
       // Both feet back, and the skis cross: both clips that show one do that.
       hipPitch: -9, hipRoll: 2, hipYaw: 0, pitch: 6, roll: 10, yaw: -28, nod: -2, look: -10,
-      L: { ...free, swing: 70, out: 78, footX: -0.09, footY: 0.02, footZ: -0.1, toe: -26, tip: -20, edge: 16, knee: 8 },
-      R: { swing: -58, out: 30, bend: 12, footX: -0.07, footY: 0.13, footZ: -0.16, toe: -20, tip: -50, knee: 5 },
+      L: { ...free, swing: 70, out: 78, footX: -0.045, footY: 0.02, footZ: -0.1, toe: -26, tip: -20, edge: 16, knee: 8 },
+      R: { swing: -58, out: 30, bend: 12, footX: -0.035, footY: 0.13, footZ: -0.16, toe: -20, tip: -50, knee: 5 },
     },
   },
   blunt: {

@@ -148,10 +148,10 @@ export function makePose() {
   return b;
 }
 
-const WHIRL = (55 * Math.PI) / 180;
+const WHIRL = (75 * Math.PI) / 180;
 
 /**
- * In a cork the chest goes first and the legs whip round after it, a seventh of a turn in the first tenths of a second
+ * In a cork the chest goes first and the legs whip round after it, a fifth of a turn in the first tenths of a second
  * (five of the later clips). Physics knows nothing of it and doesn't have to: it takes the next second to catch up.
  */
 function whirl(body, s, m) {

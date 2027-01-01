@@ -135,7 +135,7 @@ export function makeSpray(scene) {
       wide = slide * 0.8 + fast * (0.2 * edge + deep);
       up = slide * 0.52 + fast * (0.13 * edge + deep) + 0.4;
     }
-    if (s.pivot !== 0) cut *= 0.25; // skis swung round flat hardly cut
+    if (s.pivot !== 0 || s.kick !== 0) cut *= 0.25; // skis swung round flat hardly cut, and neither do skis about to leave
     if (cut < 0.02) return;
 
     // It goes to the outside of the turn. Going straight, each ski pushes some to its own side.
