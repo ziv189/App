@@ -3,8 +3,8 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  AIR, checkWords, DEG, hit, HZ, KMH, len, LIMIT, LIMITS, list, near, normalAt, over, PLACES, ride, round, runs,
-  under,
+  AIR, checkWords, DEG, GROUND, HELPS, hit, HZ, KMH, len, LIMIT, LIMITS, list, near, normalAt, over, PLACES, ride,
+  rolling, round, runs, startAt, under,
 } from './coach.js';
 import { height, POUR, SHIFT } from '../src/sim/world.js';
 
@@ -209,6 +209,32 @@ describe('The pop', () => {
       const spread = Math.max(...turned) - Math.min(...turned);
       t.diagnostic(`wound up for ${wind} s: between ${round(Math.min(...turned), 0)} and ${round(Math.max(...turned), 0)} degrees`);
       under(spread, 55, `wound up for ${wind} s: degrees between the least and the most`);
+    }
+  });
+
+  test('p.44 two triggers never open in the same instant: the late one does not swallow the pop, whichever way you lean', () => {
+    for (const help of HELPS) {
+      for (const lean of [-0.7, 0.7]) {
+        for (const late of [-0.05, -0.03, -0.01, 0.01, 0.03, 0.05]) {
+          const r = ride({
+            help,
+            seconds: 3,
+            setup: (s) => startAt(s, rolling('pour', 1.6)),
+            player: (pad, t, s) => {
+              if (s.mode !== GROUND || s.lipIn > 1) return;
+              // `late` is how much longer the right trigger stays down than the left one, in seconds.
+              pad.lt = s.lipIn > 0.02 + Math.max(0, late) ? 1 : 0;
+              pad.rt = s.lipIn > 0.02 + Math.max(0, -late) ? 1 : 0;
+              if (s.lipIn < 0.5) pad.lb = 1;
+              if (s.lipIn < 0.3) pad.lx = pad.rx = lean;
+            },
+            until: (s) => s.mode === AIR && s.airTime > 0.05,
+          });
+          const label = `${help}, leaning ${lean < 0 ? 'left' : 'right'}, one trigger ${round(Math.abs(late) * 1000, 0)} ms after the other`;
+          assert.equal(r.heard('pop').length, 1, label);
+          assert.ok(r.s.flight.popped, label);
+        }
+      }
     }
   });
 

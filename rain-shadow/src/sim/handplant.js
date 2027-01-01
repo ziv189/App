@@ -18,6 +18,7 @@ const HEELS = 0.7; // and from the skis to your middle as they touch down
 const QUICKER = 1.28; // 1 would turn evenly all the way
 
 const STRAIGHT = quat();
+const BACKWARD = qaxis(quat(), 0, 1, 0, Math.PI); // as you went up, so you come down
 const _q = quat();
 
 /** A push while one hand drags. True if that was a hand plant and not just a push. */
@@ -79,7 +80,7 @@ export function rollOver(s, a, dt) {
   const goal = t ** QUICKER;
   a.over = t >= 1 ? 1 : a.over + ((1 - a.over) * QUICKER * t ** (QUICKER - 1) * (dt / a.lands)) / Math.max(1e-6, 1 - goal);
   a.over = Math.min(1, a.over);
-  qslerp(a.trick, a.lean, STRAIGHT, smooth(t));
+  qslerp(a.trick, a.lean, a.switched ? BACKWARD : STRAIGHT, smooth(t));
   const side = a.switched ? -a.hand : a.hand; // riding backward, your right hand is the one on the left
   qmul(a.trick, qaxis(_q, 0, 0, 1, -side * 2 * Math.PI * a.over), a.trick);
   qnormalize(a.trick);

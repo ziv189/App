@@ -142,9 +142,10 @@ export function makeTracks(scene) {
   // ------------------------------------------------------------------------- what leaves a mark
 
   /** `ski` is one of the two as it is drawn (body/feet.js). */
-  function drawSki(s, foot, p, hit, { at, ski }) {
+  function drawSki(s, foot, p, hit, { at, ski, tail }) {
     const load = ((foot < 0 ? s.loadL : s.loadR) * s.press) / 4.9; // 1 is standing still
-    if (load < 0.08 || at.y - W.height(at.x, at.z) > 0.12) {
+    const back = V.ramp(tail, 0.08, 0.24); // tips in the air: then it is the bent tail that runs on the snow
+    if (load < 0.08 || at.y - W.height(at.x, at.z) > 0.12 + 0.2 * back) {
       lift(p); // light on your feet: the snow hardly notices
       return;
     }
@@ -159,7 +160,8 @@ export function makeTracks(scene) {
     // The bank goes up on the side the ski slides to.
     const bank = V.clamp(-Math.sign(out) * Math.sign(straight) * (edge * 0.6 + wide * 3), -1, 1);
     const skew = SKI * straight * Math.sign(out) * V.ramp(wide, 0.12, 0.5);
-    drawTo(p, at.x + ski.a.x * HEEL, at.z + ski.a.z * HEEL, half, cut * (0.45 + 0.55 * line) + hit, bank, skew);
+    const on = V.mix(HEEL, -0.55, back);
+    drawTo(p, at.x + ski.a.x * on, at.z + ski.a.z * on, half, cut * (0.45 + 0.55 * line) + hit, bank, skew);
   }
 
   /** One mark as long as a ski, `off` to the right of (x, z), soft at both ends. */

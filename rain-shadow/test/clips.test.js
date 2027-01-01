@@ -64,6 +64,7 @@ describe('Over one hand', () => {
         assert.ok(!back.r.fell, `${label}: ${back.r.s.why}`);
         assert.equal(back.name, 'Switch hand plant', label);
         assert.equal(back.plants[0]?.a, -side, `${label}: the hand that carries`);
+        assert.ok(back.r.s.switched && !ahead.r.s.switched, `${label}: you come down the way you went up`);
         over(-side * ahead.lies, 0.75, `${label}: how flat you lie over that side, riding forward`);
         over(-side * back.lies, 0.75, `${label}: and riding backward`);
       }

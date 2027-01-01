@@ -169,9 +169,9 @@ export const COMB = pose({
 
 /** Sitting right back until both hands drag (p.55): hips far behind the boots, chest up, arms down at the sides. */
 export const LAYBACK = pose({
-  hipPitch: -34, pitch: -26, nod: 26, shift: -0.38, sink: 0.35,
-  L: { swing: -30, out: 34, bend: 8, turn: 0, wrist: -40, footZ: 0.1, tip: 6, knee: 14 },
-  R: { swing: -24, out: 38, bend: 10, turn: 0, wrist: -46, footZ: 0.06, tip: 6, knee: 16 },
+  hipPitch: -36, pitch: -36, nod: 34, shift: -0.5, sink: 0.14,
+  L: { swing: -30, out: 34, bend: 8, turn: 0, wrist: -40, footZ: 0.1, tip: 2, knee: 12 },
+  R: { swing: -24, out: 38, bend: 10, turn: 0, wrist: -46, footZ: 0.06, tip: 2, knee: 14 },
 });
 
 /** Riding backward, looking over the left shoulder: half open, that hand reaching down the hill. */

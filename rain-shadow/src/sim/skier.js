@@ -90,6 +90,7 @@ export class Skier {
     this.gripTop = 0;
     this.primed = false; // squeezed on the ground, so letting go is a pop
     this.byHand = false; // and squeezed on purpose, not just by winding up
+    this.bothAt = -9; // when both triggers were last down together
     this.spent = false;
     this.popReady = 0; // a pop let go just before the lip, waiting for it
     this.popped = false; // and whether that is the one you just left with
@@ -191,7 +192,7 @@ export class Skier {
     this.said.size = this.aside = this.goes = 0;
     this.tapped = false;
     this.airTime = this.landIn = 0;
-    this.landedAt = this.kneesAt = -9;
+    this.landedAt = this.kneesAt = this.bothAt = -9;
     this.give = 0;
     this.almost = false;
     this.idle = this.poling = 0;

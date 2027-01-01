@@ -88,8 +88,8 @@ function layOnSnow(foot, s, out, ahead, skew, yaw, roll, up, press) {
   // On its edge the ski stands on that edge, a finger deep in the snow. `up` picks the whole ski up.
   let stood = SIZE.tip * 0.92 * Math.sin(press);
   if (press < 0) {
-    foot.tail = Math.max(foot.tail, -0.62 * press);
-    stood = -0.2 * Math.sin(press) - 0.62 * Math.sin(0.7 * press);
+    foot.tail = Math.max(foot.tail, -0.8 * press);
+    stood = -0.376 * press; // measured in the long tail press of a later clip
   }
   addScaled(at, n, lift + (HALF - 0.01) * Math.abs(Math.sin(roll)) + up + stood);
   copyFrame(_snow, ski);

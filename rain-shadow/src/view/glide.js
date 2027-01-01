@@ -17,11 +17,11 @@ const RAD = Math.PI / 180;
 const LENS = 100; // degrees, side to side
 
 const FEEL = {
-  behind: 4.2, fast: 0.6, flying: 1.2, closer: -0.5, crouched: -0.25, landed: -0.7, // meters back
+  behind: 4.2, fast: 0.6, flying: 0.7, closer: -0.8, crouched: -0.25, landed: -0.7, // meters back
   nearest: 2.8, // however you turn
   height: 0.85, side: 0.4, // meters above the snow, and off to one side
   aside: 1.3, // further off your line as a jump goes on, so that you don't hide your own landing
-  rides: 0.55, // share of the jump the camera goes up with you
+  rides: 0.52, // share of the jump the camera goes up with you
   // Where your middle sits in the picture: 0 is the top edge, 1 the bottom.
   flat: 0.53, slope: 0.62, rising: 0.45, falling: 0.38,
   skyMin: 0.12, skyMax: 0.83, // the horizon stays between these: always some sky, always some ground
