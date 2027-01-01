@@ -32,12 +32,12 @@ export function drawTrack(t, pileAt) {
   }
 }
 
-/** A flat wheel at either end of a lift. */
-export function drawWheels(l, pileAt) {
+/** The flat wheel at one end of a lift. `on(draw)` hands out the pile it goes on. */
+export function drawWheel(l, [x, y, z], on) {
   if (l.kind === 'belt') return;
-  for (const [x, y, z] of [l.held[0], l.held.at(-1)]) {
-    const r = l.gauge / 2 - 0.03;
-    pileAt(x, z).pole([x, y - 0.14, z], [x, y + 0.04, z], r, 'steel', 14);
-    pileAt(x, z).pole([x, y + 0.04, z], [x, y + 0.2, z], r * 0.3, 'dark', 8);
-  }
+  const r = l.gauge / 2 - 0.03;
+  on((pile) => {
+    pile.pole([x, y - 0.14, z], [x, y + 0.04, z], r, 'steel', 14);
+    pile.pole([x, y + 0.04, z], [x, y + 0.2, z], r * 0.3, 'dark', 8);
+  });
 }

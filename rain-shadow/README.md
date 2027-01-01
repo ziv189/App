@@ -1,4 +1,4 @@
-# Rain Shadow, the whole map in gray boxes
+# Rain Shadow
 
 A freeski game that runs in the browser, built from the game bible of 31 December 2026. Page numbers in the code (p.44) are pages of that bible. Stage 1 was one jump and one dune. Now the whole mountain stands around them, 6 by 4 kilometers: all 64 spots of the bible's map, its 14 stops and 6 lifts, and 40 places that are not in the bible. Five of those are the south side of Salt Lick Park: an easy, a medium and a hard line of jumps, a spine, and one gap that is almost too far. No art yet on purpose. First it has to be right to ski.
 

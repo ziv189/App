@@ -1,5 +1,6 @@
 // Rails (p.34, p.36), drawn from the same lines the skis slide on (sim/land/rails.js). Their top edge is exactly where
-// those lines are. They are the darkest thing in the picture, because you have to see them at 50 km/h.
+// those lines are. They are the darkest thing in the picture, because you have to see them at 50 km/h. This is how they
+// look from far away. What you see from close by is in rails-near.js.
 //
 //   round   a pipe on legs
 //   flat    a bar on legs
@@ -11,13 +12,13 @@ import * as W from '../../sim/world.js';
 
 const BEND = 0.17; // radius of the ends, which are bent down so that nobody gets caught on them
 const DROP = 0.14; // and how far they go on straight down
-const STEEL = 0.027; // radius of the steel edges of a box
-const SOLID = 1.25; // a box lower than this stands on the snow with all of its length
-const BODY = 0.3; // how deep one on legs is
+export const STEEL = 0.027; // radius of the steel edges of a box
+export const SOLID = 1.25; // a box lower than this stands on the snow with all of its length
+export const BODY = 0.3; // how deep one on legs is
 const APART = 2.8; // meters between legs
 
 /** A circle with its top at 0, as an outline for Pile.bar. */
-function circle(r, sides) {
+export function circle(r, sides) {
   return Array.from({ length: sides }, (_, i) => {
     const a = ((i + 0.5) / sides) * Math.PI * 2;
     const fit = r / Math.cos(Math.PI / sides); // the flat on top is where the edge is
@@ -25,18 +26,18 @@ function circle(r, sides) {
   });
 }
 
-const ground = (x, z) => W.height(x, z);
-const along = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+export const ground = (x, z) => W.height(x, z);
+export const along = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 
 /** The points of a rail without those that lie on a straight line between their neighbors anyway. */
-function bends(r) {
+export function bends(r, flat = 0.004) {
   const all = r.x.map((x, i) => [x, r.y[i], r.z[i]]);
   const kept = [all[0]];
   let from = 0;
   for (let to = 2; to < all.length; to++) {
     for (let i = from + 1; i < to; i++) {
       const p = along(all[from], all[to], (r.s[i] - r.s[from]) / (r.s[to] - r.s[from]));
-      if (Math.hypot(p[0] - all[i][0], p[1] - all[i][1], p[2] - all[i][2]) < 0.004) continue;
+      if (Math.hypot(p[0] - all[i][0], p[1] - all[i][1], p[2] - all[i][2]) < flat) continue;
       from = to - 1;
       kept.push(all[from]);
       break;
@@ -47,7 +48,7 @@ function bends(r) {
 }
 
 /** The same line, `t` meters further to the right. */
-function beside(points, t) {
+export function beside(points, t) {
   return points.map((p, i) => {
     const a = points[Math.max(0, i - 1)];
     const b = points[Math.min(points.length - 1, i + 1)];
@@ -63,7 +64,7 @@ function beside(points, t) {
 }
 
 /** With both ends bent down. */
-function bent(points) {
+export function bent(points) {
   const end = (p, from) => {
     const flat = Math.hypot(p[0] - from[0], p[2] - from[2]) || 1;
     const ex = (p[0] - from[0]) / flat;
@@ -81,7 +82,7 @@ function bent(points) {
 }
 
 /** Calls `each(point, way)` for every place along the rail where a leg belongs: near both ends, at kinks and in between. */
-function legs(points, each, apart = APART) {
+export function legs(points, each, apart = APART) {
   const long = [0];
   for (let i = 1; i < points.length; i++) long.push(long[i - 1] + Math.hypot(...[0, 1, 2].map((c) => points[i][c] - points[i - 1][c])));
   const all = long.at(-1);

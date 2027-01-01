@@ -16,6 +16,8 @@ import { makeSpray } from './view/spray.js';
 import { makeTracks } from './view/tracks.js';
 import { makeMarker } from './view/marker.js';
 import { fitLens, makeGlide } from './view/glide.js';
+import { makeWeather } from './view/real/air.js';
+import { wind } from './view/real/wind.js';
 
 const TALLEST = 1200; // never draw more lines than this (p.21), however sharp the screen is
 const LONGEST = 0.1; // after a hiccup, catch up at most this much
@@ -29,11 +31,13 @@ export function makePlay(stage) {
   const things = makeThings(scene);
   const movers = makeMovers(scene);
   const others = new Set(scene.children);
-  const tracks = makeTracks(scene);
+  const tracks = makeTracks(scene, stage.renderer);
   const spray = makeSpray(scene);
+  const weather = makeWeather(scene, spray);
   const marker = makeMarker(scene);
   const marks = scene.children.filter((o) => !others.has(o));
-  const body = makeBody(scene);
+  const body = makeBody(scene, stage.renderer);
+  stage.keepSharp(body.group);
   const glide = makeGlide(camera);
 
   const skier = new Skier();
@@ -57,10 +61,14 @@ export function makePlay(stage) {
     body.setOutfit(sandy);
   }
 
+  weather.letsGo = (x, y, z) => forest.tell('brush', x, y, z, null); // a branch that got too heavy
+
   skier.on = (type, a, b, c) => {
     if (type === 'place') dress(0);
     spray.tell(type, a, b, c);
+    weather.tell(type, a);
     marker.tell(type);
+    forest.tell(type, a, b, c, skier);
     for (let i = 0; i < watchers.length; i++) watchers[i](type, a, b, c, now);
   };
 
@@ -95,6 +103,8 @@ export function makePlay(stage) {
         await breathe();
       }
       await things.words(); // what is written on the signs
+      // What the snow looks like from close up, the clothes, the clouds of snow.
+      await Promise.all([ground.load(), body.load(), spray.load(), weather.load()]);
     },
 
     /** Hear about everything that happens. */
@@ -118,6 +128,7 @@ export function makePlay(stage) {
     clear() {
       tracks.clear();
       spray.clear();
+      weather.clear();
     },
 
     /** Run the skiing forward. */
@@ -136,15 +147,17 @@ export function makePlay(stage) {
     /** Move everything you see to where it is now. */
     show(dt) {
       if (dt > 0) dress(dt);
+      wind.time += Math.min(dt, LONGEST);
       body.update(now, dt);
       tracks.update(now, dt, body.pose); // skis and gloves leave their marks where they are drawn
       spray.update(now, dt, body.pose);
       marker.update(now, dt, skier.marker);
       glide.update(now, now.mode === 1 ? skier.flight.spot : null, dt);
       camera.updateMatrixWorld();
-      stage.follow(now.p);
+      weather.update(now, dt, camera);
+      stage.follow(now.p, dt);
       ground.follow(now.p);
-      play.around(now);
+      play.around(now, dt);
     },
 
     /** For a camera that has left the skier (tools/see.mjs): it stands at `a` and looks at `b`. */
@@ -159,14 +172,15 @@ export function makePlay(stage) {
 
     /** For the view from above (view/above.js): the camera looks at this place from so many meters away. */
     from(x, z, far) {
+      stage.asMap();
       ground.look(x, z, far);
       play.around(null);
     },
 
     /** Everything that depends on where the camera is. `at` is the skier, or null if the camera has left them. */
-    around(at) {
+    around(at, dt = 0) {
       ground.update(camera);
-      forest.update(at, camera);
+      forest.update(at, camera, dt);
       things.update(at, camera);
       movers.update(skier.time, camera.position);
     },

@@ -1,8 +1,10 @@
-// What everything is painted in the gray world: one tone for each thing the ground can be made of (sim/numbers.js).
+// What the ground is made of, as one tone for each thing it can be made of (sim/numbers.js).
 //
-// A tone is one whole number, four bytes: red, green, blue, and what lines belong on it, 0 to 127 (look.js): from a full
-// grid on everything pressed or built, over hardly any lines on soft snow, to ripples on sand. Colors are kept as their
-// square roots, because a byte has too few steps for dark ones otherwise.
+// A tone is one whole number, four bytes: red, green, blue, and its kind, 0 to 127: from groomed snow, over hard and
+// skied snow to powder, then everything that isn't snow, and sand at the end. Two kinds that often lie beside each other
+// are neighbors in that row, because halfway between them has to make sense: the edge of a run is skied hard. Snow gets its
+// color from the light (real/snow.js), everything else is painted in these tones (look.js). Colors are kept as their square
+// roots, because a byte has too few steps for dark ones otherwise.
 
 import { forest } from '../sim/land/forest.js';
 import { groomed, ridgeLine, rock, snowLine } from '../sim/land/mountain.js';
@@ -27,26 +29,29 @@ const SIDES = {
   salt: 0xb0aaa1, saltflat: 0xa59f96, bag: 0x716471,
 };
 const CUT_SNOW = 0x8a97a7;
-/** Which lines belong on it: 0 a full grid, SOFT only a faint one, 127 ripples. */
-const SOFT = 32;
-const LINES = { powder: SOFT, slab: 20, rock: SOFT, water: SOFT, brine: SOFT, loose: 127, rippled: 127 };
+/** The kinds. Up to POWDER it is snow. Rock, water and trees seen from far away get a faint grid, what was built a clear one. */
+export const KIND = { groomed: 0, hard: 14, powder: 32, plain: 56, built: 72, sand: 127 };
+const KINDS = {
+  groomed: KIND.groomed, salted: KIND.groomed, hardpack: KIND.hard, ice: KIND.hard, slab: 22, powder: KIND.powder,
+  rock: KIND.plain, water: KIND.plain, brine: KIND.plain, loose: KIND.sand, rippled: KIND.sand,
+};
 /** What a forest looks like from so far away that nobody sees trees any more. */
 const FOREST = 0x3d4543;
 
-/** The square root of how bright each color of a screen color really is, 0 to 255. `lines` is 0 to 127. */
-function pack(hex, lines) {
+/** The square root of how bright each color of a screen color really is, 0 to 255. `kind` is 0 to 127. */
+function pack(hex, kind) {
   const part = (shift) => {
     const v = ((hex >> shift) & 255) / 255;
     return Math.round(Math.sqrt(v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * 255);
   };
-  return (part(16) | (part(8) << 8) | (part(0) << 16) | (lines << 24)) >>> 0;
+  return (part(16) | (part(8) << 8) | (part(0) << 16) | (kind << 24)) >>> 0;
 }
 const names = Object.entries(SURFACES);
 const nameOf = (s) => names.find(([, v]) => v === s)[0];
 
 /** By the number of the surface: the tone on top of it, and the tone of a wall cut into it. */
-export const TOP = SURFACE_BY_ID.map((s) => pack(TOPS[nameOf(s)], LINES[nameOf(s)] ?? 0));
-export const SIDE = SURFACE_BY_ID.map((s) => pack(SIDES[nameOf(s)] ?? CUT_SNOW, LINES[nameOf(s)] ?? 0));
+export const TOP = SURFACE_BY_ID.map((s) => pack(TOPS[nameOf(s)], KINDS[nameOf(s)] ?? KIND.built));
+export const SIDE = SURFACE_BY_ID.map((s) => pack(SIDES[nameOf(s)] ?? CUT_SNOW, KINDS[nameOf(s)] ?? KIND.built));
 
 const part = (tone, k) => (tone >>> (k * 8)) & 255;
 
@@ -66,7 +71,7 @@ const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const over = (d, wide) => smooth(d / wide + 0.5);
 
 const { groomed: run, powder, hardpack, slab, rock: stone, loose, rippled, saltflat, water } = Object.fromEntries(names.map(([k, s]) => [k, TOP[s.id]]));
-const woods = pack(FOREST, SOFT);
+const woods = pack(FOREST, KIND.plain);
 
 /** How many meters this is inside the Coldwater. */
 function river(X, Z) {

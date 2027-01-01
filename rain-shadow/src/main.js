@@ -1,4 +1,4 @@
-// Rain Shadow: the whole map in gray boxes.
+// Rain Shadow: the whole map at last light.
 //
 // This file is the front door: a photo and one word, then the skiing, then three words when
 // you stop. What happens while you ski is in play.js, and how skiing works is in sim/.

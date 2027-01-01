@@ -1,0 +1,25 @@
+# What was not made by us
+
+All of it is free of any conditions (CC0).
+
+- Clouds of the evening sky: "Glasshouse Sunset", a photo of the whole sky from Poly Haven, https://polyhaven.com/a/glasshouse_sunset (8K, because it is all of the sky)
+- Heights of the far mountains: the Sangre de Cristo range beside the Great Sand Dunes, from the free terrain tiles at https://elevation-tiles-prod.s3.amazonaws.com (made from USGS 3DEP and SRTM, public domain)
+- Bark of the spruces: "Knotted Pine Bark" from Poly Haven, https://polyhaven.com/a/knotted_pine_bark (1K)
+- Boulders in the forest: "Lichen Rock" from Poly Haven, https://polyhaven.com/a/lichen_rock (1K)
+
+## The surfaces of things
+
+Downloaded at 1K. `art/things_textures.py` turns them into the two pictures the game uses. What is not in this list was drawn or modelled by the scripts in this folder.
+
+| Sheet | Made of | From |
+| --- | --- | --- |
+| wood | Rough Wood (`rough_wood`) | polyhaven.com |
+| boards | Brown Planks 03 (`brown_planks_03`) | polyhaven.com |
+| bark | Pine Bark (`pine_bark`) | polyhaven.com |
+| paint | Rust Coarse 01 (`rust_coarse_01`) under paint, chips from `PaintedMetal004` | polyhaven.com, ambientcg.com |
+| slide | rust and chips as above, the scratches are our own | polyhaven.com, ambientcg.com |
+| tin | Worn Corrugated Iron (`worn_corrugated_iron`) | polyhaven.com |
+| weave | Hessian 380 (`hessian_380`) | polyhaven.com |
+| stone | Rock 08 (`rock_08`) | polyhaven.com |
+| snow | lumps from `Snow010A`, grains our own | ambientcg.com |
+| zinc, plastic | our own | |

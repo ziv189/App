@@ -4,30 +4,37 @@
 // This is what throws it: skis, a glove, a landing, a fall. The three sizes themselves are in spray/.
 
 import { HAND } from '../sim/handplant.js';
-import { POP_PERFECT } from '../sim/numbers.js';
+import { POP_PERFECT, SURFACES } from '../sim/numbers.js';
 import { makeRandom } from '../sim/random.js';
 import * as V from '../sim/vec.js';
 import * as W from '../sim/world.js';
-import { makeBits } from './spray/bits.js';
+import { makeAir } from './spray/bits.js';
+import { makeGrains } from './spray/grains.js';
+import { readSky } from './spray/light.js';
 import { makeLumps } from './spray/lumps.js';
+import { FILMS, makePuffs } from './spray/puffs.js';
+import { makeShelter } from './spray/shelter.js';
 
 const SKI = 0.88; // half the length of a ski
 
 /** What there is nothing to throw from: a roof, a wall, a road, the big bag. */
 const BARE = { hard: true, bag: true };
 
-// How each side of the mountain flies. Dry sand is heavy, so grains keep going and drop fast, but the
-// finest of it stays up and goes where the wind goes.
+// How each side of the mountain flies. Dry sand is heavy, so grains keep going and drop fast, but the finest of it stays up
+// and goes where the wind goes. `drag` is how soon the air stops it, `falls` how fast dust sinks (m/s), `thick` how much of
+// what is behind it a cloud hides.
 const AIR = {
-  snow: {
-    dust: 0xeff5fb, grain: 0xf0f5fc, lump: 0xc6cdd5, ground: 0xb4bac1, solid: 0.95, shade: 0.52, life: 1.5,
-    dustDrag: 3.4, dustFall: 0.4, grainDrag: 1.5, wind: [-0.5, 0, 0.15],
-  },
-  sand: {
-    dust: 0xb1a699, grain: 0x82776c, lump: 0x665d54, ground: 0x7d746b, solid: 0.55, shade: 0.18, life: 2.3,
-    dustDrag: 3.2, dustFall: 0.15, grainDrag: 0.5, wind: [-1.4, 0.1, 0.4],
-  },
+  snow: { life: 1.5, drag: 3.4, falls: 0.35, thick: 1, grainDrag: 1.5, clod: [0.86, 0.89, 0.93] },
+  sand: { life: 2.3, drag: 3.2, falls: 0.15, thick: 0.6, grainDrag: 0.5, clod: [0.13, 0.109, 0.089] },
 };
+// What it sends back of the light that falls on it: red, green, blue.
+const DUST = { snow: [0.95, 0.965, 0.985], sand: [0.44, 0.38, 0.32] };
+const GRAIN = { snow: [0.95, 0.965, 0.985], sand: [0.22, 0.184, 0.15] };
+
+// How much of what flies is dust, for each kind of ground (sim/numbers.js). A groomed run gives fewer clouds than powder,
+// and ice hardly any.
+const DUSTY = { groomed: 0.75, salted: 0.55, hardpack: 0.3, ice: 0.12, slab: 0.8, salt: 0.5, saltflat: 0.35 };
+const DUSTY_BY_ID = Object.entries(SURFACES).reduce((list, [name, s]) => ((list[s.id] = DUSTY[name] ?? 1), list), []);
 
 const AHEAD = V.vec(0, 0, -1);
 const NOTHING = V.vec();
@@ -41,9 +48,17 @@ function sum(out, a, i, b = NOTHING, j = 0, c = NOTHING, k = 0, d = NOTHING, l =
 
 export function makeSpray(scene) {
   const random = makeRandom(1892);
-  const bits = makeBits(scene, random, AIR);
+  readSky(scene.environment);
+  const air = makeAir();
+  const puffs = {};
+  for (const name in FILMS) puffs[name] = makePuffs(scene, air, name, DUST);
+  const shelter = makeShelter();
+  const grains = makeGrains(scene, air, GRAIN);
+  const rings = [...Object.values(puffs).map((p) => p.ring), grains.ring];
   const lumps = makeLumps(scene, random);
+  let kind = AIR.snow; // what is thrown from now on
   const ground = { ...W.makeSample(), x: 0, z: 0 }; // under the skier, read once a frame
+  let dusty = 1; // what flies is this much dust. The rest is grains and clods
   let bare = false; // nothing loose under the skis right now, or under the last thing they were on
 
   // --------------------------------------------------------------------------------- the jet
@@ -57,16 +72,24 @@ export function makeSpray(scene) {
     go: V.vec(), // the throw
     wild: 0, // m/s that every bit goes its own way
     even: 0, // 1 throws every bit equally hard, which makes a sheet
-    silk: 0, // share of the grains that are long soft streaks, which run together into that sheet
-    big: 1, // size of the dust
+    feather: 0, // share of the clouds that are torn into feathers by their own speed
+    big: 1, // size of the clouds
+    hangs: 0, // share of them that only hang there and drift
+    thick: 1, // how much snow is in each
+    wait: 0, // seconds until it begins
+    lasts: 1, // how long it stays in the air, against what is usual
+    curtain: false, // snow that slides off a branch
+    heavy: 0, // 1 is so much snow at once that it falls like one thing and the air hardly slows it
   };
 
   /** The rest of the jet, after `from` and `go`. Out of one spot and all at once, unless `along` comes next. */
-  function nozzle(wild, even, silk, big) {
+  function nozzle(wild, even, feather, big, hangs = 0.15, thick = 0.6) {
     jet.wild = wild;
     jet.even = even;
-    jet.silk = silk;
-    jet.big = big;
+    jet.feather = feather;
+    jet.big = big * (0.75 + 0.25 * dusty);
+    jet.hangs = hangs;
+    jet.thick = thick * (0.6 + 0.4 * dusty);
     jet.dt = 0;
     V.set(jet.line, 0, 0, 0);
   }
@@ -79,32 +102,53 @@ export function makeSpray(scene) {
   }
 
   /** Throw this many. Part of a bit is settled by chance, so a trickle still trickles. */
-  function blow(grains, dust, stones) {
-    for (let n = Math.floor(grains + random()); n > 0; n--) {
-      const s = random();
-      if (random() < jet.silk) out(1, 0.012 + 0.06 * s * s, 0.04 + 0.08 * random(), 0.6 - 0.4 * s);
-      else out(1, 0.0035 + 0.008 * s * s * s, 0, 0.9);
-    }
-    for (let n = Math.floor(dust + random()); n > 0; n--) {
-      out(0, (0.07 + 0.09 * random()) * jet.big, (0.14 + 0.26 * random()) * jet.big, bits.air.solid);
-    }
-    for (let n = Math.floor(stones + random()); n > 0; n--) out(2, 0.01 + 0.026 * random() * random(), 0, 0);
+  function blow(many, clouds, stones) {
+    for (let n = Math.floor(many + random()); n > 0; n--) grain();
+    for (let n = Math.floor(many * 0.35 * dusty + random()); n > 0; n--) silk();
+    for (let n = Math.floor(clouds * dusty + random()); n > 0; n--) puff();
+    for (let n = Math.floor(stones + random()); n > 0; n--) lumps.add(at, aim(0.8), 0.008 + 0.03 * random() * random());
   }
 
   const at = V.vec();
   const go = V.vec();
+  let ago = 0;
 
-  /** One bit: 0 dust, 1 a grain, 2 a lump. */
-  function out(kind, size, more, solid) {
+  /** Where the next bit starts and how fast it goes, into `at` and `go`. */
+  function aim(share) {
     const { wild, even } = jet;
-    const ago = random() * jet.dt;
+    ago = random() * jet.dt - jet.wait * (0.6 + 0.8 * random());
     sum(at, jet.from, 1, jet.line, random() * 2 - 1, jet.moves, -ago);
-    sum(go, jet.go, (even + (1 - even) * (0.15 + 1.15 * random())) * (kind === 1 ? 1 : kind === 0 ? 0.9 : 0.6));
+    sum(go, jet.go, (even + (1 - even) * (0.15 + 1.15 * random())) * share);
     go.x += (random() - random()) * wild;
     go.y += (random() - random()) * wild;
     go.z += (random() - random()) * wild;
-    if (kind === 2) lumps.add(at, go, size);
-    else bits.add(kind, at, go, size, more, solid, ago, ground);
+    return go;
+  }
+
+  /** Finest snow right off the ski: streaks, not grains. */
+  function silk() {
+    aim(1);
+    grains.add(at, go, 0.005 + 0.011 * random(), 0.02 + 0.02 * random(), 0.55 * jet.thick, 1 - 0.6 * random(), ago, V.mix(kind.grainDrag, 0.6, jet.heavy) * 1.6, kind === AIR.sand, ground, random);
+  }
+
+  function grain() {
+    aim(1);
+    const s = random();
+    grains.add(at, go, 0.0018 + 0.0052 * s * s * s * s, 0, 1, 1 - 0.6 * random(), ago, V.mix(kind.grainDrag, 0.6, jet.heavy), kind === AIR.sand, ground, random);
+  }
+
+  function puff() {
+    aim(0.9);
+    go.y *= 0.75; // the air takes dust out of the throw before it gets high
+    const which = random();
+    const film = jet.curtain ? puffs.curtain : which < jet.hangs ? puffs.drift : which < jet.hangs + jet.feather ? puffs.sheet : puffs.burst;
+    const lasts = kind.life * jet.lasts * (0.6 + 0.7 * random()) * (film === puffs.drift ? 1.6 : jet.curtain ? 1.35 : 1);
+    const size = (0.7 + 0.5 * random()) * jet.big;
+    const thick = jet.thick * (0.7 + 0.6 * random());
+    const drag = V.mix(kind.drag, 0.9, jet.heavy);
+    const falls = V.mix(kind.falls, 3.4, jet.heavy * random());
+    const open = shelter.enter(at, go, drag, falls, size * 0.7, thick * 2.2, air.clock.value - ago);
+    film.add(at, go, size, lasts, thick * kind.thick, open, ago, drag, falls, kind === AIR.sand, ground, random);
   }
 
   // ------------------------------------------------------------------------------- the throwers
@@ -134,10 +178,12 @@ export function makeSpray(scene) {
       wide = slide * 0.7 + fast * (0.12 * over + 0.05);
       up = slide * 0.5 + (fast + slide) * over * 0.3 + fast * 0.05 + 0.3;
     } else {
-      const deep = s.surface === 2 ? 0.2 : 0;
+      // In powder the whole ski pushes snow, not only its edge. Straight on it parts it, in a turn it ploughs.
+      const deep = s.surface === 2 ? 0.1 + 0.18 * Math.min(1, 1.6 * edge + slide / 4) : 0;
       cut = load * (slide * (0.3 + 0.7 * edge) + fast * (0.1 * edge * Math.sqrt(edge) + deep));
-      wide = slide * 0.8 + fast * (0.2 * edge + deep);
-      up = slide * 0.52 + fast * (0.13 * edge + deep) + 0.4;
+      // A ski across your way pushes the snow in front of it, and that flies off its base a little faster than you are.
+      wide = slide * 1.3 + fast * (0.2 * edge + deep);
+      up = slide * 0.6 + fast * (0.13 * edge + deep) + 0.4;
     }
     if (s.pivot !== 0 || s.kick !== 0) cut *= 0.25; // skis swung round flat hardly cut, and neither do skis about to leave
     if (cut < 0.02) return;
@@ -148,10 +194,13 @@ export function makeSpray(scene) {
     const heel = -0.4 * (1 - sideways) * Math.sign(ahead);
     sum(jet.from, foot.at, 1, way, heel, n, 0.03);
     sum(jet.go, beside, away * wide, n, up, way, ahead * 0.5);
-    if (sand) nozzle(0.12 + 0.05 * (slide + fast), 0.75, 0.6, 0.7 + 0.5 * sideways);
-    else nozzle(0.2 + 0.06 * fast + 0.16 * slide, 0, 0.4 * (1 - sideways), 1);
+    const rich = V.clamp(0.4 + 0.12 * cut, 0.4, 1.1); // more snow makes bigger and thicker clouds, and only then more of them
+    if (sand) nozzle(0.12 + 0.05 * (slide + fast), 0.75, 0.75, 0.7 + 0.5 * sideways, 0.15, rich);
+    else nozzle(0.2 + 0.06 * fast + 0.13 * slide, 0.5 * sideways, 0.78, V.clamp(0.6 + 0.11 * cut, 0.6, 1.25), 0.12, rich);
     along(way, SKI * (0.55 + 0.45 * sideways), v, dt);
-    blow(cut * (sand ? 400 : 250) * dt, cut * (sand ? 45 : 62) * dt, Math.max(0, cut - 0.8) * (sand ? 3 : 7) * dt);
+    jet.heavy = sand ? 0 : 0.6 * sideways * rich; // a whole wall of snow flies like one thing
+    blow(cut * 600 * dt, Math.sqrt(cut) * 24 * dt, Math.max(0, cut - 0.8) * (sand ? 3 : 12) * dt);
+    jet.heavy = 0;
   }
 
   /** A glove combing the snow: a small fan behind a thin line (view/tracks.js draws the line). */
@@ -163,20 +212,20 @@ export function makeSpray(scene) {
     if (fist.y - W.height(fist.x, fist.z) > 0.2) return; // on its way down, or up again
     V.copy(jet.from, fist);
     sum(jet.go, s.v, 0.4 - 0.06 * both, s.n, 0.5 + 0.09 * s.speed + both * (1.6 + 0.25 * s.speed), s.r, side * 0.08 * s.speed * (1 - 0.7 * both));
-    nozzle(0.12 * s.speed, 0, 0, 0.6 + 0.4 * both);
+    nozzle(0.12 * s.speed, 0, 0.4, 0.5 + 0.4 * both, 0.1);
     along(s.r, 0.04, s.v, dt);
     const more = much * (1 + 2.2 * both) * dt;
-    blow(more * 170, more * 26, more * 2);
+    blow(more * 360, more * 8, more * 2);
   }
 
   /** All of you on one glove: a puff where it goes in, and a low tail of snow behind it. Nothing hides the skier. */
   function onOneHand(s, fist, dt) {
     V.copy(jet.from, fist);
     sum(jet.go, s.v, 0.35, s.n, 0.3 + 0.05 * s.speed);
-    nozzle(0.08 * s.speed, 0, 0, 0.5);
+    nozzle(0.08 * s.speed, 0, 0.3, 0.45);
     along(s.r, 0.05, s.v, dt);
     const much = s.airTime < 0.08 ? 1 : 0.35;
-    blow(150 * much * dt, 40 * much * dt, 5 * much * dt);
+    blow(320 * much * dt, 12 * much * dt, 5 * much * dt);
   }
 
   /** Off the end of a rail the tails knock off the bit of snow that lies there. */
@@ -188,8 +237,8 @@ export function makeSpray(scene) {
       const o = (i / 3) * 2 - 1;
       sum(jet.from, s.base, 1, beside, 0.1 * o, way, -0.12 * random());
       sum(jet.go, s.v, 0.3, s.n, 0.7 + 1.1 * popped, beside, o * (0.5 + 0.5 * popped));
-      nozzle(0.5, 0, 0.1, 0.5);
-      blow(5 + 5 * popped, 1 + 1.5 * popped, 0.6);
+      nozzle(0.5, 0, 0.2, 0.45);
+      blow(12 + 12 * popped, 0.35 + 0.5 * popped, 0.6);
     }
   }
 
@@ -203,7 +252,7 @@ export function makeSpray(scene) {
     sum(jet.go, s.v, 0.85);
     nozzle(0.5, 0.6, 0.3, 0.6);
     along(way, 0.3, s.v, dt);
-    blow(much * 260 * dt, much * 40 * dt, much * 4 * dt);
+    blow(much * 560 * dt, much * 12 * dt, much * 4 * dt);
   }
 
   /** The puff you leave at the lip. Snow puffs up; sand jumps up in fingers and hangs (Video 3). */
@@ -214,9 +263,9 @@ export function makeSpray(scene) {
       const o = (i / (fingers - 1)) * 2 - 1; // -1 left to 1 right
       sum(jet.from, s.base, 1, s.v, -s.airTime - 0.04 * random(), s.r, o * 0.2);
       sum(jet.go, s.v, 0.22, s.n, sand ? 2 + 2.4 * random() : 3.4, s.r, o * (sand ? 1.2 : 1.6));
-      if (sand) nozzle(0.45, 0.25, 0.5, 1);
-      else nozzle(1.1, 0, 0, 1);
-      blow((much * 480) / fingers, (much * (sand ? 84 : 50)) / fingers, (much * (sand ? 4 : 9)) / fingers);
+      if (sand) nozzle(0.45, 0.25, 0.7, 0.9);
+      else nozzle(1.1, 0, 0.5, 0.85);
+      blow((much * 1000) / fingers, (much * (sand ? 26 : 16)) / fingers, (much * (sand ? 4 : 9)) / fingers);
     }
   }
 
@@ -225,17 +274,20 @@ export function makeSpray(scene) {
     const { sand } = s;
     const hit = V.clamp(Math.sqrt(19.6 * drop), 1.2, 8); // how fast you came down
     const k = V.ramp(drop, 0.05, 2.4);
+    dusty = Math.max(dusty, 0.8); // everything that is loose goes up at once
+    jet.heavy = 0.45;
     for (let i = 0; i < 16; i++) {
       const side = i & 1 ? 1 : -1;
       const turn = (random() - 0.5) * 2.2; // each spurt finds its own way out
       sum(way, s.r, Math.cos(turn) * side, s.f, Math.sin(turn));
       sum(jet.from, s.base, 1, s.r, side * 0.2);
-      sum(jet.go, way, hit * 0.62, s.n, hit * (sand ? 0.45 : 0.54), s.v, 0.42);
-      nozzle(0.25 * hit, sand ? 0.4 : 0, sand ? 0.5 : 0.2, sand ? 1.1 : 0.8);
+      sum(jet.go, way, hit * 0.75, s.n, hit * (sand ? 0.45 : 0.6), s.v, 0.55);
+      nozzle(0.2 * hit, sand ? 0.4 : 0.2, 0.75, 0.8 + 0.4 * k, 0.1, 0.5 + 0.5 * k);
       along(s.f, 0.8, s.v, 0);
       const more = 1 + side * V.clamp(s.sway * 3, -0.6, 0.6); // come down crooked and one side gets more
-      blow((8 + 36 * k) * more, (2 + 8 * k) * more, 1.5 * k * more);
+      blow((22 + 90 * k) * more, (0.8 + 2 * k) * more, 1.5 * k * more);
     }
+    jet.heavy = 0;
   }
 
   const under = V.vec(); // the ground right below a fallen skier
@@ -254,8 +306,8 @@ export function makeSpray(scene) {
       sum(way, s.r, Math.cos(i * 1.047), s.f, Math.sin(i * 1.047));
       sum(jet.from, under, 1, way, 0.3);
       sum(jet.go, way, speed * 0.4, s.n, speed * 0.45 + 0.6, s.v, 0.45);
-      nozzle(0.25 * speed + 0.3, 0, 0, 1.2);
-      blow(14 + 60 * k, 3 + 11 * k, 1 + 4 * k);
+      nozzle(0.25 * speed + 0.3, 0, 0.4, 1.1, 0.1, 0.9);
+      blow(30 + 130 * k, 0.8 + 3 * k, 1 + 4 * k);
     }
   }
 
@@ -265,9 +317,9 @@ export function makeSpray(scene) {
     if (much < 0.3) return;
     V.copy(jet.from, under);
     sum(jet.go, s.v, 0.6, s.n, 0.5 + 0.28 * s.speed);
-    nozzle(0.3 * s.speed, 0, 0, 1.2);
+    nozzle(0.3 * s.speed, 0, 0.3, 1.1, 0.1, 0.8);
     along(s.r, 0.4, s.v, dt);
-    blow(much * 70 * dt, much * 16 * dt, much * 3 * dt);
+    blow(much * 160 * dt, much * 4.5 * dt, much * 3 * dt);
   }
 
   /** The loose sheet of a slab ride or a crumbling brink boils as it slides (p.50, p.51). */
@@ -280,20 +332,62 @@ export function makeSpray(scene) {
     for (let i = 0; i < 4; i++) {
       sum(jet.from, s.base, 1, beside, random() * 4.2 - 2.1, way, random() * 6 - 3.4, s.n, 0.03);
       sum(jet.go, way, fast, s.n, 0.5 + 0.12 * fast);
-      nozzle(0.3 + 0.1 * fast, 0.3, 0.6, 0.8);
+      nozzle(0.3 + 0.1 * fast, 0.3, 0.6, 0.8, 0.15, 0.8);
       along(beside, 0.5, s.v, 0);
-      blow(much * 90, much * 9, much * 5);
+      blow(much * 180, much * 3, much * 5);
     }
   }
 
-  /** A spruce lets go of its snow: it comes down in a veil, mostly after you have gone. */
-  function veil(x, y, z) {
-    for (let i = 0; i < 5; i++) {
-      V.set(jet.from, x + (random() - 0.5) * 1.7, y - i * 0.45, z + (random() - 0.5) * 1.7);
-      V.set(jet.go, 0, -1.2, 0);
-      nozzle(0.7, 0.5, 0.2, 1.3);
-      blow(16, 9, 1.2);
+  /** How tall the tree is that stands here. */
+  function tall(x, z) {
+    const list = W.trees(Math.floor(x / W.WOODS), Math.floor(z / W.WOODS));
+    for (let k = 0; k < list.length; k += 5) if (Math.abs(list[k] - x) < 0.1 && Math.abs(list[k + 2] - z) < 0.1) return list[k + 3];
+    return 8;
+  }
+
+  /**
+   * A spruce lets go of its snow. One branch drops its load on the next one, and that on the one below: a curtain of snow
+   * that falls along the tips of the branches, clods first, and a cloud behind it that the wind takes away. It starts at y
+   * and is over after two seconds or so. All of it is thrown now, but most of it is born a little later. `side` is where
+   * (an angle from x to z). A tree that was hit lets go nearly everywhere at once.
+   */
+  function letGo(x, y, z, much = 1, side = 0, hit = false) {
+    const was = kind;
+    const wasDusty = dusty;
+    kind = AIR.snow;
+    dusty = 1;
+    W.sample(x, z, ground);
+    ground.x = x;
+    ground.z = z;
+    const down = Math.max(0.5, y - ground.y - 0.6);
+    const top = tall(x, z) + ground.y;
+    for (let i = 0; i < 6; i++) {
+      const fallen = ((i + random()) / 6) * down;
+      const wide = V.clamp(0.25 + 0.17 * (top - y + fallen), 0.5, 2); // a spruce gets wider toward the ground
+      const turn = side + (random() - 0.5) * 1.1;
+      V.set(way, -Math.sin(turn), random() - 0.5, Math.cos(turn));
+      V.set(jet.from, x + Math.cos(turn) * wide, y - fallen, z + Math.sin(turn) * wide);
+      V.set(jet.go, Math.cos(turn) * 0.5, -0.7 - 0.3 * fallen, Math.sin(turn) * 0.5);
+      nozzle(0.45, 0.6, 0, 1, 0, 0.9);
+      along(way, 0.35 + 0.35 * wide, NOTHING, 0);
+      jet.wait = Math.sqrt(fallen / 4.9) * (hit ? 0.45 : 1.15);
+      jet.heavy = 0.9;
+      blow((90 + 30 * i) * much, 0, 3 * much); // grains and clods
+      jet.heavy = 0.4;
+      jet.curtain = true;
+      blow(0, 3.2 * much, 0);
+      jet.curtain = false;
+      jet.heavy = 0.05;
+      jet.hangs = 1;
+      jet.big = 1.4;
+      jet.thick = 0.6;
+      jet.lasts = 1.9;
+      blow(0, 1.8 * much, 0); // and what the air keeps
+      jet.lasts = 1;
     }
+    jet.wait = jet.heavy = 0;
+    kind = was;
+    dusty = wasDusty;
   }
 
   /** The edge of a roof or a cornice comes down behind you (p.37: "Your own snow is coming down behind you"). */
@@ -306,8 +400,8 @@ export function makeSpray(scene) {
       const o = (i / 8) * 2 - 1;
       sum(jet.from, s.base, 1, beside, o * wide, way, -0.3 - 0.5 * random());
       sum(jet.go, way, 0.6 + 1.5 * random(), s.n, 0.3);
-      nozzle(0.5, 0.2, 0.1, 1.1);
-      blow(18, 5, 5);
+      nozzle(0.5, 0.2, 0.3, 1.05, 0.15, 0.9);
+      blow(45, 1.6, 5);
     }
   }
 
@@ -324,8 +418,8 @@ export function makeSpray(scene) {
       const drifts = 1.5 * (random() - 0.5);
       V.set(jet.from, x, W.height(x, z) + 0.15 + 1.1 * random() * random(), z);
       V.set(jet.go, wind.x * fast - wind.z * drifts, 0.4, wind.z * fast + wind.x * drifts);
-      nozzle(1.2, 0.8, 0.7, 1.5);
-      blow(1.6, 0.8, 0);
+      nozzle(1.2, 0.8, 0.7, 1.4, 0.15, 0.45);
+      blow(3, 0.25, 0);
     }
   }
 
@@ -337,9 +431,18 @@ export function makeSpray(scene) {
     boil(s, dt * steep * (0.12 + 0.5 * cut));
   }
 
+  /** A clod hit the ground too hard: a little of it is only dust and grains now. */
+  function broke(p, size) {
+    V.copy(jet.from, p);
+    V.set(jet.go, 0, 0.5, 0);
+    nozzle(0.8, 0, 0, 0.2);
+    blow(5 + 400 * size, 0.4, 0);
+  }
+
   // ------------------------------------------------------------------------------- every frame
 
   // Things that happened since the last frame. They wait here until the skier's new place is known.
+  const skier = V.vec(); // where you are, for the trees you touch
   const due = { pop: 0, land: 0, thump: 0, slab: 0, arm: 0, shed: 0, off: -1 };
 
   function tell(type, a, b, c) {
@@ -352,16 +455,25 @@ export function makeSpray(scene) {
     } else if (type === 'land') due.land = Math.max(due.land, a, 0.02);
     else if (type === 'fall' || type === 'thump') due.thump = Math.max(due.thump, a, 1.5);
     else if (type === 'plant') due.arm = 0.5; // an arm going into the crest throws sand like two skis
-    else if (type === 'brush') veil(a, b, c);
+    else if (type === 'brush') letGo(a, b, c, 1, Math.atan2(skier.z - c, skier.x - a), true);
     else if (type === 'shed') due.shed = 3.2;
     else if (type === 'offrail') due.off = a;
     else if (type === 'slab') due.slab = 0.5; // half a second's worth when it breaks loose, and when it breaks up
   }
 
-  function update(s, dt, { feet, arms }) {
-    bits.begin(s, dt);
-    bits.air = s.sand ? AIR.sand : AIR.snow;
-    lumps.color.value.setHex(bits.air.lump);
+  function update(s, dt, { feet, arms, at: body }) {
+    air.clock.value += dt;
+    air.camera.value.copy(s.v);
+    V.copy(skier, s.p);
+    // Where the body is drawn. In a turn that can be a meter away from where the weight is.
+    if (body) {
+      air.head.value.copy(body.head);
+      air.knees.value.copy(feet[0].at).add(feet[1].at).multiplyScalar(0.5).lerp(body.hips, 0.45);
+    }
+    for (let i = 0; i < rings.length; i++) rings[i].begin();
+    kind = s.sand ? AIR.sand : AIR.snow;
+    dusty = DUSTY_BY_ID[s.surface] ?? 1;
+    lumps.color.value.setRGB(...kind.clod);
     const me = s.mode === 2 ? s.p : s.base;
     W.sample(me.x, me.z, ground);
     ground.x = me.x;
@@ -392,14 +504,19 @@ export function makeSpray(scene) {
     if (s.gust > 0.12) blowing(s, dt);
     due.pop = due.land = due.thump = due.slab = due.arm = due.shed = 0;
     due.off = -1;
-    lumps.move(dt);
-    bits.send();
+    lumps.move(dt, broke);
+    for (let i = 0; i < rings.length; i++) rings[i].send(air.clock.value);
   }
 
   function clear() {
-    bits.clear();
+    air.clock.value = 0;
+    for (const r of rings) r.clear();
+    shelter.clear();
     lumps.clear();
   }
 
-  return { update, tell, clear };
+  /** Fetch the films of the clouds. Behind the opening photo, like everything else. */
+  const load = () => Promise.all([lumps.load(), ...Object.values(puffs).map((p) => p.load())]);
+
+  return { update, tell, clear, load, letGo };
 }

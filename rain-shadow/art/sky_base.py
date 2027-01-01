@@ -1,11 +1,9 @@
-# The evening sky without clouds, small and exact: half floats, all the way round. Also the numbers for sun and sky that the
-# game uses (src/view/real/light.js). The high picture with clouds and mountains comes from sky.py and lies on top of it.
-#
-#   python art/sky_base.py <folder for the game>
+# A clear evening sky as Blender works it out, for trial renders and for pictures of things that are made in Blender. The sky
+# of the game, with its clouds, mountains and fog, comes from sky.py, and with it the light that everything gets.
+
 import sys, math, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import bpy, cv2, numpy as np
-from export import save_numbers
 
 AZ, EL = 254, 1.9          # compass degrees and degrees up: last light, a little to the left of straight down Pour
 AIR, AEROSOL, OZONE = 1.2, 1.7, 2.4
@@ -32,11 +30,3 @@ def to_game(a, wide, high):
     c = ((azimuth / (2 * math.pi) + .5) % 1) * w - .5; r = (.5 - up / math.pi) * h - .5
     mx, my = np.meshgrid(c.astype(np.float32), r.astype(np.float32))
     return cv2.remap(np.concatenate([a, a[:, :2]], 1), mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-
-if __name__ == '__main__':
-    a = to_game(all_round(sky_scene(), 1024, 512), 512, 256)
-    # Below the horizon there is snow: some of it in the sun, most of it in the blue.
-    ground = np.array([.95, .70, 1.02], np.float32); edge = np.clip((np.arange(256) + .5 - 128) / 3, 0, 1)[:, None, None]
-    a = a * edge + ground * (1 - edge) * (1 - .25 * np.clip((128 - np.arange(256)) / 128, 0, 1))[:, None, None]
-    save_numbers('sky_base', a, sys.argv[1])
-    i = np.unravel_index(a.sum(-1).argmax(), a.shape[:2]); print('brightest at', round((i[0] + .5) / 256 * 180 - 90, 1), 'deg up, turned', round(((i[1] + .5) / 512 - .5) * 360, 1), a[i])

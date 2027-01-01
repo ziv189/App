@@ -1,38 +1,45 @@
-// Everything that stands around in the gray world: rails, posts, lamps, fences, boxes, signs, huts, sails and lifts.
-// What there is and where comes from the simulation (sim/land/things.js, sim/land/rails.js). Here it only gets a shape.
+// Everything that stands around: rails, posts, lamps, fences, boxes, signs, huts, sails and lifts. What there is and where
+// comes from the simulation (sim/land/things.js, sim/land/rails.js). Here it only gets a shape.
 //
-// All of it is cut into triangles once, behind the opening photo, and merged square by square: a mesh for what is small,
-// which nobody sees from further than half a kilometer, and one in larger squares for what you find your way by. Every
-// frame only decides which squares are close enough, and the renderer leaves out those behind you.
+// All of it is cut into triangles once, behind the opening photo, and merged square by square. There are two of most things:
+// one with everything you see from close by, in squares of 60 m that are only drawn around you, and a simple one in large
+// squares. The graphics chip leaves out the simple ones of every small square that is drawn.
 
 import * as THREE from 'three/webgpu';
-import { attribute } from 'three/tsl';
 import * as W from '../sim/world.js';
 import * as T from '../sim/land/things.js';
+import { fetchKit } from './real/things-kit.js';
+import { eye, fetchSheets, NEAR, thingsLook } from './real/things-look.js';
+import { makeNets } from './real/things-net.js';
 import { drawBox, drawPost } from './things/boxes.js';
 import { makeDye } from './things/dye.js';
 import { makeLifts } from './things/lifts.js';
 import { Lines } from './things/lines.js';
+import { findModels } from './things/models.js';
 import { Pile } from './things/pile.js';
 import { drawRail } from './things/rails.js';
+import { bank, drawRailNear } from './things/rails-near.js';
 import { makeSigns } from './things/signs.js';
-import { clock, drawBench, drawHut, makeCloth, makeSmoke } from './things/stops.js';
-import { drawTrack, drawWheels } from './things/train.js';
+import { clock, drawBench, drawHut, drawHutNear, makeCloth, makeSmoke } from './things/stops.js';
+import { drawTrack, drawWheel } from './things/train.js';
 
 const SMALL = { size: 250, far: 480 }; // meters: how large a square is, and from how far outside it you still see what is in it
 const LARGE = { size: 1000, far: 6000 };
 const HANGS = 0.0006; // a wire between two fence posts sags more than a lift cable does (things.js: SAG)
+const inPage = typeof document !== 'undefined';
 
 export function makeThings(scene) {
   const group = new THREE.Group();
   group.name = 'things';
   scene.add(group);
+  const look = thingsLook();
   const shown = []; // one mesh for every square that has something in it
+  const close = []; // and one for every small square with things to look at closely
   let lifts = null;
   let signs = null;
 
-  /** All the work there is, in small steps. */
-  function* build() {
+  /** All the work there is, in small steps. `rich` also makes what you see from close by. */
+  function* build(rich) {
     const squares = new Map();
     /** The pile for things at this place. */
     const pileAt = (kind) => (x, z) => {
@@ -44,34 +51,51 @@ export function makeThings(scene) {
     };
     const small = pileAt(SMALL);
     const large = pileAt(LARGE);
+    const near = pileAt(NEAR);
     const lines = new Lines();
     const line = (points, thick, tone, sag) => lines.add(points, thick, tone, sag);
+    const nothing = () => {};
+    /** Something with two versions. The simple one steps aside where the other one is drawn. */
+    const both = (x, z, far, simple, fine) => {
+      const pile = far(x, z);
+      if (rich) pile.home = [Math.floor(x / NEAR.size), Math.floor(z / NEAR.size)];
+      simple(pile);
+      pile.home = null;
+      if (rich) fine(near(x, z));
+    };
 
-    for (const p of T.posts) yield drawPost((p.height > 5 && p.trunk >= 0.15 ? large : small)(p.x, p.z), p);
-    for (const b of T.boxes) yield drawBox((Math.max(b.long, b.wide, b.high) > 4 ? large : small)(b.x, b.z), b);
+    const { list, instead, nets } = rich ? findModels(T) : { list: [], instead: new Map(), nets: [] };
+    /** A simple shape. Where a model takes its place from close by, it steps aside. */
+    const plain = (o, far, simple) => {
+      const m = instead.get(o);
+      if (m) both(m.x, m.z, () => far(o.x, o.z), simple, nothing);
+      else simple(far(o.x, o.z));
+    };
+    for (const p of T.posts) yield plain(p, p.height > 5 && p.trunk >= 0.15 ? large : small, (pile) => drawPost(pile, p));
+    for (const b of T.boxes) yield plain(b, Math.max(b.long, b.wide, b.high) > 4 ? large : small, (pile) => drawBox(pile, b));
+    for (const m of list) yield m.draw(near(m.x, m.z));
     for (const w of T.wires) yield line(w.points, w.thick, w.tone, HANGS);
-    for (const r of W.rails) yield drawRail(small(r.x[0], r.z[0]), r, line);
+    for (const r of W.rails) yield both(r.x[0], r.z[0], small, (pile) => drawRail(pile, r, line), (pile) => drawRailNear(pile, r, nothing));
     for (const t of T.tracks) yield drawTrack(t, small);
-    for (const l of T.lifts) yield drawWheels(l, large);
-    for (const s of T.stops) yield s.kind === 'stove' ? drawHut(large(s.x, s.z), s) : drawBench(small(s.x, s.z), s, line);
+    for (const l of T.lifts) for (const end of [l.held[0], l.held.at(-1)]) yield drawWheel(l, end, rich && l.kind === 'bar' ? (simple) => both(end[0], end[2], large, simple, nothing) : (simple) => simple(large(end[0], end[2])));
+    for (const s of T.stops) yield s.kind === 'stove' ? both(s.x, s.z, large, (pile) => drawHut(pile, s), (pile) => drawHutNear(pile, s, W.height, bank)) : drawBench(small(s.x, s.z), s, line);
     yield (lifts = makeLifts(T.lifts, line));
-    yield (signs = makeSigns(T.signs, small));
+    yield (signs = makeSigns(T.signs, (s, simple, fine) => both(s.x, s.z, small, simple, fine), W.height));
 
-    const look = new THREE.MeshStandardNodeMaterial({ roughness: 0.92 });
-    const shade = attribute('color', 'vec4').xyz;
-    look.colorNode = shade.mul(shade);
     for (const { kind, x, z, pile } of squares.values()) {
       if (!pile.corners) continue;
       const y = pile.places[1];
       const mesh = new THREE.Mesh(pile.geometry(x, y, z), look);
       mesh.position.set(x, y, z);
       mesh.castShadow = mesh.receiveShadow = true;
-      shown.push({ mesh, x, z, reach: kind.far + kind.size * 0.5 });
+      if (kind === NEAR) close.push({ mesh, x, z });
+      else shown.push({ mesh, x, z, reach: kind.far + kind.size * 0.5 });
       yield put(mesh);
     }
     yield put(signs);
     yield put(lines.mesh());
     yield put(makeDye(T.paint));
+    yield put(makeNets(nets, W.height));
     yield put(makeCloth(T.stops.filter((s) => s.kind === 'sail')));
     yield put(makeSmoke(T.stops.filter((s) => s.kind === 'stove')));
     yield put(lifts.group);
@@ -86,34 +110,42 @@ export function makeThings(scene) {
     });
   }
 
-  const work = build();
+  let work = null;
   let done = false;
+  // The models come over the net. Without a browser there are none, and only the simple shapes are made.
+  const fetched = inPage ? fetchKit().then(() => true, (e) => (console.warn('Simple shapes only:', e), false)) : null;
+  if (fetched) fetched.then((rich) => (work = build(rich)));
+  else work = build(false);
   /** Work on it for about this many milliseconds. True when everything stands. */
   function grow(ms) {
+    if (!work) return false; // the models are still on their way
     const until = performance.now() + ms;
     while (!done && performance.now() < until) done = work.next().done;
     return done;
   }
 
   const started = performance.now();
-  const eye = new THREE.Vector3();
   return {
     group,
     grow,
-    /** The words on the signs are there when this is done. */
-    words: () => signs?.ready,
+    /** The words on the signs and all surfaces are there when this is done. */
+    words: () => Promise.all([signs?.ready, fetchSheets()]),
 
     /** Show what this camera is close to. `now` is the skier, or null when the camera has left them. */
     update(now, camera) {
       if (!group.visible) return;
-      if (!done) grow(Infinity);
+      if (!done && !grow(Infinity)) return;
       clock.value = (performance.now() - started) / 1000;
-      eye.setFromMatrixPosition(camera.matrixWorld);
+      const at = eye.value.setFromMatrixPosition(camera.matrixWorld);
       for (let i = 0; i < shown.length; i++) {
         const s = shown[i];
-        s.mesh.visible = Math.abs(s.x - eye.x) < s.reach && Math.abs(s.z - eye.z) < s.reach;
+        s.mesh.visible = Math.abs(s.x - at.x) < s.reach && Math.abs(s.z - at.z) < s.reach;
       }
-      lifts.update(eye);
+      for (let i = 0; i < close.length; i++) {
+        const s = close[i];
+        s.mesh.visible = Math.max(Math.abs(s.x - at.x), Math.abs(s.z - at.z)) < NEAR.far;
+      }
+      lifts.update(at);
     },
   };
 }

@@ -2,8 +2,10 @@
 // kilometer, so the next run shows you your last one: where you turned, where you popped, where you landed.
 //
 // "Make a track look like a track. Two grooves about 10 cm wide, a bank pushed up on the outside of the
-// turn, and broken lumps on top" (p.20). A track is a ribbon of short flat pieces laid on the real ground.
-// The groove and its banks are not dug, they are light and shade. On sand the wind fills them in (p.13).
+// turn, and broken lumps on top" (p.20). Close to you the snow is really pressed in (real/snowdig.js). Further
+// away, and on sand, a track is a ribbon of short flat pieces laid on the real ground, and its groove and its
+// banks are light and shade. Both are made of the same snow (real/snow.js), so one line runs on into the other.
+// On sand the wind fills them in (p.13).
 //
 // The second half of the file is sand that moves by itself: the sheet you ride in a slab ride (p.51), and
 // the edge of the dune going down under you (p.50).
@@ -11,17 +13,24 @@
 import * as THREE from 'three/webgpu';
 import {
   abs, attribute, color, cross, dFdx, dFdy, dot, exp, float, length, max, min, mix, mx_noise_float, normalViewGeometry,
-  positionView, saturate, sign, smoothstep, step, uniform, vec2,
+  positionView, positionWorld, saturate, sign, smoothstep, step, uniform, vec2, vec4,
 } from 'three/tsl';
 import { HAND } from '../sim/handplant.js';
 import { SURFACE_BY_ID } from '../sim/numbers.js';
 import * as V from '../sim/vec.js';
 import * as W from '../sim/world.js';
+import { TO_SUN } from './real/light.js';
+import { makeAgain } from './real/snowagain.js';
+import { inside as around, makeDig } from './real/snowdig.js';
+import { depthOf, snowOf } from './real/snowdepth.js';
+import { makeTouch } from './real/snowtouch.js';
+import { snowLook } from './real/snow.js';
 import { sinks } from './slump.js';
+import { KIND, TOP } from './tones.js';
 
 const PIECES = 12288; // for two skis, a quarter of a meter each: about 1.4 km
 const STEP = 0.25;
-const WIDE = 12; // numbers for each corner: place, normal, and six about the track itself
+const WIDE = 16; // numbers for each corner: place, normal, and ten about the track itself
 const PIECE = WIDE * 4;
 const RIM = 0.1; // meters of ribbon beside the groove, for the banks
 
@@ -32,11 +41,14 @@ const SKI = 0.88; // half the length of a ski
 /** Snow, sand and salt keep a track. Tin, concrete, steel, water and the big bag don't. */
 const KEEPS = { snow: true, sand: true, salt: true };
 
-// How each side marks, and how long the wind takes to fill a track: never on snow.
-const SNOW = { floor: 0x6c7783, bank: 0xd3d9df, banks: 0.3, fill: 0 };
+// How a track looks on sand, and how long the wind takes to fill it: never on snow.
+const SNOW = { banks: 0.3 };
 const SAND = { floor: 0x473e36, bank: 0xa0968a, banks: 0.8, fill: 1 / 32 }; // `banks` is how much a straight line pushes up on both sides
 
-export function makeTracks(scene) {
+/** `renderer` works out the real grooves around the skier (real/snowdig.js). */
+export function makeTracks(scene, renderer) {
+  const dig = makeDig(renderer);
+  const touch = makeTouch(dig);
   const look = {
     clock: uniform(0),
     oldest: uniform(-100), // the next piece to go was laid at this time
@@ -51,6 +63,8 @@ export function makeTracks(scene) {
   geometry.setAttribute('normal', new THREE.InterleavedBufferAttribute(buffer, 3, 3));
   geometry.setAttribute('groove', new THREE.InterleavedBufferAttribute(buffer, 4, 6));
   geometry.setAttribute('laid', new THREE.InterleavedBufferAttribute(buffer, 2, 10));
+  geometry.setAttribute('right', new THREE.InterleavedBufferAttribute(buffer, 2, 12));
+  geometry.setAttribute('made', new THREE.InterleavedBufferAttribute(buffer, 2, 14));
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
   geometry.setDrawRange(0, 6); // never nothing, so the material is ready before the first track
   lay(scene, geometry, trackLook(look), 'tracks');
@@ -80,6 +94,7 @@ export function makeTracks(scene) {
     V.cross(side, go, n);
   }
 
+  let dent = 0; // how deep the real groove is, in meters
   function corner(out, x, z, across, half, depth, bank, along) {
     out[0] = x;
     out[1] = W.height(x, z) + W.sunk(x, z) + 0.012; // as if nothing had given way: the look below sinks it
@@ -93,6 +108,10 @@ export function makeTracks(scene) {
     out[9] = bank; // -1 to 1: all of it on the left, all of it on the right
     out[10] = look.clock.value;
     out[11] = along;
+    out[12] = side.x;
+    out[13] = side.z;
+    out[14] = TOP[ground.surface.id] >>> 24; // what kind of ground it is (tones.js)
+    out[15] = dent;
   }
 
   /**
@@ -122,6 +141,7 @@ export function makeTracks(scene) {
       // Sand is kept as a groove with a width below zero. All four corners agree, so no piece is half of each.
       if (ground.surface.kind === 'sand') for (let k = 0; k < 4; k++) data[o + WIDE * k + 7] *= -1;
       if (moved < STEP) return; // this piece is still growing
+      if (dent > 0) again.add(p.piece, x, z);
       p.piece = -1;
     } else left[8] = right[8] = 0; // a line begins with nothing
     p.on = true;
@@ -145,6 +165,22 @@ export function makeTracks(scene) {
 
   // ------------------------------------------------------------------------- what leaves a mark
 
+  /** Old lines that come back into the real snow around you. Answers false if this one has to wait for the next turn. */
+  const again = makeAgain(PIECES, (n, dig) => {
+    const o = (n % PIECES) * PIECE;
+    const e = o + WIDE * 2;
+    const x0 = (data[o] + data[o + WIDE]) / 2;
+    const z0 = (data[o + 2] + data[o + WIDE + 2]) / 2;
+    const x1 = (data[e] + data[e + WIDE]) / 2;
+    const z1 = (data[e + 2] + data[e + WIDE + 2]) / 2;
+    if (!dig.fits((x0 + x1) / 2, (z0 + z1) / 2)) return false;
+    const bank = data[e + 9];
+    const far = Math.hypot(x1 - x0, z1 - z0);
+    // As deep as it was. Most of the crumbs that flew have been blown away since.
+    dig.touch((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, 0, 0, far / 2 + 0.05, Math.abs(data[e + 7]), data[e + 15], -bank * 0.25, 0.3, bank, 0.05, 0.03);
+    return true;
+  });
+
   /** `ski` is one of the two as it is drawn (body/feet.js). */
   function drawSki(s, foot, p, hit, { at, ski, tail }) {
     const load = ((foot < 0 ? s.loadL : s.loadR) * s.press) / 4.9; // 1 is standing still
@@ -164,12 +200,14 @@ export function makeTracks(scene) {
     // The bank goes up on the side the ski slides to.
     const bank = V.clamp(-Math.sign(out) * Math.sign(straight) * (edge * 0.6 + wide * 3), -1, 1);
     const skew = SKI * straight * Math.sign(out) * V.ramp(wide, 0.12, 0.5);
+    dent = depthOf(s, foot, hit);
     const on = V.mix(HEEL, -0.55, back);
     drawTo(p, at.x + ski.a.x * on, at.z + ski.a.z * on, half, cut * (0.45 + 0.55 * line) + hit, bank, skew);
   }
 
   /** A thin line under a glove, where you see that glove. */
-  function combs(p, fist, drag) {
+  function combs(p, fist, drag, soft) {
+    dent = soft === 0 ? 0 : 0.01 + 0.07 * soft;
     if (fist.y - W.height(fist.x, fist.z) > 0.2) lift(p); // on its way down, or up again
     else drawTo(p, fist.x, fist.z, 0.02, 0.8 * drag, 0, 0);
   }
@@ -177,6 +215,8 @@ export function makeTracks(scene) {
   /** One mark as long as a ski, `off` to the right of (x, z), soft at both ends. */
   function mark(s, x, z, off, half, depth) {
     lift(spare);
+    const snow = snowOf(s.surface);
+    dent = snow === null ? 0 : 0.5 * (snow.flat + snow.hit);
     for (let i = 0; i <= 7; i++) {
       const k = i / 3.5 - 1; // -1 at the tail, 1 at the tip
       const d = depth * (1 - k * k) * (1 - k * k);
@@ -199,8 +239,11 @@ export function makeTracks(scene) {
   let combing = 0; // the hand that draws the line: 0 the left one
   let off = true; // whether the skis were on something that keeps a track when they left it
 
-  function update(s, dt, { feet, arms }) {
+  /** `pose` is the body as it is drawn: skis and gloves leave their marks where you see them. */
+  function update(s, dt, pose) {
     const { v, n, base } = s;
+    const { feet, arms } = pose;
+    const soft = snowOf(s.surface) === null ? 0 : Math.min(1, snowOf(s.surface).flat / 0.17); // 1 in powder
     look.clock.value += dt;
     if (buffer.updateRanges.length === 0) sent = laid; // three has emptied it, so all of it is up
     if (s.cuts !== was.cuts) {
@@ -227,6 +270,11 @@ export function makeTracks(scene) {
 
     const moving = s.speed > 0.3;
     const drag = s.mode === 0 && moving ? Math.max(s.dragL, s.dragR) : 0;
+    for (let i = dig.follow(s.p.x, s.p.z) - 1; i >= 0; i--) again.look(dig.fresh[i], laid);
+    again.work(dig);
+    dig.begin();
+    touch.press(s, hit, pose);
+    dig.end();
     if (s.mode === 0) {
       if (moving) {
         runs(v.x, v.y, v.z, n);
@@ -242,17 +290,19 @@ export function makeTracks(scene) {
       // Going over one hand: the glove slides along under you (sim/handplant.js).
       const { fist } = arms[s.hand < 0 ? 0 : 1];
       runs(v.x, 0, v.z, n);
+      dent = soft === 0 ? 0 : 0.01 + 0.07 * soft;
       drawTo(glove, fist.x, fist.z, 0.03, 0.9, 0, 0);
     } else if (drag > 0.3) {
       const hand = both || s.dragL > s.dragR ? 0 : 1;
       if (hand !== combing) lift(glove); // the other one now: a new line
       combing = hand;
-      combs(glove, arms[hand].fist, drag);
+      combs(glove, arms[hand].fist, drag, soft);
     } else lift(glove);
-    if (both) combs(spare, arms[1].fist, drag);
+    if (both) combs(spare, arms[1].fist, drag, soft);
     else if (s.mode === 2 && moving && (s.p.y - W.height(s.p.x, s.p.z)) * n.y < 0.42) {
       // A fallen skier leaves a trough where they slide, and nothing where they bounce.
       runs(v.x, v.y, v.z, n);
+      dent = soft === 0 ? 0 : 0.015 + 0.14 * soft;
       drawTo(spare, s.p.x, s.p.z, 0.24, 0.6, 0, 0);
     } else lift(spare);
 
@@ -288,6 +338,9 @@ export function makeTracks(scene) {
     buffer.needsUpdate = true;
     geometry.setDrawRange(0, 6);
     loose.clear();
+    dig.clear();
+    touch.clear();
+    again.clear();
   }
 
   return { update, clear };
@@ -332,11 +385,13 @@ function tipped(height) {
 /** Meters across one pixel, for something measured in meters. */
 const across = (x) => length(vec2(dFdx(x), dFdy(x)));
 
+const SUN = Math.hypot(TO_SUN.x, TO_SUN.z);
+
 function trackLook({ clock, oldest }) {
-  const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.92 });
-  sinks(m);
   const groove = attribute('groove', 'vec4');
   const laid = attribute('laid', 'vec2');
+  const right = attribute('right', 'vec2');
+  const made = attribute('made', 'vec2');
   const x = groove.x;
   const at = abs(x);
   const depth = groove.z;
@@ -345,33 +400,46 @@ function trackLook({ clock, oldest }) {
   const sand = step(groove.y, 0);
   const wide = abs(groove.y).toVar();
   const open = saturate(clock.sub(laid.x).mul(sand).mul(SAND.fill)).oneMinus().toVar();
-  const half = wide.mul(open).toVar();
+  // Deep snow breaks off along the edge, a little more here and a little less there.
+  const ragged = mx_noise_float(vec2(laid.y.mul(4.3), sign(x).mul(5.1))).add(mx_noise_float(vec2(laid.y.mul(13), sign(x).mul(3.7))).mul(0.5));
+  const half = wide.mul(open).add(ragged.mul(made.y).mul(sand.oneMinus()).mul(0.14)).toVar();
   const pixel = across(x).toVar();
-  const wall = max(float(0.016), pixel.mul(0.8)).toVar();
-  const inside = smoothstep(half.add(wall), half.sub(wall), at).mul(smoothstep(0, 0.15, open)).toVar();
-
-  const lumps = mx_noise_float(vec2(laid.y.mul(9), x.mul(14))).mul(0.5).add(0.75);
+  const wall = max(float(0.013), pixel.mul(0.8)).toVar();
+  const lumps = mx_noise_float(vec2(laid.y.mul(9), x.mul(14))).mul(mix(float(0.9), 0.5, sand)).add(0.75).toVar();
   const high = max(groove.w.mul(sign(x)).mul(0.9).add(mix(float(SNOW.banks), SAND.banks, sand)), 0).mul(lumps).mul(open).toVar();
-  const ridge = exp(at.sub(half).sub(0.034).div(0.026).pow(2).negate()).mul(high).toVar();
+  const inside = (p) => smoothstep(half.add(wall), half.sub(wall), p).mul(smoothstep(0, 0.15, open));
+  const ridge = (p) => exp(p.sub(half).sub(0.03).div(max(float(0.024), pixel.mul(0.7))).pow(2).negate()).mul(high);
+  const in_ = inside(at).toVar();
+  const up = ridge(at).toVar();
 
   // A sideways ski leaves scratches along its way instead of one clean groove.
   const patch = smoothstep(0.12, 0.4, wide).toVar();
   const scratch = mx_noise_float(vec2(x.mul(34), laid.y.mul(0.5))).mul(patch).toVar();
 
-  // Light and shade from the shape: tip the normal by the slope of the groove and its banks.
-  const close = saturate(float(1.6).sub(pixel.div(0.02)));
-  const shape = ridge.mul(0.022).sub(inside.mul(min(depth, 1)).mul(0.02)).add(scratch.mul(inside).mul(0.006));
-  m.normalNode = tipped(shape.mul(close));
+  // The shape of the groove across the way it runs, and how steep that is.
+  const deep = mix(made.y, min(depth, 1).mul(0.02), sand).toVar();
+  const bank = mix(max(made.y, 0.008).mul(0.9), 0.022, sand).toVar();
+  const h = (p) => ridge(p).mul(bank).sub(inside(p).mul(deep));
+  const e = max(float(0.004), pixel.mul(0.5)).toVar();
+  const steep = h(at.add(e)).sub(h(at.sub(e))).div(e.mul(2)).mul(sign(x));
+  // How high the wall toward the sun stands over this point.
+  const toSun = dot(right, vec2(TO_SUN.x / SUN, TO_SUN.z / SUN)).toVar();
+  const gap = max(half.sub(x.mul(sign(toSun))), 0.012);
+  const shade = deep.add(bank.mul(0.5)).mul(in_).mul(abs(toSun)).div(gap);
+  const shape = vec4(right.mul(steep.add(scratch.mul(0.12).mul(in_))), shade, up.mul(bank).sub(in_.mul(deep)));
 
   // One line is a gray shade. A hundred on top of each other are a worn rut, never a black hole.
-  const dug = inside.mul(depth).mul(scratch.mul(0.35).add(1)).mul(mix(0.62, 0.32, patch));
-  const pushed = min(ridge, 1).mul(depth.mul(0.7).add(0.2)).mul(inside.oneMinus());
+  const dug = in_.mul(depth).mul(scratch.mul(0.35).add(1)).mul(mix(0.62, 0.32, patch));
+  const pushed = min(up, 1).mul(depth.mul(0.7).add(0.2)).mul(in_.oneMinus());
   const edge = smoothstep(wide.add(RIM), wide.add(RIM - 0.025), at); // nothing left at the ribbon's edge
   const going = smoothstep(oldest, oldest.add(4), laid.x); // the oldest meters fade before they go
-  const floor = mix(color(SNOW.floor), color(SAND.floor), sand);
-  const bank = mix(color(SNOW.bank), color(SAND.bank), sand);
-  m.colorNode = mix(floor, bank, saturate(pushed.div(max(dug.add(pushed), 0.001))));
-  m.opacityNode = saturate(dug.add(pushed)).mul(edge).mul(going);
+  const plain = mix(color(SAND.floor), color(SAND.bank), saturate(pushed.div(max(dug.add(pushed), 0.001))));
+  const m = snowLook(vec4(plain, made.x.div(127)), plain, shape);
+  sinks(m);
+  const there = mix(saturate(max(in_, up.mul(1.6))).mul(smoothstep(0, 0.12, depth)), saturate(dug.add(pushed)), sand);
+  // Around the skier the snow itself has the groove.
+  const real = around(positionWorld.xz).mul(step(made.x, KIND.powder + 0.5)).mul(step(0.0001, made.y));
+  m.opacityNode = there.mul(edge).mul(going).mul(real.oneMinus());
   return m;
 }
 

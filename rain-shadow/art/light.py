@@ -1,62 +1,98 @@
 # The light of the place, worked out once because the sun stands still: where it reaches the ground past every tree, with
 # the soft edges a real sun gives a shadow, and how much of the sky each spot can see.
 #
-#   python art/light.py <folder of place.json> <folder for the game> [samples]
+#   python art/light.py <folder of place.json> <scratch folder> <folder for the game> [step ...]
 #
-# Writes shade.webp: red is the sun, green is the sky. x0, z0 and size are in SHADE in src/view/real/light.js.
+# Steps: sun, far and sky for each of two maps (near: where you ski, 12 cm a pixel; wide: all around it, 33 cm), then join.
+# They end up in one picture, shade.webp: red is the sun, green is the sky, and blue is the sun again, but without the
+# shadows of trees and poles that stand less than 25 m away. Those are thrown while you play (src/view/real/shadows.js),
+# sharper and by things that move. What the ground itself throws, like the kicker, always comes from here.
+# Where the two maps lie in the picture is written in src/view/real/light.js.
 
 import sys, math, time, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import bpy, cv2, numpy as np, random
-import place as P
-from export import save_picture
+import cv2, numpy as np, random
 
-src, out = sys.argv[1], sys.argv[2]; spp = int(sys.argv[3]) if len(sys.argv) > 3 else 48
+src, keep, out = sys.argv[1:4]
 AZ, EL = 254, 1.9
-X0, Z0, LONG, WIDE = -960, -256, 1280, 832
-PX = int(sys.argv[4]) if len(sys.argv) > 4 else 4  # pixels for a meter
+CLOSE = 25                                                    # meters: from here on, shadows are baked only
+MAPS = {'near': (-420, -60, 460, 120, 8), 'wide': (-960, -256, 1280, 832, 3)}   # x0, z0, long, wide, pixels for a meter
+SHEET, SPOT = (3872, 3528), {'near': (0, 0), 'wide': (0, 1000)}
+steps = sys.argv[4:] or [f'{a}-{b}' for b in MAPS for a in ('sun', 'far', 'sky')] + ['join']
+at = lambda n: os.path.join(keep, n)
 
-bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; p = P.read(src)
-sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = spp; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 3
-sc.render.image_settings.file_format = 'HDR'; sc.render.resolution_x = LONG * PX; sc.render.resolution_y = WIDE * PX
-pl, ar = p['place'], p['around']
-ground = [P.grid('ground', p['ground'], 2), P.grid('wide', p['wide'], 1, (pl['x0'] + 1, pl['x1'] - 1, pl['z0'] + 1, pl['z1'] - 1)), P.grid('far', p['mountain'], 1, (ar['x0'] + 8, ar['x1'] - 8, ar['z0'] + 8, ar['z1'] - 8))]
+def scene():
+    """The ground, every tree, and a camera that looks straight down."""
+    global bpy, sc, c, P, grounds, dark, bg, so, sd
+    import bpy, place as P
+    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; p = P.read(src)
+    sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.transparent_max_bounces = 64
+    sc.render.threads_mode = 'FIXED'; sc.render.threads = 2; sc.render.image_settings.file_format = 'HDR'
+    pl, ar = p['place'], p['around']
+    # Fine where you ski, and then coarser and coarser.
+    x0, z0, long, wide, _ = MAPS['near']; g = dict(p['ground']); i, j = int((x0 - g['x0']) * 4), int((z0 - g['z0']) * 4); g['y'] = g['y'][j:j + wide * 4 + 1, i:i + long * 4 + 1]; g['x0'], g['z0'] = x0, z0
+    grounds = [P.grid('near', g), P.grid('ground', p['ground'], 3, (x0, x0 + long, z0, z0 + wide)), P.grid('wide', p['wide'], 1, (pl['x0'] + 1, pl['x1'] - 1, pl['z0'] + 1, pl['z1'] - 1)), P.grid('far', p['mountain'], 1, (ar['x0'] + 8, ar['x1'] - 8, ar['z0'] + 8, ar['z1'] - 8))]
+    dark = bpy.data.materials.new('spruce'); dark.diffuse_color = (.01, .014, .01, 1)
+    random.seed(3)
+    P.scatter('t', cone(), [(t[0], t[1] - .1, t[2], random.random() * 6.28, t[3]) for t in p['trees'] if -1260 < t[0] < 330 and -450 < t[2] < 900])
+    for k, t in enumerate(t for t in p['posts'] if t['height'] > 2):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=t['trunk'], depth=t['height'], location=(t['x'], -t['z'], t['y'] + t['height'] / 2)); o = bpy.context.object; o.name = f'post{k}'; o.data.materials.append(dark); o.visible_camera = False
+    cd = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.type = 'ORTHO'; cd.clip_end = 3000
+    for o in bpy.data.objects:                                # trees must not stand in the picture, only throw their shadows into it
+        if o.type == 'MESH' and o.name.startswith('t') and o.data.name == 'cone': o.visible_camera = False
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']
+    sd = bpy.data.lights.new('sun', 'SUN'); so = bpy.data.objects.new('sun', sd); sc.collection.objects.link(so); sd.energy = math.pi; sd.angle = math.radians(.62)
+    import mathutils; so.rotation_euler = mathutils.Vector([-v for v in P.sun(AZ, EL)]).to_track_quat('-Z', 'Y').to_euler()
 
-def material(name, toward=None):
-    m = bpy.data.materials.new(name); m.use_nodes = True; n = m.node_tree; n.nodes.clear(); d = n.nodes.new('ShaderNodeBsdfDiffuse'); d.inputs[0].default_value = (1, 1, 1, 1); o = n.nodes.new('ShaderNodeOutputMaterial'); n.links.new(d.outputs[0], o.inputs[0])
-    if toward is not None:
-        v = n.nodes.new('ShaderNodeCombineXYZ'); [setattr(v.inputs[i], 'default_value', toward[i]) for i in range(3)]; n.links.new(v.outputs[0], d.inputs['Normal'])
-    return m
-S = P.sun(AZ, EL)
-faces_sun, plain = material('faces the sun', S), material('plain')
-dark = bpy.data.materials.new('spruce'); dark.use_nodes = True; dark.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.01, .014, .01, 1)
-random.seed(3)
 def cone():
     v, f = [], []
-    for k in range(12):
-        y0 = .05 + k * .077; r = .165 * (1 - k / 13); n = 13; b = len(v)
+    for k in range(14):
+        y0 = .04 + k * .067; r = .16 * (1 - k / 15); n = 13; b = len(v)
         for i in range(n): a = i / n * 6.283 + k; rr = r * (1 if i % 2 else .45); v.append((rr * math.cos(a), rr * math.sin(a), y0))
-        v.append((0, 0, y0 + .13)); f += [(b + i, b + (i + 1) % n, b + n) for i in range(n)]
+        v.append((0, 0, y0 + .12)); f += [(b + i, b + (i + 1) % n, b + n) for i in range(n)]
     m = bpy.data.meshes.new('cone'); m.from_pydata(v, [], f); m.materials.append(dark); return m
-P.scatter('t', cone(), [(t[0], t[1] - .1, t[2], random.random() * 6.28, t[3]) for t in p['trees'] if -1500 < t[0] < 330 and -620 < t[2] < 760])
 
-cd = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', cd); sc.collection.objects.link(cam); sc.camera = cam
-cd.type = 'ORTHO'; cd.ortho_scale = LONG; cam.location = (X0 + LONG / 2, -(Z0 + WIDE / 2), 900); cd.clip_end = 3000
-# Trees must not stand in the picture, only throw their shadows into it.
-for o in bpy.data.objects:
-    if o.type == 'MESH' and o.data.materials and o.data.materials[0] == dark: o.visible_camera = False
-w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']
-def shoot(name):
-    sc.render.filepath = f'/tmp/{name}.hdr'; t = time.time(); bpy.ops.render.render(write_still=True); print(name, round(time.time() - t), 's'); return cv2.imread(f'/tmp/{name}.hdr', cv2.IMREAD_UNCHANGED)[..., 1]
-for g in ground: g.data.materials.clear(); g.data.materials.append(faces_sun)
-bg.inputs[1].default_value = 0
-sd = bpy.data.lights.new('sun', 'SUN'); so = bpy.data.objects.new('sun', sd); sc.collection.objects.link(so); sd.energy = math.pi; sd.angle = math.radians(0.6)
-import mathutils; so.rotation_euler = mathutils.Vector([-v for v in S]).to_track_quat('-Z', 'Y').to_euler()
-c.max_bounces = 0; sun = shoot('sun')
-# Cycles darkens a surface that is made to face somewhere else than it does. So divide by the same picture without any shadows.
-sd.use_shadow = False; c.samples = 4; free = shoot('free'); c.samples = spp
-sun = np.where(free > .02, sun / np.maximum(free, .02), 0)
-for g in ground: g.data.materials.clear(); g.data.materials.append(plain)
-so.hide_render = True; bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = 1; c.max_bounces = 2; c.samples = max(16, spp // 3); sky = shoot('sky')
-print('sun', np.percentile(sun, [1, 25, 50, 75, 99]).round(3), 'sky', np.percentile(sky, [1, 25, 50, 75, 99]).round(3))
-save_picture('shade', np.stack([np.clip(sun, 0, 1), np.clip(sky, 0, 1), np.zeros_like(sun)], -1), out, quality=90)
+def material(m, toward=None, skip=0):
+    """White that faces the sun wherever it lies. With `skip`, whatever is closer than that lets the light through."""
+    m.use_nodes = True; t = m.node_tree; n = t.nodes; n.clear(); new = lambda k: n.new('ShaderNode' + k); o = new('OutputMaterial'); d = new('BsdfDiffuse'); d.inputs[0].default_value = (1, 1, 1, 1)
+    if toward is not None: v = new('CombineXYZ'); [setattr(v.inputs[i], 'default_value', toward[i]) for i in range(3)]; t.links.new(v.outputs[0], d.inputs['Normal'])
+    if not skip: t.links.new(d.outputs[0], o.inputs[0]); return m
+    l, less, both, clear, mix = new('LightPath'), new('Math'), new('Math'), new('BsdfTransparent'), new('MixShader'); less.operation = 'LESS_THAN'; less.inputs[1].default_value = skip; both.operation = 'MULTIPLY'
+    t.links.new(l.outputs['Ray Length'], less.inputs[0]); t.links.new(less.outputs[0], both.inputs[0]); t.links.new(l.outputs['Is Shadow Ray'], both.inputs[1])
+    t.links.new(both.outputs[0], mix.inputs[0]); t.links.new(d.outputs[0], mix.inputs[1]); t.links.new(clear.outputs[0], mix.inputs[2]); t.links.new(mix.outputs[0], o.inputs[0]); return m
+
+def shoot(name, box):
+    """Draws a map from above, in bands, because a large picture takes a lot of memory."""
+    x0, z0, long, wide, px = box; cam = sc.camera; cam.data.ortho_scale = long; t = time.time(); bands = []; n = math.ceil(wide * px / 1300); high = wide / n
+    for k in range(n):
+        cam.location = (x0 + long / 2, -(z0 + high * (k + .5)), 900); sc.render.resolution_x, sc.render.resolution_y = long * px, round(high * px)
+        sc.render.filepath = at('band.hdr'); bpy.ops.render.render(write_still=True); bands.append(cv2.imread(at('band.hdr'), cv2.IMREAD_UNCHANGED)[..., 1])
+    a = np.concatenate(bands); np.save(at(name + '-raw.npy'), a); print(name, a.shape, round(time.time() - t), 's', flush=True); return a
+
+def bake(kind, where):
+    if 'sc' not in globals(): scene()
+    white = bpy.data.materials.get('ground') or bpy.data.materials.new('ground'); box = MAPS[where]
+    material(white, P.sun(AZ, EL) if kind != 'sky' else None); material(dark, None, CLOSE if kind == 'far' else 0)
+    for g in grounds: g.data.materials.clear(); g.data.materials.append(white)
+    if kind == 'sky':
+        so.hide_render = True; bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = 1; c.max_bounces = 2; c.samples = 20; a = shoot(f'{kind}-{where}', box)
+    else:
+        so.hide_render = False; bg.inputs[1].default_value = 0; c.max_bounces = 0; sd.use_shadow = True; c.samples = 24 if where == 'near' else 32; a = shoot(f'{kind}-{where}', box)
+        # Cycles darkens a surface that is made to face somewhere else than it does. So divide by the same picture without any shadows.
+        if kind == 'sun' or not os.path.exists(at(f'free-{where}-raw.npy')): sd.use_shadow = False; c.samples = 2; shoot(f'free-{where}', box)
+        free = np.load(at(f'free-{where}-raw.npy')); a = np.where(free > .02, a / np.maximum(free, .02), 0)
+    print('  ', np.percentile(a, [1, 25, 50, 75, 99]).round(3)); np.save(at(f'{kind}-{where}.npy'), a.astype(np.float32))
+
+def join():
+    from PIL import Image
+    sheet = np.ones((SHEET[1], SHEET[0], 3), np.float32)
+    for where, (x, y) in SPOT.items():
+        sun, far, sky = [np.load(at(f'{k}-{where}.npy')) for k in ('sun', 'far', 'sky')]; sky = cv2.GaussianBlur(sky, (0, 0), 1.5)
+        a = np.stack([np.minimum(sun, far), sky, far], -1); a = np.clip((a - .012) / .976, 0, 1); h, w = a.shape[:2]
+        p = 32; b = cv2.copyMakeBorder(a, p, p, p, p, cv2.BORDER_REPLICATE)     # the edge goes on a little, for when it is drawn small
+        y0, x0 = max(y - p, 0), max(x - p, 0); b = b[y0 - (y - p):, x0 - (x - p):][:SHEET[1] - y0, :SHEET[0] - x0]; sheet[y0:y0 + b.shape[0], x0:x0 + b.shape[1]] = b
+    # Without any loss, or the edges of the shadows would leak into the sky. 48 steps are enough for a soft edge.
+    q = (np.round(sheet * [48, 40, 48]) / [48, 40, 48] * 255 + .5).astype(np.uint8); f = os.path.join(out, 'shade.webp')
+    Image.fromarray(q).save(f, lossless=True, quality=90, method=5); print('shade:', SHEET, os.path.getsize(f) // 1024, 'kB')
+
+for s in steps: join() if s == 'join' else bake(*s.split('-'))

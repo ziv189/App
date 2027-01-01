@@ -1,210 +1,205 @@
-// Gray-box spruces, all 130,000 of them, planted where the simulation says the trunks are.
+// The forest: every spruce of the mountain, planted where the simulation says the trunks are.
 //
-// "Models near you, and baked pictures of the same trees past about 60 m. Keep them almost black" (p.19). In gray boxes
-// there are three kinds: a spruce with a trunk up to 150 m, three flat triangles that always face you up to 620 m, and
-// one triangle beyond. Far off, every triangle gets wider and some are left out, so that one stands for several trees
-// and the forest stays as dark as it is, a carpet under the ridge.
+// "Models near you, and baked pictures of the same trees past about 60 m. Keep them almost black" (p.19). Close to you
+// there are models from Blender, a fine copy and a light one. From about 45 m on they are pictures of the same models, and
+// from 620 m on one triangle each. Far off, every triangle gets wider and some are left out, so that one stands for
+// several trees and the forest stays as dark as it is, a carpet under the ridge.
 //
-// The list of trees goes to the graphics chip once. Which stretches of it to draw as what is worked out every frame
-// (woods.js). The few meshes here are made once and only told where their stretch begins and ends.
+// The list of trees goes to the graphics chip once. Which of them to draw as what is worked out every frame (woods.js),
+// what they look like is in real/treelook.js, and how they move in real/treelife.js.
 
 import * as THREE from 'three/webgpu';
-import {
-  Fn, abs, attribute, bool, cameraPosition, cameraWorldMatrix, clamp, cos, dot, float, hash, instanceIndex, length, min, mix,
-  normalize, positionGeometry, positionPrevious, renderGroup, screenCoordinate, sin, smoothstep, storage, transformNormalToView,
-  uniform, varying, vec2, vec3,
-} from 'three/tsl';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { CLOSE_KIND, FAR_KIND, makeWoods, MIDDLE, MIDDLE_KIND, NEAR, NEAR_KIND, SWAY } from './woods.js';
+import { storage, texture } from 'three/tsl';
+import { model, numbers, picture } from './real/files.js';
+import { DRIFT, makeFloor, SEEN, THINGS, WELL } from './real/treefloor.js';
+import { makeLife } from './real/treelife.js';
+import { BUNCH, driftLook, farLook, floorLook, nearLook, now as shown, pictureLook, sixSides } from './real/treelook.js';
+import { FAR_KIND, FINEST, LIGHT, makeWoods, MIDDLE_KIND, SHADOWS, SOFT, SORTS } from './woods.js';
 
-const SKIER_AT = 3.4; // meters ahead of the camera, a little less than where you are
-const TINT = [0.9, 1.06, 0.98]; // almost black, and a little green
-const SHADE = 0.058; // what the three cones of a spruce come to from further away
-const BUNCH = 32; // flat trees in one go: a chip draws a few large things faster than many tiny ones
-const SPARSE = 1400; // meters from where on trees are left out
-const FEWEST = 0.25; // and the smallest share of them that is always there
+/** How many meshes the far kinds have. Every one that is in use is a call to the graphics chip. */
+const MESHES = { [MIDDLE_KIND]: 8, [FAR_KIND]: 6 };
+/** What only throws shadows is seen by the lamp and not by the camera. The same number as in real/shadows.js. */
+const SHADOW_LAYER = 2;
+/** Meters from your way to a trunk that still notices you. */
+const REACH = 3.2;
 
-/** How many meshes each kind has. Every one that is in use is a call to the graphics chip. */
-const MESHES = { [CLOSE_KIND]: 4, [NEAR_KIND]: 6, [MIDDLE_KIND]: 10, [FAR_KIND]: 8 };
-
-/** Three cones on a stick, one meter tall. */
-function spruce() {
-  const paint = (g, shade) => {
-    const n = g.attributes.position.count;
-    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(shade), 3));
-    g.deleteAttribute('uv');
-    return g;
-  };
-  return mergeGeometries([
-    paint(new THREE.CylinderGeometry(0.018, 0.026, 0.2, 5, 1, true).translate(0, 0.1, 0), 0.06),
-    paint(new THREE.ConeGeometry(0.19, 0.46, 7).translate(0, 0.38, 0), 0.05),
-    paint(new THREE.ConeGeometry(0.145, 0.4, 7).translate(0, 0.6, 0), 0.062),
-    paint(new THREE.ConeGeometry(0.09, 0.32, 7).translate(0, 0.84, 0), 0.075),
-  ]);
-}
-
-/** The same outline as flat triangles, for BUNCH trees: how far to the side, how high, and which tree of the bunch. */
-function outline(layers) {
+/** A flat card or a triangle for BUNCH trees: how far to the side, how high, and which tree of the bunch. */
+function flat(corners) {
   const points = [];
-  for (let n = 0; n < BUNCH; n++) for (const [low, high, half] of layers) points.push(-half, low, n, half, low, n, 0, high, n);
+  for (let n = 0; n < BUNCH; n++) for (const [x, y] of corners) points.push(x, y, n);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
   return g;
 }
 
-const eye = /*@__PURE__*/ uniform(new THREE.Vector3()).setGroup(renderGroup);
-const from = /*@__PURE__*/ uniform(0, 'uint').onObjectUpdate(({ object }) => object.userData.from);
-const to = /*@__PURE__*/ uniform(0, 'uint').onObjectUpdate(({ object }) => object.userData.to);
-
-/** A number from 0 to 1 that is always the same for the same tree. `k` is 0 to 3, for four different ones. */
-const dice = (tree, k) => hash(tree.mul(4).add(k));
-/** The distance at which this very tree changes from one kind to the next. */
-const edge = (at, tree) => float(at).mul(dice(tree, 1).mul(2 * SWAY).add(1 - SWAY));
-/** A tree that is another kind now shrinks into a point, and a point is not drawn. */
-const still = (p, builder) => {
-  if (builder.needsPreviousData()) positionPrevious.assign(p); // trees don't move, and the speed test wants to hear it
-  return p;
-};
-
-/**
- * "You can always see yourself" (p.24). The camera follows your track, so no trunk is ever in its way, but a
- * wide crown can be. A tree that hangs between the lens and the skier dissolves down to its trunk.
- */
-const thinOut = (at) => Fn(() => {
-  const ahead = normalize(cameraWorldMatrix.element(2).xz.negate());
-  const away = at.sub(cameraPosition.xz).toVar();
-  const beside = length(away.sub(ahead.mul(clamp(dot(away, ahead), 0, SKIER_AT))));
-  return mix(0.06, 1, smoothstep(1.2, 3.4, beside)); // how much of its branches is left. The trunk stays: you can hit it
-})();
-
-function nearLook(trees) {
-  const tree = instanceIndex.add(from);
-  const spin = (v) => {
-    const a = dice(tree, 0).mul(Math.PI * 2);
-    return vec3(v.x.mul(cos(a)).add(v.z.mul(sin(a))), v.y, v.z.mul(cos(a)).sub(v.x.mul(sin(a))));
-  };
-  const look = new THREE.MeshStandardNodeMaterial({ roughness: 0.92 });
-  look.positionNode = Fn((_, builder) => {
-    const t = trees.element(tree).toVar();
-    const wide = dice(tree, 2).mul(0.3).add(0.85).mul(t.w);
-    const here = length(t.xyz.sub(eye)).lessThan(edge(NEAR, tree)).select(1, 0);
-    return still(t.xyz.add(spin(positionGeometry).mul(vec3(wide, t.w, wide)).sub(vec3(0, 0.15, 0)).mul(here)), builder);
-  })();
-  look.normalNode = transformNormalToView(varying(spin(attribute('normal', 'vec3'))));
-  look.colorNode = vec3(...TINT).mul(attribute('color', 'vec3'));
-  const left = varying(thinOut(trees.element(tree).xz));
-  const wood = abs(attribute('color', 'vec3').x.sub(0.06)).lessThan(0.001);
-  look.maskNode = wood.or(hash(screenCoordinate.x.add(screenCoordinate.y.mul(1931))).lessThan(left));
-  look.maskShadowNode = bool(true); // what dissolves in front of the lens still throws its shadow
-  return look;
-}
-
-/** Trees out of flat triangles that turn to you, from `near` meters on, up to `far`. */
-function flatLook(trees, near, far) {
-  const point = positionGeometry; // to the side, up, and which tree of the bunch
-  const tree = instanceIndex.mul(BUNCH).add(point.z.toUint()).add(from);
-  const last = to.sub(1);
-  /** The level way from the eye to the tree, and its height over how far that is. */
-  const facing = (t) => {
-    const away = t.xyz.sub(eye).toVar();
-    const level = length(away.xz).add(0.001);
-    return { ahead: away.xz.div(level), steep: clamp(away.y.negate().div(length(away)), 0, 1), distance: length(away) };
-  };
-  const look = new THREE.MeshStandardNodeMaterial({ roughness: 0.92 });
-  look.positionNode = Fn((_, builder) => {
-    const t = trees.element(min(tree, last)).toVar();
-    const { ahead, steep, distance } = facing(t);
-    const d = distance.toVar();
-    const share = far < Infinity ? float(1) : clamp(float(SPARSE).div(d), FEWEST, 1).toVar();
-    const wide = dice(tree, 2).mul(0.3).add(0.85).mul(t.w).div(share);
-    // From above you look into a crown, so its foot comes toward you and its tip leans away.
-    const top = point.x.equal(0);
-    const back = top.select(steep.mul(steep).mul(0.17), abs(point.x).negate()).mul(wide);
-    const side = point.x.mul(wide);
-    const here = tree.lessThanEqual(last).and(d.greaterThanEqual(edge(near, tree)));
-    const all = far < Infinity ? here.and(d.lessThan(edge(far, tree))) : here.and(dice(tree, 3).lessThan(share));
-    const off = vec3(ahead.x.mul(back).sub(ahead.y.mul(side)), point.y.mul(t.w).sub(0.15), ahead.y.mul(back).add(ahead.x.mul(side)));
-    return still(t.xyz.add(off.mul(all.select(1, 0))), builder);
-  })();
-  // Lit as if it was round: both lower corners look away to their side.
-  look.normalNode = transformNormalToView(normalize(varying(Fn(() => {
-    const { ahead } = facing(trees.element(min(tree, last)).toVar());
-    const a = point.x.sign().mul(1.05);
-    const n = vec2(ahead.y.negate(), ahead.x).mul(sin(a)).sub(ahead.mul(cos(a))).mul(0.92);
-    return vec3(n.x, 0.38, n.y);
-  })())));
-  look.colorNode = vec3(...TINT).mul(SHADE);
-  return look;
-}
-
-export function makeForest(scene) {
-  const woods = makeWoods();
+/** `plant` is only for trying things out: other trees than those of the mountain. */
+export function makeForest(scene, plant) {
+  const woods = makeWoods(plant);
   const group = new THREE.Group();
   group.name = 'forest';
-  const kinds = [];
+  const far = [];
+  const near = [];
+  const things = [];
   const stretches = new Uint32Array(32);
   const view = new THREE.Matrix4();
   const sides = new THREE.Frustum();
+  let life = null;
+  let floor = null;
+  let places = null;
+  let slots = null;
+  let habits = null;
+  let fast = 0; // m/s, how fast the skier goes
+  let state = 0; // 0 nothing built yet, 1 being built, 2 ready
+  let files = null;
 
-  /** One kind of tree, and the few meshes that show it. */
-  function add(kind, shape, look, bunch) {
-    const meshes = [];
-    for (let i = 0; i < MESHES[kind]; i++) {
-      const geometry = new THREE.InstancedBufferGeometry();
-      geometry.setIndex(shape.index);
-      for (const name in shape.attributes) geometry.setAttribute(name, shape.attributes[name]);
-      geometry.instanceCount = 1;
-      const mesh = new THREE.Mesh(geometry, look);
-      mesh.userData.from = 0;
-      mesh.userData.to = 1;
-      mesh.castShadow = kind === CLOSE_KIND;
-      mesh.frustumCulled = false; // woods.js has already looked
-      mesh.matrixAutoUpdate = false;
-      mesh.renderOrder = kind; // what stands in front first: what is behind it is then skipped
-      group.add(mesh);
-      meshes.push(mesh);
-    }
-    kinds.push({ kind, meshes, bunch });
+  function mesh(shape, look, order) {
+    const geometry = new THREE.InstancedBufferGeometry();
+    geometry.setIndex(shape.index);
+    for (const name in shape.attributes) geometry.setAttribute(name, shape.attributes[name]);
+    geometry.instanceCount = 1;
+    const m = new THREE.Mesh(geometry, look);
+    m.userData.from = 0;
+    m.userData.to = 1;
+    m.frustumCulled = false; // woods.js has already looked
+    m.matrixAutoUpdate = false;
+    m.renderOrder = order; // what stands in front first: what is behind it is then skipped
+    group.add(m);
+    return m;
   }
 
-  function build() {
-    const trees = storage(new THREE.StorageBufferAttribute(woods.trees, 4), 'vec4').toReadOnly();
-    const shape = spruce();
-    const near = nearLook(trees);
-    add(CLOSE_KIND, shape, near, 1);
-    add(NEAR_KIND, shape, near, 1);
-    // A little longer at the foot than a real one, because nobody sees the trunk from there.
-    add(MIDDLE_KIND, outline([[0.07, 0.61, 0.19], [0.4, 0.8, 0.145], [0.68, 1, 0.09]]), flatLook(trees, NEAR, MIDDLE), BUNCH);
-    add(FAR_KIND, outline([[0.05, 1, 0.17]]), flatLook(trees, MIDDLE, Infinity), BUNCH);
+  function onlyShadow(m) {
+    m.castShadow = true;
+    m.layers.set(SHADOW_LAYER);
+  }
+
+  const fetchAll = () => Promise.all([
+    model('spruces'), model('floor'), picture('spruce_sheet'), picture('spruce_shape', { seen: false }),
+    picture('spruce_sky', { seen: false, repeat: false }), picture('spruce_sun', { seen: false, repeat: false }), numbers('spruce_far'),
+  ]);
+
+  async function build() {
+    const [{ parts }, { parts: bits }, color, shape, sky, sun, tones] = await files;
+    const list = (a, size, kind) => {
+      const buffer = new THREE.StorageBufferAttribute(a, size);
+      return [buffer, storage(buffer, kind).toReadOnly()];
+    };
+    const [, trees] = list(woods.trees, 4, 'vec4');
+    const [habitsBuffer, habitsNode] = list(woods.habits, 2, 'uvec2');
+    const [slotsBuffer, slotsNode] = list(woods.slots, 4, 'vec4');
+    slots = slotsBuffer;
+    habits = habitsBuffer;
+    life = makeLife(woods, (tree) => {
+      habits.addUpdateRange(tree * 2 + 1, 1);
+      habits.needsUpdate = true;
+    });
+    const box = await sixSides(scene.environmentIntensity);
+    const lists = { trees, habits: habitsNode, slots: slotsNode, box };
+    const sheets = { color: texture(color), shape: texture(shape), size: 2048 };
+    const looks = [0, 1, 2].map((kind) => nearLook(lists, sheets, kind));
+    for (let sort = 0; sort < SORTS; sort++) {
+      // Two copies of each tree come from Blender: the fine one, then the light one.
+      for (const level of [FINEST, LIGHT, SHADOWS]) {
+        const m = mesh(parts[sort * 2 + (level === FINEST ? 0 : 1)].geometry, looks[level], 4 - level);
+        if (level === SHADOWS) onlyShadow(m);
+        near.push({ mesh: m, draw: level * SORTS + sort });
+      }
+    }
+    const soft = mesh(parts[SORTS * 2].geometry, nearLook(lists, sheets, -1), 4);
+    onlyShadow(soft);
+    near.push({ mesh: soft, draw: SOFT });
+    scene.traverse((o) => o.isDirectionalLight && o.shadow.camera.layers.enable(SHADOW_LAYER));
+    floor = makeFloor(woods);
+    const [placesBuffer, placesNode] = list(floor.slots, 4, 'vec4');
+    places = placesBuffer;
+    const lie = { places: placesNode, box };
+    const solid = floorLook(lie, sheets);
+    const fades = { [WELL]: driftLook(lie, sheets, true), [DRIFT]: driftLook(lie, sheets, false) };
+    for (let what = 0; what < THINGS; what++) {
+      // Soft snow goes on the ground before anything else you can look through.
+      const m = mesh(bits[what].geometry, fades[what] ?? solid, fades[what] ? -5 : 3.5);
+      m.userData.seen = SEEN[what];
+      things.push(m);
+    }
+    const card = flat([[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]);
+    const spike = flat([[-1, 0.05], [1, 0.05], [0, 1]]);
+    const kinds = [[MIDDLE_KIND, card, pictureLook(lists, { sky: texture(sky), sun: texture(sun), size: new THREE.Vector2(2048, 1920) })], [FAR_KIND, spike, farLook(lists, tones)]];
+    for (const [kind, geometry, look] of kinds) {
+      far.push({ kind, meshes: Array.from({ length: MESHES[kind] }, () => mesh(geometry, look, 4 + kind)) });
+    }
+    state = 2;
   }
 
   /** Plant for about this many milliseconds, behind the opening photo. True when every tree stands. */
   function grow(ms) {
-    if (!woods.ready && woods.plant(ms)) build();
-    return woods.ready;
+    files ??= fetchAll();
+    if (!woods.ready && !woods.plant(ms)) return false;
+    if (state === 0) {
+      state = 1;
+      build().catch((e) => {
+        console.error(e);
+        state = 2; // better a mountain without trees than none at all
+      });
+    }
+    return state === 2;
   }
 
+  /** The air you push aside makes the tips of a tree tremble, the more the closer and the faster you are. */
+  const stir = (tree, close) => life.pass(tree, close * Math.min(1, fast / 18) * 0.8);
+
   /** Show what this camera sees. `now` is the skier, whose trees throw shadows, or null. */
-  function update(now, camera) {
-    if (!group.visible) return;
-    if (!woods.ready) grow(Infinity);
-    eye.value.setFromMatrixPosition(camera.matrixWorld);
+  function update(now, camera, dt = 0) {
+    if (!group.visible || state < 2 || !life) return;
+    const eye = shown.eye.value.setFromMatrixPosition(camera.matrixWorld);
     sides.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
-    woods.look(eye.value, sides.planes, now ? now.p : null);
-    for (let k = 0; k < kinds.length; k++) {
-      const { kind, meshes, bunch } = kinds[k];
+    woods.look(eye, sides.planes);
+    woods.models(eye, sides.planes, now ? now.p : null);
+    shown.follows.value = now ? 1 : 0;
+    if (now) shown.skier.value.copy(now.p);
+    else shown.skier.value.set(1e6, 0, 1e6);
+    shown.near.value = woods.near;
+    shown.fine.value = woods.fine;
+    if (now && dt > 0) {
+      fast = Math.hypot(now.v.x, now.v.z);
+      if (fast > 3) woods.passing(now.p, REACH, stir);
+    }
+    life.update(dt);
+    life.write(woods.slots, woods.used);
+    slots.needsUpdate = true;
+    for (let k = 0; k < near.length; k++) {
+      const { mesh: m, draw } = near[k];
+      const n = woods.many[draw];
+      m.visible = n > 0;
+      m.userData.from = woods.from[draw];
+      m.geometry.instanceCount = Math.max(1, n);
+    }
+    floor.update(eye, sides.planes);
+    places.needsUpdate = true;
+    for (let k = 0; k < THINGS; k++) {
+      things[k].visible = floor.many[k] > 0;
+      things[k].userData.from = floor.from[k];
+      things[k].geometry.instanceCount = Math.max(1, floor.many[k]);
+    }
+    for (let k = 0; k < far.length; k++) {
+      const { kind, meshes } = far[k];
       const n = woods.stretches(kind, meshes.length, stretches);
       for (let i = 0; i < meshes.length; i++) {
-        const mesh = meshes[i];
-        mesh.visible = i < n;
+        const m = meshes[i];
+        m.visible = i < n;
         if (i >= n) continue;
-        const a = (mesh.userData.from = stretches[i * 2]);
-        const b = (mesh.userData.to = stretches[i * 2 + 1]);
-        mesh.geometry.instanceCount = Math.ceil((b - a) / bunch);
+        const a = (m.userData.from = stretches[i * 2]);
+        const b = (m.userData.to = stretches[i * 2 + 1]);
+        m.geometry.instanceCount = Math.ceil((b - a) / BUNCH);
       }
     }
   }
 
+  /** What happened to the skier (play.js). */
+  function tell(type, x, y, z, now) {
+    if (!life) return;
+    if (type === 'brush') life.brush(x, z, now?.v?.x ?? 0, now?.v?.z ?? 0);
+    else if (type === 'place') life.again();
+  }
+
   scene.add(group);
-  return Object.assign(group, { group, grow, update, woods });
+  return Object.assign(group, { group, grow, update, tell, woods });
 }

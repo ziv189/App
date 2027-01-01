@@ -3,31 +3,42 @@
 //
 // One flag: you will stand here. Two flags, the second leaning the way you were going: you will come back
 // already moving (a rolling marker). It leans further the faster you were.
+//
+// The pole is a model (art/things_park.py), the flags are real cloth in the wind (real/things-cloth.js). They are orange
+// on the side of the snow and pink on the side of the sand (p.71).
 
 import * as THREE from 'three/webgpu';
+import { uniform } from 'three/tsl';
 import * as W from '../sim/world.js';
 import { clamp, ramp, set } from '../sim/vec.js';
+import { Cloth, clothLook } from './real/things-cloth.js';
+import { fetchKit, put } from './real/things-kit.js';
+import { thingsLook } from './real/things-look.js';
+import { wind } from './real/wind.js';
+import { Pile, stand as standing } from './things/pile.js';
 
 const BESIDE = 1.15; // meters to the left of the line. The camera rides a little to the right of it
 const AHEAD = 0.4;
 const DROP = 0.6; // it falls in from this high
 const FALL = 0.09; // this fast
-const ALONG = 8; // pieces of cloth along the flag, and down it
-const DOWN = 3;
-const WIND = { x: -0.62, z: 0.78 }; // down the hill and across it, so the flags show their broad side
+const CANE = 2.2; // meters of bamboo in the model
+const AROUND = -0.6; // radians: between the trees the wind goes across the hill a little, so the flags show their broad side
+const ORANGE = [0.62, 0.155, 0.03];
+const PINK = [0.55, 0.11, 0.23];
+const inPage = typeof document !== 'undefined';
 
 export function makeMarker(scene) {
-  const wood = new THREE.MeshStandardNodeMaterial({ roughness: 0.92, color: 0xb0a48c });
-  const cloth = new THREE.MeshStandardNodeMaterial({ roughness: 0.92, color: 0x2b3138, side: THREE.DoubleSide, flatShading: true });
-  const standing = makeFlag(scene, wood, cloth, { tall: 1.65, long: 0.42, deep: 0.27, tip: 1 });
-  const leaning = makeFlag(scene, wood, cloth, { tall: 1.5, long: 0.6, deep: 0.22, tip: 0.08 });
+  const tint = uniform(new THREE.Color(...ORANGE));
+  const cloth = clothLook(tint);
+  const straight = makeFlag(scene, cloth, { tall: 1.65, long: 0.42, deep: 0.27, tip: 0.94 });
+  const leaning = makeFlag(scene, cloth, { tall: 1.5, long: 0.6, deep: 0.22, tip: 0.1 });
 
   const at = { x: 0, y: 0, z: 0 };
   const second = { x: 0, y: 0, z: 0 };
   const toward = { x: 0, y: 1, z: 0 }; // the way the second pole points
   const was = { x: NaN, z: 0, rolling: false }; // the marker as it was when these were planted
+  const air = { x: 0, y: 0, z: 0 };
   let since = 9; // seconds since it was dropped
-  let clock = 0;
 
   function plant(m) {
     was.x = m.x;
@@ -48,6 +59,19 @@ export function makeMarker(scene) {
     const lean = 0.5 + 0.4 * ramp(Math.hypot(m.vx, m.vy, m.vz), 2, 22);
     const out = Math.sin(lean) * 0.4;
     set(toward, m.fx * Math.sin(lean) + rx * out, Math.cos(lean), m.fz * Math.sin(lean) + rz * out);
+    const color = W.isSand(at.x, at.z) ? PINK : ORANGE;
+    tint.value.setRGB(color[0], color[1], color[2]);
+    breeze();
+    straight.start(air);
+    leaning.start(air);
+  }
+
+  /** How the air moves at the flags. */
+  function breeze() {
+    wind.at(at.x, at.z, air);
+    const c = Math.cos(AROUND);
+    const s = Math.sin(AROUND);
+    set(air, (air.x * c - air.z * s) * 1.15, air.y, (air.z * c + air.x * s) * 1.15);
   }
 
   function tell(type) {
@@ -55,77 +79,62 @@ export function makeMarker(scene) {
   }
 
   function update(s, dt, m) {
-    clock += dt;
     since += dt;
     if (!m.set) return;
     if (m.x !== was.x || m.z !== was.z || m.rolling !== was.rolling) plant(m);
     const dx = s.p.x - at.x;
     const dz = s.p.z - at.z;
     if (dx * dx + dz * dz > 14400 && since > 1) return; // nobody can see it move from 120 m
+    breeze();
     // In it goes, and shivers.
-    stand(standing, since, at, 0, 1, 0, 1);
-    stand(leaning, since - 0.07, second, toward.x, toward.y, toward.z, was.rolling ? 1 : 0);
+    stand(straight, since, at, 0, 1, 0, 1, dt);
+    stand(leaning, since - 0.07, second, toward.x, toward.y, toward.z, was.rolling ? 1 : 0, dt);
   }
 
-  function stand(flag, t, foot, x, y, z, size) {
+  function stand(flag, t, foot, x, y, z, size, dt) {
     const high = DROP * (1 - clamp(t / FALL, 0, 1));
     const shiver = t > FALL ? 0.16 * Math.exp((FALL - t) * 7) * Math.sin((t - FALL) * 62) : 0;
-    const wild = 1 + 3 * Math.exp(-Math.max(0, t) * 5); // the cloth takes a moment to calm down
-    flag.pose(foot, high, x + shiver * WIND.x, y, z + shiver * WIND.z, t < 0 ? 0 : size, clock, wild);
+    flag.pose(foot, high, x - shiver * 0.62, y, z + shiver * 0.78, t < 0 ? 0 : size, dt, air);
   }
 
   return { update, tell };
 }
 
-/** One pole with one flag. The cloth is a small net of points moved by hand, which is all it needs. */
-function makeFlag(scene, wood, cloth, { tall, long, deep, tip }) {
-  // Bamboo: a thin cane with a knot every hand and a half.
-  const outline = [];
-  for (let i = 0; i <= 24; i++) {
-    const h = (i / 24) * (tall + 0.3) - 0.3;
-    outline.push(new THREE.Vector2((i % 4 === 0 ? 0.016 : 0.0125) * (1 - 0.25 * (i / 24)), h));
+/** One pole with one flag. */
+function makeFlag(scene, look, { tall, ...size }) {
+  const pole = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(9, 3)), thingsLook());
+  const cloth = new Cloth(size);
+  const flag = new THREE.Mesh(cloth.geometry, look);
+  const cane = (pile) => put(pile, 'bamboo', standing(0, 0, 0, 0), { bare: true, bend: (x, y, z) => [x * 0.86, y > 0 ? (y * tall) / CANE : y, z * 0.86] });
+  const give = (pile) => { if (pile.corners) pole.geometry = pile.geometry(); };
+  if (inPage) fetchKit().then(() => { const pile = new Pile(); cane(pile); give(pile); }, () => {});
+  for (const o of [pole, flag]) {
+    o.castShadow = o.receiveShadow = true;
+    o.frustumCulled = false;
   }
-  const pole = new THREE.Mesh(new THREE.LatheGeometry(outline, 7), wood);
-  pole.castShadow = true;
-  const net = new THREE.PlaneGeometry(1, 1, ALONG, DOWN);
-  net.deleteAttribute('uv');
-  const flag = new THREE.Mesh(net, cloth);
-  flag.castShadow = true;
   flag.matrixAutoUpdate = false;
-  pole.frustumCulled = flag.frustumCulled = false;
   scene.add(pole, flag);
 
-  const p = net.attributes.position;
-  const up = new THREE.Vector3();
-  const straight = new THREE.Vector3(0, 1, 0);
+  const up = new THREE.Vector3(0, 1, 0);
+  const level = new THREE.Vector3(0, 1, 0);
+  const high = tall - 0.035 - size.deep / 2; // the middle of the cloth
 
-  function pose(foot, high, ux, uy, uz, size, t, wild) {
-    const { x, z } = foot;
-    const y = foot.y + high;
-    up.set(ux, uy, uz).normalize();
-    pole.position.set(x, y, z);
-    pole.quaternion.setFromUnitVectors(straight, up);
-    pole.scale.setScalar(Math.max(size, 1e-4)); // hidden, but still drawn, so its material is ready
-    for (let j = 0, k = 0; j <= DOWN; j++) {
-      for (let i = 0; i <= ALONG; i++, k++) {
-        const a = i / ALONG; // from the pole to the free end
-        const b = j / DOWN;
-        // Waves run out along the cloth and grow. The free end hangs a little and never holds still.
-        const wave = a * (0.055 * Math.sin(a * 6.4 - t * 11 + b * 0.8) + 0.03 * Math.sin(a * 11 - t * 17.3)) * wild;
-        const sag = a * a * (0.05 + 0.025 * Math.sin(t * 2.3) + 0.02 * Math.sin(t * 5.1 + 1));
-        const narrow = 1 + (tip - 1) * a; // a pennant comes to a point
-        const h = tall - 0.03 - deep * (0.5 + (b - 0.5) * narrow);
-        const l = a * long * (0.97 - 0.03 * wild);
-        p.setXYZ(
-          k,
-          x + (up.x * h + WIND.x * l - WIND.z * wave) * size,
-          y + (up.y * h - sag * long * 2) * size,
-          z + (up.z * h + WIND.z * l + WIND.x * wave) * size,
-        );
-      }
-    }
-    p.needsUpdate = true;
+  /** Hold it out in this wind, before anybody looks. */
+  function start(air) {
+    const fast = Math.hypot(air.x, air.z) || 1;
+    cloth.hang(up.x, up.y, up.z, air.x / fast, air.z / fast, high);
   }
-  pose({ x: 0, y: 0, z: 0 }, 0, 0, 1, 0, 0, 0, 1);
-  return { pose };
+
+  function pose(foot, drop, ux, uy, uz, size, dt, air) {
+    up.set(ux, uy, uz).normalize();
+    pole.position.set(foot.x, foot.y + drop, foot.z);
+    pole.quaternion.setFromUnitVectors(level, up);
+    pole.scale.setScalar(Math.max(size, 1e-4)); // hidden, but still drawn, so its material is ready
+    if (size > 0) cloth.blow(dt, up.x, up.y, up.z, high, air.x, air.y, air.z);
+    cloth.write(size);
+    flag.matrix.makeTranslation(foot.x, foot.y + drop, foot.z);
+    flag.matrixWorldNeedsUpdate = true;
+  }
+  pose({ x: 0, y: 0, z: 0 }, 0, 0, 1, 0, 0, 0, { x: 1, y: 0, z: 0 });
+  return { pose, start };
 }

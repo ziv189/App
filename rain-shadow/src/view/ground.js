@@ -5,9 +5,12 @@
 import * as THREE from 'three/webgpu';
 import { uniform } from 'three/tsl';
 import { makeCover } from './cover.js';
-import { netLook, ORIGIN, ringLook } from './look.js';
+import { FINER, netLook, ORIGIN, ringLook } from './look.js';
 import { makeNets, netMesh } from './nets.js';
-import { CELLS, HOLE, makeRings, RINGS } from './rings.js';
+import { CELLS, HOLE, makeRings, RINGS, stepOf } from './rings.js';
+import { loadKicker } from './real/snowkicker.js';
+import { makeLumps } from './real/snowlumps.js';
+import { loadTiles } from './real/snowtiles.js';
 
 const AWAY = 1e7; // nobody is there
 
@@ -26,6 +29,7 @@ export function makeGround(scene) {
   const skier = uniform(new THREE.Vector2(AWAY, AWAY));
   const netPaint = netLook(skier);
   const built = []; // one mesh for every square of nets
+  const lumps = makeLumps(group);
 
   /** Work on everything that was built for about this many milliseconds. True when it stands. */
   function grow(ms) {
@@ -61,15 +65,22 @@ export function makeGround(scene) {
       rings.changed(tell);
       list.needsUpdate = true;
       for (let n = 0; n < RINGS; n++) {
-        at[n].x = rings.at[n * 2];
-        at[n].y = rings.at[n * 2 + 1];
+        at[n + FINER].x = rings.at[n * 2];
+        at[n + FINER].y = rings.at[n * 2 + 1];
       }
     }
-    first.value = skip;
+    // The two finest nets have no numbers of their own, so they only have to know where they are (look.js).
+    for (let n = 0; n < FINER; n++) {
+      const step = stepOf(n - FINER);
+      at[n].x = 2 * Math.round((x / step - CELLS / 2) / 2);
+      at[n].y = 2 * Math.round((z / step - CELLS / 2) / 2);
+    }
+    const from = skip === 0 ? 0 : skip + FINER;
+    first.value = from;
     // Only the finest rings can show soft things themselves. Without them the nets have to stay.
     if (skip === 0) skier.value.set(x, z);
     else skier.value.set(AWAY, AWAY);
-    around.instanceCount = RINGS - skip;
+    around.instanceCount = RINGS + FINER - from;
     const ox = Math.round(x / ORIGIN) * ORIGIN;
     const oz = Math.round(z / ORIGIN) * ORIGIN;
     middle.value.set(x - ox, z - oz);
@@ -85,6 +96,8 @@ export function makeGround(scene) {
     group,
     rings,
     grow,
+    /** Everything that was made in Blender and as pictures (art/snow*.py): what the snow looks like from close up. */
+    load: () => Promise.all([loadTiles(), loadKicker(group), lumps.load()]),
     /** Leave out what is too small to be seen from where this camera is. */
     update(camera) {
       const { x, y, z } = camera.position;
@@ -92,6 +105,7 @@ export function makeGround(scene) {
         const { ball, reach } = built[i].userData;
         built[i].visible = (ball.x - x) ** 2 + (ball.y - y) ** 2 + (ball.z - z) ** 2 < reach * reach;
       }
+      lumps.update(camera.position);
     },
     /** While you ski: the finest net is always under your feet. */
     follow: (p) => center(p.x, p.z, 0),

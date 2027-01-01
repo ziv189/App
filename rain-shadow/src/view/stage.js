@@ -2,21 +2,20 @@
 // from the old renderer.
 
 import * as THREE from 'three/webgpu';
-import { Fn, PCFShadowFilter, float, max, mix, pass, positionWorld, smoothstep, uniform } from 'three/tsl';
-import { picture } from './real/files.js';
+import { Fn, float, pass, positionWorld, uniform } from 'three/tsl';
+import { makeEye, smallLight } from './real/eye.js';
+import { numbers, picture } from './real/files.js';
 import { makeFilm } from './real/film.js';
-import { reaches, setShade, SUN, TO_SUN } from './real/light.js';
+import { setShade, SUN, sunAt, TO_SUN } from './real/light.js';
+import { Shadows } from './real/shadows.js';
 import { makeSky } from './real/sky.js';
-
-const SHADOW_HALF = 12; // meters around the skier that get shadows
-const SHADOW_MAP = 2048;
-const SHADOW_DEPTH = 110;
-const TEXEL = (2 * SHADOW_HALF) / SHADOW_MAP; // 12 mm: any coarser and a ski just off the snow loses its shadow
 
 /** `onLost` hears it when the graphics chip gives up for good. */
 export async function makeStage(canvas, onLost) {
+  // Smooth edges are made where the scene is drawn. The last step to the screen is one flat triangle and needs neither
+  // those nor a depth of its own.
   const renderer = new THREE.WebGPURenderer({
-    canvas, antialias: true, alpha: false, powerPreference: 'high-performance', reversedDepthBuffer: true,
+    canvas, antialias: false, depth: false, alpha: false, powerPreference: 'high-performance', reversedDepthBuffer: true,
   });
   const lost = renderer.onDeviceLost;
   renderer.onDeviceLost = (info) => {
@@ -31,48 +30,40 @@ export async function makeStage(canvas, onLost) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(88, 1.6, 0.08, 12000);
 
-  const [sky, film, shade] = await Promise.all([makeSky(), makeFilm(), picture('shade', { seen: false, repeat: false })]);
-  setShade(shade);
-  scene.backgroundNode = sky.background;
+  const [sky, film, shade, above] = await Promise.all([makeSky(), makeFilm(), picture('shade', { seen: false, repeat: false, sharp: 4 }), numbers('shade_up')]);
+  setShade(shade, above);
+  const eye = makeEye(smallLight(shade.image), film.exposure);
+  scene.add(sky.backdrop);
   scene.fogNode = sky.air;
   scene.environment = sky.texture; // the whole sky and the snow below it light whatever stands between them
 
   const sun = new THREE.DirectionalLight(0xffffff, 1);
   sun.intensity = Math.PI; // three.js counts light so that this makes `SUN` what really arrives
   sun.color.setRGB(...SUN.map((v) => v / Math.PI));
-  // Trees throw shadows of hundreds of meters at this hour. Where those lie was worked out in Blender.
-  sun.colorNode = uniform(sun.color).mul(Math.PI).mul(reaches(positionWorld).x);
   sun.castShadow = true;
-  const shadow = sun.shadow;
-  shadow.mapSize.set(SHADOW_MAP, SHADOW_MAP);
-  shadow.camera.left = shadow.camera.bottom = -SHADOW_HALF;
-  shadow.camera.right = shadow.camera.top = SHADOW_HALF;
-  shadow.camera.near = 0;
-  shadow.camera.far = SHADOW_DEPTH;
-  shadow.camera.updateProjectionMatrix();
-  shadow.bias = (-0.5 * TEXEL) / SHADOW_DEPTH;
-  shadow.normalBias = TEXEL;
-  // Fade out before the window ends, so the shadow of a tree grows in instead of popping up.
-  shadow.filterNode = Fn(({ depthTexture, shadowCoord, shadow: light, depthLayer }) => {
-    const edge = shadowCoord.xy.sub(0.5).abs();
-    const lit = PCFShadowFilter({ depthTexture, shadowCoord, shadow: light, depthLayer });
-    return mix(lit, float(1), smoothstep(0.42, 0.5, max(edge.x, edge.y)));
-  });
-  scene.add(sun, sun.target);
+  const shadows = (sun.shadow.shadowNode = new Shadows(sun));
+  // Trees throw shadows of hundreds of meters at this hour. Where those lie was worked out in Blender.
+  const light_ = uniform(sun.color).mul(Math.PI);
+  sun.colorNode = Fn((builder) => light_.mul(sunAt(positionWorld, builder.object.receiveShadow ? shadows.counts(positionWorld) : float(0))))();
+  scene.add(sun, sun.target, shadows.skier, shadows.skier.target, shadows.around, shadows.around.target);
+  sun.position.copy(TO_SUN).multiplyScalar(100);
 
   const toSun = TO_SUN.clone().normalize();
-  const right = new THREE.Vector3(0, 1, 0).cross(toSun).normalize();
-  const upright = new THREE.Vector3().copy(toSun).cross(right);
   const spot = new THREE.Vector3();
 
-  /** Move the shadow window with the skier, a whole texel at a time so edges don't crawl. */
-  function follow(p) {
-    spot.set(p.x, p.y, p.z);
-    const a = Math.round(spot.dot(right) / TEXEL) * TEXEL;
-    const b = Math.round(spot.dot(upright) / TEXEL) * TEXEL;
-    const c = Math.round(spot.dot(toSun));
-    sun.target.position.set(0, 0, 0).addScaledVector(right, a).addScaledVector(upright, b).addScaledVector(toSun, c);
-    sun.position.copy(sun.target.position).addScaledVector(toSun, SHADOW_DEPTH * 0.5);
+  /** Everything that goes along with the skier: shadows, the shutter, and eyes that get used to the light. */
+  function follow(p, dt = 0) {
+    shadows.follow(spot.set(p.x, p.y, p.z));
+    film.shutter.roll(camera, dt);
+    const m = camera.matrixWorld.elements;
+    eye.adapt(p, 0.5 - 0.5 * (m[8] * toSun.x + m[9] * toSun.y + m[10] * toSun.z), dt);
+    asMap(false);
+  }
+
+  /** The whole mountain from above is there to be read, like a map: no fog, and more light than a photo would have. */
+  function asMap(yes = true) {
+    sky.plan.value = yes ? 1 : 0;
+    film.lift.value = yes ? 2.1 : 1;
   }
 
   /** From snow, 0, to sand, 1: over there dust hangs in the air. */
@@ -87,9 +78,20 @@ export async function makeStage(canvas, onLost) {
   pipeline.outputNode = film.develop(light.getTextureNode());
   pipeline.outputColorTransform = false; // the film's table already answers with what the screen shows
   const draw = () => {
-    film.time.value = (film.time.value + 0.618) % 64;
+    film.next(camera);
     pipeline.render();
   };
+
+  let own = new THREE.Object3D();
+  /** This is the skier: with a shadow map of their own, and never blurred by the way the camera moves. */
+  function keepSharp(group) {
+    own = group;
+    group.traverse(({ material: m }) => {
+      if (!m || m.userData.sharp) return;
+      m.userData.sharp = true;
+      m.needsUpdate = true;
+    });
+  }
 
   /**
    * Draw everything once, hidden and far away things too, and wait until the graphics chip has
@@ -97,7 +99,10 @@ export async function makeStage(canvas, onLost) {
    */
   async function warmUp() {
     const undo = [];
+    keepSharp(own); // the clothes have come since
+    shadows.sort(scene, own);
     scene.traverse((o) => {
+      if (o.material) keepFar(o.material);
       if (o === scene) return;
       undo.push([o, o.visible, o.frustumCulled]);
       o.visible = true;
@@ -114,5 +119,17 @@ export async function makeStage(canvas, onLost) {
     }
   }
 
-  return { renderer, scene, camera, sun, toSun, sky, film, follow, setMood, draw, warmUp };
+  return { renderer, scene, camera, sun, toSun, sky, film, shadows, eye, follow, asMap, setMood, draw, warmUp, keepSharp };
+}
+
+/** What you can look through leaves the distance behind it as it is (real/film.js needs it). */
+function keepFar(m) {
+  if (!m.transparent || m.blending === THREE.CustomBlending || m.blending === THREE.NoBlending) return;
+  const add = m.blending === THREE.AdditiveBlending;
+  m.blendSrc = m.premultipliedAlpha ? THREE.OneFactor : THREE.SrcAlphaFactor;
+  m.blendDst = add ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor;
+  m.blendSrcAlpha = THREE.ZeroFactor;
+  m.blendDstAlpha = THREE.OneFactor;
+  m.blending = THREE.CustomBlending;
+  m.needsUpdate = true;
 }
