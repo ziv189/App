@@ -32,9 +32,10 @@ export function makeMemory() {
     up: 1, // how upright the body is: 1 standing, -1 upside down
     turned: 1, // which way the last turn went
     back: 0, // how far the whole body is tipped back from upright
+    bows: 0, // how much of a landing the chest is taking
     air: 0, // length of this flight
     fold: 0, // knees drawn up by themselves, 0 to 1
-    lead: 0, wide: 0, windows: 0, shifty: 1, // how this jump is flown, see takeOff()
+    lead: 0, wide: 0, windows: 0, shifty: 1, limp: 1, // how this jump is flown, see takeOff()
     uneven: 0, second: 0, // coming down on one ski first, and which one is late
     corked: 0, // coming down folded over, out of a cork
     short: 0, // radians the skis still have to come round when they touch
@@ -165,6 +166,7 @@ function takeOff(m, s) {
   // Legs straight before the lip came: nothing left to push with, and the skis throw you back.
   m.early = m.pop < 0.6 ? ramp(m.pop, 0.06, 0.2) : 0;
   if (m.pop > 0.6) m.late = 0;
+  m.limp = random() < 0.35 ? 1 : 0.25; // out of most spins both skis touch within a picture or two, out of some a tenth of a second apart
   m.uneven = m.corked = m.short = 0;
   m.windows = random() < (s.sand ? 0.55 : 0.2) || m.early > 0.4 ? 1 : 0;
   if (m.wind > 0.06 && m.whip > 0.6) startWhip(m, m.wind);

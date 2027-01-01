@@ -37,10 +37,11 @@ function film({ seconds = 7, ...o }) {
       for (const [i, side] of ['L', 'R'].entries()) {
         Object.assign(j, {
           [`hip${side}`]: copy(hipJoint[i]), [`knee${side}`]: copy(legs[i].mid), [`ankle${side}`]: copy(feet[i].ankle), [`foot${side}`]: copy(feet[i].at),
+          [`ski${side}`]: copy(feet[i].ski.a),
           [`shoulder${side}`]: copy(arms[i].root), [`elbow${side}`]: copy(arms[i].elbow), [`fist${side}`]: copy(arms[i].fist),
         });
       }
-      pictures.push({ t, mode: s.mode, lipIn: s.lipIn, big: s.mode === AIR && s.flight.lands > 1, from: copy(s.p), j });
+      pictures.push({ t, mode: s.mode, lipIn: s.lipIn, snow: copy(s.n), big: s.mode === AIR && s.flight.lands > 1, from: copy(s.p), j });
     },
   });
   return { r, pictures };
@@ -172,6 +173,32 @@ describe('The body', () => {
       over(Math.min(...set), 0.9, `${name}: meters between the boots while it is braced`); // 1.2 at the most in two clips
       under(Math.max(...after), 0.45, `${name}: and in the air`);
     }
+  });
+
+  test('out of a cork the chest is up at the touch, and then it gives more than the knees do', (t) => {
+    const { pictures } = film(off({ hold: 0.9, x: -0.35, y: -0.55, tuck: [0.25, 1.3, 0.8] }));
+    const touch = pictures.findIndex((p, i) => p.mode === GROUND && i > pictures.findIndex((q) => q.big));
+    const at = (later) => pictures.find((p) => p.t >= pictures[touch].t + later);
+    const bent = ({ j, snow }) => Math.acos(dot(minus(j.neck, j.hips), snow) / apart(j.neck, j.hips)) * DEG;
+    const level = bent(at(-0.5));
+    const first = bent(at(0.05));
+    const later = bent(at(0.33));
+    t.diagnostic(`chest from the slope's up: ${round(level, 0)} half a second before, ${round(first, 0)} at the touch, ${round(later, 0)} a third of a second later`);
+    under(first, 42, 'degrees the chest is bent at the touch'); // 14 to 43 in eleven corks out of thirteen
+    over(later, 38, 'degrees it is bent a third of a second later'); // 24 to 75, mostly 54
+  });
+
+  test('two skis are hardly ever side by side in the air', (t) => {
+    const said = [];
+    for (const [name, o, least] of [['straight air', {}, 8], ['720', { hold: 0.4 }, 18], ['double cork', { hold: 0.9, x: -0.35, y: -0.55, tuck: [0.25, 1.3, 0.8] }, 14]]) {
+      const { pictures } = film(off(o));
+      const air = pictures.filter((p) => p.big);
+      const middle = air.slice(Math.round(air.length * 0.3), Math.round(air.length * 0.65));
+      const open = middle.reduce((sum, { j }) => sum + Math.acos(Math.min(1, dot(j.skiL, j.skiR))) * DEG, 0) / middle.length;
+      said.push(`${name} ${round(open, 0)}`);
+      over(open, least, `degrees between the skis in the middle of a ${name}`); // 23 to 39 in the clips
+    }
+    t.diagnostic(`degrees between the skis: ${said.join(', ')}`);
   });
 
   test('down backward you bow over long legs, you do not sit down', (t) => {

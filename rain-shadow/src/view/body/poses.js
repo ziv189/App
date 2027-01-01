@@ -122,15 +122,22 @@ export const WOUND = pose({
  */
 export const SET = pose({
   hipPitch: 5, pitch: 15, hipYaw: -10, yaw: -48, look: 42, nod: -4, sink: 0,
-  L: { swing: 36, out: -14, bend: 40, turn: 24, wrist: -30, footX: 0.47, footZ: -0.05, knee: -2 },
-  R: { swing: -30, out: 28, bend: 32, turn: 6, wrist: -10, footX: 0.34, footZ: 0.05, knee: 5 },
+  L: { swing: 50, out: 6, bend: 32, turn: 16, wrist: -24, footX: 0.47, footZ: -0.05, knee: -2 },
+  R: { swing: -28, out: 44, bend: 26, turn: 6, wrist: -10, footX: 0.34, footZ: 0.05, knee: 5 },
+});
+
+/** A quarter of a second before the lip: the chest square again, both arms straight out on their way past each other. */
+export const OPENED = pose({
+  hipPitch: 4, pitch: 14, hipYaw: -2, yaw: 6, look: 28, nod: -4,
+  L: { swing: 20, out: 74, bend: 14, turn: 0, wrist: -12 },
+  R: { swing: 8, out: 76, bend: 14, turn: 0, wrist: -16 },
 });
 
 /** Letting that spin go, right at the lip: the chest is thrown round far ahead of the hips, one arm swings across. */
 export const FLUNG = pose({
   hipPitch: 8, pitch: 22, hipYaw: 20, yaw: 92, roll: -6, look: 6, nod: 16,
-  L: { swing: -44, out: 24, bend: 26, turn: 10, wrist: -8 },
-  R: { swing: 98, out: -8, bend: 30, turn: 0, wrist: -34 },
+  L: { swing: -40, out: 38, bend: 22, turn: 10, wrist: -8 },
+  R: { swing: 80, out: 34, bend: 32, turn: 6, wrist: -32 },
 });
 
 /** The same for a cork: the chest drops level over the feet before the skis have left, arms out like a propeller. */
@@ -274,18 +281,18 @@ export const OFF_TIPS = pose({
 // All to the left. The numbers were fitted joint by joint to a double cork in one of the later clips, and
 // the other corks go through the same shapes. The seconds are his, counted from the lip.
 
-/** 0.1 to 0.3 s: the feet are pulled up behind at once, tips hanging, and the chest folds over them. */
+/** 0.1 to 0.3 s: the feet are pulled up behind at once, tips hanging and about to cross, and the chest folds over them. */
 export const BOWED = pose({
   hipPitch: 16, pitch: 40, yaw: 24, look: 14, nod: 8,
-  L: { swing: 26, out: 24, bend: 22, turn: 0, wrist: -14, footZ: -0.16, tip: -22, footX: -0.03, knee: 6 },
-  R: { swing: 34, out: 26, bend: 22, turn: 4, wrist: -20, footZ: -0.13, tip: -20, footX: -0.03, knee: 6 },
+  L: { swing: 26, out: 24, bend: 22, turn: 0, wrist: -14, footZ: -0.09, toe: -14, tip: -12, footX: -0.03, knee: 6 },
+  R: { swing: 34, out: 26, bend: 22, turn: 4, wrist: -20, footZ: -0.2, toe: -8, tip: -28, footX: -0.03, knee: 6 },
 });
 
 /** 0.5 s: chest thrown round ahead of the hips. One leg long, the other folded, arms trailing. */
 export const SPLIT_LEGS = pose({
   hipPitch: 20, pitch: 34, yaw: 62, look: -4, nod: 26,
-  L: { swing: -40, out: 26, bend: 26, turn: 8, wrist: -10, footX: -0.05, footY: 0.22, footZ: -0.14, toe: -20, tip: -14, knee: 8 },
-  R: { swing: -28, out: 68, bend: 28, turn: 0, wrist: -20, footX: -0.02, footY: -0.06, footZ: -0.12, toe: 0, tip: -6, edge: -8, knee: 6 },
+  L: { swing: -40, out: 26, bend: 26, turn: 8, wrist: -10, footX: -0.05, footY: 0.2, footZ: 0.04, toe: -22, tip: 4, knee: 8 },
+  R: { swing: -28, out: 68, bend: 28, turn: 0, wrist: -20, footX: -0.02, footY: -0.06, footZ: -0.2, toe: -8, tip: -22, edge: -8, knee: 6 },
 });
 
 /** 0.9 s: as small as it gets, skis crossing, one hand down at them, the other arm high over the head. */
@@ -316,9 +323,19 @@ export const PIKED = pose({
   R: { swing: 4, out: 54, bend: 30, turn: 10, wrist: -24, footZ: -0.06, tip: 8, knee: 6 },
 });
 
-/** A third of a second after the touch: down on the heels, one hand ahead at the knee, the other behind the hip. */
+/**
+ * The last tenth of a second of a cork and the touch: the chest has come up again, long legs, and the arm on the side
+ * you spin to is still high (eleven corks out of thirteen).
+ */
+export const ROUND = pose({
+  hipPitch: 8, pitch: 26, yaw: -6, roll: -3, nod: 0,
+  L: { swing: 36, out: 102, bend: 30, turn: 10, wrist: -20, footZ: 0.02, knee: 5 },
+  R: { swing: 4, out: 34, bend: 26, turn: 10, wrist: -20, footZ: -0.03, tip: 3, knee: 5 },
+});
+
+/** A fifth of a second after the touch: folded over the skis, one hand ahead at the knee, the other behind the hip. */
 export const CORK_LOW = pose({
-  hipPitch: 18, pitch: 48, roll: 6, yaw: -4, nod: -4, look: -8, shift: -0.07,
+  hipPitch: 26, pitch: 58, roll: 6, yaw: 8, nod: -16, look: -12, shift: -0.05,
   L: { swing: -20, out: 14, bend: 32, turn: -20, wrist: -16, footZ: -0.03, knee: 9 },
   R: { swing: 50, out: 8, bend: 34, turn: 4, wrist: -40, footZ: 0.05, knee: 12 },
 });

@@ -17,7 +17,7 @@ const GLOVE = 0.05; // from the middle of the fist to the snow under it
 const IN = 0.13; // seconds into a push that the poles are in the snow, or more if they come from far back...
 const OUT = 0.42; // ...and out again
 const ROUNDS = 6; // guesses until a hand and a ski have met
-const ROUND = 13; // radians a second: how fast an elbow swings round in a fall
+const ROUND = 16; // radians a second, seen from the chest: how fast an elbow swings round
 const FREE = 0, POLE = 1, SNOW = 2, CREST = 3; // what a hand is busy with
 
 export function makeHands() {
@@ -131,6 +131,7 @@ export function bendDown(b, s, dt) {
 
 const _p = vec();
 const _touch = vec();
+const _from = vec();
 
 /** The place on the ski the fingers go round: this far along it, on that edge. */
 function gripAt(o, foot, at, edge) {
@@ -199,12 +200,16 @@ export function placeHands(b, s, dt, fresh) {
       scale(left[i], Math.exp(-dt * 11));
     }
     outOfTheSnow(s, arm, dt);
-    if (s.mode === 2 && !fresh) {
-      // In a tumble the elbow comes round, it never flips to the other side.
+    // The elbow comes round, it never flips to the other side. A hand that lets go close to the shoulder would do that.
+    const { r, u, a } = f.chest;
+    const { points } = arm;
+    const { out } = arm.limb;
+    set(_from, r.x * points.x + u.x * points.y + a.x * points.z, r.y * points.x + u.y * points.y + a.y * points.z, r.z * points.x + u.z * points.y + a.z * points.z);
+    if (!fresh && Math.hypot(out.x - _from.x, out.y - _from.y, out.z - _from.z) > ROUND * dt) {
       copy(_touch, arm.fist);
-      reachArm(arm, _touch, tilt(arm.points, arm.limb.out, ROUND * dt));
+      reachArm(arm, _touch, tilt(_from, out, ROUND * dt));
     }
-    copy(arm.points, arm.limb.out);
+    set(points, dot(out, r), dot(out, u), dot(out, a));
     copy(was[i], arm.fist);
   }
 }

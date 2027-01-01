@@ -20,6 +20,7 @@ const FEEL = {
   behind: 4.2, fast: 0.6, flying: 1.2, closer: -0.5, crouched: -0.25, landed: -0.7, // meters back
   nearest: 2.8, // however you turn
   height: 0.85, side: 0.4, // meters above the snow, and off to one side
+  aside: 1.3, // further off your line as a jump goes on, so that you don't hide your own landing
   rides: 0.55, // share of the jump the camera goes up with you
   // Where your middle sits in the picture: 0 is the top edge, 1 the bottom.
   flat: 0.53, slope: 0.62, rising: 0.45, falling: 0.38,
@@ -54,10 +55,12 @@ export function makeGlide(camera) {
   const pitch = { x: 0, v: 0 };
   const roll = { x: 0, v: 0 };
   const knees = { x: 0, v: 0 };
+  const aside = { x: 0, v: 0 };
   let wantY = 0;
   let wantRise = 0;
   let y = 0;
   let settle = 0; // 1 right after a real landing, fading
+  let way = 1; // the side it drifts to in a jump: the one you spin to
   let clock = 0;
   let cuts = -1;
   let mode = 0;
@@ -126,7 +129,7 @@ export function makeGlide(camera) {
     dir.z = (s.f.z / l) * way;
     for (let i = 60; i > 0; i--) remember(s.p.x - dir.x * i * SPACING, s.p.z - dir.z * i * SPACING);
     back.x = FEEL.behind;
-    back.v = above.x = above.v = pitch.v = roll.x = roll.v = knees.x = knees.v = settle = airTime = 0;
+    back.v = above.x = above.v = pitch.v = roll.x = roll.v = knees.x = knees.v = aside.x = aside.v = settle = airTime = 0;
     cuts = s.cuts;
     mode = s.mode;
   }
@@ -175,7 +178,9 @@ export function makeGlide(camera) {
     const calm = glide.steady ? 0 : ramp(s.speed, 1, 12);
     const w1 = Math.sin(clock * 2.7) * calm;
     const w2 = Math.sin(clock * 4.46 + 1.3) * calm;
-    const side = FEEL.side + 0.07 * w1 + 0.03 * w2;
+    if (!flying) way = s.windDir < 0 ? -1 : 1;
+    pull(aside, glide.steady ? 0 : FEEL.aside * way * big * ramp(part, 0.3, 0.75), flying ? 3.2 : 2, dt);
+    const side = FEEL.side + aside.x + 0.07 * w1 + 0.03 * w2;
     let cx = at.x - dir.z * side;
     let cz = at.z + dir.x * side;
     const fell = s.mode === 2 ? ramp(s.downTime, 0, 0.4) : 0;

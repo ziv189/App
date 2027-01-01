@@ -56,17 +56,20 @@ src/sim/                   the skiing. No three.js, no browser: it runs in Node 
   handplant.js             over one hand on flat snow
   pour.js, shortshift.js   the shape of the jump and the dune. world.js puts them side by side
 src/view/                  everything you see. ground.js draws the same height the skis ride on, slump.js sinks it with the crest
-  glide.js                 the camera. body.js and body/ are the skier, spray.js and tracks.js what the skis throw and leave
+  glide.js                 the camera. spray.js and tracks.js are what the skis throw and leave
+  body.js, body/           the skier. poses.js holds every pose, most of them measured joint by joint in the clips;
+                           layers.js says when each one is used, and springs take the body there
 src/audio/                 every sound, made on the spot from noise and waves
 src/input/                 keys, controller, rumble
 src/ui/                    the few words, Odile's map, settings
 src/perf/                  the 60-second run, its four numbers, and drawing smaller when frames run late
-test/                      the bible as tests, one file for each topic. coach.js tells the skier what to do, bots.js plays
+test/                      the bible as tests, one file for each topic. coach.js tells the skier what to do, bots.js plays.
+                           body.test.js and camera.test.js look at what you see: nothing snaps, nothing is out of the picture
 tools/                     shoot.mjs films a bot, photo.mjs takes the opening photo, speed.mjs runs the speed test
 ```
 
 `skier.on(type, a, b, c)` hears everything the moment it happens:
-`push(gain)`, `pop(strength, error)`, `takeoff(popped, error)`, `land(drop, grade, name)`, `knees`, `fall(impact, kind, skis that came off)`, `thump(speed)`, `grab`, `trip`, `pivot`, `slab(1 or 0)`, `crumble(amount)`, `plant(1 right arm, -1 left)`, `marker(1 if it keeps your speed)`, `back(1 if nobody asked for it)`, `arrive`, `place(name)`. A pop error under 0.05 is perfect, late is positive.
+`push(gain)`, `pop(strength, error)`, `takeoff(popped, error)`, `land(drop, grade, name)`, `knees`, `fall(impact, kind, skis that came off)`, `thump(speed)`, `grab`, `trip`, `pivot`, `slab(1 or 0)`, `crumble(amount)`, `kick(1 right hand, -1 left: pushing off to go over it)`, `plant(1 right arm, -1 left)`, `marker(1 if it keeps your speed)`, `back(1 if nobody asked for it)`, `arrive`, `place(name)`. A pop error under 0.05 is perfect, late is positive.
 
 ## Rules for whoever builds stage 2
 
