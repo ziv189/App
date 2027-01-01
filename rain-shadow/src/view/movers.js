@@ -67,7 +67,7 @@ function shape({ look, long, wide, high }) {
 export function makeMovers(scene) {
   const group = new THREE.Group();
   group.name = 'movers';
-  const material = new THREE.MeshLambertNodeMaterial({ vertexColors: true });
+  const material = new THREE.MeshStandardNodeMaterial({ roughness: 0.92, vertexColors: true });
   const shapes = new Map();
   const list = movers.map((m) => {
     const key = `${m.look} ${m.long} ${m.wide} ${m.high}`;

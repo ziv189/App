@@ -57,7 +57,7 @@ export function makeThings(scene) {
     yield (lifts = makeLifts(T.lifts, line));
     yield (signs = makeSigns(T.signs, small));
 
-    const look = new THREE.MeshLambertNodeMaterial();
+    const look = new THREE.MeshStandardNodeMaterial({ roughness: 0.92 });
     const shade = attribute('color', 'vec4').xyz;
     look.colorNode = shade.mul(shade);
     for (const { kind, x, z, pile } of squares.values()) {

@@ -17,8 +17,8 @@ const DOWN = 3;
 const WIND = { x: -0.62, z: 0.78 }; // down the hill and across it, so the flags show their broad side
 
 export function makeMarker(scene) {
-  const wood = new THREE.MeshLambertNodeMaterial({ color: 0xb0a48c });
-  const cloth = new THREE.MeshLambertNodeMaterial({ color: 0x2b3138, side: THREE.DoubleSide, flatShading: true });
+  const wood = new THREE.MeshStandardNodeMaterial({ roughness: 0.92, color: 0xb0a48c });
+  const cloth = new THREE.MeshStandardNodeMaterial({ roughness: 0.92, color: 0x2b3138, side: THREE.DoubleSide, flatShading: true });
   const standing = makeFlag(scene, wood, cloth, { tall: 1.65, long: 0.42, deep: 0.27, tip: 1 });
   const leaning = makeFlag(scene, wood, cloth, { tall: 1.5, long: 0.6, deep: 0.22, tip: 0.08 });
 

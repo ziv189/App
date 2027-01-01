@@ -70,7 +70,7 @@ const linesOf = (byte) => byte.mul(255 / 127).min(1);
  * sinks half a meter into the ground around the skier, `middle`, because there the rings draw it themselves.
  */
 export function netLook(skier) {
-  const look = new THREE.MeshLambertNodeMaterial();
+  const look = new THREE.MeshStandardNodeMaterial({ roughness: 0.92 });
   look.positionNode = Fn(() => {
     const own = attribute('tone', 'vec4');
     const soft = own.w.greaterThan(0.501);
@@ -101,7 +101,7 @@ export function ringLook(rings) {
   const first = uniform(0, 'uint');
   const origin = uniform(new THREE.Vector2());
   const middle = uniform(new THREE.Vector2()); // where the skier is, counted from the origin
-  const look = new THREE.MeshLambertNodeMaterial();
+  const look = new THREE.MeshStandardNodeMaterial({ roughness: 0.92 });
   look.positionNode = Fn(() => {
     const ring = int(uint(instanceIndex).add(first)).toVar();
     const net = nets.element(ring).toVar();

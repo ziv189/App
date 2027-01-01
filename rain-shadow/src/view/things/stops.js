@@ -183,7 +183,7 @@ export function makeCloth(sails) {
 
   const c = attribute('cloth', 'vec4');
   const wave = sin(c.x.mul(6.5).sub(clock.mul(5.2)).add(c.w.mul(2.1))).mul(c.x).toVar();
-  const look = new THREE.MeshLambertNodeMaterial({ side: THREE.DoubleSide });
+  const look = new THREE.MeshStandardNodeMaterial({ roughness: 0.92, side: THREE.DoubleSide });
   look.positionNode = Fn(() => {
     const grow = clamp(pixelAt(positionGeometry).mul(8), 1, 5); // a flag is never smaller than a few pixels
     const tip = c.x.mul(0.45).oneMinus();

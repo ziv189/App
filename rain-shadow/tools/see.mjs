@@ -63,7 +63,6 @@ async function look(view) {
     }
     for (let i = 0; i < 2 + view.ski * 60; i++) lab.frame();
   }
-  lab.stage.haze?.(view.clear ? 20 : 1);
   await new Promise((r) => requestAnimationFrame(r));
   lab.stage.draw();
   const { drawCalls, triangles } = renderer.info.render; // now, because the next picture starts counting again

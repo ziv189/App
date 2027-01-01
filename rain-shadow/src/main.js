@@ -199,7 +199,6 @@ function place(name) {
 /** The whole mountain from the sky, starting above the skier. The skiing waits. */
 function above() {
   stop('above');
-  play.stage.haze(2.4);
   sky.start(play.now.p);
 }
 
@@ -207,7 +206,6 @@ function above() {
 function land() {
   if (!sky?.on) return;
   sky.stop();
-  play.stage.haze(1);
   play.fit();
   play.show(0);
   play.stage.draw();

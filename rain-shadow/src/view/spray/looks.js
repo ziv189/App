@@ -3,23 +3,18 @@
 import * as THREE from 'three/webgpu';
 import {
   Fn, abs, attribute, cameraPosition, cameraProjectionMatrix, cameraWorldMatrix, color, dot, exp, float, max, mix,
-  positionGeometry, saturate, screenSize, sin, smoothstep, sqrt, step, uniform, varyingProperty, vec2, vec3,
+  positionGeometry, positionWorld, saturate, screenSize, sin, smoothstep, sqrt, step, uniform, varyingProperty, vec2, vec3,
 } from 'three/tsl';
+
+import { reaches, SKY, SUN, TO_SUN } from '../real/light.js';
 
 const SHUTTER = 1 / 50; // seconds a frame is open: everything that moves smears like on film
 const SOFT = { transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true };
 
 /** The scene's own sun and sky, so spray always matches the ground it came off. */
-export function lightOf(scene) {
-  const sun = scene.children.find((o) => o.isDirectionalLight) ?? new THREE.DirectionalLight(0xffffff, 2.5);
-  const sky = scene.children.find((o) => o.isHemisphereLight) ?? new THREE.HemisphereLight(0xffffff, 0xaaaaaa, 1.2);
-  const way = new THREE.Vector3(0, 1, 0);
-  return {
-    sun: uniform(sun.color).mul(uniform(1).onRenderUpdate(() => sun.intensity / Math.PI)),
-    sky: mix(uniform(sky.groundColor), uniform(sky.color), 0.6)
-      .mul(uniform(1).onRenderUpdate(() => sky.intensity / Math.PI)),
-    toSun: uniform(way).onRenderUpdate(() => way.copy(sun.position).sub(sun.target.position).normalize()),
-  };
+export function lightOf() {
+  const arrives = reaches(positionWorld).x;
+  return { sun: vec3(...SUN).mul(arrives).div(Math.PI), sky: vec3(...SKY).mul(0.75).div(Math.PI), toSun: vec3(...TO_SUN.toArray()) };
 }
 
 /** Where a bit has got to, from nothing but its age. Both looks below start with this. */

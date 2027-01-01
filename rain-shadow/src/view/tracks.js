@@ -333,7 +333,7 @@ function tipped(height) {
 const across = (x) => length(vec2(dFdx(x), dFdy(x)));
 
 function trackLook({ clock, oldest }) {
-  const m = new THREE.MeshLambertNodeMaterial();
+  const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.92 });
   sinks(m);
   const groove = attribute('groove', 'vec4');
   const laid = attribute('laid', 'vec2');
@@ -475,7 +475,7 @@ function makeLooseSand(scene) {
 }
 
 function looseLook(flow, here, whole) {
-  const m = new THREE.MeshLambertNodeMaterial();
+  const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.92 });
   const spot = attribute('spot', 'vec2');
   const sand = vec2(spot.x, spot.y.sub(flow)); // stays with the sand while the sheet stays with you
   const streaks = mx_noise_float(sand.mul(vec2(6, 0.9))).toVar();

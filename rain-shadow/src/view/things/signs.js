@@ -55,7 +55,7 @@ export function makeSigns(signs, pileAt) {
   ink.anisotropy = 4;
   ink.unpackAlignment = 1;
   ink.needsUpdate = true;
-  const look = new THREE.MeshLambertNodeMaterial();
+  const look = new THREE.MeshStandardNodeMaterial({ roughness: 0.92 });
   look.colorNode = mix(color(TONES.board), color(0x15181b), texture(ink, uv()).r);
   const mesh = new THREE.Mesh(g, look);
   mesh.name = 'signs';

@@ -73,7 +73,7 @@ export function makeDye(paint) {
   geometry.setIndex(index);
   geometry.computeBoundingSphere();
 
-  const look = new THREE.MeshLambertNodeMaterial({ depthWrite: false, side: THREE.DoubleSide });
+  const look = new THREE.MeshStandardNodeMaterial({ roughness: 0.92, depthWrite: false, side: THREE.DoubleSide });
   look.colorNode = color(0x4a5561);
   look.opacityNode = attribute('strong', 'float').mul(0.92);
   // Blended, but in the queue of solid things, so it never ends up on top of a ski.

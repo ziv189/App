@@ -108,7 +108,7 @@ function stone() {
 function lumpLook(color) {
   const place = attribute('place', 'vec4');
   const spin = attribute('spin', 'vec4');
-  const m = new THREE.MeshLambertNodeMaterial({ flatShading: true });
+  const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.92, flatShading: true });
   m.colorNode = color;
   m.positionNode = Fn(() => {
     const near = smoothstep(0.6, 1.8, cameraPosition.distance(place.xyz)); // never on the lens

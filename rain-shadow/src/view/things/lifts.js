@@ -117,7 +117,7 @@ export function makeLifts(lifts, line) {
   const way = storage(new THREE.StorageBufferAttribute(new Float32Array(ways), 4), 'vec4').toReadOnly();
 
   const ride = attribute('ride', 'vec4'); // where its loop begins in the list, how long it is, where this one starts, points per second
-  const look = new THREE.MeshLambertNodeMaterial();
+  const look = new THREE.MeshStandardNodeMaterial({ roughness: 0.92 });
   const where = () => {
     const at = fract(ride.z.add(clock.mul(ride.w)).div(ride.y)).mul(ride.y);
     const first = ride.x.toUint();

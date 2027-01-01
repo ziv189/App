@@ -2,20 +2,11 @@
 // from the old renderer.
 
 import * as THREE from 'three/webgpu';
-import {
-  Fn, PCFShadowFilter, float, fog, max, mix, pass, positionWorldDirection, rangeFogFactor, smoothstep, uniform,
-} from 'three/tsl';
-
-/**
- * Two moods of gray, one for each side of the mountain. Real light comes in later stages. The horizon is the lightest
- * thing there is, so a lip in front of the sky is always a clean dark line.
- */
-export const MOODS = {
-  snow: { zenith: 0x8796a6, horizon: 0xd6dbe0, near: 200, far: 6400, sun: 0xfff7ec, sunPower: 2.9, sky: 0xd3dae2, bounce: 0xb0b7bf, fill: 1.5 },
-  sand: { zenith: 0xa6acb4, horizon: 0xdad5ce, near: 90, far: 4700, sun: 0xfff2e2, sunPower: 2.8, sky: 0xd2d4d8, bounce: 0xa39a8e, fill: 1.3 },
-};
-/** Where the sun stands: 42 degrees up, behind you on the snow side. High enough for short shadows, and low enough that every bump has a light and a dark side. */
-const SUN = [0.5, 0.67, 0.55];
+import { Fn, PCFShadowFilter, float, max, mix, pass, positionWorld, smoothstep, uniform } from 'three/tsl';
+import { picture } from './real/files.js';
+import { makeFilm } from './real/film.js';
+import { reaches, setShade, SUN, TO_SUN } from './real/light.js';
+import { makeSky } from './real/sky.js';
 
 const SHADOW_HALF = 12; // meters around the skier that get shadows
 const SHADOW_MAP = 2048;
@@ -40,19 +31,17 @@ export async function makeStage(canvas, onLost) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(88, 1.6, 0.08, 12000);
 
-  const zenith = uniform(new THREE.Color());
-  const horizon = uniform(new THREE.Color());
-  const near = uniform(50);
-  const far = uniform(900);
-  const up = positionWorldDirection.y;
-  scene.backgroundNode = mix(horizon, zenith, smoothstep(-0.02, 0.75, up));
-  scene.fogNode = fog(horizon, rangeFogFactor(near, far));
-
-  // The sky lights you from above and the ground from below, or black clothes turn into a hole.
-  const fill = new THREE.HemisphereLight(0xffffff, 0xffffff, 1);
-  scene.add(fill);
+  const [sky, film, shade] = await Promise.all([makeSky(), makeFilm(), picture('shade', { seen: false, repeat: false })]);
+  setShade(shade);
+  scene.backgroundNode = sky.background;
+  scene.fogNode = sky.air;
+  scene.environment = sky.texture; // the whole sky and the snow below it light whatever stands between them
 
   const sun = new THREE.DirectionalLight(0xffffff, 1);
+  sun.intensity = Math.PI; // three.js counts light so that this makes `SUN` what really arrives
+  sun.color.setRGB(...SUN.map((v) => v / Math.PI));
+  // Trees throw shadows of hundreds of meters at this hour. Where those lie was worked out in Blender.
+  sun.colorNode = uniform(sun.color).mul(Math.PI).mul(reaches(positionWorld).x);
   sun.castShadow = true;
   const shadow = sun.shadow;
   shadow.mapSize.set(SHADOW_MAP, SHADOW_MAP);
@@ -71,7 +60,7 @@ export async function makeStage(canvas, onLost) {
   });
   scene.add(sun, sun.target);
 
-  const toSun = new THREE.Vector3(...SUN).normalize();
+  const toSun = TO_SUN.clone().normalize();
   const right = new THREE.Vector3(0, 1, 0).cross(toSun).normalize();
   const upright = new THREE.Vector3().copy(toSun).cross(right);
   const spot = new THREE.Vector3();
@@ -86,41 +75,21 @@ export async function makeStage(canvas, onLost) {
     sun.position.copy(sun.target.position).addScaledVector(toSun, SHADOW_DEPTH * 0.5);
   }
 
-  const mixed = new THREE.Color();
-  const blend = (out, k, key) => out.setHex(MOODS.snow[key]).lerp(mixed.setHex(MOODS.sand[key]), k);
-  const between = (k, key) => MOODS.snow[key] + (MOODS.sand[key] - MOODS.snow[key]) * k;
-  let mood = -1;
-  let clear = 1; // from high above you see further
-
-  /** From snow, 0, to sand, 1. At the ridge it changes over while you ski. */
+  /** From snow, 0, to sand, 1: over there dust hangs in the air. */
   function setMood(k) {
-    if (k === mood) return;
-    mood = k;
-    blend(zenith.value, k, 'zenith');
-    blend(horizon.value, k, 'horizon');
-    near.value = between(k, 'near') * clear;
-    far.value = between(k, 'far') * clear;
-    blend(sun.color, k, 'sun');
-    sun.intensity = between(k, 'sunPower');
-    blend(fill.color, k, 'sky');
-    blend(fill.groundColor, k, 'bounce');
-    fill.intensity = between(k, 'fill');
-  }
-  setMood(0);
-
-  /** How much further than usual you can see. */
-  function haze(more) {
-    clear = more;
-    const k = mood;
-    mood = -1;
-    setMood(k);
+    sky.dust.value = k;
   }
 
   // Drawing with smooth edges needs four samples for every pixel. Only their average is worth
   // keeping, and on an Apple chip samples nobody keeps never leave the chip.
   const pipeline = new THREE.RenderPipeline(renderer);
-  pipeline.outputNode = pass(scene, camera, { samples: 4, storeMultisampledColorBuffer: false, storeMultisampledDepthBuffer: false });
-  const draw = () => pipeline.render();
+  const light = pass(scene, camera, { samples: 4, type: THREE.HalfFloatType, storeMultisampledColorBuffer: false, storeMultisampledDepthBuffer: false });
+  pipeline.outputNode = film.develop(light.getTextureNode());
+  pipeline.outputColorTransform = false; // the film's table already answers with what the screen shows
+  const draw = () => {
+    film.time.value = (film.time.value + 0.618) % 64;
+    pipeline.render();
+  };
 
   /**
    * Draw everything once, hidden and far away things too, and wait until the graphics chip has
@@ -145,5 +114,5 @@ export async function makeStage(canvas, onLost) {
     }
   }
 
-  return { renderer, scene, camera, sun, toSun, follow, setMood, haze, draw, warmUp };
+  return { renderer, scene, camera, sun, toSun, sky, film, follow, setMood, draw, warmUp };
 }

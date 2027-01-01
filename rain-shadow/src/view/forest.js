@@ -83,7 +83,7 @@ function nearLook(trees) {
     const a = dice(tree, 0).mul(Math.PI * 2);
     return vec3(v.x.mul(cos(a)).add(v.z.mul(sin(a))), v.y, v.z.mul(cos(a)).sub(v.x.mul(sin(a))));
   };
-  const look = new THREE.MeshLambertNodeMaterial();
+  const look = new THREE.MeshStandardNodeMaterial({ roughness: 0.92 });
   look.positionNode = Fn((_, builder) => {
     const t = trees.element(tree).toVar();
     const wide = dice(tree, 2).mul(0.3).add(0.85).mul(t.w);
@@ -110,7 +110,7 @@ function flatLook(trees, near, far) {
     const level = length(away.xz).add(0.001);
     return { ahead: away.xz.div(level), steep: clamp(away.y.negate().div(length(away)), 0, 1), distance: length(away) };
   };
-  const look = new THREE.MeshLambertNodeMaterial();
+  const look = new THREE.MeshStandardNodeMaterial({ roughness: 0.92 });
   look.positionNode = Fn((_, builder) => {
     const t = trees.element(min(tree, last)).toVar();
     const { ahead, steep, distance } = facing(t);
