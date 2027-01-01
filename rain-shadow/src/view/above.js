@@ -43,7 +43,7 @@ export function makeAbove({ stage, show, root, pick }) {
     if (key) tag.addEventListener('click', () => pick(key));
     else tag.disabled = true;
     root.append(tag);
-    names.push({ tag, kind, x, z, y: W.height(x, z) + (kind === 'region' ? 60 : 6), w: 0, shown: true, left: 0, top: 0 });
+    names.push({ tag, kind, x, z, y: W.height(x, z) + (kind === 'region' ? 60 : 6), w: 0, shown: false, left: 0, top: 0 });
   }
 
   function label() {
