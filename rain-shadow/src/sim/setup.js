@@ -55,7 +55,7 @@ export function setUp(s, h, dt) {
   }
   // Two triggers never open in the same instant. The one that is a moment late is still part of the pop, not a hand on the snow.
   if (Math.min(h.left, h.right) > 0.25) s.bothAt = s.time;
-  const late = s.primed && s.time - s.bothAt < 0.08;
+  const late = s.primed && !s.sand && s.time - s.bothAt < 0.08; // on the crest of a dune one hand may well mean one hand
   if ((h.comb !== 0 && !late) || (h.sitBack && s.mode === GROUND && s.lipIn > 0.9)) s.spent = true;
   if (grip > 0.3 && !s.spent && s.mode === GROUND) {
     if (!s.primed) s.byHand = false;

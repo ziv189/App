@@ -62,8 +62,9 @@ export function groundStep(s, h, dt) {
   const back = h.sitBack && s.speed > 2 && s.lipIn > 0.9; // p.55, a layback
   const way = s.switched ? -1 : 1; // riding backward it is your other hand that hangs on that side
   const reaches = s.speed > 2 && h.comb * s.lean * way > 0.16 ? h.comb * way : 0;
-  const wantL = back || reaches < 0 ? 1 : 0;
-  const wantR = back || reaches > 0 ? 1 : 0;
+  const stays = s.pivot !== 0 && h.comb !== 0 && Math.max(s.dragL, s.dragR) > 0.5; // "the hand stays down and the skis swing around it" (p.55)
+  const wantL = back || (stays ? s.dragL > s.dragR : reaches < 0) ? 1 : 0;
+  const wantR = back || (stays ? s.dragR > s.dragL : reaches > 0) ? 1 : 0;
   s.dragL = toward(s.dragL, wantL, dt * 5);
   s.dragR = toward(s.dragR, wantR, dt * 5);
   s.combed = wantL !== wantR ? s.combed + dt : 0;
@@ -175,7 +176,7 @@ export function groundStep(s, h, dt) {
 
   const forward = dot(v, f);
   s.speed = Math.hypot(forward, dot(v, r));
-  if (s.speed > 1.2) s.switched = forward < (s.switched ? 0.3 : -0.3);
+  if (s.speed > 1.2 && s.butter === 0) s.switched = forward < (s.switched ? 0.3 : -0.3); // spinning on your tips is not riding backward
 
   // The body leans on its feet; whatever a crooked landing left behind fades out.
   const wobble = s.shaky * 0.16 * Math.sin((s.time - s.landedAt) * 15.7);

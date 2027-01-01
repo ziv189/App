@@ -418,7 +418,7 @@ function landing(g, s, m) {
 const LANDED_M = P.mirror(P.LANDED);
 const LATE_SKI = 0.17; // meters
 const PLANK = 54 * RAD; // how far over the legs lie in a butter
-const SHORT = 26 * RAD; // how far from straight the skis come down after a spin. They skid the rest (five landings in four clips)
+const SHORT = 20 * RAD; // how far from straight the skis come down after a good spin. They skid the rest (five landings in four clips)
 
 /** Legs and arms after a pop: up and ahead, all at once, then gone again. Shoulders the same way. */
 function letGo(g, m, share) {
@@ -538,7 +538,8 @@ export function inAir(g, s, m) {
   m.waits = Math.max(spinning, corking) * ramp(left, 0.52, 0.36) * ramp(left, 0.04, 0.15) * ramp(all, 0.9, 1.4);
   // Out of a spin one ski comes down first. The other is still a hand's width up.
   m.uneven = Math.max(spinning, corking);
-  m.short = -Math.sign(m.spin) * SHORT * m.uneven * ramp(all, 0.8, 1.3);
+  // Never on one that will be judged crooked: then you have to see how crooked it really is (p.2).
+  m.short = -Math.sign(m.spin) * SHORT * m.uneven * ramp(all, 0.8, 1.3) * (1 - ramp(m.miss, 5 * RAD, 11 * RAD));
   g[AT.skew] += m.short * ramp(left, 0.3, 0.1);
   m.second = dir === 0 ? 1 : 0;
   g[AT.footY[m.second]] += LATE_SKI * m.limp * m.uneven * ramp(left, 0.4, 0.12) * ramp(all, 0.5, 0.9);
@@ -590,6 +591,8 @@ function sticks(g, s, k) {
   const { feet } = s;
   foot(g, 0, -1, feet.lx * k, feet.ly * k, feet.rx * k);
   foot(g, 1, 1, feet.rx * k, feet.ry * k, feet.lx * k);
+  // Both to one side with time to spare: a whole shifty, skis right across under a quiet chest, and home before the touch.
+  if (feet.lx * feet.rx > 0) g[AT.skew] -= (feet.lx + feet.rx) * 21 * RAD * k * ramp(s.landIn, 0.3, 0.55);
 }
 
 function foot(g, i, side, x, y, other) {

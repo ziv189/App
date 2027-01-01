@@ -40,6 +40,7 @@ export function makeMemory() {
     uneven: 0, second: 0, // coming down on one ski first, and which one is late
     corked: 0, // coming down folded over, out of a cork
     short: 0, // radians the skis still have to come round when they touch
+    miss: 0, // and how far from straight, forward or backward, this landing will be judged
     round: [0, 0], // how far round the arms have gone, rolling the windows down
     calm: 1, // 0 while something holds the eyes
     v: vec(), q: quat(),
@@ -134,6 +135,7 @@ export function remember(m, s, body, dt) {
     // Will the skis point uphill by the time they touch? Then look round already.
     const end = Math.atan2(-dot(s.v, body.r), dot(s.v, body.a)) - m.spin * s.landIn;
     backward = Math.cos(end) < -0.35;
+    m.miss = Math.abs(Math.asin(Math.sin(end)));
   }
   if (backward && m.over < 0.02) m.overDir = -m.turned;
   m.over = toward(m.over, backward ? 1 : 0, dt * 4.5);

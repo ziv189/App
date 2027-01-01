@@ -48,7 +48,7 @@ export function makeFlight() {
     throw: { wind: 0, x: 0, y: 0, set: 0 }, // what the hands did at the lip
     dir: 1, wind: 0, leanX: 0, leanY: 0,
     bailed: false, trip: false, vault: false, half: false, butter: 0, plant: 0, hand: 0, switched: false,
-    from: 0, over: 0, slant: 1, lean: quat(), // on one hand: how high it began, how far round you are, how steep the snow is, and how you stood before
+    from: 0, over: 0, slant: 1, held: false, lean: quat(), // on one hand: how high it began, how far round you are, how steep the snow is, and how you stood before
     popError: 0, popped: false, lipSpeed: 0, x: 0, z: 0, high: 0,
   };
 }

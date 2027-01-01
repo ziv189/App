@@ -71,6 +71,35 @@ describe('Over one hand', () => {
     }
   });
 
+  test('no arm climbs the cut walls of the jump: beside them a hand plant is never a catapult', (t) => {
+    let most = 0;
+    let plants = 0;
+    for (const x of [-334, -330, -326, -322]) {
+      for (const side of [-1, 1]) {
+        for (const [turn, speed] of [[0, 13], [0.12, 13], [0.25, 10]]) {
+          const r = ride({
+            help: 'session',
+            seconds: 3,
+            setup: (s) => startAt(s, { x, z: 9 * side, speed, way: [-Math.cos(turn), -side * Math.sin(turn)] }),
+            player: (pad, now, s) => {
+              if (s.mode !== GROUND || now > 1) return;
+              pad.lx = pad.rx = 0.9 * side;
+              pad[side < 0 ? 'lt' : 'rt'] = 1;
+              if (now > 0.3 && now < 0.4) pad.push = 1;
+            },
+            watch: (s) => {
+              if (s.mode === AIR && s.flight.hand) most = Math.max(most, s.p.y - height(s.p.x, s.p.z));
+            },
+          });
+          plants += r.heard('plant').length;
+        }
+      }
+    }
+    t.diagnostic(`${plants} hand plants, the highest ${round(most)} m over the snow`);
+    over(plants, 8, 'hand plants beside the jump');
+    under(most, 2, 'meters over the snow'); // 97 before the hand let go of a wall
+  });
+
   test('without a hand on the snow a push is a push, and near a lip nothing gets in the way of the jump', () => {
     const plain = handPlant({ drag: false });
     assert.equal(plain.plants.length, 0);

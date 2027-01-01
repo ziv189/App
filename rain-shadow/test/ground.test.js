@@ -435,9 +435,13 @@ describe('On the ground', () => {
     for (const hop of [false, true]) {
       for (const drag of [true, false]) { // and without the hand it is a half turn
         const start = hop ? 1.6 : 0;
+        let least = 1; // how far down the dragging hand is while the skis go round
         const r = ride({
           help: 'session',
           seconds: start + 3,
+          watch: (s) => {
+            if (s.pivot !== 0) least = Math.min(least, s.dragL);
+          },
           setup: (s) => startAt(s, { ...FLAT_SNOW, speed: 9 }),
           player: (pad, now) => {
             if (hop && now > 0.1 && now < 0.5) pad.lt = pad.rt = 1;
@@ -451,6 +455,7 @@ describe('On the ground', () => {
         assert.equal(r.heard('takeoff').length, hop ? 1 : 0, `${label}: hops`);
         assert.equal(r.heard('pivot').length, 1, `${label}: times the skis swung round`);
         assert.equal(r.s.switched, true, `${label}: facing uphill afterwards`);
+        if (drag) over(least, 0.95, `${label}: the hand stays down`);
       }
     }
   });

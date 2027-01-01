@@ -35,7 +35,7 @@ If your marker lies below the jump, go back to it twice in a row and you start a
 
 Lean back or forward as you let go and it is a flip. A flip to the side takes both sticks. Lean and wind up and it is a cork. Help level, legs, sound and the 60-second speed test are in the margin of the map.
 
-On flat ground (p.55): lean and squeeze that hand to drag it. While it drags, wind up for a hand spin, or tap Push and you go over the top of that arm. Tap Push as you pop for a pole vault. Pull everything back with both hands down for a layback, tips in the air. On the crest of the dune (p.51, p.52): come slowly, press forward and wind up to spin on your tips until it gives way, or lean and squeeze one hand just before the edge to swing over your arm. At the bottom of the face, push both tips in for a trip flip.
+On flat ground (p.55): lean and squeeze that hand to drag it. While it drags, wind up for a hand spin, or tap Push and you go over the top of that arm. Tap Push as you pop for a pole vault. Pull everything back with both hands down for a layback, tips in the air. On the crest of the dune (p.51, p.52): come slowly, press forward and wind up to spin on your tips until it gives way, or lean and squeeze one hand just before the edge to swing over your arm. At the bottom of the face, push both tips in for a trip flip (not on Cruise, where pushing forward only means go).
 
 ## Find your way in the code
 

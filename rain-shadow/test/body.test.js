@@ -3,7 +3,7 @@
 
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AIR, DEG, DOWN, dot, GROUND, len, over, ride, rolling, round, startAt, under } from './coach.js';
+import { AIR, DEG, DOWN, dot, GROUND, len, list, over, ride, rolling, round, startAt, under } from './coach.js';
 import { hit } from './bots.js';
 import { makeShot, takeShot } from '../src/sim/shot.js';
 import { height, SHIFT } from '../src/sim/world.js';
@@ -41,7 +41,7 @@ function film({ seconds = 7, ...o }) {
           [`shoulder${side}`]: copy(arms[i].root), [`elbow${side}`]: copy(arms[i].elbow), [`fist${side}`]: copy(arms[i].fist),
         });
       }
-      pictures.push({ t, mode: s.mode, lipIn: s.lipIn, snow: copy(s.n), big: s.mode === AIR && s.flight.lands > 1, from: copy(s.p), j });
+      pictures.push({ t, mode: s.mode, lipIn: s.lipIn, snow: copy(s.n), v: copy(s.v), big: s.mode === AIR && s.flight.lands > 1, from: copy(s.p), j });
     },
   });
   return { r, pictures };
@@ -199,6 +199,27 @@ describe('The body', () => {
       over(open, least, `degrees between the skis in the middle of a ${name}`); // 23 to 39 in the clips
     }
     t.diagnostic(`degrees between the skis: ${said.join(', ')}`);
+  });
+
+  test('p.2 when a spin is judged crooked you can see it: the skis never come down looking straight', (t) => {
+    let falls = 0;
+    let least = 90;
+    for (const dir of [1, -1]) {
+      for (const hold of [0.35, 0.45]) {
+        for (const until of list(0.3, 1.5, 0.04)) {
+          const { r, pictures } = film(off({ hold, dir, tuck: [0.2, until, 0.8] }));
+          const end = r.told.find((e) => e.t > 2 && (e.type === 'fall' || e.type === 'land'));
+          if (end?.type !== 'fall' || !/too far|short/.test(end.why)) continue;
+          falls++;
+          const { j, v } = pictures.filter((p) => p.t < end.t).at(-1);
+          const way = Math.atan2(v.z, v.x) - Math.atan2(j.skiL.z, j.skiL.x);
+          least = Math.min(least, Math.abs(Math.asin(Math.sin(way))) * DEG); // forward or backward, both are straight
+        }
+      }
+    }
+    t.diagnostic(`${falls} falls, and in the last picture the skis were at least ${round(least, 0)} degrees off`);
+    over(falls, 8, 'spins that came down crooked');
+    over(least, 12, 'degrees off in the last picture');
   });
 
   test('down backward you bow over long legs, you do not sit down', (t) => {

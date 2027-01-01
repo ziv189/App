@@ -36,6 +36,7 @@ export function handPlant(s) {
 export function kickOver(s) {
   if (s.kick === 0 || s.time - s.kickedAt < KICK) return;
   s.flight.hand = s.kick;
+  s.flight.held = true;
   s.flight.slant = 1 / Math.max(0.75, s.n.y);
   leave(s, 0);
 }
@@ -49,7 +50,7 @@ export function handTime(a, height) {
 }
 
 /** Is the arm still doing the work? */
-export const onTheArm = (s) => s.flight.hand !== 0 && s.airTime <= CARRY;
+export const onTheArm = (s) => s.flight.hand !== 0 && s.flight.held && s.airTime <= CARRY;
 
 /** Then it decides how high you are, while the ground goes by under it. */
 export function carried(s, a, dt) {
@@ -59,8 +60,11 @@ export function carried(s, a, dt) {
   const now = height(a, s.airTime) * a.slant;
   const rise = now / dt - (height(a, s.airTime - dt) * a.slant) / dt;
   const here = W.height(p.x, p.z);
-  const next = W.height(p.x + v.x * 0.02, p.z + v.z * 0.02);
-  v.y = (next - here) / 0.02 + rise + (here + now - p.y) * 6;
+  const climb = (W.height(p.x + v.x * 0.02, p.z + v.z * 0.02) - here) / 0.02;
+  // No arm climbs a wall, and none reaches down over an edge. Then the hand has lost the snow, and you fly.
+  a.held = climb < 0.45 * Math.hypot(v.x, v.z) && climb > -Math.hypot(v.x, v.z) - 1 && Math.abs(here + now - p.y) < 0.4;
+  if (!a.held) return false;
+  v.y = climb + rise + (here + now - p.y) * 6;
   return true;
 }
 

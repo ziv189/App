@@ -112,7 +112,7 @@ export function makeSpray(scene) {
   /** One ski on the ground, where it is drawn. How much it cuts loose, and where that goes. */
   function ski(s, side, dt, foot) {
     const { v, n, sand } = s;
-    if (foot.at.y - W.height(foot.at.x, foot.at.z) > 0.12) return; // that one is in the air
+    if (foot.at.y - W.height(foot.at.x, foot.at.z) > (foot.tail > 0.12 ? 0.3 : 0.12)) return; // that one is in the air
     V.copy(way, foot.ski.a);
     V.normalize(V.cross(beside, way, n));
     const ahead = V.dot(v, way);
