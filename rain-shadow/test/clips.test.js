@@ -68,6 +68,43 @@ describe('Over one hand', () => {
   });
 });
 
+describe('Back to your marker in the middle of something', () => {
+  test('p.44 nothing of a hand plant or a trip flip is left in the next jump', () => {
+    for (const [what, where, hands] of [
+      ['a hand plant', { x: -300, z: 4, speed: 12 }, (pad, t) => {
+        pad.lx = pad.rx = -0.9;
+        pad.lt = 1;
+        if (t > 0.5 && t < 0.6) pad.push = 1;
+      }],
+      ['a trip flip', { x: 2574, z: SHIFT.z, speed: 8 }, (pad) => {
+        pad.ly = pad.ry = 1;
+      }],
+    ]) {
+      let back = NaN;
+      const r = ride({
+        help: 'feet',
+        seconds: 12,
+        setup: (s) => startAt(s, where),
+        player: (pad, t, s) => {
+          if (Number.isNaN(back)) {
+            hands(pad, t);
+            if (s.mode === AIR && s.airTime > 0.3) {
+              back = t;
+              s.goTo('pour', true);
+            }
+          } else if (s.mode === GROUND && s.lipIn < 1 && s.lipIn > 0.012) pad.lt = pad.rt = 1;
+        },
+        until: (s, t) => t > back + 1 && s.mode === GROUND && s.last.name !== '' && s.time - s.landedAt < 0.5 && s.landedAt > back + 1,
+      });
+      assert.ok(back > 0, `${what} never left the snow`);
+      const after = r.told.filter((e) => e.t > back + 0.05);
+      assert.equal(after.filter((e) => e.type === 'plant').length, 0, `${what}: a hand on the snow at the next lip`);
+      const land = after.find((e) => e.type === 'land' && e.c);
+      assert.equal(land?.c, 'Straight air', `${what}, and then a jump with nothing in it`);
+    }
+  });
+});
+
 describe('Long at the lip', () => {
   test('p.12 "stretch, fold, stretch": a flip and a cork begin slowly, whatever you do after', (t) => {
     for (const [name, lean, wind] of [['back flip', [0, -1], 0], ['cork', [-0.3, -0.5], 0.9]]) {

@@ -33,6 +33,7 @@ export function makeMemory() {
     turned: 1, // which way the last turn went
     back: 0, // how far the whole body is tipped back from upright
     bows: 0, // how much of a landing the chest is taking
+    waits: 0, // knees still bent, on the way down to the snow
     air: 0, // length of this flight
     fold: 0, // knees drawn up by themselves, 0 to 1
     lead: 0, wide: 0, windows: 0, shifty: 1, limp: 1, // how this jump is flown, see takeOff()
@@ -167,7 +168,7 @@ function takeOff(m, s) {
   m.early = m.pop < 0.6 ? ramp(m.pop, 0.06, 0.2) : 0;
   if (m.pop > 0.6) m.late = 0;
   m.limp = random() < 0.35 ? 1 : 0.25; // out of most spins both skis touch within a picture or two, out of some a tenth of a second apart
-  m.uneven = m.corked = m.short = 0;
+  m.uneven = m.corked = m.short = m.waits = 0;
   m.windows = random() < (s.sand ? 0.55 : 0.2) || m.early > 0.4 ? 1 : 0;
   if (m.wind > 0.06 && m.whip > 0.6) startWhip(m, m.wind);
 }
@@ -186,7 +187,7 @@ export function forget(m, s) {
   m.hit = m.offPitch = m.offSway = m.bad = m.early = m.late = m.popSize = m.whipSize = 0;
   m.crouch = s.crouch;
   m.save = 0;
-  m.peak = m.wind = m.hard = m.slipTo = m.over = m.tall = m.set = m.toe = m.dive = m.folds = m.combL = m.combR = m.flip = m.spin = m.tumble = m.fold = m.uneven = m.corked = m.short = 0;
+  m.peak = m.wind = m.hard = m.slipTo = m.over = m.tall = m.set = m.toe = m.dive = m.folds = m.combL = m.combR = m.flip = m.spin = m.tumble = m.fold = m.uneven = m.corked = m.short = m.waits = m.bows = 0;
   m.sand = s.sand ? 1 : 0;
   m.round[0] = m.round[1] = 0;
   copy(m.v, s.v);

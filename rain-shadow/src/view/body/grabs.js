@@ -121,7 +121,8 @@ const TABLE = {
     edge: 1, deep: 0.44,
     body: {
       hipPitch: 22, pitch: 54, nod: 0,
-      both: { swing: 0, out: 26, bend: 10, footX: 0.04, footY: 0.02, footZ: -0.07, tip: -6, edge: -12, knee: 30 },
+      L: { swing: 8, out: 26, bend: 10, footX: 0.04, footY: -0.02, footZ: 0.05, toe: 6, tip: 6, edge: -12, knee: 30 },
+      R: { swing: -6, out: 26, bend: 10, footX: 0.04, footY: 0.06, footZ: -0.14, toe: 6, tip: -16, edge: -12, knee: 30 },
     },
   },
 };

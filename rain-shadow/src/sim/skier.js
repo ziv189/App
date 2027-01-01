@@ -174,6 +174,8 @@ export class Skier {
     this.pivot = this.slab = this.ahead = this.tired = this.shove = this.heels = this.kick = 0;
     this.heelsAt = -9;
     this.butter = this.buttered = this.round = this.combed = 0;
+    this.flight.hand = 0; // whatever was going on up there is over
+    this.flight.trip = false;
     this.slabbed = -9;
     this.carpet = false;
     this.switched = false;

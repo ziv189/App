@@ -377,6 +377,11 @@ function landing(g, s, m) {
     m.bows = over * ramp(t, -0.03, 0.11) * (1 - ramp(t, 0.45, 0.85)) * (1 - 0.7 * s.crouch);
     mixUpper(g, ROUND[way], over * (1 - ramp(t, 0, 0.12)));
     g[AT.sink] -= 0.09 * m.bows;
+    // The snow stops the skis, and the chest goes on round for another third of a second. The eyes don't.
+    const on = (way === 0 ? 1 : -1) * (m.lead ? 1 : 0.45) * over * ramp(t, 0.04, 0.28) * (1 - ramp(t, 0.5, 0.95)) * (1 - 0.7 * s.wind);
+    g[AT.yaw] += 40 * RAD * on;
+    g[AT.hipYaw] += 7 * RAD * on;
+    g[AT.look] -= 26 * RAD * on;
     mixUpper(g, CORK_LOW[way], m.bows);
     mixUpper(g, RISEN[way], m.corked * over * calm * ramp(t, 0.6, 0.85) * (1 - ramp(t, 1.05, 1.35)));
   }
@@ -471,6 +476,7 @@ export function inAir(g, s, m) {
   mixIn(g, WINGS[m.lead], float * m.wide);
   mixIn(g, P.REACH, down);
   g[AT.skew] *= m.shifty * (1 - 0.8 * asked); // a little of it stays, so no two shifties are the same
+  if (turning > 0.1 && t < 0.1 * all) m.windows = 0; // arms only roll in a straight air
   circles(g, s, m, up * (1 - down) * (1 - turning), big);
 
   // Turning over or round: long when open.
@@ -528,6 +534,8 @@ export function inAir(g, s, m) {
   mixIn(g, P.REACH, (1 - m.corked) * ramp(left, 0.36, 0.1) * (1 - 0.85 * ramp(tuck, 0.3, 0.8)) * ramp(all, 0.3, 0.7));
   // Out of a spin one arm is still high, sometimes the one you spin to and sometimes the other.
   mixUpper(g, (m.lead ? HOME : ROUND)[dir], spinning * (1 - corking) * big * ramp(left, 0.42, 0.28) * (1 - ramp(tuck, 0.5, 0.8)));
+  // Nobody hangs there with long legs. You sit in the air, and only in the last tenth of a second they go for the snow.
+  m.waits = Math.max(spinning, corking) * ramp(left, 0.52, 0.36) * ramp(left, 0.04, 0.15) * ramp(all, 0.9, 1.4);
   // Out of a spin one ski comes down first. The other is still a hand's width up.
   m.uneven = Math.max(spinning, corking);
   m.short = -Math.sign(m.spin) * SHORT * m.uneven * ramp(all, 0.8, 1.3);

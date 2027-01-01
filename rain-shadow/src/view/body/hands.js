@@ -205,7 +205,8 @@ export function placeHands(b, s, dt, fresh) {
     const { points } = arm;
     const { out } = arm.limb;
     set(_from, r.x * points.x + u.x * points.y + a.x * points.z, r.y * points.x + u.y * points.y + a.y * points.z, r.z * points.x + u.z * points.y + a.z * points.z);
-    if (!fresh && Math.hypot(out.x - _from.x, out.y - _from.y, out.z - _from.z) > ROUND * dt) {
+    const near = dot(out, _from); // both are one long
+    if (!fresh && 2 - 2 * near > ROUND * dt * ROUND * dt) {
       copy(_touch, arm.fist);
       reachArm(arm, _touch, tilt(_from, out, ROUND * dt));
     }

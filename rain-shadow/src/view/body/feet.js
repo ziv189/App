@@ -176,7 +176,7 @@ export function placeSkis(b, s, dt) {
     want -= m.fold * 0.31 + 0.04 * s.tuck;
     // "Stretch, fold, stretch" (p.12): going over and not small, the legs are as long as they get.
     want = mix(want, 1.0, ramp(Math.abs(m.flip), 0.9, 2.4) * (1 - s.tuck) * (1 - b.near));
-    want = mix(want, 0.6, m.folds);
+    want = mix(want, 0.6, m.folds) - 0.15 * m.waits;
     want = mix(want, b.deep, b.deepK);
     if (s.hand !== 0) want = mix(mix(mix(0.9, 0.62, ramp(s.airTime, 0.01, 0.18)), 0.5, ramp(s.airTime, 0.3, 0.56)), 0.72, ramp(s.airTime, 0.62, 0.78));
   } else if (s.mode === 2) want = 0.55 + 0.1 * Math.sin(m.clock * 6.1);
