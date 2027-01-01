@@ -84,6 +84,32 @@ const layback = {
   },
 };
 
+/** Spinning on the tips where the dune ends, until the sand lets go. */
+const butter = {
+  place: 'shift',
+  seconds: 3,
+  setup: (s) => startAt(s, { x: SHIFT.brinkX + 2, speed: 3.2 }),
+  player: (pad, t, s) => {
+    if (s.mode === GROUND && t < 2) Object.assign(pad, { lb: 1, ly: 0.9 });
+    if (s.mode === AIR && s.landIn < 0.2) pad.lt = pad.rt = 0.4;
+  },
+};
+/** A hand goes down, the skis swing round it, and then backward over the other hand. */
+const around = {
+  seconds: 3.6,
+  setup: (s) => startAt(s, { x: -440, z: -16, speed: 10 }),
+  player: (pad, t, s) => {
+    if (s.mode !== GROUND) return;
+    if (t > 0.3 && t < 2.3) Object.assign(pad, { lx: -0.7, rx: -0.7, lt: 1 });
+    if (t > 0.7 && t < 1.2) pad.lb = 1;
+    if (t > 2 && t < 2.1) pad.push = 1;
+  },
+};
+/** Both sticks to one side and back again. */
+const shifty = off({}, (pad, t, s) => {
+  if (s.mode === AIR && s.airTime > 0.4 && s.airTime < 1.5) pad.lx = pad.rx = -1;
+});
+
 const RUNS = {
   'straight air': off({}),
   '360 to the left': off({ hold: 0.27 }),
@@ -94,6 +120,9 @@ const RUNS = {
   'a little pop into a layback': layback,
   'hand plant on the left': plant(-1),
   'hand plant on the right': plant(1),
+  'butter on the crest of the dune': butter,
+  'hand spin, and backward over the other hand': around,
+  shifty,
 };
 const films = new Map();
 const filmed = (name) => {

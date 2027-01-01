@@ -33,6 +33,7 @@ export function placeWeight(b, s, dt, fresh) {
   if ((m.left || m.touched) && !fresh) {
     set(drift, _was.x + s.v.x * dt - weight.x, _was.y + s.v.y * dt - weight.y, _was.z + s.v.z * dt - weight.z);
     addScaled(drift, body.u, softer(s.leg) + x[AT.sink]);
+    addScaled(drift, body.a, -x[AT.shift]);
     if (length(drift) > 1.3) set(drift, 0, 0, 0);
   } else scale(drift, Math.exp(-dt * 7));
   weight.x += drift.x;

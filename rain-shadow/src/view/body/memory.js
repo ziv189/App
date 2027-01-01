@@ -150,7 +150,7 @@ export function remember(m, s, body, dt) {
   else if (s.kick !== 0) m[s.kick < 0 ? 'combL' : 'combR'] = 1;
   if (s.hand !== 0) {
     // The hand you are going over stays down until you are past it.
-    const down = 1 - ramp(s.airTime, HAND - 0.06, HAND + 0.14);
+    const down = 1 - ramp(s.airTime, HAND - 0.1, HAND + 0.26);
     if (s.hand < 0) m.combL = down;
     else m.combR = down;
   }

@@ -192,7 +192,7 @@ export function placeHands(b, s, dt, fresh) {
     if (comb > 0) combSnow(b, s, arm, comb);
     const planted = plants[i].on; // leaning on it can pull it out of the snow
     if (planted) leanOnPole(s, arm, plants[i]);
-    const now = planted ? POLE : comb > 0.3 ? SNOW : crestArm(b, s, arm, dt) ? CREST : FREE;
+    const now = planted ? POLE : comb > (s.hand !== 0 ? 0 : 0.3) ? SNOW : crestArm(b, s, arm, dt) ? CREST : FREE;
     if (busy[i] !== now && busy[i] !== FREE && !fresh) {
       // Just let go. Carry on from there and swing over to whatever is next.
       set(left[i], was[i].x + s.v.x * dt - arm.fist.x, was[i].y + s.v.y * dt - arm.fist.y, was[i].z + s.v.z * dt - arm.fist.z);
