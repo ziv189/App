@@ -97,6 +97,7 @@ export function popLate(s) {
   const strength = popStrength(s) * worthLate(late);
   s.v.y += LIMITS[s.limit].pop * strength;
   a.popped = true;
+  if (a.leant) s.tuck = 0; // legs that push are long
   a.popError = t;
   if (late > 0) a.drift = -Math.min(6, late * 30) * RAD; // tips sink
   lateThrow(s, a);

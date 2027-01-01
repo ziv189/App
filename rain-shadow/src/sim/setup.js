@@ -119,11 +119,16 @@ export function windUp(s, h, dt) {
  */
 export function comeRound(s, dt) {
   const spinning = s.windTime > 0 && s.setting > 0.5 && s.said.size < 0.3 && !s.sand;
-  // Only from right down on your heels: with both triggers all the way in.
+  // Only from right down on your heels: with both triggers all the way in. Letting go at the lip is part of the
+  // same movement, and nobody feels twenty milliseconds, so for the last tenth of a second it still counts.
   const deep = ramp(s.crouch, 0.87, 0.98);
-  const goal = spinning ? s.windDir * s.wind * COME_ROUND * deep * ramp(s.lipIn, 0.17, 0.0) : 0;
+  if (deep >= s.heels) {
+    s.heels = deep;
+    s.heelsAt = s.time;
+  } else if (s.time - s.heelsAt > 0.1 + s.lag) s.heels = toward(s.heels, deep, dt * 10);
+  const goal = spinning ? s.windDir * s.wind * COME_ROUND * s.heels * ramp(s.lipIn, 0.17, 0.0) : 0;
   if (goal === 0 && s.ahead === 0) return;
   const before = s.ahead;
-  s.ahead = spinning ? goal : toward(before, 0, dt * 7);
+  s.ahead = goal !== 0 && Math.abs(goal) >= Math.abs(before) ? goal : toward(before, goal, dt * 7);
   turn(s.f, s.n, s.ahead - before);
 }

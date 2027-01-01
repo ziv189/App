@@ -5,6 +5,7 @@
 // setup.js, when you let go is in lip.js, and the way back for another try is in marker.js.
 
 import { clearHands, makeHand } from './feet.js';
+import { handPlant } from './handplant.js';
 import { copyPad, makeHands, makePad, readHands } from './hands.js';
 import { airStep } from './jump.js';
 import { AIR, GROUND, DOWN, SAND_STAND, STAND } from './legs.js';
@@ -66,6 +67,8 @@ export class Skier {
     this.dragL = this.dragR = 0; // hands on the snow
     this.pivot = 0; // radians of a turn on the spot still to go
     this.ahead = 0; // radians the skis have come round on the last meters before a spin
+    this.heels = 0; // how far down on your heels you are, or were a moment ago, 0 to 1
+    this.heelsAt = -9;
     this.tired = 0; // edges slipping because the wind-up went on too long
     this.butter = 0; // spinning on your tips on the crest of a dune: 1 to the left, -1 to the right
     this.buttered = 0; // for how long
@@ -100,6 +103,7 @@ export class Skier {
     this.airTime = 0;
     this.landIn = 0;
     this.landedAt = -9;
+    this.give = 0; // how much of a landing it was, 0 to 1
     this.kneesAt = -9; // when the squeeze that may turn out to be soft knees began
     this.kneesOpen = true;
     this.almost = false; // landed right in every way but the knees
@@ -165,7 +169,8 @@ export class Skier {
     this.weight = this.crouch = this.deepest = this.tuck = this.edgeL = this.edgeR = 0;
     this.slipL = this.slipR = this.looseL = this.looseR = 0;
     this.plow = this.spread = this.splits = this.hard = this.dig = this.dragL = this.dragR = 0;
-    this.pivot = this.slab = this.ahead = this.tired = this.shove = 0;
+    this.pivot = this.slab = this.ahead = this.tired = this.shove = this.heels = 0;
+    this.heelsAt = -9;
     this.butter = this.buttered = this.round = this.combed = 0;
     this.slabbed = -9;
     this.carpet = false;
@@ -183,6 +188,7 @@ export class Skier {
     this.tapped = false;
     this.airTime = this.landIn = 0;
     this.landedAt = this.kneesAt = -9;
+    this.give = 0;
     this.almost = false;
     this.idle = this.poling = 0;
     this.feet.lx = this.feet.ly = this.feet.rx = this.feet.ry = 0;
@@ -254,8 +260,12 @@ export class Skier {
     } else if (this.dropHeld >= 0) dropMarker(this, false);
 
     if (this.mode === GROUND && pad.push > 0.5 && (prev.push <= 0.5 || this.time - this.lastPush > STROKE)) {
-      push(this);
-      this.poled = this.time;
+      // Kicking off while a hand drags takes you over the top of that arm.
+      if (prev.push <= 0.5 && handPlant(this)) this.lastPush = this.time;
+      else {
+        push(this);
+        this.poled = this.time;
+      }
     }
     if (pad.bail > 0.5 && prev.bail <= 0.5 && this.mode !== DOWN && this.going <= 0) fall(this, 'bail');
 

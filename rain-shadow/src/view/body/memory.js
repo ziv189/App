@@ -17,6 +17,7 @@ export function makeMemory() {
     early: 0, late: 0, // let go too soon or too late for the lip, 0 to 1
     whip: 9, whipSize: 0, whipDir: 1, // the same for the shoulders
     loose: 0, // how far they have come unwound already, still on the lip
+    tall: 0, set: 0, // standing tall and wide on the way up a jump, braced for a spin, 0 to 1
     crouch: 0, peak: 0, wind: 0, windDir: 1,
     sand: 0,
     hard: 0, slipTo: 0, // sliding sideways: how much, and which way it really goes, + to the left
@@ -24,11 +25,13 @@ export function makeMemory() {
     combL: 0, combR: 0, save: 0, // hand on its way to the snow, and how long it has to stay there
     push: 9, pushes: 0, // seconds since the last push, and how many there were
     flip: 0, spin: 0, // turning in the air, rad/s: backward, to the left
+    tumble: 0, // and head over heels, whichever way
     turned: 1, // which way the last turn went
     back: 0, // how far the whole body is tipped back from upright
     air: 0, // length of this flight
     fold: 0, // knees drawn up by themselves, 0 to 1
     lead: 0, wide: 0, windows: 0, shifty: 1, // how this jump is flown, see takeOff()
+    uneven: 0, second: 0, // coming down on one ski first, and which one is late
     round: [0, 0], // how far round the arms have gone, rolling the windows down
     calm: 1, // 0 while something holds the eyes
     v: vec(), q: quat(),
@@ -62,8 +65,9 @@ export function remember(m, s, body, dt) {
     const quick = share(dt, 0.045);
     m.flip += (clamp(_d.x * k, -20, 20) - m.flip) * quick;
     m.spin += (clamp(_d.y * k, -20, 20) - m.spin) * quick;
+    m.tumble += (Math.min(20, Math.hypot(_d.x, _d.z) * Math.abs(k)) - m.tumble) * quick;
   }
-  if (s.mode === 0) m.flip = 0;
+  if (s.mode === 0) m.flip = m.tumble = 0;
   if (Math.abs(m.spin) > 1.5) m.turned = Math.sign(m.spin);
 
   // Legs let go. Only counts near a take-off; standing up slowly is not a jump.
@@ -91,9 +95,12 @@ export function remember(m, s, body, dt) {
   }
   if (s.wind > 0) m.windDir = s.windDir;
   // On the last meters of the lip the skis already swing round. The shoulders go first.
-  m.loose = s.mode === 0 && s.wind > 0.05 ? ramp(m.spin * m.windDir, 1.2, 4) : 0;
+  m.loose = s.mode === 0 && s.wind > 0.05 ? Math.max(ramp(m.spin * m.windDir, 1.2, 4), m.set > 0 ? ramp(s.lipIn, 0.3, 0.14) : 0) : 0;
   if (m.loose > 0.5 && m.whip > 0.6) startWhip(m, s.wind);
   m.wind = s.wind;
+  // The feet come together right at the lip.
+  m.tall = s.mode === 0 ? ramp(s.wind, 0.05, 0.75) * ramp(s.lipIn, 1.2, 0.75) : 0;
+  m.set = m.tall * ramp(s.lipIn, 0.01, 0.12);
 
   // Sideways. The way it really goes, seen from the skis.
   const way = s.switched ? -1 : 1;
@@ -121,6 +128,12 @@ export function remember(m, s, body, dt) {
   m.combL = toward(m.combL, wantL ? 1 : 0, dt * (wantL ? 7 : 2.6));
   m.combR = toward(m.combR, wantR ? 1 : 0, dt * (wantR ? 7 : 2.6));
   if (s.mode !== 0) m.combL = m.combR = 0;
+  if (s.hand !== 0) {
+    // The hand you are going over stays down until you are past it.
+    const down = 1 - ramp(s.airTime, 0.56, 0.68);
+    if (s.hand < 0) m.combL = down;
+    else m.combR = down;
+  }
   m.calm = ramp(s.speed, 2.5, 0.5);
   copy(m.v, s.v);
   qcopy(m.q, s.q);
@@ -136,6 +149,7 @@ function takeOff(m, s) {
   // Legs straight before the lip came: nothing left to push with, and the skis throw you back.
   m.early = m.pop < 0.6 ? ramp(m.pop, 0.06, 0.2) : 0;
   if (m.pop > 0.6) m.late = 0;
+  m.uneven = 0;
   m.windows = random() < (s.sand ? 0.55 : 0.2) || m.early > 0.4 ? 1 : 0;
   if (m.wind > 0.06 && m.whip > 0.6) startWhip(m, m.wind);
 }
@@ -154,7 +168,7 @@ export function forget(m, s) {
   m.hit = m.offPitch = m.offSway = m.bad = m.early = m.late = m.popSize = m.whipSize = 0;
   m.crouch = s.crouch;
   m.save = 0;
-  m.peak = m.wind = m.hard = m.slipTo = m.over = m.combL = m.combR = m.flip = m.spin = m.fold = 0;
+  m.peak = m.wind = m.hard = m.slipTo = m.over = m.tall = m.set = m.combL = m.combR = m.flip = m.spin = m.tumble = m.fold = m.uneven = 0;
   m.sand = s.sand ? 1 : 0;
   m.round[0] = m.round[1] = 0;
   copy(m.v, s.v);

@@ -201,6 +201,17 @@ describe('The pop', () => {
     });
   }
 
+  test('p.44 and nobody feels twenty of them: letting go that much early or late hardly changes a spin', (t) => {
+    for (const wind of [0.45, 0.9]) {
+      // The whole movement a little early or late, wound up for just as long.
+      const all = list(-0.05, 0.05, 0.01).map((letGo) => hit({ close: true, wind: wind - letGo, letGo, knees: 0, after: 0 }));
+      const turned = all.map((r) => Math.abs(r.ahead) + (Math.abs(r.spun) / r.air) * 2.2); // on the ramp, and in 2.2 seconds
+      const spread = Math.max(...turned) - Math.min(...turned);
+      t.diagnostic(`wound up for ${wind} s: between ${round(Math.min(...turned), 0)} and ${round(Math.max(...turned), 0)} degrees`);
+      under(spread, 55, `wound up for ${wind} s: degrees between the least and the most`);
+    }
+  });
+
   test('p.44 early costs direction: you leave flatter than off the very end of the lip', (t) => {
     const angle = (letGo) => {
       let a = null;

@@ -7,6 +7,7 @@ export const DOWN = 2; // fell over
 // Height of your middle above the skis, in meters.
 export const STAND = 0.92;
 export const LOW = 0.55;
+export const LANDED = 0.5; // how far down a big landing takes you
 export const SAND_STAND = 0.8; // on sand you ride with your knees bent all the time (Video 3)
 export const FOLDED = 0.36; // knees in your chest, nothing left to give
 

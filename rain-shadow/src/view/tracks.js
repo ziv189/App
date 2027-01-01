@@ -23,8 +23,8 @@ const WIDE = 12; // numbers for each corner: place, normal, and six about the tr
 const PIECE = WIDE * 4;
 const RIM = 0.1; // meters of ribbon beside the groove, for the banks
 
-const WEDGE = 0.38; // tips together in a full snowplow (sim/snow.js)
 const FOOT = 0.15; // half the distance between the skis
+const HEEL = 0.045; // the ankle sits this far behind the middle of the boot
 const SKI = 0.88; // half the length of a ski
 
 // How each side marks, and how long the wind takes to fill a track: never on snow.
@@ -140,22 +140,16 @@ export function makeTracks(scene) {
 
   // ------------------------------------------------------------------------- what leaves a mark
 
-  const ski = V.vec(); // the way a ski points
-
-  function drawSki(s, foot, p, hit) {
-    const { f, r, base } = s;
+  /** `ski` is one of the two as it is drawn (body/feet.js). */
+  function drawSki(s, foot, p, hit, { at, ski }) {
     const load = ((foot < 0 ? s.loadL : s.loadR) * s.press) / 4.9; // 1 is standing still
-    if (load < 0.08) {
+    if (load < 0.08 || at.y - W.height(at.x, at.z) > 0.12) {
       lift(p); // light on your feet: the snow hardly notices
       return;
     }
     const edge = Math.min(1, Math.abs(foot < 0 ? s.edgeL : s.edgeR));
-    const toe = -foot * s.plow * WEDGE;
-    const c = Math.cos(toe);
-    const t = Math.sin(toe);
-    V.set(ski, f.x * c + r.x * t, f.y * c + r.y * t, f.z * c + r.z * t);
-    const straight = V.dot(ski, go);
-    const out = V.dot(ski, side);
+    const straight = V.dot(ski.a, go);
+    const out = V.dot(ski.a, side);
     const wide = Math.abs(out); // how far round the ski has come, as a sine
     const deep = s.surface === 2 ? 0.05 : 0;
     const half = (s.sand ? 0.075 : 0.05 - 0.018 * edge) + deep + SKI * Math.max(0, wide - 0.02) + 0.04 * hit;
@@ -164,8 +158,7 @@ export function makeTracks(scene) {
     // The bank goes up on the side the ski slides to.
     const bank = V.clamp(-Math.sign(out) * Math.sign(straight) * (edge * 0.6 + wide * 3), -1, 1);
     const skew = SKI * straight * Math.sign(out) * V.ramp(wide, 0.12, 0.5);
-    const o = foot * FOOT;
-    drawTo(p, base.x + r.x * o, base.z + r.z * o, half, cut * (0.45 + 0.55 * line) + hit, bank, skew);
+    drawTo(p, at.x + ski.a.x * HEEL, at.z + ski.a.z * HEEL, half, cut * (0.45 + 0.55 * line) + hit, bank, skew);
   }
 
   /** One mark as long as a ski, `off` to the right of (x, z), soft at both ends. */
@@ -191,7 +184,7 @@ export function makeTracks(scene) {
   const was = { cuts: -1, mode: 0, x: 0, y: 0, z: 0 }; // the frame before: its speed is what you land with
   let hit = 0; // how deep the skis still sit after a landing
 
-  function update(s, dt) {
+  function update(s, dt, { feet, arms }) {
     const { v, n, r, base } = s;
     look.clock.value += dt;
     if (buffer.updateRanges.length === 0) sent = laid; // three has emptied it, so all of it is up
@@ -220,15 +213,20 @@ export function makeTracks(scene) {
     if (s.mode === 0) {
       if (moving) {
         runs(v.x, v.y, v.z, n);
-        drawSki(s, -1, leftSki, hit);
-        drawSki(s, 1, rightSki, hit);
+        drawSki(s, -1, leftSki, hit, feet[0]);
+        drawSki(s, 1, rightSki, hit, feet[1]);
       }
     } else {
       lift(leftSki);
       lift(rightSki);
     }
     const both = drag > 0 && Math.min(s.dragL, s.dragR) > 0.3;
-    if (drag > 0.3) {
+    if (s.hand !== 0 && s.airTime < 0.6) {
+      // Going over one hand: the glove slides along under you (sim/handplant.js).
+      const { fist } = arms[s.hand < 0 ? 0 : 1];
+      runs(v.x, 0, v.z, n);
+      drawTo(glove, fist.x, fist.z, 0.03, 0.9, 0, 0);
+    } else if (drag > 0.3) {
       const o = (!both && s.dragR > s.dragL ? 1 : -1) * handReach(s);
       drawTo(glove, base.x + r.x * o, base.z + r.z * o, 0.02, 0.8 * drag, 0, 0);
     } else lift(glove);

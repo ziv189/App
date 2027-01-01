@@ -11,7 +11,7 @@ const NUMS = [
   'edgeL', 'edgeR', 'loadL', 'loadR', 'slipL', 'slipR', 'looseL', 'looseR',
   'plow', 'spread', 'hard', 'dig', 'dragL', 'dragR',
   'wind', 'windDir', 'windTime', 'setting', 'airTime', 'landIn', 'downTime', 'veil', 'pivot', 'slab', 'shaky', 'tired',
-  'buttered',
+  'buttered', 'ahead',
 ];
 const LATEST = ['mode', 'switched', 'sand', 'tick', 'lipIn', 'stroke', 'off', 'butter', 'going', 'cuts'];
 const FEET = ['lx', 'ly', 'rx', 'ry'];
@@ -28,7 +28,7 @@ export function makeShot() {
   s.stroke = -9;
   s.off = 0;
   s.butter = 0;
-  s.plant = 0;
+  s.plant = s.hand = 0;
   s.vault = false;
   s.going = 0;
   s.cuts = 0;
@@ -52,6 +52,7 @@ export function takeShot(shot, skier) {
   shot.surface = skier.surface.id;
   shot.shoulder = skier.flight.shoulder;
   shot.plant = skier.mode === AIR ? skier.flight.plant : 0;
+  shot.hand = skier.mode === AIR ? skier.flight.hand : 0;
   shot.vault = skier.mode === AIR && skier.flight.vault;
   shot.grabL = skier.grab[0].what;
   shot.holdL = skier.grab[0].hold;
@@ -84,6 +85,7 @@ export function blendShots(out, a, b, k) {
   out.slideR = b.slideR;
   out.surface = b.surface;
   out.plant = b.plant;
+  out.hand = b.hand;
   out.vault = b.vault;
   out.grabL = b.grabL;
   out.grabR = b.grabR;

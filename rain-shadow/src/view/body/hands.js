@@ -3,7 +3,7 @@
 // up to meet it, and for the snow the whole trunk comes down.
 
 import { snowAt } from './here.js';
-import { addScaled, clamp, copy, dot, length, scale, set, tilt, vec } from '../../sim/vec.js';
+import { addScaled, clamp, copy, dot, length, mix, ramp, scale, set, tilt, vec } from '../../sim/vec.js';
 import { reachArm, swingArm } from './arms.js';
 import { fitFeet } from './balance.js';
 import { moveFoot } from './feet.js';
@@ -18,6 +18,7 @@ const IN = 0.13; // seconds into a push that the poles are in the snow, or more 
 const OUT = 0.42; // ...and out again
 const ROUNDS = 6; // guesses until a hand and a ski have met
 const ROUND = 13; // radians a second: how fast an elbow swings round in a fall
+const FREE = 0, POLE = 1, SNOW = 2, CREST = 3; // what a hand is busy with
 
 export function makeHands() {
   return {
@@ -29,7 +30,7 @@ export function makeHands() {
     dip: new Float64Array(1), // how much further the trunk has to bend for a hand to reach the snow
     left: [vec(), vec()], // where a hand still is after it let go of something, fading
     was: [vec(), vec()],
-    busy: [false, false],
+    busy: [FREE, FREE],
     plants: [makePlant(), makePlant()],
     pushed: 0,
     crest: { k: 0, x: 0, y: 0, z: 0 }, // an arm punched into the edge of a dune, and where
@@ -47,7 +48,8 @@ export function emptyHands(b) {
   hands.pushed = m.pushes;
   for (let i = 0; i < 2; i++) {
     hands.kept[i] = null;
-    hands.plants[i].on = hands.busy[i] = false;
+    hands.plants[i].on = false;
+    hands.busy[i] = FREE;
     set(hands.left[i], 0, 0, 0);
     b.arms[i].up = 0;
   }
@@ -175,25 +177,21 @@ export function placeHands(b, s, dt, fresh) {
     const k = holding[i];
     if (k > 0) go(arm, goals[i], k * k * (3 - 2 * k));
     const comb = i === 0 ? m.combL : m.combR;
-    if (comb > 0) combSnow(b, arm, comb);
-    if (plants[i].on) {
-      leanOnPole(s, arm, plants[i]);
-      busy[i] = true;
-    } else if (comb > 0.3) busy[i] = true;
-    else if (crestArm(b, s, arm, dt)) busy[i] = true;
-    else {
-      if (busy[i] && !fresh) {
-        // Just let go. Carry on from there and swing back into the pose.
-        set(left[i], was[i].x + s.v.x * dt - arm.fist.x, was[i].y + s.v.y * dt - arm.fist.y, was[i].z + s.v.z * dt - arm.fist.z);
-        if (length(left[i]) > 1.2) set(left[i], 0, 0, 0);
-      }
-      busy[i] = false;
-      if (Math.abs(left[i].x) + Math.abs(left[i].y) + Math.abs(left[i].z) > 1e-3) {
-        copy(_touch, arm.fist);
-        addScaled(_touch, left[i], 1);
-        reachArm(arm, _touch);
-        scale(left[i], Math.exp(-dt * 11));
-      }
+    if (comb > 0) combSnow(b, s, arm, comb);
+    const planted = plants[i].on; // leaning on it can pull it out of the snow
+    if (planted) leanOnPole(s, arm, plants[i]);
+    const now = planted ? POLE : comb > 0.3 ? SNOW : crestArm(b, s, arm, dt) ? CREST : FREE;
+    if (busy[i] !== now && busy[i] !== FREE && !fresh) {
+      // Just let go. Carry on from there and swing over to whatever is next.
+      set(left[i], was[i].x + s.v.x * dt - arm.fist.x, was[i].y + s.v.y * dt - arm.fist.y, was[i].z + s.v.z * dt - arm.fist.z);
+      if (length(left[i]) > 1.2) set(left[i], 0, 0, 0);
+    }
+    busy[i] = now;
+    if (Math.abs(left[i].x) + Math.abs(left[i].y) + Math.abs(left[i].z) > 1e-3) {
+      copy(_touch, arm.fist);
+      addScaled(_touch, left[i], 1);
+      reachArm(arm, _touch);
+      scale(left[i], Math.exp(-dt * 11));
     }
     outOfTheSnow(s, arm, dt);
     if (s.mode === 2 && !fresh) {
@@ -213,7 +211,7 @@ function go(arm, goal, k) {
 }
 
 /** Glove on the snow, a bit outside and behind the shoulder. */
-function combSnow(b, arm, k) {
+function combSnow(b, s, arm, k) {
   copy(_p, arm.root);
   step(_p, b.body, 0, 0, -0.05);
   // Straight down is too close when the body is lying in the turn already. Then the hand goes further out.
@@ -223,6 +221,14 @@ function combSnow(b, arm, k) {
   const flat = Math.hypot(r.x, r.z) || 1;
   _p.x += (r.x / flat) * arm.side * out;
   _p.z += (r.z / flat) * arm.side * out;
+  if (s.hand !== 0) {
+    // Going over it: from there the hand glides in ahead of you, to the side, and the body swings past above it.
+    const l = Math.hypot(s.v.x, s.v.z) || 1;
+    const off = (0.4 - s.airTime) * arm.side;
+    const over = ramp(s.airTime, 0, 0.18);
+    _p.x = mix(_p.x, arm.root.x - (s.v.z / l) * off, over);
+    _p.z = mix(_p.z, arm.root.z + (s.v.x / l) * off, over);
+  }
   _p.y = snowAt(_p.x, _p.z) + GLOVE;
   go(arm, _p, k * k * (3 - 2 * k));
 }
@@ -302,7 +308,8 @@ function plantPoles(b, s) {
       }
       continue;
     }
-    if (again && s.mode === 0) {
+    // A glove that is on the snow already stays there and pushes from there.
+    if (again && s.mode === 0 && (i === 0 ? m.combL : m.combR) < 0.3) {
       p.on = true;
       p.in = 0;
       copy(p.from, cloth.poles[i].dir);

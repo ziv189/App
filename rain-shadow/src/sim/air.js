@@ -15,9 +15,10 @@
 // the start and forward with the landing at the end, so one full turn is one full turn.
 
 import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, HELP, LIMITS, RAD } from './numbers.js';
+import { carried, rollOver } from './handplant.js';
 import { aimPath, forecast } from './throw.js';
 import {
-  clamp, cross, dot, length, mix, qaxis, qconj, qcopy, qmul, qnormalize, qrotate, qset, qslerp, qtoward, quat, set,
+  clamp, cross, dot, length, mix, qaxis, qconj, qcopy, qmul, qnormalize, qrotate, qset, qslerp, qtoward, quat, ramp, set,
   smooth, toward, vec,
 } from './vec.js';
 
@@ -28,6 +29,7 @@ const SNAP_TIME = 0.14; // how soon a wind-up is all the way out
 const ARMS = 0.22; // how much faster or slower your arms can make a twist
 const FOLD = 5.5; // how fast you get small...
 const UNFOLD = 4.4; // ...and how fast you open up again, in tucks a second
+const FOLDS = 0.22; // how small you get by yourself after a throw
 const FOLLOW = 5; // rad/s: how fast a body follows the curve of its flight, at most
 
 const UP = vec(0, 1, 0);
@@ -58,16 +60,17 @@ export function flyStep(s, a, h, dt) {
   s.airTime += dt;
   const t = s.airTime;
 
+  const onArm = carried(s, a, dt);
   const k = length(s.v) * mix(DRAG_STANDING, DRAG_CROUCHED, s.tuck);
   s.v.x -= s.v.x * k * dt;
-  s.v.y -= (GRAVITY + s.v.y * k) * dt;
+  if (!onArm) s.v.y -= (GRAVITY + s.v.y * k) * dt;
   s.v.z -= s.v.z * k * dt;
   s.p.x += s.v.x * dt;
   s.p.y += s.v.y * dt;
   s.p.z += s.v.z * dt;
   if (s.p.y > a.high) a.high = s.p.y;
 
-  if ((s.tick & 7) === 0 || s.landIn < 0.5) {
+  if (!onArm && ((s.tick & 7) === 0 || s.landIn < 0.5)) {
     forecast(s, a);
     aimPath(a.path1, a.spotN, a.spotV);
   }
@@ -84,11 +87,13 @@ export function flyStep(s, a, h, dt) {
   let small = clamp(h.squeeze * 1.12, 0, 1);
   if (left < 0.3) small = clamp((h.squeeze - 0.6) * 2.5, 0, 1);
   if (soft && h.squeeze > 0.15 && Math.abs(a.L.y) > total * 0.9) small = s.tuck;
-  s.tuck = toward(s.tuck, small, dt * (small > s.tuck ? FOLD : UNFOLD));
+  if (a.leant) small = Math.max(small, FOLDS * ramp(t, 0.12, 0.3) * ramp(t, 0.7, 0.45)); // stretch, fold, stretch (p.12)
+  if (a.hand === 0) s.tuck = toward(s.tuck, small, dt * (small > s.tuck ? FOLD : UNFOLD));
   if (small > 0.4 && t > 0.3) a.smallAt = t; // what is left of the run-in crouch doesn't count
   const quick = a.half ? 1 : 1 + (TUCK - 1) * s.tuck; // the half turn of a hop is exact, whatever your size
 
-  if (a.thrown) {
+  if (a.hand !== 0) rollOver(s, a, dt);
+  else if (a.thrown) {
     dropShoulder(s, a, h, qrotate(_a, a.trick, UP), total, dt);
     if ((s.tick & 7) === 0 && HELP[s.help].landing > 0) useArms(s, a, total, left);
     const twist = tumble(a.trick, a.L, total, quick, a.slim, dt);
@@ -111,7 +116,7 @@ export function flyStep(s, a, h, dt) {
     qmul(_q, _q, _r);
     qslerp(a.trick, a.trick, _q, part);
   }
-  landingHelp(s, a, quick, left, dt);
+  if (a.hand === 0) landingHelp(s, a, quick, left, dt);
 
   qmul(s.q, a.path, a.trick);
   qnormalize(s.q);

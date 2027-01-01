@@ -97,8 +97,8 @@ export function makePlay(stage) {
     /** Move everything you see to where it is now. */
     show(dt) {
       body.update(now, dt);
-      tracks.update(now, dt);
-      spray.update(now, dt);
+      tracks.update(now, dt, body.pose); // skis and gloves leave their marks where they are drawn
+      spray.update(now, dt, body.pose);
       marker.update(now, dt, skier.marker);
       glide.update(now, now.mode === 1 ? skier.flight.spot : null, dt);
       stage.follow(now.p);

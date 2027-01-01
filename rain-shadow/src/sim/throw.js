@@ -3,13 +3,14 @@
 
 import { SLIM, TUCK } from './air.js';
 import { armSpin, butterSpin } from './brink.js';
+import { handTime } from './handplant.js';
 import { DRAG_STANDING, GRAVITY, HELP, LIMITS, RAD } from './numbers.js';
 import {
   clamp, copy, cross, dot, flatten, length, qaxis, qbasis, qconj, qcopy, qmul, qnormalize, qrotate, quat, set, vec,
 } from './vec.js';
 import * as W from './world.js';
 
-const FLIP_SHARE = 0.69; // tucked flips top out at this share of the top spin speed
+const FLIP_SHARE = 0.72; // tucked flips top out at this share of the top spin speed
 const SKI_WEIGHT = 0.13; // how much a kilo more on each foot slows you down (p.46)
 const SNAP = 50 * RAD; // what is left of a full wind-up after the lip. air.js lets it out
 const STANDS = 0.97; // meters from the skis to your middle as they touch down
@@ -32,7 +33,7 @@ export function makeFlight() {
     room: 0, // the same, if the pop still in your legs comes too
     stands: STANDS, hop: false, // how long the legs will be then, and whether this is just a hop
     spot: vec(), spotN: vec(0, 1, 0), spotV: vec(), // where, which way it faces, how fast
-    thrown: false, carry: 0,
+    thrown: false, leant: false, carry: 0,
     dips: 0, turns: 0, // degrees tumbled and twisted
     shoulder: 0, // how far a shoulder is dropped, signed
     loose: false, // the bumper has been let go since the lip
@@ -46,7 +47,8 @@ export function makeFlight() {
     window: 0.05, // seconds around the lip that counted as perfect
     throw: { wind: 0, x: 0, y: 0, set: 0 }, // what the hands did at the lip
     dir: 1, wind: 0, leanX: 0, leanY: 0,
-    bailed: false, trip: false, vault: false, half: false, butter: 0, plant: 0, switched: false,
+    bailed: false, trip: false, vault: false, half: false, butter: 0, plant: 0, hand: 0, switched: false,
+    from: 0, over: 0, lean: quat(), // on one hand: how high it began, how far round you are, and how you stood before
     popError: 0, popped: false, lipSpeed: 0, x: 0, z: 0, high: 0,
   };
 }
@@ -109,9 +111,10 @@ export function takeOff(s, a) {
   s.landIn = 9;
   a.stands = Math.min(STANDS, s.leg + 0.01);
   forecast(s, a);
-  a.hop = a.lands < 0.5 || a.vault; // on a pole the skis just hang there
+  a.hop = a.lands < 0.5 || a.vault || a.hand !== 0; // on a pole the skis just hang there
   if (!a.hop) a.stands = STANDS;
-  if (!a.popped && s.primed) {
+  if (a.hand !== 0) a.room = a.lands = handTime(a, s.leg);
+  else if (!a.popped && s.primed) {
     s.v.y += LIMITS[s.limit].pop;
     forecast(s, a);
     a.room = a.lands;
@@ -214,6 +217,9 @@ function throwTrick(s, a) {
     }
   }
   if (a.thrown) a.turns += a.ahead / RAD;
+  // Letting go of the crouch makes you long. So every flip and cork begins slowly, and folds into its speed.
+  a.leant = lean > 0;
+  if (a.leant && a.popped) s.tuck = 0;
   // Leaning back rolls you about your right side, leaning right about where you're heading.
   set(a.L, (-leanY / l) * flat, y, (-leanX / l) * flat);
   // You throw from the way you are standing, so a body already tipped over tips the axis too.

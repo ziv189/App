@@ -166,7 +166,6 @@ function touchDown(b) {
   const hit = Math.min(1.2, m.hit);
   v[AT.pitch] += 1.3 * hit;
   v[AT.hipPitch] += 0.6 * hit;
-  v[AT.sink] += 1.2 * hit;
   v[AT.nod] += 1.6 * hit;
   for (let i = 0; i < 2; i++) {
     v[AT.out[i]] -= (3.4 + 0.8 * i) * hit;

@@ -4,7 +4,7 @@
 import { armInCrest, brinkButter } from './brink.js';
 import { settleFeet } from './feet.js';
 import { leave } from './jump.js';
-import { FOLDED, GROUND, LEG_B, LEG_K, LEG_MOST, LOW, SAND_STAND, STAND } from './legs.js';
+import { FOLDED, GROUND, LANDED, LEG_B, LEG_K, LEG_MOST, LOW, SAND_STAND, STAND } from './legs.js';
 import { letGoOfCrouch, lookForLip } from './lip.js';
 import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, HELP, LIMITS } from './numbers.js';
 import { onSand } from './sand.js';
@@ -96,8 +96,11 @@ export function groundStep(s, h, dt) {
   const stance = s.sand ? -0.25 : 0;
   s.weight += ((h.weightL + h.weightR) / 2 + stance - s.weight) * share(dt, 0.12);
 
-  // Legs. They hold you up, soak up bumps, and straighten in their own time.
-  const want = mix(s.sand ? SAND_STAND : STAND, LOW, s.crouch);
+  // Legs. They hold you up, soak up bumps, and straighten in their own time. After a landing they go on giving
+  // for a quarter of a second: in the videos you are at your lowest a third of a second after the skis touch.
+  const stand = s.sand ? SAND_STAND : STAND;
+  const give = s.give * (1 - ramp(s.time - s.landedAt, 0.28, 0.34));
+  const want = Math.min(mix(stand, LOW, s.crouch), mix(stand, LANDED, give));
   s.legGoal = toward(s.legGoal, want, dt * (want < s.legGoal ? 2.4 : 1.15));
   if (s.legGoal > s.leg + 0.06) s.legGoal = Math.max(FOLDED, s.leg + 0.06);
   const rise = dot(v, n);

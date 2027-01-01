@@ -11,8 +11,6 @@ import { makeBits } from './spray/bits.js';
 import { makeLumps } from './spray/lumps.js';
 import { handReach } from './tracks.js';
 
-const WEDGE = 0.38; // how far the tips point in, in a full snowplow (sim/snow.js)
-const FOOT = 0.15; // half the distance between the skis
 const SKI = 0.88; // half the length of a ski
 
 // How each side of the mountain flies. Dry sand is heavy, so grains keep going and drop fast, but the
@@ -110,12 +108,12 @@ export function makeSpray(scene) {
   const way = V.vec(); // where a ski points
   const beside = V.vec(); // and what is to the right of it
 
-  /** One ski on the ground. How much it cuts loose, and where that goes. */
-  function ski(s, side, dt) {
-    const { v, f, r, n, base, sand } = s;
-    const toe = -side * s.plow * WEDGE;
-    sum(way, f, Math.cos(toe), r, Math.sin(toe));
-    sum(beside, r, Math.cos(toe), f, -Math.sin(toe));
+  /** One ski on the ground, where it is drawn. How much it cuts loose, and where that goes. */
+  function ski(s, side, dt, foot) {
+    const { v, n, sand } = s;
+    if (foot.at.y - W.height(foot.at.x, foot.at.z) > 0.12) return; // that one is in the air
+    V.copy(way, foot.ski.a);
+    V.normalize(V.cross(beside, way, n));
     const ahead = V.dot(v, way);
     const across = V.dot(v, beside);
     const slide = Math.abs(across);
@@ -144,7 +142,7 @@ export function makeSpray(scene) {
     const away = slide < 0.4 && edge < 0.2 ? side : Math.sign(across);
     const sideways = slide / (slide + fast + 0.5); // 0 running straight, 1 a hard stop
     const heel = -0.4 * (1 - sideways) * Math.sign(ahead);
-    sum(jet.from, base, 1, r, side * FOOT, way, heel, n, 0.03);
+    sum(jet.from, foot.at, 1, way, heel, n, 0.03);
     sum(jet.go, beside, away * wide, n, up, way, ahead * 0.5);
     if (sand) nozzle(0.12 + 0.05 * (slide + fast), 0.75, 0.6, 0.7 + 0.5 * sideways);
     else nozzle(0.2 + 0.06 * fast + 0.16 * slide, 0, 0.4 * (1 - sideways), 1);
@@ -164,6 +162,15 @@ export function makeSpray(scene) {
     along(s.r, 0.04, s.v, dt);
     const more = much * (1 + 2.2 * both) * dt;
     blow(more * 170, more * 26, more * 2);
+  }
+
+  /** All of you on one glove: it digs in, and a tail of snow comes up behind it. */
+  function onOneHand(s, fist, dt) {
+    V.copy(jet.from, fist);
+    sum(jet.go, s.v, 0.45, s.n, 0.6 + 0.1 * s.speed);
+    nozzle(0.14 * s.speed, 0, 0, 0.7);
+    along(s.r, 0.05, s.v, dt);
+    blow(300 * dt, 40 * dt, 5 * dt);
   }
 
   /** Just off the ground, what was lying on the skis streams off their tails and stays hanging there. */
@@ -277,19 +284,22 @@ export function makeSpray(scene) {
     else if (type === 'slab') due.slab = 0.5; // half a second's worth when it breaks loose, and when it breaks up
   }
 
-  function update(s, dt) {
+  function update(s, dt, { feet, arms }) {
     bits.begin(s, dt);
     const me = s.mode === 2 ? s.p : s.base;
     W.sample(me.x, me.z, ground);
     ground.x = me.x;
     ground.z = me.z;
     if (s.mode === 0 && !(s.going > 0)) { // held still on the marker, nobody is skiing yet
-      ski(s, -1, dt);
-      ski(s, 1, dt);
+      ski(s, -1, dt, feet[0]);
+      ski(s, 1, dt, feet[1]);
       hand(s, -1, s.dragL, dt);
       hand(s, 1, s.dragR, dt);
       if (s.slab > 0 || due.slab > 0) boil(s, dt + due.slab);
-    } else if (s.mode === 1) shed(s, dt);
+    } else if (s.mode === 1) {
+      shed(s, dt);
+      if (s.hand !== 0 && s.airTime < 0.6) onOneHand(s, arms[s.hand < 0 ? 0 : 1].fist, dt);
+    }
     else if (s.mode === 2) plough(s, dt);
     if (due.pop > 0.02) popped(s, due.pop);
     if (due.land > 0) landed(s, due.land);

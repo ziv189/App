@@ -30,6 +30,7 @@ export function fall(s, kind, m) {
   s.mode = DOWN;
   s.downTime = 0;
   a.trip = false;
+  a.hand = 0;
   // Whatever you were doing keeps going, and the ground adds some of its own.
   const roll = clamp(length(s.v) * 0.55, 1.5, 9);
   cross(s.tumble, UPWARD, s.v);

@@ -4,6 +4,7 @@
 import { flyStep } from './air.js';
 import { armInCrest } from './brink.js';
 import { clearHands, moveFeet } from './feet.js';
+import { onTheArm } from './handplant.js';
 import { judge, KEEPS, measureLanding, SHAKES } from './land.js';
 import { AIR, FOLDED, GROUND, LEG_MOST } from './legs.js';
 import { judgedPop, popLate, popWindow } from './lip.js';
@@ -54,9 +55,10 @@ export function leave(s, popped) {
   s.popReady = s.popError = 0;
 
   a.butter = s.butter;
-  a.plant = a.butter || a.trip ? 0 : armInCrest(s);
+  a.plant = a.butter || a.trip ? 0 : a.hand || armInCrest(s);
   if (a.butter) s.ahead = s.round;
-  if (a.plant) {
+  if (a.hand) s.on('plant', a.hand);
+  else if (a.plant) {
     // The arm stops a part of you, and the rest goes over it the way you were facing.
     const on = 0.85 * s.speed * way;
     set(v, s.f.x * on, v.y + 2.6, s.f.z * on);
@@ -105,7 +107,7 @@ export function airStep(s, h, dt) {
     fall(s, 'wall');
     return;
   }
-  moveFeet(s, h, dt);
+  if (a.hand === 0) moveFeet(s, h, dt); // the stick and the trigger are still holding the arm down
   s.speed = length(s.v);
   const flat = 1 - Math.min(1, dt * 9); // the skis level out, the feet come together
   s.edgeL *= flat;
@@ -125,7 +127,7 @@ export function airStep(s, h, dt) {
   const gap = (base.y - g.y) * g.ny;
   const body = (p.y - W.height(p.x, p.z)) * g.ny;
   const falling = s.v.x * g.nx + s.v.y * g.ny + s.v.z * g.nz < 0.2;
-  if ((gap <= 0 || body < 0.42) && falling) touchDown(s, g, h);
+  if ((gap <= 0 || body < 0.42) && falling && !onTheArm(s)) touchDown(s, g, h);
   else if (s.airTime > 9) fall(s, 'lost');
   else {
     const tree = W.treeAt(p.x, p.z, 0.24);
@@ -222,6 +224,7 @@ export function touchDown(s, g, h) {
   s.popReady = s.popError = 0;
   s.said.size = 0;
   s.landedAt = s.time;
+  s.give = real ? Math.min(1, m.drop / 0.8) : 0;
   s.speed = Math.hypot(dot(v, f), dot(v, r));
   if (grade === 'hand drag') {
     if (m.roll < 0) s.dragL = 1;
@@ -231,6 +234,7 @@ export function touchDown(s, g, h) {
   last.name = real ? nameTrick(a, s.grabs, s.shape) : '';
   s.almost = real && j.almost;
   a.trip = false;
+  a.hand = 0;
   if (sand && m.drop > 1.6 && Math.hypot(n.x, n.z) > 0.5 && s.time - s.slabbed > 4) kickSlab(s);
   s.on('land', m.drop, grade, last.name);
 }

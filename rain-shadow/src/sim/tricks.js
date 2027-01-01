@@ -89,6 +89,7 @@ const TIMES = ['', '', 'double', 'triple', 'quad', 'quint', 'sextuple', 'septupl
  * @param t.dipsSeen times the feet really went over the head
  * @param t.trip a flip that came from burying the tips   @param t.vault went up on a pole
  * @param t.butter spun off the crest of a dune on the tips   @param t.plant over an arm in it
+ * @param t.hand over one hand on the snow
  * @param grabs names of the grabs held   @param shape seconds the feet spent in each shape
  */
 export function nameTrick(t, grabs, shape) {
@@ -99,7 +100,8 @@ export function nameTrick(t, grabs, shape) {
   const tumbled = flips > 0;
   let plain = false;
 
-  if (t.plant && tumbled) said.push('elbow plant');
+  if (t.hand) said.push('hand plant');
+  else if (t.plant && tumbled) said.push('elbow plant');
   else if (t.butter) said.push('brink butter', t.dir > 0 ? 'left' : 'right', String(total));
   else if (tumbled && Math.abs(t.turns) < 90) {
     const sideways = Math.abs(t.leanX) > Math.abs(t.leanY) * 1.6;
