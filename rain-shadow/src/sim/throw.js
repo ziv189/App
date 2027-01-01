@@ -5,12 +5,11 @@ import { SLIM, TUCK } from './air.js';
 import { armSpin, butterSpin } from './brink.js';
 import { handTime } from './handplant.js';
 import { DRAG_STANDING, GRAVITY, HELP, LIMITS, RAD } from './numbers.js';
-import { lookForRails, meetsRail } from './railaim.js';
+import { lookForRails, lostIt, meetsRail, softLip } from './railaim.js';
 import { planTurn } from './railoff.js';
 import {
   clamp, copy, cross, dot, flatten, length, qaxis, qbasis, qconj, qcopy, qmul, qnormalize, qrotate, quat, set, vec,
 } from './vec.js';
-import { CARRY, LIFT } from './land/wind.js';
 import { STEEP } from './steep.js';
 import { facing, fallBack, pushOff } from './vert.js';
 import * as W from './world.js';
@@ -59,16 +58,17 @@ export function makeFlight() {
     // Rails (railaim.js, railoff.js). The one this flight comes down on, where, which way along it, how far off its line it
     // would be, and how long the legs may be as they get there.
     rail: null, railAt: 0, railWay: 1, miss: 0, fits: 9, aim: vec(),
+    reaching: false, lentX: 0, lentZ: 0, // whether the feet are on their way to it, and the m/s that this has added to your flight
     leaves: null, beside: false, sideways: false, fromRail: false, // the one you just stepped off, jumping over to the next one, skis across
     planned: false, toRail: false, face: 0, goal: 0, tilt: quat(), // a turn that ends exactly when the skis touch
     quiet: false, // the sticks still hold your balance, so they don't move your feet yet
     wall: false, deck: false, fakie: false, natural: 0, // up over the edge of a wall (vert.js): whether it is the deck you come down on, and how you turn by yourself
-    inX: 0, inZ: 0, own: 0, slope: 0, below: 0, hold: 0, reach: 0, // the way back into the pipe, how fast the wall alone throws you that way, how steep it is, how far under its edge you land, how long you have been leaning out, and how long your legs will be
+    inX: 0, inZ: 0, dx: 0, dz: 0, own: 0, slope: 0, below: 0, hold: 0, reach: 0, // the way back into the pipe, how its edge falls along the hill, how fast the wall alone throws you that way, how steep it is, how far under its edge you land, how long you have been leaning out, and how long your legs will be
   };
 }
 
 /** Fly on from here with nobody touching anything, and see where the skis meet the ground, or a rail. */
-export function forecast(s, a) {
+export function forecast(s, a, again = false) {
   if (a.wall) {
     fallBack(s, a);
     return;
@@ -80,7 +80,7 @@ export function forecast(s, a) {
   const dt = s.landIn < 0.5 ? 1 / 160 : 1 / 80;
   let t = 0;
   let last = 1;
-  lookForRails(a);
+  lookForRails(a, again);
   for (; t < 7; t += dt) {
     const k = length(v) * DRAG_STANDING;
     v.x -= v.x * k * dt;
@@ -88,8 +88,9 @@ export function forecast(s, a) {
     v.z -= v.z * k * dt;
     if (s.gust > 0) {
       // Nobody knows how long a gust lasts. Count on it as it is now.
-      v.x += CARRY * s.gust * dt;
-      v.y += LIFT * s.gust * dt;
+      v.x += W.wind.x * W.wind.carry * s.gust * dt;
+      v.y += W.wind.lift * s.gust * dt;
+      v.z += W.wind.z * W.wind.carry * s.gust * dt;
     }
     p.x += v.x * dt;
     p.y += v.y * dt;
@@ -107,6 +108,10 @@ export function forecast(s, a) {
       break;
     }
     last = gap;
+  }
+  if (lostIt(a)) {
+    forecast(s, a, true);
+    return;
   }
   a.lands = s.airTime + Math.max(0.02, t + dt);
   copy(a.spot, p);
@@ -139,8 +144,8 @@ export function aimPath(q, n, v) {
 /** Leaving the ground. `s.v` already has the pop in it, `a.throw` what the hands did. */
 export function takeOff(s, a) {
   s.airTime = 0;
-  a.dips = a.turns = a.shoulder = a.helped = a.tip = 0;
-  a.loose = a.under = false;
+  a.dips = a.turns = a.shoulder = a.helped = a.tip = a.lentX = a.lentZ = 0;
+  a.loose = a.under = a.reaching = false;
   a.smallAt = a.dropAt = -1;
   a.dipsSeen = 0;
   a.slim = SLIM;
@@ -152,6 +157,7 @@ export function takeOff(s, a) {
   s.landIn = 9;
   a.stands = Math.min(STANDS, s.leg + 0.01);
   forecast(s, a);
+  if (!a.fromRail) softLip(s, a);
   a.hop = (a.lands < 0.5 && !a.wall) || a.vault || a.hand !== 0; // on a pole the skis just hang there
   if (!a.hop) a.stands = STANDS;
   if (a.hand !== 0) a.room = a.lands = handTime(a, s.leg);
@@ -290,6 +296,7 @@ export function lateThrow(s, a) {
     a.stands = STANDS;
     forecast(s, a);
   }
+  if (!a.fromRail) softLip(s, a);
   if (a.waiting) throwTrick(s, a);
   else if (a.rail !== null && a.thrown && !a.planned && !a.leant && HELP[s.help].landing > 0) planTurn(s, a, a.wind, a.dir, false, a.turns * RAD);
 }

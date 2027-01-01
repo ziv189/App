@@ -62,7 +62,7 @@ function loop(lift) {
   const [fx, fz] = [(b[0] - a[0]) / l, (b[2] - a[2]) / l];
   const half = gauge / 2;
   const points = [];
-  const side = (list, t, up) => {
+  const side = (list, t, up, under = 0) => {
     for (let i = 1; i < list.length; i++) {
       const [p, q] = [list[i - 1], list[i]];
       const long = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
@@ -70,7 +70,7 @@ function loop(lift) {
       const deep = lift.kind === 'belt' ? 0 : SAG * long * long;
       for (let k = i === 1 ? 0 : 1; k <= parts; k++) {
         const u = k / parts;
-        points.push([p[0] + (q[0] - p[0]) * u - fz * t, p[1] + (q[1] - p[1]) * u - deep * 4 * u * (1 - u), p[2] + (q[2] - p[2]) * u + fx * t, up]);
+        points.push([p[0] + (q[0] - p[0]) * u - fz * t, p[1] + (q[1] - p[1]) * u - deep * 4 * u * (1 - u) - under, p[2] + (q[2] - p[2]) * u + fx * t, up]);
       }
     }
   };
@@ -83,7 +83,7 @@ function loop(lift) {
   };
   side(held, half, 1);
   wheel(b, 1, 0);
-  side([...held].reverse(), -half, 0);
+  side([...held].reverse(), -half, 0, lift.kind === 'belt' ? 0.55 : 0); // a belt comes back under itself
   wheel(a, -1, 0);
   // Even steps, so that everything moves at one speed.
   const long = [0];

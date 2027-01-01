@@ -99,9 +99,10 @@ export function ramp({ name, x, z, faces, half, wall = 0.35, draw, made = 'groom
 /**
  * `section` gets a pen that starts `from` meters to the left of the path, at height 0 and level, and draws to the right.
  * Left is negative. `scale` may change the height along the way, `fade` lets both ends run out softly instead of being cut.
- * `path` are map points; `closed` joins the last to the first.
+ * `path` are map points; `closed` joins the last to the first. `inside` tells where between its sides it is a pipe, and
+ * `more` how many meters of it there are before its start and after its end: less than 0 where the walls only run out.
  */
-export function sweep({ name, path, step = 2, closed = false, from, section, scale = 1, fade = 0, made = 'groomed', cut = null, inside = null }) {
+export function sweep({ name, path, step = 2, closed = false, from, section, scale = 1, fade = 0, made = 'groomed', cut = null, inside = null, more = [0, 0] }) {
   const c = curve(path, step, closed);
   const profile = section(drawProfile(from, 0, 0)).done();
   const to = profile.endS;
@@ -129,8 +130,9 @@ export function sweep({ name, path, step = 2, closed = false, from, section, sca
       if (o.s < 0 || o.s > c.length || !inside(profile.marks, o.t)) return false;
       out.fx = c.fx[o.i];
       out.fz = c.fz[o.i];
-      out.s = o.s;
-      out.long = c.length;
+      out.s = o.s + more[0];
+      out.long = more[0] + c.length + more[1];
+      out.tall = size(o.s, c.length) * end(o.s);
       return true;
     }),
   });
@@ -295,14 +297,14 @@ export function jump({ name, x, z, faces, gap, lip, half = 3.2, deck = half + 1.
 }
 
 /** A pipe along map points: a level floor, two round walls up to `steep` degrees, decks on top, and banks outside. */
-export function pipe({ name, path, floor, r, high, steep = 80, deck = 4, outside = 38, made = 'groomed', step = 4, fade = 0 }) {
+export function pipe({ name, path, floor, r, high, steep = 80, deck = 4, outside = 38, made = 'groomed', step = 4, fade = 0, more }) {
   const most = Math.acos(Math.max(-1, 1 - high / r)) / RAD;
   const a = Math.min(steep, most);
   const bend = r * (1 - Math.cos(a * RAD)); // where the round part ends and the wall goes on straight
   const straight = steep < most;
   const wall = r * Math.sin(a * RAD) + (straight ? (high - bend) / Math.tan(a * RAD) : 0);
   const piece = sweep({
-    name, path, step, made, fade,
+    name, path, step, made, fade, more,
     inside: (marks, t) => t > marks.left.s && t < marks.right.s,
     from: -(floor / 2 + wall + deck + high / Math.tan(outside * RAD)),
     section(pen) {

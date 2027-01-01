@@ -1,7 +1,5 @@
 // The quiet side: The Scoop, Leftovers (35) and Ice Tray (33).
 
-import { noise } from '../noise.js';
-
 const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
 export function build(k) {
@@ -62,29 +60,46 @@ function leftovers(k) {
 
 const ROWS = 6;
 const COLS = 5;
-const LONG = 5.6; // from one block to the next below it
-const WIDE = 6.2; // and to the one beside it
+const LONG = 5.8; // from one block to the next below it
+const WIDE = 6.4; // and to the one beside it
+const SOFT = 7; // meters at both sides over which the blocks get lower and lower
 
 function tray(k) {
   const X = 2694;
   const Z = 1060;
   const faces = 240;
+  // The water froze in rows, and not one of them is quite straight.
+  const wave = (t) => 0.55 * Math.sin(t * 0.33 + 1) + 0.3 * Math.sin(t * 0.81);
+  const wide = COLS * WIDE;
   k.field({
-    name: 'Ice Tray', x: X, z: Z, faces, long: ROWS * LONG, wide: COLS * WIDE, size: 0.5, made: 'powder',
+    name: 'Ice Tray', x: X, z: Z, faces, long: ROWS * LONG, wide, size: 0.5, made: 'powder',
     // Snow has filled up behind every block, so there is nothing to run into: each one rises out of the hill, lies level
-    // on top, and ends in a drop of 2 m onto the next. Hopping keeps your speed as it is.
+    // on top, and ends in a drop of 2 m onto the next. Hopping keeps your speed as it is. Between two blocks side by side
+    // there is only a shallow dent, because people cross here from every direction.
     raise(s, t, y) {
-      const i = Math.min(ROWS - 1, Math.floor(s / LONG + ROWS / 2));
-      const j = Math.min(COLS - 1, Math.floor(t / WIDE + COLS / 2));
-      const u = s - (i - ROWS / 2) * LONG;
-      const v = Math.abs(t - (j - COLS / 2 + 0.5) * WIDE);
-      const long = smooth(u / 5) * 0.35 + Math.min(1, u / 5) * 0.65;
-      return y + (2.1 - 0.1 * i + 0.15 * noise(i * 1.7, j * 2.3, 11)) * long * smooth((5.1 - u) / 0.5) * smooth((2.7 - v) / 1.3);
+      const at = s + wave(t) * smooth((ROWS * LONG / 2 - Math.abs(s)) / 3);
+      const i = Math.min(ROWS - 1, Math.max(0, Math.floor(at / LONG + ROWS / 2)));
+      const u = at - (i - ROWS / 2) * LONG;
+      const v = Math.abs(t - (Math.min(COLS - 1, Math.floor(t / WIDE + COLS / 2)) - COLS / 2 + 0.5) * WIDE);
+      const rise = smooth(u / 5) * 0.35 + Math.min(1, u / 5) * 0.65;
+      const dent = 0.3 * (1 - smooth((WIDE / 2 - v) / 1.6));
+      const side = smooth((wide / 2 - Math.abs(t)) / SOFT);
+      return y + Math.max(0, (1.75 - 0.05 * i) * side - dent * side) * rise * smooth((LONG - 0.5 - u) / 0.5);
     },
   });
-  const p = k.from(X, Z, faces, -34);
+  // A line on every edge, so that you can count them from above.
+  for (let i = 1; i <= ROWS; i++) {
+    const points = [];
+    for (let t = -wide / 2 + SOFT - 2; t <= wide / 2 - SOFT + 2; t += 1.5) {
+      const s = (i - ROWS / 2) * LONG - 1.05;
+      const p = k.from(X, Z, faces, s - wave(t) * smooth((ROWS * LONG / 2 - Math.abs(s)) / 3), t);
+      points.push([p.x, p.z]);
+    }
+    k.dye({ points, wide: 0.1 });
+  }
+  const p = k.from(X, Z, faces, -36);
   k.start('icetray', {
-    x: p.x, z: p.z, faces, speed: 4, end: 56,
-    lines: ['Six blocks down. Hop from each to the next.', 'Faster: every second one.', 'The lanes between them are for changing your mind.', 'Diagonal is hardest. The gap is wider and you land sideways.'],
+    x: p.x, z: p.z, faces, speed: 4, end: 58,
+    lines: ['Six blocks down. Hop from each to the next, 2 m at a time.', 'Faster: every second one.', 'Out to the left or the right they get lower and lower, down to nothing.', 'Diagonal is hardest. You land across the hill.'],
   });
 }

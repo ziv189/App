@@ -3,6 +3,7 @@
 // A region is a file in regions/ with two functions. `shape(k)` does the big jobs on the ground (jobs.js) and runs for
 // every region before anything is built. `build(k)` puts things on top of it. What each block does is in shapes.js.
 
+import { belt } from './belts.js';
 import { frame } from './frames.js';
 import { clearings, single, thickets } from './forest.js';
 import * as jobs from './jobs.js';
@@ -39,6 +40,9 @@ export function makeKit(world, region) {
 
     /** Something that moves and can be skied on and into (movers.js). */
     mover,
+
+    /** A strip that moves under your skis and carries you along (belts.js). */
+    belt,
 
     /**
      * Where you arrive when you pick this place on the map: standing at (x, z), or already rolling at `speed` m/s.

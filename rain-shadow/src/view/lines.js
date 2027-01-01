@@ -1,12 +1,15 @@
 // The rows and columns of something built. A piece says where it bends and where it was cut (`net` in sim/land/shapes.js).
 // Here they are put in order: rows in groups that end at a cut, columns in strips, and every one left out that lies on a
 // straight line between its neighbors anyway. Where more of them are needed is up to weave.js.
+//
+// Something very long, like a dune or a cliff, comes in sections, so that what is far away of it can be drawn simpler.
 
 import { nearest } from '../sim/land/frames.js';
 import { measure } from './shape.js';
 
 export const HAIR = 0.001; // meters from an edge where its height is read: a hair to the right side of it
-export const LONGEST = 16; // meters from one row to the next, or something small between them would be missed
+const SECTION = 200; // meters along something long
+const LOOKS = 7; // places along a row or a column where it is compared with its neighbors
 
 const give = (v) => (typeof v === 'function' ? v : () => v);
 const same = (a, b) => Math.abs(a - b) < 1e-4;
@@ -42,8 +45,12 @@ function makeStrip(given, wall) {
   return { cols: given.map((_, i) => i), wall, at };
 }
 
-/** `most` is how far anything may be off. Answers { groups, strips, place, inside, read, spot }. */
-export function drawLines(piece, order, most) {
+/**
+ * Answers { sections, strips, place, inside, spot, read, thin }. A section is a group of rows. `thin(most, longest)` gives
+ * the same with fewer rows and columns: nothing is further off than `most` meters, and no two are further apart than
+ * `longest`.
+ */
+export function drawLines(piece, order) {
   const { net } = piece;
   const out = { x: 0, z: 0 };
   const put = piece.curve ? placeBeside(piece.curve) : net.place;
@@ -52,8 +59,8 @@ export function drawLines(piece, order, most) {
   const cuts = net.cuts ?? [];
   const sideCuts = net.sideCuts ?? [];
   const isCut = (s) => cuts.some((c) => same(c, s));
-  const groups = split(inOrder([...net.rows, ...cuts]), cuts);
-  const first = groups[0][0];
+  const sections = split(inOrder([...net.rows, ...cuts]), cuts).flatMap((rows) => (piece.curve ? inSections(rows) : [rows]));
+  const first = sections[0][0];
   const room = piece.curve ? roomBeside(piece.curve) : (s, t) => t;
   const straight = net.cols.every((c) => typeof c === 'number');
   const tops = straight ? split(inOrder([...net.cols, ...sideCuts]), sideCuts) : [net.cols];
@@ -83,9 +90,11 @@ export function drawLines(piece, order, most) {
     return place(r, t + Math.sign(across) * Math.min(by, Math.abs(across) * 0.25));
   }
   /** A corner: where it is, how high, whether the piece changes anything there, and the place next to it where that was read. */
-  function spot(s, rows, strip, v) {
-    const { x: rx, z: rz } = read(s, rows, strip, v, HAIR);
-    const c = measure(rx, rz, order, { x: 0, y: 0, z: 0, rx, rz, adds: false });
+  function spot(s, rows, strip, v, c = { x: 0, y: 0, z: 0, rx: 0, rz: 0, adds: false }) {
+    const p = read(s, rows, strip, v, HAIR);
+    c.rx = p.x;
+    c.rz = p.z;
+    measure(c.rx, c.rz, order, c);
     // A deck can begin wider than the lip before it, right at the cut. So its width is read inside as well.
     place(s, strip.at(v, inside(s, rows, HAIR)));
     c.x = out.x;
@@ -93,28 +102,47 @@ export function drawLines(piece, order, most) {
     return c;
   }
 
-  /** Leave out every row or column that lies on the line between two others. `look` gives some corners of it. */
-  function thin(list, look) {
-    const all = list.map(look);
-    for (let i = 0; i < list.length - 2; ) {
-      let to = i + 1;
-      const fits = (k) => all[i].every((a, n) => {
-        const c = all[k][n];
-        if (Math.hypot(c.x - a.x, c.z - a.z) > LONGEST) return false;
-        for (let m = i + 1; m < k; m++) if (aside(a, all[m][n], c) > most * 0.5) return false;
+  /** What some corners of each row or column look like, worked out once for both versions of the net. */
+  const across = strips.flatMap((strip) => some(strip.cols, LOOKS).map((v) => [strip, v]));
+  const along = sections.flatMap((rows) => some(rows, LOOKS).map((s) => [s, rows]));
+  const ofRows = sections.map((rows) => rows.map((s) => across.map(([strip, v]) => spot(s, rows, strip, v))));
+  const ofCols = strips.map((strip) => strip.cols.map((v) => along.map(([s, rows]) => spot(s, rows, strip, v))));
+
+  /** Leave out every one that lies on the line between two others. */
+  function fewer(list, seen, most, longest) {
+    const kept = [list[0]];
+    for (let i = 0; i < list.length - 1; ) {
+      const fits = (k) => seen[i].every((a, n) => {
+        const c = seen[k][n];
+        if (Math.hypot(c.x - a.x, c.z - a.z) > longest) return false;
+        for (let m = i + 1; m < k; m++) if (aside(a, seen[m][n], c) > most * 0.9) return false;
         return true;
       });
+      let to = i + 1;
       while (to + 1 < list.length && fits(to + 1)) to++;
-      list.splice(i + 1, to - i - 1);
-      all.splice(i + 1, to - i - 1);
-      i++;
+      kept.push(list[to]);
+      i = to;
     }
+    return kept;
   }
-  const across = strips.flatMap((strip) => some(strip.cols, 7).map((v) => [strip, v]));
-  for (const rows of groups) thin(rows, (s) => across.map(([strip, v]) => spot(s, rows, strip, v)));
-  const along = groups.flatMap((rows) => some(rows, 7).map((s) => [s, rows]));
-  for (const strip of strips) thin(strip.cols, (v) => along.map(([s, rows]) => spot(s, rows, strip, v)));
-  return { groups, strips, place, inside, read, spot };
+  const thin = (most, longest) => ({
+    sections: sections.map((rows, i) => fewer(rows, ofRows[i], most, longest)),
+    strips: strips.map((strip, i) => ({ ...strip, cols: fewer(strip.cols, ofCols[i], most, longest) })),
+  });
+  return { sections, strips, place, inside, spot, read, thin };
+}
+
+/** Rows of something long in pieces that share their first and last row with their neighbors. */
+function inSections(rows) {
+  const long = rows[rows.length - 1] - rows[0];
+  const n = Math.round(long / SECTION);
+  if (n < 2) return [rows];
+  const parts = [[]];
+  rows.forEach((s, i) => {
+    parts.at(-1).push(s);
+    if (i < rows.length - 1 && parts.length < n && s >= rows[0] + (long * parts.length) / n) parts.push([s]);
+  });
+  return parts;
 }
 
 /** How far b lies off the line from a to c. */

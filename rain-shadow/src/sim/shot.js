@@ -42,6 +42,8 @@ export function makeShot() {
   for (const k of RAILS) s[k] = 0;
   s.railKind = 0; // 0 none, 1 round, 2 flat, 3 box, 4 log, 5 wire, 6 edge
   s.railMade = ''; // 'steel', 'plastic', 'wood'
+  s.rail = null; // the rail itself (land/rails.js), while you slide on it and already on your way down to it
+  s.railSide = 1; // the way the skis lie across it, or will if nothing else says so: 1 turned to the left
   return s;
 }
 
@@ -76,6 +78,9 @@ export function takeShot(shot, skier) {
   for (let i = 0; i < 4; i++) shot[RAILS[i]] = on ? slide[SLIDE[i]] : 0;
   shot.railKind = on ? railKind(slide.rail) : 0;
   shot.railMade = on ? slide.rail.made : '';
+  shot.rail = on ? slide.rail : skier.mode === AIR ? skier.flight.rail : null;
+  const { leanX } = skier.hands;
+  shot.railSide = !on && Math.abs(leanX) > 0.25 ? -Math.sign(leanX) : slide.side1;
   return shot;
 }
 
@@ -112,5 +117,7 @@ export function blendShots(out, a, b, k) {
   for (let i = 0; i < 4; i++) out[RAILS[i]] = mix(a[RAILS[i]], b[RAILS[i]], same);
   out.railKind = b.railKind;
   out.railMade = b.railMade;
+  out.rail = b.rail;
+  out.railSide = b.railSide;
   return out;
 }

@@ -1,20 +1,26 @@
 // 60. The Gantry and 62. Rolling Stock (p.43) stand on one straight line, because of trick 14: off the conveyor and onto
 // a wagon (p.56). The long heap from Pile Nine ends at the gantry, and where the gantry lets go of you the hump of the
 // rail yard begins. Gravity sorted the wagons here, so the track falls, and every roof is a little lower than the last.
+//
+// "On the hour they get shunted, so sometimes they are moving" (p.43). On the track beside them it is always that hour.
 
 import { drawProfile } from '../../profile.js';
+import { layTrack, longOf, runTrain } from '../trains.js';
 import { BED, heap, humps, road, slab, smooth } from './dry-ground.js';
 
 export const LINE = { x: 5122, z: 2878, faces: 264 }; // the top of the gantry, and the way west
-export const GANTRY = { long: 38, angle: 18, top: 36.25 };
+/** `on` is how many meters before the bend its frame begins, and `top` how high the bend is over the lake bed. */
+export const GANTRY = { long: 38, angle: 18, on: 3.4, top: 36.1 };
 export const WAGONS = { count: 11, first: 82, long: 12, gap: 3, high: 3.2, wide: 4, fall: 1.23, tilt: 3.5 };
+/** The track beside them, `t` meters to the right, where three wagons and an engine go to and fro. It ends at `foot`. */
+export const SHUNT = { t: 5.9, foot: 252, cars: ['wagon', 'wagon', 'wagon', 'engine'], gap: 1.8, top: 3 };
 
 const WAY = WAGONS.long + WAGONS.gap;
 const LAST = WAGONS.first + WAGONS.count * WAY - WAGONS.gap;
 
-// The hump drawn from the side, in meters over the lake bed. It falls with the gantry, two meters under it, then steeper
-// where the gantry ends, and then carries the track.
-const hump = drawProfile(-16, 36.3, -1).lineTo(-2).arc(-21, 14).lineTo(33).arc(-27, 20).lineToHeight(18.2).arc(-3.5, 32).lineTo(WAGONS.first - 3).mark('track')
+// The hump drawn from the side, in meters over the lake bed. At the gantry it falls away under it, runs along below it,
+// gets steeper where the gantry ends, and then carries the track.
+const hump = drawProfile(-16, 36.3, -1).lineTo(-3).arc(-25, 8).lineTo(7).arc(-18, 20).lineTo(33).arc(-27, 20).lineToHeight(18.2).arc(-3.5, 32).lineTo(WAGONS.first - 3).mark('track')
   .lineTo(LAST - 2, (-Math.atan(WAGONS.fall / WAY) * 180) / Math.PI).arc(-9, 20).lineToHeight(0.5).arc(0, 20).done();
 const o = { y: 0, slope: 0 };
 export const humpAt = (s) => hump.at(s, o).y;
@@ -32,23 +38,27 @@ export function build(k) {
     half: (s) => 4.5 + 4.5 * smooth((s - 16) / 20),
   });
 
-  // The gantry. You ride onto it without a hop, and you can't miss it by more than the salt beside it.
-  const a = at(0);
-  const b = at(GANTRY.long * Math.cos((GANTRY.angle * Math.PI) / 180));
-  const low = GANTRY.top - GANTRY.long * Math.sin((GANTRY.angle * Math.PI) / 180);
-  k.rail({ name: 'The Gantry', kind: 'box', wide: 1.2, made: 'steel', sea: true, points: [[a.x, a.z, BED + GANTRY.top], [b.x, b.z, BED + low]] });
+  // The gantry. Its frame begins just over the salt, so you ride onto it without a hop. Then it bends down, 38 m of it.
+  const steep = (GANTRY.angle * Math.PI) / 180;
+  const a = at(-GANTRY.on);
+  const b = at(0);
+  const c = at(GANTRY.long * Math.cos(steep));
+  const low = GANTRY.top - GANTRY.long * Math.sin(steep);
+  k.rail({ name: 'The Gantry', kind: 'box', wide: 1.2, made: 'steel', sea: true, points: [[a.x, a.z, BED + humpAt(-GANTRY.on) + 0.12], [b.x, b.z, BED + GANTRY.top], [c.x, c.z, BED + low]] });
   for (const s of [12, 23, 33]) {
-    for (const t of [-1.6, 1.6]) {
+    for (const t of [-0.75, 0.75]) {
       const p = at(s, t);
-      k.box({ x: p.x, z: p.z, faces: LINE.faces, long: 0.3, wide: 0.3, high: GANTRY.top - 0.32 * s - humpAt(s), tone: 'steel' });
+      k.box({ x: p.x, z: p.z, faces: LINE.faces, long: 0.3, wide: 0.3, high: GANTRY.top - Math.tan(steep) * s - humpAt(s) - 0.1, tone: 'steel' });
     }
   }
 
-  // Up onto the first roof, round on top, so that nobody gets thrown across it.
-  const up = at(58);
-  const ramp = slab(k, { name: 'the loading ramp', ...up, faces: LINE.faces, half: 2.6, wall: 0.6, made: 'salt', draw: (pen) => pen.arc(15, 24).line(0.6).arc(-3, 36).mark('top').line(0.4) });
+  // Up onto the first roof, round on top, so that nobody gets thrown across it. And the same again for the track beside it.
+  const loading = (name, t, half) => slab(k, { name, ...at(58, t), faces: LINE.faces, half, wall: 0.5, made: 'salt', draw: (pen) => pen.arc(15, 24).line(0.6).arc(-3, 36).mark('top').line(0.4) });
+  const ramp = loading('the loading ramp', 0, 2.6);
+  shunting(k, at, loading);
   board = ramp.y + ramp.marks.top.y + 2260 - BED - 0.12;
   WAGONS.first = 58 + ramp.long + 1.2;
+  layTrack(k, { name: 'the hump', path: pair(WAGONS.first, LAST + 14) });
   for (let i = 0; i < WAGONS.count; i++) {
     const s = WAGONS.first + i * WAY + WAGONS.long / 2;
     k.block({ name: `wagon ${i + 1}`, ...at(s), faces: LINE.faces, long: WAGONS.long, wide: WAGONS.wide, top: BED + roofAt(i, WAGONS.long / 2), tilt: WAGONS.tilt, made: 'tin' });
@@ -63,6 +73,21 @@ export function build(k) {
   slab(k, { name: 'the way down', ...off, on: last, faces: LINE.faces, half: 3.2, wall: 1.6, made: 'salt', draw: (pen) => pen.arc(-15, 12).lineToHeight(-last + 0.3).arc(-4, 20).line(3) });
   turn(k, at);
   street(k, at);
+}
+
+/**
+ * Three wagons and an engine on the track beside them. They go down the hump and up again all day, slower than you walk
+ * downhill, so you can jump over from the standing roofs, ride along on theirs, and jump back further down.
+ */
+function shunting(k, at, loading) {
+  const ramp = loading('the other loading ramp', SHUNT.t, 2);
+  const foot = at(SHUNT.foot, SHUNT.t);
+  const head = at(58 + ramp.long + 0.8, SHUNT.t);
+  const track = layTrack(k, { name: 'the shunting track', path: [[foot.x, foot.z], [head.x, head.z]] });
+  const from = longOf(SHUNT.cars, SHUNT.gap) + 1;
+  const to = track.length - 0.4;
+  const takes = (to - from) / SHUNT.top + 8;
+  runTrain({ name: 'a wagon being shunted', track, cars: SHUNT.cars, gap: SHUNT.gap, from, to, top: SHUNT.top, wait: 9, start: takes + 6 });
 }
 
 const TURN = { s: 272, r: 20 }; // where it begins, and how tight the way through it is

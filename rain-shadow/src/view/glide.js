@@ -10,6 +10,7 @@
 //
 // The trick is to decide where you should sit in the PICTURE, and aim to put you there.
 
+import { makePlace, nearestOn } from '../sim/railline.js';
 import * as W from '../sim/world.js';
 import { clamp, mix, ramp, share } from '../sim/vec.js';
 
@@ -20,6 +21,7 @@ const FEEL = {
   behind: 4.2, fast: 0.6, flying: 0.7, closer: -0.8, crouched: -0.25, landed: -0.7, // meters back
   nearest: 2.8, // however you turn
   height: 0.85, side: 0.4, // meters above the snow, and off to one side
+  railHeight: 1, railSide: 0.3, // and on a rail: above its top, and that much further off to the side
   // Further off your line as a jump goes on, so that you don't hide your own landing. Only a little: the filmers go one
   // to three meters, but from there half of you is a dark shape in front of dark trees.
   aside: 0.4,
@@ -67,6 +69,9 @@ export function makeGlide(camera) {
   let cuts = -1;
   let mode = 0;
   let airTime = 0;
+  let rail = null; // the one you are on, or the camera still is
+  const onRail = { x: 0, v: 0 }; // 0 on the snow, 1 on a rail
+  const spot = makePlace();
 
   const glide = { camera, update, steady: false };
 
@@ -111,6 +116,14 @@ export function makeGlide(camera) {
     return sum / 4;
   }
 
+  /** A rail is ground too, for whoever films somebody on it: a camera under its top edge would see nothing but the rail. */
+  function steel(x, z) {
+    if (rail === null) return -Infinity;
+    nearestOn(rail, x, z, spot);
+    if (mode !== 3 && (spot.past !== 0 || Math.abs(spot.t) > 2.5)) rail = null; // past its end
+    return rail === null || Math.abs(spot.t) > 2.5 ? -Infinity : spot.y;
+  }
+
   /** The lowest the camera can be and still see a point over the ground, with room to spare. */
   function clears(px, py, pz, cx, cz, room) {
     const far = Math.hypot(px - cx, pz - cz);
@@ -131,6 +144,8 @@ export function makeGlide(camera) {
     dir.z = (s.f.z / l) * way;
     for (let i = 60; i > 0; i--) remember(s.p.x - dir.x * i * SPACING, s.p.z - dir.z * i * SPACING);
     back.x = FEEL.behind;
+    rail = null;
+    onRail.x = onRail.v = 0;
     back.v = above.x = above.v = pitch.v = roll.x = roll.v = knees.x = knees.v = aside.x = aside.v = settle = airTime = 0;
     cuts = s.cuts;
     mode = s.mode;
@@ -147,6 +162,7 @@ export function makeGlide(camera) {
       knees.v -= Math.min(FEEL.kneesMost, FEEL.knees * Math.max(0.3, (s.press - 9.8) / 14)) * 24;
     }
     mode = s.mode;
+    if (mode === 3) rail = s.rail;
     airTime = flying ? s.airTime : 0;
     settle = Math.max(0, settle - dt / 1.1);
 
@@ -182,7 +198,8 @@ export function makeGlide(camera) {
     const w2 = Math.sin(clock * 4.46 + 1.3) * calm;
     if (!flying) way = s.windDir < 0 ? -1 : 1;
     pull(aside, glide.steady ? 0 : FEEL.aside * way * big * ramp(part, 0.3, 0.75), flying ? 3.2 : 2, dt);
-    const side = FEEL.side + aside.x + 0.07 * w1 + 0.03 * w2;
+    pull(onRail, rail !== null ? 1 : 0, 4, dt);
+    const side = FEEL.side + FEEL.railSide * onRail.x + aside.x + 0.07 * w1 + 0.03 * w2;
     let cx = at.x - dir.z * side;
     let cz = at.z + dir.x * side;
     const fell = s.mode === 2 ? ramp(s.downTime, 0, 0.4) : 0;
@@ -196,8 +213,9 @@ export function makeGlide(camera) {
 
     // How high. Low over the snow, a share of the jump, and at the end whatever it takes to see
     // the landing over the knuckle.
-    const f = floor(cx, cz);
+    const f = Math.max(floor(cx, cz), steel(cx, cz) + FEEL.railHeight - FEEL.height);
     let yT = f + FEEL.height;
+    if (mode === 3) yT = Math.max(yT, s.base.y + FEEL.railHeight); // up there before the camera gets to where it begins
     if (flying) {
       yT = Math.max(yT, mix(yT, s.p.y, FEEL.rides * big));
       if (sees > 0) {

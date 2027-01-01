@@ -90,6 +90,7 @@ async function boot() {
     hints.tell(type, a, b);
     if (type === 'land') screens.say(c);
     else if (type === 'fall') screens.say(play.skier.why, 2.6); // the replay will say this one day
+    else if (type === 'end') screens.say(play.skier.why, 3.2);
   });
 
   let last = performance.now();

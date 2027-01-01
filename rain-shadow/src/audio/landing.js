@@ -5,6 +5,7 @@
 // A crash is thumps, and skis and poles going their own way (p.68).
 
 import { clamp, mix } from '../sim/vec.js';
+import { hardUnder, STONE, TIN, WOOD } from './hard.js';
 import { ANY, under } from './recipes.js';
 
 const SKI = 1.8; // meters from tip to tail
@@ -65,12 +66,21 @@ export function makeLanding(rig, ride, { shorts, random, about, either, hit, bur
       hit(shorts.slap, now + 0.005 + (ends + sides) * about(0.3), slap * 0.8, 0.98, shape.bright, 1 - first);
     }
 
+    // A roof booms, planks knock, and concrete only cracks.
+    const hard = hardUnder(s);
+    if (hard === TIN) {
+      hit(shorts.clang, now, (0.08 + 0.3 * big) * shape.weight, 0.42, 1500, first);
+      hit(shorts.clang, now + 0.004 + ends, (0.05 + 0.2 * big) * shape.weight, 0.55, 2100, 1 - first);
+    } else if (hard === WOOD) {
+      hit(shorts.knock, now, (0.1 + 0.34 * big) * shape.weight, 1.1, 2300);
+    } else if (hard === STONE) hit(shorts.clack, now, (0.06 + 0.2 * big) * shape.slap, 0.8, 5600, first);
+
     // What you landed in goes up, and on sand it goes on pouring.
     const up = (0.03 + 0.12 * big) * shape.up;
-    const flies = s.sand ? 1.2 : powder ? 1.3 : 0.55;
+    const flies = s.sand ? 1.2 : powder ? 1.3 : hard >= 0 ? 0.4 : 0.55;
     burst(under(s).land, now, up * flies, 0, 1 + big, s.sand || powder ? 1 : shape.bright / 4500);
     if (s.sand) ride.sheet = Math.max(ride.sheet, 0.3 + 0.6 * big);
-    else if (!powder) ride.spray = Math.max(ride.spray, 0.6 * big * shape.up);
+    else if (!powder && hard < 0) ride.spray = Math.max(ride.spray, 0.6 * big * shape.up);
     burst(ANY.cloth, now + 0.03, 0.012 + 0.03 * big);
 
     if (grade === 'sketchy') {
@@ -128,7 +138,7 @@ export function makeLanding(rig, ride, { shorts, random, about, either, hit, bur
     }
     // Whatever you threw up settles after you.
     if (s.sand) ride.sheet = Math.max(ride.sheet, 0.8);
-    else ride.spray = Math.max(ride.spray, 0.45);
+    else if (hardUnder(s) < 0) ride.spray = Math.max(ride.spray, 0.45);
     if (kind === 'tree') {
       hit(shorts.knock, now, 0.5 + 0.12 * hard, 1, 3200);
       hit(shorts.clack, now + 0.012, 0.2, 0.9, 7000);

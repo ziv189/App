@@ -1,6 +1,6 @@
 // Station Street: the great staircase below the square, the boarding house, and the laundry by the river.
 
-import { block, kicker, lamp, rail, sign, solid, start, steps } from './hollis-kit.js';
+import { block, heap, kicker, lamp, rail, sign, solid, start, steps } from './hollis-kit.js';
 import { LAUNDRY, ROOFS, STATION } from './hollis-streets.js';
 
 export function build(k) {
@@ -38,6 +38,8 @@ function banister(k) {
   };
   kicker(k, a, s0 - 3.5, 0, { up: 0.56, steep: 15, half: 1, made: 'hardpack' });
   rail(k, a, 'The Banister', 'round', line(0.68).map(([s, y]) => [s, 0, y]), { sea: true });
+  // To the right of it somebody has put a shovel of snow on the top step of every flight, and that is enough to clear it.
+  for (let i = 0; i < 3; i++) kicker(k, a, foot(i) - 0.1, 2.9, { up: 0.34, steep: 13, half: 1.3, made: 'hardpack', name: 'a shovel of snow' });
   // Stone ledges on both sides. They bend where the stairs do.
   for (const t of [-5.6, 5.6]) {
     for (let i = 0; i < 3; i++) {
@@ -54,7 +56,7 @@ function banister(k) {
   sign(k, a, s0 - 50, -8, 'The Banister');
   start(k, 'banister', a, s0 - 56, 0, { speed: 11, end: 115, lines: [
     'The whole handrail. Six bends and 11 m of drop, and nobody has done it twice in a row.',
-    'Jump one flight at a time. The snow on the landings slopes for a reason.',
+    'On the right, jump one flight at a time. The snow on the landings slopes for a reason.',
     'The stone ledges outside go all the way down, and you can step off any time.',
     'Beside the stairs the hill makes three good rollers.',
   ] });
@@ -67,6 +69,9 @@ function roofs(k) {
   const part = (s0, s1, back, tilt, made) => block(k, a, (s0 + s1) / 2, 0, { name: 'tin roof', long: s1 - s0, wide: 10, top: back - ((s1 - s0) / 2) * Math.tan((tilt * Math.PI) / 180), tilt, made });
   // Last night's snow lies on the lower two and takes the worst out of it. The last 3 m have slid off already.
   const roof = (s0, s1, back, tilt) => {
+    // What has slid off it lies along both of its sides, up to the edge: you can step off there, and on again.
+    const foot = s0 > 3 ? [] : [[-6, back - 1.7]]; // the first one begins on the street
+    heap(k, a, 0, [...foot, [s0, back - 0.03], [s1, back - 0.03 - (s1 - s0) * Math.tan((tilt * Math.PI) / 180)]], { name: 'snow beside the roof', half: 5, round: 1.8, fall: 0.74, high: 5, made: 'hardpack', straight: true });
     part(s0, s1, back, tilt, 'tin');
     if (s0 > 3) part(s0, s1 - 3, back, tilt, 'slab');
   };

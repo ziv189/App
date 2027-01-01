@@ -1,6 +1,7 @@
 // The middle of the forest: The Duvet, Hospital Corners and Long Sleeve.
 
 import { pillow, shelf, strip } from './closet-tools.js';
+import { packed } from './packed.js';
 
 const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 let duvet = null;
@@ -73,7 +74,7 @@ function corners(k) {
 function longSleeve(k) {
   const at = (s, t = 0) => strip(sleeve, s, t);
   const p = (s, t, h) => [...sleeve.point(s, t).slice(0, 2), h];
-  k.rail({ name: 'Long Sleeve', kind: 'log', wide: 0.42, points: [p(56, 0, 0.4), p(80, 0, 1.5)] });
+  packed(k, k.rail({ name: 'Long Sleeve', kind: 'log', wide: 0.42, points: [p(56, 0, 0.4), p(80, 0, 1.5)] }));
   // Snow up to the end of the log, as wide as a pair of skis needs.
   k.ramp({ name: 'the cuff', ...at(51.6), half: 1.3, wall: 0.5, made: 'powder', draw: (pen) => pen.arc(-5, 12).line(2.3) });
   // And a bank halfway, to get on from the side.

@@ -1,5 +1,6 @@
 // Right below Marsh Cabin: Fitted Sheet, The Mattress and Pillow Fight.
 
+import { ease } from '../shapes.js';
 import { bareSea, pillow, shelf, strip } from './closet-tools.js';
 
 const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -57,22 +58,22 @@ function fittedSheet(k) {
 }
 
 function mattress(k) {
-    const edge = strip(bed, 162 - BACK / 2); // the middle of what rises to it
+  const edge = strip(bed, 162 - BACK / 2); // the middle of what rises to it
   // How tall it is, from the left (south) to the right: 3 m, 11 m, 6 m. It runs out at both ends.
   const tall = (t) => 6.3 + 4 * smooth((t + 17) / 5) - 5 * smooth((t - 13) / 5);
+  const DEEP = 40; // meters behind the edge
   k.field({
-    name: 'The Mattress', ...edge, long: BACK, wide: 84, made: 'powder', size: 2, cuts: [BACK / 2],
+    name: 'The Mattress', ...edge, long: BACK + DEEP * 2, wide: 88, made: 'powder', size: 2, cuts: [BACK / 2],
     raise(s, t, y) {
+      const ends = smooth((42 - Math.abs(t)) / 9);
+      // On the left the snow below the edge is 4 m deeper, which leaves 3 of the 7. Both belong to one piece: with two
+      // there was a fence where they met, as thin as paper and 4 m high.
+      if (s > BACK / 2) return y + 4 * (1 - smooth((s - BACK / 2) / DEEP)) * smooth((-16 - t) / 4) * ends;
       const u = s / BACK + 0.5;
       const up = s - BACK / 2 + 7;
       // The last meters level out, so that you leave it straight ahead and not nose down.
-      return y + (tall(t) * smooth(u) + (up > 0 ? (up * up * LEVEL) / 14 : 0)) * smooth((42 - Math.abs(t)) / 9) * smooth(u * 6);
+      return y + (tall(t) * smooth(u) + (up > 0 ? (up * up * LEVEL) / 14 : 0)) * ends * smooth(u * 6);
     },
-  });
-  // On the left the snow below the edge is 4 m deeper, which leaves 3 of the 7.
-  k.field({
-    name: 'the deep end', ...k.from(edge.x, edge.z, edge.faces, BACK / 2 + 20, -30), faces: edge.faces, long: 40, wide: 28, made: 'powder', size: 2, cuts: [-20],
-    raise: (s, t, y) => y + 4 * (1 - smooth((s + 20) / 40)) * smooth((14 - Math.abs(t)) / 4),
   });
   for (const s of [34, 62]) k.lump({ name: 'a roller', ...strip(bed, s), long: 5, wide: 7, high: 0.6, kind: 'hill', drawn: false });
   k.clear({ path: bed.along(0, 120), half: 22 });
@@ -88,6 +89,8 @@ function mattress(k) {
 // Bunk Beds: two log decks where the bench under The Mattress ends. `EDGE` is where the ground breaks away under them.
 const EDGE = 302;
 
+const LADDER = -6.1; // how far left of the middle the ladder starts
+
 function bunks(k) {
   // Both rise one degree toward their edge, so that you leave them standing up and not nose down.
   const RISE = Math.tan(Math.PI / 180);
@@ -98,12 +101,27 @@ function bunks(k) {
   };
   const at = (s, t) => strip(bed, s, t);
   const snow = (s, t) => bareSea(...bed.point(s, t).slice(0, 2));
-  const up = deck('the log bridge', EDGE - 30, EDGE - 10, -5, 3.4, snow(EDGE - 30, -5) + 0.03);
+  const first = snow(EDGE - 30, -5) + 0.03;
+  // Snow has blown in under the bridge and up to the back of the top bunk, as wide as it is. Who misses the bridge still
+  // gets up there, and nobody runs into the back of it.
+  k.field({
+    name: 'snow behind the bunks', ...at(EDGE - 18, -5), long: 24, wide: 20, made: 'powder',
+    raise(a, t, y) {
+      const s = a - 18; // meters before the edge
+      const high = first + (s + 30) * RISE - 2260 - 0.02;
+      const from = bareSea(...bed.point(EDGE + s, -5).slice(0, 2)) - 2260;
+      const lane = Math.abs(t) < 1.7 ? 1 : smooth((s + 30) / 18);
+      const off = Math.max(0, Math.abs(t) - 3.6);
+      const ends = smooth((-6.2 - s) / 4) + (off === 0 ? 1 : 0);
+      return y + ease(from + (high - from) * lane - 0.75 * off - y + 0.1, 0.2) * Math.min(1, ends);
+    },
+  });
+  const up = deck('the log bridge', EDGE - 30, EDGE - 10, -5, 3.4, first);
   const top = deck('the top bunk', EDGE - 10, EDGE + 0.8, -5, 7, up);
   deck('the bottom bunk', EDGE - 6, EDGE + 2.6, 4.2, 7, snow(EDGE - 6, 4.2) + 0.03, 'powder');
-  // The ladder: a log from the outside corner of the top bunk down to the snow.
+  // The ladder: a log from the top bunk down to the snow. It begins low and in line with the left half of the bridge.
   const point = (s, t, sea) => [...bed.point(s, t).slice(0, 2), sea];
-  k.rail({ name: 'the ladder', kind: 'log', sea: true, points: [point(EDGE - 8, -8, up + 0.35), point(EDGE + 0.8, -8, top + 0.35), point(EDGE + 16, -8, snow(EDGE + 16, -8) + 0.7)] });
+  k.rail({ name: 'the ladder', kind: 'log', sea: true, points: [point(EDGE - 7, LADDER, up + 0.16), point(EDGE - 3, LADDER, top + 0.3), point(EDGE + 1.2, LADDER, top + 0.1), point(EDGE + 17, LADDER, snow(EDGE + 17, LADDER) + 0.5)] });
   // Corner posts and a roof, so that it looks like what it is called. The roof is only there to look at.
   for (const [s, t] of [[EDGE - 9.6, -8.8], [EDGE + 0.6, -8.8], [EDGE - 9.6, -1.1], [EDGE + 0.6, -1.1]]) k.post({ name: 'bunk post', ...at(s, t), high: 5.4, trunk: 0.14, tone: 'wood', on: t < -8 ? -1 : 0 });
   k.box({ ...at(EDGE - 3.7, -5), long: 13, wide: 8, high: 0.25, on: 4.4, tone: 'wood' });

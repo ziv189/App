@@ -2,7 +2,7 @@
 // in it, and always something you can do differently next time. It names the thing that went
 // wrong first: the pop, then the speed, then the shape, then the hands and knees.
 
-import { LIMITS, RAD, WIND_SLIP } from './numbers.js';
+import { LIMITS, RAD, SURFACES, WIND_SLIP } from './numbers.js';
 import * as W from './world.js';
 import { SLIM, TUCK } from './air.js';
 import { landing } from './land.js';
@@ -10,6 +10,7 @@ import { AIR } from './legs.js';
 import { worthEarly, worthLate } from './lip.js';
 import { COME_ROUND } from './setup.js';
 import { length } from './vec.js';
+import { PLANES } from './water.js';
 
 const ms = (seconds) => Math.round(Math.abs(seconds) * 100) * 10;
 const deg = (d) => Math.min(180, Math.round(Math.abs(d) / 5) * 5);
@@ -114,7 +115,14 @@ function wrongPlace(s, a, drop) {
 function onTheEdge(s, a) {
   const j = W.jumpAt(a.x, a.z);
   const t = j ? aside(j, s.p.x, s.p.z) : 0;
-  return j ? `Came down on the ${hand(t)} edge of the jump, ${meters(Math.abs(t))} off the middle.` : 'Came down on the edge.';
+  return j ? `Came down on the ${hand(t)} edge of the jump, ${meters(Math.abs(t))} off the middle.` : `Came down on the edge of ${called(W.standsAt(s.base.x, s.base.z))}.`;
+}
+
+/** Things carry their own names: "Mrs. Vance’s house", "the hedge", "wagon 7". The plain ones get a word in front of them. */
+function called(name) {
+  if (!name) return 'the hill';
+  if (/^(the|a|an) |^[A-Z]|\d$/.test(name)) return name;
+  return `${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}`;
 }
 
 export function whyYouFell(kind, s, a, m) {
@@ -165,9 +173,9 @@ export function whyYouFell(kind, s, a, m) {
     case 'edge':
       return onTheEdge(s, a);
     case 'hit':
-      return `Hit by ${s.met}, at ${kmh(s.speed)} km/h.`;
+      return `Hit by ${s.met}, at ${kmh(s.metAt)} km/h.`;
     case 'wall':
-      return 'Skied into the side of the jump.';
+      return `${s.mode === AIR ? 'Flew' : 'Skied'} into the side of ${called(s.met)} at ${kmh(s.speed)} km/h.`;
     case 'tips':
       return `Buried the tips at ${kmh(s.speed)} km/h. Weight back where the sand goes flat.`;
     case 'splits':
@@ -178,10 +186,29 @@ export function whyYouFell(kind, s, a, m) {
     case 'hard':
     case 'leaning':
       return onTheRail(kind, s, a, m);
+    case 'water':
+      // The Coldwater needs no number. Anywhere else the number is the lesson (p.43).
+      return s.surface === SURFACES.water ? 'Wet.' : `Too slow for water. ${kmh(PLANES)} km/h, you had ${Math.min(kmh(PLANES) - 1, kmh(s.had))}.`;
     case 'bail':
       return 'Bailed.';
     default:
       return 'Lost it.';
+  }
+}
+
+/** The four ends of the map (p.29), for somebody who has gone past one of them. */
+export function whyTheEnd(end, s) {
+  switch (end) {
+    case 'river':
+      return 'Wrong side of the river.';
+    case 'rope':
+      return 'Anjali says your name on the radio. Once.';
+    case 'haze':
+      return 'The haze closed in. Somewhere in it you turned around.';
+    default: {
+      const far = s.mode === AIR ? Math.round(Math.hypot(s.p.x - s.flight.x, s.p.z - s.flight.z)) : 0;
+      return far > 3 && far < 40 ? `The gorge is 40 meters across. You flew ${far}.` : 'The gorge is 40 meters across. Nobody has landed it yet.';
+    }
   }
 }
 

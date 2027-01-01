@@ -11,6 +11,9 @@ const EVERY = 13; // meters from post to post: a turn a second
 export function picket(k) {
   const road = trail({ name: 'the salt road', path: ROAD, half: HALF, made: 'salt', dish: 0.9 });
   const c = road.curve;
+  // The wind blows the salt off it to the east, all the way down the gentle side. Leave the road there and you still get
+  // somewhere: out onto the Flat.
+  trail({ name: 'blown salt', path: [[5592, 1470], [5596, 1600], [5602, 1740], [5626, 1870]], half: 52, made: (s, t) => (Math.abs(t) > 44 + 5 * Math.sin(s / 9) || Math.sin(s / 7 + t / 11) > 0.93 ? null : 'salt') });
   /** The map point `s` meters down the road and `t` to the right of its middle, and the way it runs there. */
   const at = (s, t) => {
     const i = Math.min(c.count - 2, Math.floor(s / c.step));

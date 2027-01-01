@@ -3,6 +3,8 @@
 //   seconds, `q` is how narrow it is. It swells for `rise`, stays for `hold`, dies away over `fall`.
 // Snow is bright and quick, sand is dark and slow. How loud is up to whoever plays them.
 
+import { hardUnder } from './hard.js';
+
 const row = (kind, from, to, slide, q, rise, hold, fall) => ({ kind, from, to, slide, q, rise, hold, fall });
 
 export const SNOW = {
@@ -37,6 +39,20 @@ export const SAND = {
   turnOut: row('bandpass', 880, 420, 0.55, 0.7, 0.19, 0, 0.14),
 };
 
+/** Tin, wood, concrete: nothing flies up, so there is only the short scratch of skis, poles and gloves. */
+export const HARD = {
+  shove: row('bandpass', 1900, 2700, 0.1, 0.9, 0.02, 0.01, 0.045),
+  leave: row('highpass', 4200, 5600, 0.06, 0.7, 0.003, 0, 0.014),
+  climb: row('highpass', 3600, 5600, 0.12, 0.6, 0.015, 0.02, 0.05),
+  hop: row('bandpass', 1500, 900, 0.06, 0.8, 0.006, 0.004, 0.025),
+  land: row('bandpass', 1700, 900, 0.08, 0.8, 0.004, 0.004, 0.03),
+  glove: row('bandpass', 1300, 1100, 0.5, 1.1, 0.05, 0.2, 0.1),
+  knees: row('lowpass', 500, 220, 0.2, 0.6, 0.02, 0.02, 0.08),
+  body: row('bandpass', 900, 480, 0.15, 0.6, 0.006, 0.01, 0.05),
+  turnIn: row('bandpass', 1700, 2900, 0.28, 1.1, 0.14, 0, 0.05),
+  turnOut: row('bandpass', 2600, 1500, 0.28, 1.1, 0.1, 0, 0.06),
+};
+
 export const ANY = {
   sag: row('bandpass', 1300, 420, 0.14, 0.7, 0.03, 0.01, 0.07), // a pop that came to nothing
   cloth: row('bandpass', 660, 440, 0.09, 0.75, 0.009, 0.006, 0.042), // the jacket slaps (p.25)
@@ -52,4 +68,4 @@ export const ANY = {
 };
 
 /** The table for whatever is under this skier. */
-export const under = (s) => (s.sand ? SAND : s.surface === 2 ? POWDER : SNOW);
+export const under = (s) => (s.sand ? SAND : s.surface === 2 || s.surface === 6 ? POWDER : hardUnder(s) >= 0 ? HARD : SNOW);

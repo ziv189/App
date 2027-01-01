@@ -1,5 +1,5 @@
 // What you hear once, at the moment it happens. This file answers everything the game tells.
-// Going up is in popping.js, coming down is in landing.js, and the small things are here.
+// Going up is in popping.js, coming down is in landing.js, rails are in railing.js, and the small things are here.
 //
 // Every sound is put together from a few short ones and comes out a little different each time,
 // so that no two pops and no two landings are the same.
@@ -7,6 +7,7 @@
 import { ramp } from '../sim/vec.js';
 import { makePopping } from './popping.js';
 import { makeLanding } from './landing.js';
+import { makeRailing } from './railing.js';
 import { ANY, under } from './recipes.js';
 
 export function makeMoments(rig, ride, random) {
@@ -31,6 +32,7 @@ export function makeMoments(rig, ride, random) {
   const { hit, burst, either } = play;
   const popping = makePopping(rig, ride, play);
   const landing = makeLanding(rig, ride, play);
+  const railing = makeRailing(rig, ride, play);
 
   /** A tick from the poles once they are in the snow, then the shove that comes with it. */
   function push(gain, pressed, s) {
@@ -123,6 +125,9 @@ export function makeMoments(rig, ride, random) {
         case 'pop': return popping.pop(a, b, now, s);
         case 'grab': return popping.grab(now, s);
         case 'land': return landing.expect(a, b);
+        case 'rail': return railing.touch(a, now, s);
+        case 'swap': return railing.swap(now);
+        case 'offrail': return railing.leave(a, now);
         case 'knees': return landing.knees(now, s);
         case 'fall': return landing.fall(a, b, c, now, s);
         case 'thump': return landing.thump(a, now, s);
@@ -144,6 +149,7 @@ export function makeMoments(rig, ride, random) {
     settle(s, now) {
       landing.settle(s, now);
       popping.settle(s, now);
+      railing.settle(s, now);
     },
   };
 }

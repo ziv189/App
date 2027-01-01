@@ -208,6 +208,11 @@ export function turnOff(s, a, left, dt) {
  * if they had, and the skis swing the rest of the way on the snow. Returns how far that is.
  */
 export function comesRound(s, a) {
+  if (a.planned && a.toRail) {
+    // Down on the snow just short of the rail that this turn was meant for.
+    a.toRail = false;
+    a.goal = a.thrown ? Math.PI * Math.round(a.face / Math.PI) : goalFor(a, a.face, false);
+  }
   const rest = a.planned ? a.goal - a.face : 0;
   if (Math.abs(rest) < 0.02 || Math.abs(rest) > 1.8) return 0;
   qmul(s.q, s.q, qaxis(_q, 0, 1, 0, rest));

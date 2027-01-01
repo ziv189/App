@@ -6,11 +6,16 @@ import {
   Fn, PCFShadowFilter, float, fog, max, mix, pass, positionWorldDirection, rangeFogFactor, smoothstep, uniform,
 } from 'three/tsl';
 
-/** Two moods of gray, one for each side of the mountain. Real light comes in later stages. */
+/**
+ * Two moods of gray, one for each side of the mountain. Real light comes in later stages. The horizon is the lightest
+ * thing there is, so a lip in front of the sky is always a clean dark line.
+ */
 export const MOODS = {
-  snow: { zenith: 0x7f8b98, horizon: 0xc3cad1, near: 180, far: 5600, sun: 0xfff6ea, sunPower: 2.5, sky: 0xc9d4e0, bounce: 0xaeb6c0, fill: 1.25 },
-  sand: { zenith: 0xa9aeb4, horizon: 0xd0cbc6, near: 40, far: 3900, sun: 0xfff0dd, sunPower: 2.3, sky: 0xd2d3d6, bounce: 0x9a8f84, fill: 1.2 },
+  snow: { zenith: 0x8796a6, horizon: 0xd6dbe0, near: 200, far: 6400, sun: 0xfff7ec, sunPower: 2.9, sky: 0xd3dae2, bounce: 0xb0b7bf, fill: 1.5 },
+  sand: { zenith: 0xa6acb4, horizon: 0xdad5ce, near: 90, far: 4700, sun: 0xfff2e2, sunPower: 2.8, sky: 0xd2d4d8, bounce: 0xa39a8e, fill: 1.3 },
 };
+/** Where the sun stands: 42 degrees up, behind you on the snow side. High enough for short shadows, and low enough that every bump has a light and a dark side. */
+const SUN = [0.5, 0.67, 0.55];
 
 const SHADOW_HALF = 12; // meters around the skier that get shadows
 const SHADOW_MAP = 2048;
@@ -66,7 +71,7 @@ export async function makeStage(canvas, onLost) {
   });
   scene.add(sun, sun.target);
 
-  const toSun = new THREE.Vector3(0.42, 0.8, 0.44).normalize();
+  const toSun = new THREE.Vector3(...SUN).normalize();
   const right = new THREE.Vector3(0, 1, 0).cross(toSun).normalize();
   const upright = new THREE.Vector3().copy(toSun).cross(right);
   const spot = new THREE.Vector3();

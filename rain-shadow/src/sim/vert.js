@@ -8,7 +8,7 @@
 // out from the wall, high up it stands nearly upright, and it comes down matching the wall again.
 
 import { DRAG_STANDING, GRAVITY, HELP, LIMITS, RAD } from './numbers.js';
-import { standUp, STEEP, WALL } from './steep.js';
+import { rising, standUp, STEEP, WALL } from './steep.js';
 import {
   clamp, copy, dot, length, mix, qaxis, qmul, qrotate, qslerp, quat, ramp, set, smooth, vec,
 } from './vec.js';
@@ -16,7 +16,7 @@ import * as W from './world.js';
 
 const UNDER = 0.75; // meters below the edge: where you want to touch down
 const HARD = 0.85; // a stick pushed out this far means it...
-const MEANT = { cruise: 0.6, session: 0.45, feet: 0 }; // ...if it stays there this long after the edge. Before, it was only steering
+const MEANT = { cruise: 0.9, session: 0.75, feet: 0 }; // ...if it stays there this long after the edge. Before, it was only steering
 const UPRIGHT = 46 * RAD; // how far you come up from lying in the air, on a long one
 const STRAIGHT = 150 * RAD; // up and down in nearly one line: nothing turns you round, so you come down backward
 
@@ -32,11 +32,10 @@ const _g = W.makeSample();
 
 /** Is this the edge at the top of a wall, and are you on your way up over it? */
 export function overTheEdge(s) {
-  const { n, v, base } = s;
-  if (n.y > WALL || v.y < 0.5) return false;
-  const flat = Math.hypot(n.x, n.z);
-  W.sample(base.x - (n.x / flat) * 0.4, base.z - (n.z / flat) * 0.4, _g);
-  return _g.ny > 0.64 && _g.y - base.y < 0.5 + (0.2 * flat) / n.y; // the wall itself would be higher than that by then
+  const { n, v, base, wall } = s;
+  if (n.y > WALL || s.steep < 0.9 || rising(v, wall) < 0.5) return false;
+  W.sample(base.x + wall.x * 0.4, base.z + wall.z * 0.4, _g);
+  return _g.ny > 0.64 && _g.y - base.y < 0.5 + (0.2 * Math.hypot(n.x, n.z)) / n.y; // the wall itself would be higher than that by then
 }
 
 /** How far you lean out over the edge, -1 to 1. Going up the left wall it is to the left, going straight up it is forward. */
@@ -93,7 +92,7 @@ function toTheEdge(a, x, z) {
  */
 export function fallBack(s, a) {
   const n = a.spotN;
-  for (let look = 0; look < 2; look++) {
+  for (let look = 0; look < 4; look++) {
     copy(_p, s.p);
     copy(_v, s.v);
     const dt = s.landIn < 0.5 ? 1 / 160 : 1 / 80;
@@ -113,7 +112,7 @@ export function fallBack(s, a) {
       z = _p.z - n.z * a.reach;
       W.sample(x, z, _g);
       const gap = (_p.y - n.y * a.reach - _g.y) * _g.ny;
-      if (gap <= 0 && t > 0.04 && _v.y < 0) {
+      if (gap <= 0 && t > 0.04 && rising(_v, a) < 0) {
         t += (dt * gap) / Math.max(1e-6, last - gap); // back up to the moment of touching
         break;
       }
@@ -124,17 +123,19 @@ export function fallBack(s, a) {
     // Skis a whole leg past the edge: then the rest of you is over the deck too, and there you stand up straight.
     const deck = far < -1.03 || far === NONE;
     a.below = far === NONE ? 0 : far > 0 ? _edge - _g.y : far * a.slope;
-    if (deck === a.deck) break;
+    const other = deck !== a.deck;
     a.deck = deck;
-    if (deck) set(n, _g.nx, _g.ny, _g.nz);
-    else set(n, a.inX * 0.98, 0.2, a.inZ * 0.98);
+    // Right at the edge the ground says "deck". A little further in it says what you land on.
+    if (!deck && a.below < 0.3) W.sample(x + a.inX * 0.08, z + a.inZ * 0.08, _g);
+    if (deck || _g.ny < 0.9) set(_a, _g.nx, _g.ny, _g.nz);
+    else if (other) set(_a, a.inX * 0.98, 0.2, a.inZ * 0.98);
+    else copy(_a, n);
+    // Facing another way the skis come down somewhere else, so look again until it fits.
+    const fits = dot(_a, n) > 0.985;
+    copy(n, _a);
+    if (fits && !other) break;
   }
   copy(a.spot, _p);
-  // Right at the edge the ground says "deck". A little further in it says what you land on.
-  if (!a.deck) {
-    if (a.below < 0.3) W.sample(_p.x - n.x * a.reach + a.inX * 0.08, _p.z - n.z * a.reach + a.inZ * 0.08, _g);
-    if (_g.ny < 0.9) set(n, _g.nx, _g.ny, _g.nz);
-  } else set(n, _g.nx, _g.ny, _g.nz);
   copy(a.spotV, _v);
   if (a.fakie) set(a.spotV, -_v.x, -_v.y, -_v.z);
 }
@@ -158,9 +159,11 @@ function inward(s, a, speed) {
 /** Out over the deck, at least so fast that you come down standing on it. False if there is no time for that, or no legs. */
 function stepOver(s, a) {
   const { v, p } = s;
-  const high = Math.max(0, v.y) ** 2 / (2 * GRAVITY) + p.y - LONG - W.height(p.x - a.inX * 2.2, p.z - a.inZ * 2.2);
-  const time = v.y / GRAVITY + Math.sqrt((2 * Math.max(0.1, high)) / GRAVITY);
-  if (time < 0.5 || (HELP[s.help].pickGrab && high > 2 * LIMITS[s.limit].legs)) return false; // Cruise doesn't let you break your legs out there
+  const up = rising(v, a);
+  const high = Math.max(0, up) ** 2 / (2 * GRAVITY) + p.y - LONG - W.height(p.x - a.inX * 2.2, p.z - a.inZ * 2.2);
+  const time = up / GRAVITY + Math.sqrt((2 * Math.max(0.1, high)) / GRAVITY);
+  const most = HELP[s.help].pickGrab ? 2 : s.help === 'feet' ? Infinity : 2.5; // with help on nobody lets you break your legs out there
+  if (time < 0.5 || high > most * LIMITS[s.limit].legs) return false;
   inward(s, a, Math.min(a.own, -2.3 / time)); // your middle hangs a meter inside the edge
   a.natural = 0;
   a.fakie = false;
@@ -168,36 +171,53 @@ function stepOver(s, a) {
   return true;
 }
 
+/** No wall where you would come down, or more than legs take? `_g` is still what fallBack found under the skis. */
+function bad(s, a) {
+  const into = dot(_v, a.spotN);
+  return a.deck || (into * into) / (2 * GRAVITY) > 0.6 * _g.surface.absorbs * LIMITS[s.limit].legs;
+}
+
+/** So this is the end of the pipe, and the legs swallow the edge instead of pushing off it. */
+function swallow(s, a) {
+  s.v.y -= 0.28 * Math.max(0, rising(s.v, a));
+  a.deck = false;
+  copy(a.spotN, s.n);
+}
+
 /** The push at the edge, and once more if the pop comes a moment later. `s.v` already has the pop in it. */
 export function pushOff(s, a) {
-  const { v, n } = s;
+  const { v, n, wall } = s;
   if (a.popped) standUp(s);
-  const flat = Math.hypot(n.x, n.z);
-  a.inX = n.x / flat;
-  a.inZ = n.z / flat;
-  a.slope = Math.min(8, flat / n.y);
+  a.inX = -wall.x;
+  a.inZ = -wall.z;
+  a.dx = wall.dx;
+  a.dz = wall.dz;
+  const up = rising(v, a);
+  a.slope = Math.min(8, Math.hypot(n.x, n.z) / n.y);
   a.deck = a.fakie = false;
-  a.reach = Math.max(s.leg, mix(s.leg, LONG, ramp(v.y, 2, 6)));
+  a.reach = Math.max(s.leg, mix(s.leg, LONG, ramp(up, 2, 6)));
   if (s.airTime === 0) a.own = v.x * a.inX + v.z * a.inZ;
   copy(a.spotN, n);
   const out = leansOut(s, a) > HARD && s.help !== 'feet';
   a.hold = out ? MEANT[s.help] : 0;
   const want = wanted(s, a);
-  if ((want < 0.1 || (out && v.y < 3.2 && !HELP[s.help].pickGrab)) && stepOver(s, a)) return;
+  if ((want < 0.1 || (out && up < 3.2 && !HELP[s.help].pickGrab)) && stepOver(s, a)) return;
   let speed = 0.05;
   for (let i = 0; i < 9; i++) {
     inward(s, a, speed);
     copy(a.spotN, n); // look for the skis where the wall is, not where the last try ended
     fallBack(s, a);
-    if (a.deck && HELP[s.help].landing > 0) {
-      // No wall where you would come down: this is the end of the pipe. The legs swallow the edge instead of pushing off it.
-      v.y *= 0.72;
-      a.deck = false;
+    if (HELP[s.help].landing > 0 && bad(s, a)) {
+      swallow(s, a);
       continue;
     }
     const miss = Math.max(0.3, want) - a.below;
     if (Math.abs(miss) < 0.1) break;
     speed = clamp(speed + clamp(miss / a.slope, -1, 1) / Math.max(0.15, a.lands - s.airTime), -1.5, 2);
+  }
+  for (let i = 0; i < 6 && HELP[s.help].landing > 0 && bad(s, a); i++) {
+    swallow(s, a);
+    fallBack(s, a);
   }
 
   // Which way round you come back. Going along the pipe you turn to where you are going, away from the wall.
@@ -245,7 +265,7 @@ export function backOnWall(s, a, g) {
   const z = p.z - n.z * reach;
   const y = p.y - n.y * reach;
   W.sample(x, z, g);
-  if ((y - g.y) * g.ny > 0 || v.y > -0.05 || s.airTime < 0.06) return false;
+  if ((y - g.y) * g.ny > 0 || rising(v, a) > -0.05 || s.airTime < 0.06) return false;
   if (g.ny < n.y + 0.3) return true;
   // Level ground: that is the edge. Skis that only brush it slide past, a hand further out they get stuck on it.
   W.sample(x + a.inX * BRUSH, z + a.inZ * BRUSH, g);

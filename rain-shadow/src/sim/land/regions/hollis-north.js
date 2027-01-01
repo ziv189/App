@@ -1,6 +1,6 @@
 // Soap Street: the tow garden, the washing lines, the dentist and the post office, one after the other.
 
-import { block, kicker, lamp, rail, sign, solid, start, steps } from './hollis-kit.js';
+import { block, heap, kicker, lamp, rail, sign, solid, start, steps } from './hollis-kit.js';
 import { GARDEN, SOAP } from './hollis-streets.js';
 
 export function build(k) {
@@ -50,9 +50,12 @@ function clotheslines(k) {
   const a = SOAP;
   const t = 25;
   const made = 'tin';
-  // A bank of plowed snow leads up to the first roof.
-  solid(k, a, 21, t, 1939.35, { name: 'the way up', half: 4, sunk: 0.25, wall: 3, draw: (p) => p.line(2, -3).arc(15, 12).lineToHeight(3.1).arc(-4, 9).lineTo(22.4) });
+  // All winter long the snow has slid off these roofs, and now it lies as high as they are: up to the first one, in both
+  // alleys, and down from the last. Whoever falls off the line falls into that, and comes up onto the next roof. Off the
+  // sides it runs down to the street.
   const roofs = [[48, 1942.1, 13], [76, 1940.3, 13], [105, 1938.1, 13]];
+  const back = [[21, 1938.9], [24, 1939.2], [39, 1942.4], [41.4, 1942.55], [41.8, 1942.47], [54.5, 1941.56], [55.3, 1940.75], [61, 1939.75], [68.5, 1940.68], [69.4, 1940.75], [69.8, 1940.67], [82.5, 1939.76], [83.3, 1938.95], [89.5, 1937.7], [97.5, 1938.48], [98.4, 1938.55], [98.8, 1938.47], [111.5, 1937.56], [113, 1936.6], [126, 1931.9], [136, 1930.6]];
+  heap(k, a, t, back, { name: 'the snow off the roofs', made: (s, x) => (Math.abs(x) < 5.5 && s < 41 ? 'hardpack' : 'powder') });
   for (const [s, top, long] of roofs) block(k, a, s, t, { name: 'flat roof', long, wide: 9, top, tilt: 4, made });
   const wire = (name, x, points, kind = 'wire', o = {}) => rail(k, a, name, kind, points.map(([s, y]) => [s, t + x, y]), { sea: true, ...o });
   for (const x of [-2.6, 0]) {
@@ -61,21 +64,13 @@ function clotheslines(k) {
   }
   wire('the plank', 2.8, [[53, 1941.85], [71, 1940.75]], 'box', { wide: 0.7, made: 'wood' });
   wire('the plank', 2.8, [[81, 1940.05], [100, 1938.6]], 'box', { wide: 0.7, made: 'wood' });
-  // Whoever falls off the line falls into the snow that came off the roofs.
-  for (const s of [62.4, 90.7]) {
-    for (const x of [-6, 0, 6]) { const p = a.at(s, t + x); k.lump({ name: 'snow from the roof', x: p.x, z: p.z, faces: a.faces, long: 5.6, wide: 5, high: 1.7, kind: 'dome', made: 'powder', drawn: true }); }
-  }
-  // What the wind left against the next house. It slows you down before the wall does.
-  for (const [s, top] of [[63.5, 1935.1], [92, 1932.9]]) solid(k, a, s, t, top, { name: 'drift', half: 5.5, wall: 2.5, made: 'powder', draw: (p) => p.line(0.2, 4).arc(42, 5).lineToHeight(5.2) });
-  // Off the last roof into a bank, and back onto the street.
-  solid(k, a, 113.5, t, 1935.9, { name: 'the last bank', half: 5, wall: 3, made: 'powder', draw: (p) => p.line(2, -6).arc(-24, 9).line(13) });
   k.extra({ key: 'clotheslines', name: 'Clotheslines', x: a.at(76, t).x, z: a.at(76, t).z, text: 'Steel wires from roof to roof. The washing was taken in, mostly.' });
   sign(k, a, 14, t + 7, 'Clotheslines');
   start(k, 'clotheslines', a, 2, t, { speed: 11, end: 120, lines: [
     'Up the bank, across both alleys on the wire, off the last roof.',
     'The plank on the right is for people who still have washing to do.',
     'Or change lines over the second alley, wire to wire.',
-    'Miss, and you land in what slid off the roof last night. Some people only come for that.',
+    'Miss, and you land in what slid off the roof last night, and ride up onto the next one.',
   ] });
 }
 

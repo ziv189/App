@@ -10,7 +10,7 @@ const line = (a, s0, s1, t = 0) => [[a.at(s0, t).x, a.at(s0, t).z], [a.at(s1, t)
 /** Where nobody may build: lines on the map, and how far to stay away from them. */
 const FREE = [
   [line(GARDEN, -30, 112), 19], [[[850, 1905], [945, 1860]], 12], // Spool and its tow
-  [line(SOAP, -10, 330), 11.5], [line(SOAP, 0, 140, 25), 11], [line(SOAP, 158, 190, 11), 14], [line(SOAP, 272, 300, 11), 14],
+  [line(SOAP, -10, 330), 11.5], [line(SOAP, 0, 140, 25), 19], [line(SOAP, 158, 190, 11), 14], [line(SOAP, 272, 300, 11), 14],
   [line(STATION, -40, 386), 13], [[[731, 2052], [731, 2130]], 38], [[[700, 2100], [1060, 2122]], 14], // the square, the railway
   [[[556, 1961], [524, 1985], [524, 2030], [534, 2056]], 12],
   [line(ROOFS, -20, 72), 15], [line(ROOFS, 72, 170, 4), 18], [line(LAUNDRY, -10, 300), 13],

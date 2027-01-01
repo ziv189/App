@@ -69,12 +69,13 @@ function splashback(k) {
 function funnel(k) {
   const bend = 6.2 * (1 - Math.cos(80 * RAD));
   const out = 3.6 + 6.2 * Math.sin(80 * RAD) + (6.7 - bend) / Math.tan(80 * RAD) + 4 + 6.7 / Math.tan(38 * RAD);
-  const end = (name, from, to, scale) => k.sweep({
-    name, path: [[from, 3300], [to, 3300]], step: 1, from: -out, scale,
-    section: (p) => p.lineToHeight(6.7, 38).line(4, 0).lineToHeight(bend, -80).arc(0, 6.2).line(7.2).arc(80, 6.2).lineToHeight(6.7).line(4, 0).lineToHeight(0, -38),
+  const end = (name, from, to, more, scale) => k.sweep({
+    name, path: [[from, 3300], [to, 3300]], step: 1, from: -out, scale, more,
+    inside: (marks, t) => t > marks.left.s && t < marks.right.s, // skis should know that it is the same pipe
+    section: (p) => p.lineToHeight(6.7, 38).line(4, 0).mark('left').lineToHeight(bend, -80).arc(0, 6.2).line(7.2).arc(80, 6.2).lineToHeight(6.7).mark('right').line(4, 0).lineToHeight(0, -38),
   });
-  end('the way into Deep Sink', 1533, 1515, (s, long) => smooth(s / long));
-  end('the way out of Deep Sink', 1335, 1309, (s, long) => smooth(1 - s / long));
+  end('the way into Deep Sink', 1533, 1515, [0, 180], (s, long) => smooth(s / long));
+  end('the way out of Deep Sink', 1335, 1309, [198, -26], (s, long) => smooth(1 - s / long));
 }
 
 const TREAD = 8;
@@ -118,6 +119,14 @@ function hip(k) {
   });
 }
 
+/** How high the spine is, `off` meters in from its foot: a bend up to 40 degrees, and then over a round top. */
+function spine(off) {
+  const top = 0.8; // meters that the top takes
+  const bend = Math.min(off, 3 - top);
+  const over = Math.max(0, off - bend);
+  return 3.4 - Math.sqrt(3.4 * 3.4 - bend * bend) + 0.85 * over * (1 - over / (2 * top));
+}
+
 /** A skate pool for skis: round walls, a spine down the middle, and a low rim at the bottom to ride out over. */
 function cellar(k) {
   const half = 8; // of the straight part
@@ -131,13 +140,13 @@ function cellar(k) {
     name: 'The Cellar', x: CELLAR.x, z: CELLAR.z, faces: 270, long: 58, wide: 42, made: 'groomed', size: 0.7,
     raise(s, t, y) {
       const d = Math.hypot(Math.max(0, Math.abs(s) - half), t);
-      // Low in the middle of both ends: one is the way in, the other the way out.
-      const open = Math.abs(s) > half ? 1 - 0.9 * smooth((8.5 - Math.abs(t)) / 4) : 1;
+      // Low in the middle of both ends: one is the way in, the other the way out. Wide enough to miss the spine.
+      const open = Math.abs(s) > half ? 1 - 0.9 * smooth((14.5 - Math.abs(t)) / 5.5) : 1;
       let up = wallAt(d - (wide - run)) * open;
       if (d > wide + 2) up = Math.max(0, up - (d - wide - 2) * 0.62);
-      // The spine: two round sides that meet on the middle line, and noses at both ends.
-      const off = 2.9 - Math.abs(t);
-      if (off > 0) up = Math.max(up, (3.4 - Math.sqrt(3.4 * 3.4 - off * off)) * smooth((10 - Math.abs(s - 1)) / 5));
+      // The spine: two round sides that meet in a round top on the middle line, and long noses at both ends.
+      const off = 3 - Math.abs(t);
+      if (off > 0) up = Math.max(up, spine(off) * smooth((11 - Math.abs(s - 1)) / 7));
       return y + up;
     },
   });

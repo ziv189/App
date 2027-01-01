@@ -11,7 +11,7 @@ import * as P from './poses.js';
 const { AT, COUNT } = P;
 const RAD = Math.PI / 180;
 
-const both = (p) => [p, P.mirror(p)]; // [as written, the other way round]
+export const both = (p) => [p, P.mirror(p)]; // [as written, the other way round]
 const FLOATS = both(P.FLOAT);
 const WINGS = both(P.WINGS);
 const WOUND = both(P.WOUND);
@@ -39,13 +39,13 @@ const OFF_TIPS = both(P.OFF_TIPS);
 const COMB = both(P.COMB);
 const KICKED = both(P.KICKED);
 
-const wave = (t, a, b, c) => 0.5 * Math.sin(t * a + c) + 0.32 * Math.sin(t * b + 2.1 * c) + 0.18 * Math.sin(t * (a + b) * 0.83 + 4.7 * c);
+export const wave = (t, a, b, c) => 0.5 * Math.sin(t * a + c) + 0.32 * Math.sin(t * b + 2.1 * c) + 0.18 * Math.sin(t * (a + b) * 0.83 + 4.7 * c);
 
-function copyIn(g, p) {
+export function copyIn(g, p) {
   for (let i = 0; i < COUNT; i++) g[i] = p[i];
 }
 
-function mixIn(g, p, k) {
+export function mixIn(g, p, k) {
   if (k <= 0) return;
   for (let i = 0; i < COUNT; i++) g[i] += (p[i] - g[i]) * k;
 }
@@ -57,7 +57,7 @@ const isLeg = (i) => i >= AT.swing[0] && (i - AT.swing[0]) % PER_SIDE >= LEG_FRO
 const UPPER = [];
 for (let i = 0; i < COUNT; i++) if (!isLeg(i)) UPPER.push(i);
 
-function mixUpper(g, p, k) {
+export function mixUpper(g, p, k) {
   if (k <= 0) return;
   for (let j = 0; j < UPPER.length; j++) {
     const i = UPPER[j];
@@ -68,7 +68,7 @@ function mixUpper(g, p, k) {
 const LEGS = [];
 for (let i = 0; i < COUNT; i++) if (isLeg(i)) LEGS.push(i);
 
-function mixLegs(g, p, k) {
+export function mixLegs(g, p, k) {
   if (k <= 0) return;
   for (let j = 0; j < LEGS.length; j++) {
     const i = LEGS[j];
@@ -77,13 +77,13 @@ function mixLegs(g, p, k) {
 }
 
 /** Add `by` to a pair of numbers, one per side. */
-function add(g, pair, left, right) {
+export function add(g, pair, left, right) {
   g[pair[0]] += left;
   g[pair[1]] += right;
 }
 
 /** Small corrections that never stop (p.13). `k` 1 is a calm ride, 3 is hanging on. `busy` is for the arms. */
-function alive(g, m, k, sway, busy = 1) {
+export function alive(g, m, k, sway, busy = 1) {
   const t = m.clock;
   const d = RAD * k;
   g[AT.pitch] += d * 1.7 * wave(t, 1.9, 3.1, 0.4);
@@ -271,7 +271,7 @@ export function onGround(g, s, m) {
 }
 
 /** Shoulders turned the opposite way first, for as long as the bumper is held. */
-function windingUp(g, s, m) {
+export function windingUp(g, s, m) {
   const w = s.wind;
   if (w <= 0.001) return;
   const k = Math.min(1, w * 1.15);
@@ -421,7 +421,7 @@ const PLANK = 54 * RAD; // how far over the legs lie in a butter
 const SHORT = 14 * RAD; // how far from straight the skis come down after a good spin. They skid the rest. In the clips it is 20 to 30, but you read your angle off them
 
 /** Legs and arms after a pop: up and ahead, all at once, then gone again. Shoulders the same way. */
-function letGo(g, m, share) {
+export function letGo(g, m, share) {
   if (m.pop < 0.5) mixIn(g, m.lead ? THROWN_M : P.THROWN, m.popSize * share * (1 - ramp(m.pop, 0.17, 0.48)));
   if (m.whip < 0.5) {
     const dir = m.whipDir > 0 ? 0 : 1;

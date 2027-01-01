@@ -25,7 +25,7 @@ const SAILS = {
   horn: { pole: [5433, 1016, 92], start: [5424, 1021, 268], lines: ['Cross the face slowly and it hums.', 'Or straight down, 110 m.', 'South leads to the Picket Line.'] },
   canteensail: { pole: [5064, 2753, 262], start: [5055, 2757, 232], lines: ['The station is straight ahead, the wagons behind it.', 'Short Shift is the dune on your right.', 'Left: Pile Nine and the Gantry.'] },
   driveinsail: { pole: [5484, 3236, 150], start: [5477, 3245, 152], lines: ['The screen is straight ahead. It is 12 m tall.', 'The Hopper is behind you, on the left.'] },
-  kiteshed: { pole: [5784, 2136, 175], start: [5776, 2146, 176], lines: ['Nothing but flat, as far as you like.', 'At one o’clock the wind comes up.'] },
+  kiteshed: { pole: [5784, 2136, 175], start: [5802, 2171, 181], lines: ['Down the bank behind the shed, and then nothing but flat, as far as you like.', 'The wind is at your back out there. It pushes you all the way to the cinema.'] },
 };
 
 const find = (key) => stops.find((s) => s.key === key);

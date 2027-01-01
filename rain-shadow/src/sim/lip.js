@@ -3,7 +3,7 @@
 
 import { GRAVITY, LIMITS, POP_EARLY, POP_LATE, POP_PERFECT, POP_REACH, RAD } from './numbers.js';
 import { PUSH } from './railoff.js';
-import { lipAbove, wallAhead } from './steep.js';
+import { climb, wallAhead } from './steep.js';
 import { lateThrow } from './throw.js';
 import * as W from './world.js';
 import { ramp } from './vec.js';
@@ -13,7 +13,7 @@ const UP_A_WALL = 0.5; // seconds before the edge of a wall from which standing 
 /** Seconds until the ground falls away in front of you, or Infinity. */
 export function lookForLip(s) {
   const { v, base } = s;
-  if (s.steep > 0.4) return lipAbove(s);
+  if (s.steep > 0.4) return climb(s, s.wall);
   if (Math.hypot(v.x, v.z) < 2) return Infinity;
   // Go along the path in fiftieths of a second. As soon as the ground four steps on lies clearly
   // under where you would fly to, there is an edge in between.

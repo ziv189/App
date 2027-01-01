@@ -34,31 +34,36 @@ const lines = /*@__PURE__*/ Fn(
 );
 
 /**
- * `tone` is color and sand (tones.js). Snow and what people built get a grid of 1 m and 5 m, and walls a line for every
- * meter of height. Sand gets ripples across the wind, which blows from the east, and a line every 2.5 m up the face.
+ * `tone` is color and lines (tones.js). Pressed snow and what people built get a grid of 1 m and 5 m, soft snow only a
+ * trace of it. Walls get a line for every meter of height instead, and one every 5 m across. Sand gets ripples across the
+ * wind, which blows from the east, and where it is steep a line every 2.5 m up the face.
  */
 export function paint(tone) {
   const p = positionLocal;
+  const n = normalWorldGeometry;
   const far = length(positionView).toVar();
   const z = p.z.add(2.5); // no line straight down the middle of Pour
-  const up = normalWorldGeometry.y;
-  const meter = max(max(lines(p.x, float(0.03)), lines(z, float(0.03))), lines(p.y, float(0.03)).mul(smoothstep(0.45, 0.25, up)));
-  const five = max(lines(p.x.div(5), float(0.016)), lines(z.div(5), float(0.016)));
-  const grid = max(meter.mul(smoothstep(42, 12, far)).mul(0.45), five.mul(smoothstep(260, 80, far)).mul(0.8));
+  const wall = smoothstep(0.5, 0.25, n.y).toVar();
+  const meter = max(max(lines(p.x, float(0.03)), lines(z, float(0.03))).mul(wall.oneMinus()), lines(p.y, float(0.03)).mul(wall));
+  // On a wall only the lines that run across it, or a house would get two kinds of them at odd distances.
+  const faces = smoothstep(-0.1, 0.1, abs(n.x).sub(abs(n.z)));
+  const five = max(lines(p.x.div(5), float(0.016)).mul(faces.mul(wall).oneMinus()), lines(z.div(5), float(0.016)).mul(faces.oneMinus().mul(wall).oneMinus()));
+  const pressed = smoothstep(0.25, 0.04, tone.w).toVar();
+  const grid = max(meter.mul(smoothstep(42, 12, far)).mul(mix(0.12, 0.36, pressed)), five.mul(smoothstep(260, 80, far)).mul(mix(0.26, 0.62, pressed)).mul(wall.mul(0.5).oneMinus()));
 
   const wobble = sin(p.z.mul(turn * 7)).mul(0.5).add(sin(p.z.mul(turn * 22).add(p.x.mul(turn * 4))).mul(0.16));
-  const ripple = lines(p.x.add(wobble).mul(2.1), float(0.16)).mul(smoothstep(46, 10, far)).mul(0.42);
-  const height = lines(p.y.add(1.1).div(2.5), float(0.03)).mul(smoothstep(320, 60, far)).mul(0.5);
+  const ripple = lines(p.x.add(wobble).mul(2.1), float(0.13)).mul(smoothstep(60, 12, far)).mul(smoothstep(0.82, 0.88, n.y)).mul(0.3);
+  const height = lines(p.y.add(1.1).div(2.5), float(0.022)).mul(smoothstep(320, 60, far)).mul(smoothstep(0.955, 0.9, n.y)).mul(0.5);
 
-  const line = mix(grid, max(ripple, height), tone.w);
+  const line = mix(grid, max(ripple, height), smoothstep(0.35, 0.9, tone.w));
   return tone.xyz.mul(tone.xyz).mul(line.mul(0.65).oneMinus());
 }
 
 // ---------------------------------------------------------------------------------------- materials
 
 const tone = varyingProperty('vec4', 'vTone');
-/** The last byte of a tone: how much sand there is, and one bit more. */
-const sandOf = (byte) => byte.mul(255 / 127).min(1);
+/** The last byte of a tone: what lines belong on it, and one bit more. */
+const linesOf = (byte) => byte.mul(255 / 127).min(1);
 
 /**
  * For everything that was worked out ahead of time: a place, a slope and a tone for every point (nets.js). What is soft
@@ -69,7 +74,7 @@ export function netLook(skier) {
   look.positionNode = Fn(() => {
     const own = attribute('tone', 'vec4');
     const soft = own.w.greaterThan(0.501);
-    tone.assign(vec4(own.xyz, sandOf(own.w.sub(soft.select(128 / 255, 0)))));
+    tone.assign(vec4(own.xyz, linesOf(own.w.sub(soft.select(128 / 255, 0)))));
     const at = modelWorldMatrix.mul(vec4(positionGeometry, 1)).xz.sub(skier);
     const off = max(abs(at.x), abs(at.y));
     return positionGeometry.sub(vec3(0, soft.select(smoothstep(NEAR + 4, NEAR, off).mul(0.5), 0), 0));
@@ -115,7 +120,7 @@ export function ringLook(rings) {
     const slope = mix(unpackSnorm2x16(own.y), unpackSnorm2x16(a.y).add(unpackSnorm2x16(b.y)).mul(0.5), k).toVar();
     normalLocal.assign(vec3(slope.x, sqrt(max(slope.dot(slope).oneMinus(), 0.0001)), slope.y));
     const paint_ = mix(unpackUnorm4x8(own.z), unpackUnorm4x8(a.z).add(unpackUnorm4x8(b.z)).mul(0.5), k).toVar();
-    tone.assign(vec4(paint_.xyz, sandOf(paint_.w)));
+    tone.assign(vec4(paint_.xyz, linesOf(paint_.w)));
     const y = mix(uintBitsToFloat(own.x), uintBitsToFloat(a.x).add(uintBitsToFloat(b.x)).mul(0.5), k);
     return vec3(x, y.sub(hollow(vec3(x.add(origin.x), 0, z.add(origin.y))).y), z);
   })();

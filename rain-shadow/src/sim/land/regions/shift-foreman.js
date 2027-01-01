@@ -14,7 +14,7 @@ export function foreman(k) {
   for (const [x, z] of [[4905, 1528], [4862, 1548]]) k.lump({ name: 'a knee', x, z, faces: 268, long: 15, wide: 10, high: 2.3, kind: 'hill', made: 'loose', drawn: false });
   k.sign({ x: 5056, z: 1545, faces: 90, text: 'The Foreman', number: 51 });
   k.start('foreman', {
-    x: 5045, z: 1551, faces: 262, speed: 5, end: 330,
+    x: 5052, z: 1550, faces: 262, speed: 5, end: 330,
     lines: [
       'Straight down the west face. Crouch and you touch 100 km/h.',
       'The two knees on the right of it, for a second and a half of air each.',
@@ -67,16 +67,17 @@ export function clockIn(k) {
   const end = k.from(x, z, faces, 50);
   const fall = Math.atan((k.sea(x, z) - k.sea(end.x, end.z)) / 50) / RAD;
   const chute = slab(k, {
-    name: 'the chute', x, z, faces, on: 0.04, half: 1.7, wall: 0.25, made: (s) => (s < 53 ? 'steel' : 'rippled'),
+    name: 'the chute', x, z, faces, on: 0.04, half: 2.1, wall: (d) => 0.25 + 0.9 * Math.max(0, d - 52) ** 0.5, made: (s) => (s < 53 ? 'steel' : 'rippled'),
     draw: (pen) => pen.line(50 / Math.cos(fall * RAD), -fall).mark('sand').arc(-16, 20).mark('lip'),
   });
   const lip = chute.marks.lip.s;
-  // Its turned-up edges. Enough to keep you in, not enough to stop you from hopping out.
+  // Its turned-up edges. Enough to keep you in, not enough to stop you from hopping out. They begin slowly, so you can slide
+  // in from the side.
   for (const side of [-1, 1]) {
-    const [a, b] = [1, 49].map((d) => k.from(x, z, faces, d, side * 1.55));
-    k.sweep({ name: 'the edge of the chute', path: [[a.x, a.z], [b.x, b.z]], from: -0.3, made: 'steel', section: (pen) => pen.lineToHeight(0.3, 50).line(0.1, 0).lineToHeight(0, -50) });
+    const [a, b] = [1, 49].map((d) => k.from(x, z, faces, d, side * 1.95));
+    k.sweep({ name: 'the edge of the chute', path: [[a.x, a.z], [b.x, b.z]], from: -0.3, made: 'steel', scale: (d) => Math.min(1, d / 14), section: (pen) => pen.lineToHeight(0.3, 50).line(0.1, 0).lineToHeight(0, -50) });
   }
-  const [l, r] = [-1.7, 1.7].map((t) => k.from(x, z, faces, lip - 0.15, t));
+  const [l, r] = [-2.1, 2.1].map((t) => k.from(x, z, faces, lip - 0.15, t));
   k.dye({ points: [[l.x, l.z], [r.x, r.z]], wide: 0.25 });
   k.box({ x: 5193, z: 1563, faces, long: 1.2, wide: 0.8, high: 2.1, tone: 'steel' }); // the time clock
   k.sign({ x: 5203.5, z: 1566, faces: 343, text: 'Clock In' });
@@ -96,13 +97,17 @@ export function clockIn(k) {
 /** A gully the wind winds down the north face. Sand has no grip at all (p.50), so the banks are what you turn against. */
 export const SWING = Array.from({ length: 29 }, (_, i) => {
   const r = 20 + i * 9.2;
-  const t = 9.5 * Math.sin(((r - 20) / 94) * Math.PI * 2) * Math.min(1, i / 4);
+  const t = 6.5 * Math.sin(((r - 20) / 94) * Math.PI * 2) * Math.min(1, i / 4);
   const a = 352 * RAD;
   return [5050 + Math.sin(a) * r + Math.cos(a) * t, 1550 - Math.cos(a) * r + Math.sin(a) * t];
 });
 
 export function swingShift(k) {
-  k.pipe({ name: 'Swing Shift', path: SWING, floor: 3.4, r: 7.5, high: 3.8, steep: 50, deck: 0.8, outside: 36, made: 'loose', fade: 16, step: 3 });
+  // Banks as steep as sand can stand, with round tops: ride up one too fast and you roll over it, out onto the open face.
+  k.sweep({
+    name: 'Swing Shift', path: SWING, step: 3, fade: 26, made: 'loose', from: -16.4,
+    section: (p) => p.arc(27, 7).line(3.1).arc(-35, 3.6).line(1.2).arc(0, 8.4).line(2).arc(35, 8.4).line(1.2).arc(-27, 3.6).line(3.1).arc(0, 7),
+  });
   k.sign({ x: 5060, z: 1537, faces: 172, text: 'Swing Shift' });
   k.extra({ key: 'swingshift', name: 'Swing Shift', x: 5035, z: 1440, text: 'A winding gully of sand, 260 m long, with a bank at every bend.' });
   k.start('swingshift', {

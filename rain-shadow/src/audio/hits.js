@@ -185,3 +185,23 @@ export function pat(random) {
   modes(x, [[225, 0.6, 0.014], [985, 0.1, 0.05], [2650, 0.05, 0.035]]);
   return finish(x);
 }
+
+/** Skis meet a steel tube. The knock is the skis, the ring is the rail, and the longer pitches are the lower ones. */
+export function clang(random) {
+  const x = blank(0.95);
+  modes(x, [
+    [212, 0.5, 0.05], [468, 0.75, 0.2], [873, 0.7, 0.24], [1391, 0.8, 0.19], [2062, 0.55, 0.15], [2904, 0.35, 0.1], [4140, 0.18, 0.06],
+    [475, 0.3, 0.17], [1404, 0.3, 0.16], // a hair beside two of them, so that it swims
+  ]);
+  modes(x, [[330, 0.9, 0.014], [760, 1.1, 0.011], [1520, 0.9, 0.008], [2600, 0.6, 0.005]]);
+  snap(x, random, 0.4, 0.0013);
+  return finish(x);
+}
+
+/** The same on a hollow box: no ring, only a short round boom under the knock. */
+export function thunk(random) {
+  const x = blank(0.32);
+  modes(x, [[92, 0.9, 0.055], [171, 1, 0.045], [262, 0.7, 0.034], [436, 0.45, 0.02], [905, 0.35, 0.01], [1720, 0.25, 0.006]]);
+  puff(x, random, 0.3, 0.0008, 0.016, 1900);
+  return finish(x);
+}

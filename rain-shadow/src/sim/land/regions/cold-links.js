@@ -2,6 +2,7 @@
 // drifts, little drops, a box, a log. And the few things that stand around.
 
 import { LIP, NOSE } from './cold-ground.js';
+import { packed } from './packed.js';
 
 /** A drift across the slope: you roll over it slowly, and it throws you when you are fast. `faces` is down the hill. */
 const drift = (k, x, z, faces, wide, high, long = 4.5) => k.lump({ name: 'drift', x, z, faces, wide, long, high, kind: 'dome', front: 0.25 });
@@ -47,14 +48,14 @@ function steps(k) {
 
 function slides(k) {
   // A box the crew dragged into The Crisper: up, flat, down. You ride straight on, or past it on the left.
-  k.rail({ name: 'Drawer slide', kind: 'box', points: [[2548.4, 1119, 0.15], [2546.7, 1112, 0.75], [2544.8, 1104, 0.75], [2543.1, 1097, 0.3]] });
+  packed(k, k.rail({ name: 'Drawer slide', kind: 'box', points: [[2548.4, 1119, 0.15], [2546.7, 1112, 0.75], [2544.8, 1104, 0.75], [2543.1, 1097, 0.3]] }));
   // A log in the gully below Brain Freeze. The avalanche that made the gully left it there.
   const at = (s, t) => k.from(LIP.x, LIP.z, LIP.faces, s, t);
   drift(k, at(112, -7).x, at(112, -7).z, 300, 6, 0.8);
   const a = at(128, 5);
   const b = at(133, 5);
   const c = at(141, 5.5);
-  k.rail({ name: 'the log below the gap', kind: 'log', points: [[a.x, a.z, 0.15], [b.x, b.z, 0.5], [c.x, c.z, 0.6]] });
+  packed(k, k.rail({ name: 'the log below the gap', kind: 'log', points: [[a.x, a.z, 0.15], [b.x, b.z, 0.5], [c.x, c.z, 0.6]] }));
 }
 
 function stuff(k) {

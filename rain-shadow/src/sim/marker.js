@@ -1,8 +1,10 @@
 // The marker (p.29): "The one place where a jump is the same twice." Drop it, and from then on you are
 // always a second and a half away from trying again.
 
+import { whyTheEnd } from './fall.js';
 import { AIR, DOWN, GROUND } from './legs.js';
 import { HELP, MARKER_TIME } from './numbers.js';
+import { railInTheWay } from './railside.js';
 import * as W from './world.js';
 
 const ROLLING = 4; // m/s, about two good pushes
@@ -59,7 +61,7 @@ export function travel(s, place) {
 
 /** While all is well, remember where you are. Whoever falls on a tour gets up there. */
 export function remember(s) {
-  if (s.time - s.safeAt < SAFE || s.speed < 2 || s.shaky > 0.15 || Math.abs(s.lean) > 0.6 || s.time - s.landedAt < 0.8) return;
+  if (s.time - s.safeAt < SAFE || s.surface.kind === 'water' || s.speed < 2 || s.shaky > 0.15 || Math.abs(s.lean) > 0.6 || s.time - s.landedAt < 0.8) return;
   const [now, before] = s.safe;
   Object.assign(before, now);
   note(s, now, true);
@@ -85,7 +87,7 @@ function freeWay(at) {
       const px = at.x + x * (free + 1);
       const pz = at.z + z * (free + 1);
       const h = W.height(px, pz);
-      if (h - y > 0.7 || W.treeAt(px, pz, 0.8)) break;
+      if (h - y > 0.7 || W.treeAt(px, pz, 0.8) || W.deep(px, pz) || railInTheWay(px, pz)) break;
       y = h;
       free++;
     }
@@ -97,6 +99,27 @@ function freeWay(at) {
   }
   at.fx = fx;
   at.fz = fz;
+}
+
+const SOON = [0, 1, 2, 3]; // seconds
+const _spot = { x: 0, z: 0 };
+
+/** Where to stand when (x, z) is on the way of something that is there, or will be in a moment: beside it. */
+function outOfTheWay(s, x, z) {
+  _spot.x = x;
+  _spot.z = z;
+  for (const m of W.movers) {
+    for (const later of SOON) {
+      m.move(s.time + later);
+      if (!m.covers(x, z, 0.8)) continue;
+      const aside = (z - m.z) * m.fx - (x - m.x) * m.fz;
+      const by = (m.wide / 2 + 1.8 - Math.abs(aside)) * (Math.sign(aside) || 1);
+      _spot.x = x - m.fz * by;
+      _spot.z = z + m.fx * by;
+      return _spot;
+    }
+  }
+  return _spot;
 }
 
 const touring = (s) => {
@@ -118,7 +141,7 @@ export function afterFall(s) {
   s.on('back', 2);
 }
 
-/** `alone` is 1 when nobody asked for it. */
+/** `alone` is 1 when nobody asked for it, and 3 at the end of the map. */
 export function backToMarker(s, alone = 0) {
   if (!s.marker.set || s.going > 0) return;
   const m = s.marker;
@@ -149,15 +172,25 @@ const ROLLED = 2; // seconds without touching anything before you stood still: n
 const POLING = 3; // seconds of holding forward and getting nowhere on the flat below a jump: out of hill, too
 const CRAWL = 4.2; // m/s, about as fast as poles get you there
 
+/** Past the end of the map. One line says why, and you are back where you can ski. */
+function turnBack(s, end) {
+  const { marker } = s;
+  s.why = whyTheEnd(end, s);
+  if (s.mode === AIR) s.mode = DOWN; // nobody has to fly to the bottom of it
+  s.on('end', end);
+  if (!marker.set || W.offTheMap(marker.x, marker.z)) travel(s, s.home);
+  else backToMarker(s, 3);
+}
+
 /** When nobody asked: past the edge of the map, or out of hill. Doing nothing shows a beginner what this is. */
 export function backAlone(s, h, dt) {
   const { mode, marker, p } = s;
   if (mode === AIR && s.airTime > 0.42) s.flown = true;
-  if ((s.tick & 31) === 0 && mode !== AIR && s.going <= 0 && W.offTheMap(p.x, p.z)) {
-    if (!marker.set || W.offTheMap(marker.x, marker.z)) travel(s, s.home);
-    else backToMarker(s, 1);
+  if ((s.tick & 31) === 0 && s.going <= 0) {
+    const end = W.endAt(p.x, p.y, p.z);
+    if (end === 'gorge' || (end && mode !== AIR)) turnBack(s, end);
   }
-  const waiting = mode === GROUND && s.going <= 0 && HELP[s.help].pickGrab;
+  const waiting = mode === GROUND && s.going <= 0 && s.under === null && HELP[s.help].pickGrab; // on a train you wait for it to go
   const still = waiting && s.speed < 1;
   const poling = waiting && s.speed < CRAWL && h.leanY > 0.35 && Math.abs(h.leanX) < 0.3 && W.below(p.x, p.z, s.home);
   const away = Math.hypot(p.x - marker.x, p.z - marker.z);
@@ -175,7 +208,8 @@ export function arrive(s) {
     s.getUp = false;
     const at = s.safe[1].set ? s.safe[1] : s.safe[0];
     freeWay(at);
-    s.stand(at.x, at.z, at.fx, at.fz);
+    const { x, z } = outOfTheWay(s, at.x, at.z);
+    s.stand(x, z, at.fx, at.fz);
     s.roll(s.f.x * UP, s.f.y * UP, s.f.z * UP);
     s.safe[0].set = s.safe[1].set = false; // fall again at once and it is the marker after all
     s.safeAt = s.time;
@@ -191,7 +225,8 @@ export function arrive(s) {
   } else {
     W.mendBrink();
     const m = s.marker;
-    s.stand(m.x, m.z, m.fx, m.fz);
+    const { x, z } = outOfTheWay(s, m.x, m.z);
+    s.stand(x, z, m.fx, m.fz);
     if (m.rolling) s.roll(m.vx, m.vy, m.vz);
     s.onMarker = true;
   }

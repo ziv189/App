@@ -23,9 +23,9 @@ export function shape(k) {
 }
 
 export function build(k) {
-  k.pipe({ name: 'Deep Sink', path: [[1515, 3300], [1335, 3300]], floor: 7.2, r: 6.2, high: 6.7, steep: 80, deck: 4 });
+  k.pipe({ name: 'Deep Sink', path: [[1515, 3300], [1335, 3300]], floor: 7.2, r: 6.2, high: 6.7, steep: 80, deck: 4, more: [18, 0] });
   k.start('sink', {
-    x: 1545, z: 3300, faces: 270, speed: 6, end: 205,
+    x: 1531, z: 3300, faces: 270, speed: 7.5, end: 191, // its walls already rise on both sides, so even a stick held from the first moment stays inside
     lines: ['Wall to wall, six hits, and every one a bit higher.', 'Straight down the floor, if you only want to look.', 'Along the left deck and drop in halfway.'],
   });
   jumps.build(k);

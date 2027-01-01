@@ -75,17 +75,58 @@ export function curve(points, step = 4, closed = false) {
   return out;
 }
 
-/** The nearest place on a curve between its points `from` and `to`: how far along, and how far off it to the right. */
-export function nearest(c, x, z, from, to, out) {
+const _far = new Float64Array(256);
+
+/**
+ * Which point of a curve between `from` and `to` is the nearest. This is asked all the time, and a dune has hundreds of
+ * them. So first look at a few far apart. No two neighbors are further from each other than one step, so most of what
+ * lies between those can't be nearer, and nobody has to look at it.
+ */
+function closest(c, x, z, from, to) {
+  const { x: xs, z: zs } = c;
+  const n = to - from;
+  const skip = n < 24 ? 1 : Math.ceil(Math.sqrt(n * 0.5));
   let best = Infinity;
   let at = from;
-  for (let i = from; i <= to; i++) {
-    const d = (c.x[i] - x) ** 2 + (c.z[i] - z) ** 2;
+  if (skip === 1 || n / skip > 250) {
+    for (let i = from; i <= to; i++) {
+      const d = (xs[i] - x) ** 2 + (zs[i] - z) ** 2;
+      if (d < best) {
+        best = d;
+        at = i;
+      }
+    }
+    return at;
+  }
+  let k = 0;
+  for (let i = from; i <= to; i += skip) {
+    const d = (xs[i] - x) ** 2 + (zs[i] - z) ** 2;
+    _far[k++] = Math.sqrt(d);
     if (d < best) {
       best = d;
       at = i;
     }
   }
+  const room = skip * c.step * 1.001;
+  for (let q = 0; q < k; q++) {
+    const a = from + q * skip;
+    const b = Math.min(to, a + skip - 1);
+    const least = q + 1 < k ? (_far[q] + _far[q + 1] - room) / 2 : _far[q] - room;
+    if (least > 0 && least * least > best) continue;
+    for (let i = a; i <= b; i++) {
+      const d = (xs[i] - x) ** 2 + (zs[i] - z) ** 2;
+      if (d < best || (d === best && i < at)) {
+        best = d;
+        at = i;
+      }
+    }
+  }
+  return at;
+}
+
+/** The nearest place on a curve between its points `from` and `to`: how far along, and how far off it to the right. */
+export function nearest(c, x, z, from, to, out) {
+  const at = closest(c, x, z, from, to);
   out.d = Infinity;
   for (let i = Math.max(0, at - 1); i < Math.min(c.count - 1, at + 1); i++) {
     const dx = c.x[i + 1] - c.x[i];
@@ -93,8 +134,8 @@ export function nearest(c, x, z, from, to, out) {
     const l2 = dx * dx + dz * dz;
     let u = ((x - c.x[i]) * dx + (z - c.z[i]) * dz) / l2;
     // Past either end it goes straight on.
-    if (u < 0 && i > 0) u = 0;
-    else if (u > 1 && i < c.count - 2) u = 1;
+    const past = (u < 0 && i === 0) || (u > 1 && i === c.count - 2);
+    if (!past) u = u < 0 ? 0 : u > 1 ? 1 : u;
     const ox = x - c.x[i] - dx * u;
     const oz = z - c.z[i] - dz * u;
     const d = Math.sqrt(ox * ox + oz * oz);
@@ -103,7 +144,9 @@ export function nearest(c, x, z, from, to, out) {
       out.s = c.s[i] + u * c.step;
       out.i = i;
       out.u = u;
-      out.t = (oz * dx - ox * dz) / Math.sqrt(l2);
+      // Outside a corner it is the distance to the corner that counts, or there would be a step between its two sides.
+      const side = oz * dx - ox * dz;
+      out.t = past ? side / Math.sqrt(l2) : side < 0 ? -d : d;
     }
   }
   return out;
@@ -114,15 +157,7 @@ export function nearest(c, x, z, from, to, out) {
  * `nearest` sees a fan of wedges, and where a crest falls along its way those are steps you can feel under the skis.
  */
 export function beside(c, x, z, from, to, out) {
-  let best = Infinity;
-  let at = from;
-  for (let i = from; i <= to; i++) {
-    const d = (c.x[i] - x) ** 2 + (c.z[i] - z) ** 2;
-    if (d < best) {
-      best = d;
-      at = i;
-    }
-  }
+  const at = closest(c, x, z, from, to);
   // How far past a point of the curve we are, seen the way the curve runs there.
   const past = (x - c.x[at]) * c.fx[at] + (z - c.z[at]) * c.fz[at];
   const i = Math.max(0, Math.min(c.count - 2, past < 0 ? at - 1 : at));

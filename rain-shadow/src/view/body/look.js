@@ -4,8 +4,11 @@
 import { addScaled, clamp, copy, length, ramp, scale, set, vec } from '../../sim/vec.js';
 import { seen } from './frame.js';
 import { AT } from './poses.js';
+import { steelAt } from './steel.js';
 
 const _to = vec();
+const _way = vec();
+const _up = vec();
 const _at = { left: 0, up: 0 };
 
 export function lookAhead(b, s) {
@@ -15,6 +18,11 @@ export function lookAhead(b, s) {
   if (s.mode === 1) {
     const t = Math.max(0.12, s.landIn);
     set(_to, s.v.x * t, s.v.y * t - 4.9 * t * t - 0.9, s.v.z * t);
+  } else if (s.mode === 3) {
+    // Down the rail, a second ahead, or past its end as soon as that is near.
+    steelAt(clamp(speed, 4, 9), _to, _way, _up);
+    const { head } = b.at;
+    set(_to, _to.x - head.x, _to.y - head.y + 0.25, _to.z - head.z);
   } else if (speed > 1.5) {
     scale(_to, 14 / speed);
     _to.y -= 1.6;

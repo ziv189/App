@@ -20,12 +20,14 @@ import { fromQuat, makeFrame } from './frame.js';
 import { dropGear, makeGear, packGear } from './gear.js';
 import { bendDown, emptyHands, grabSkis, makeHands, placeHands, takeHold } from './hands.js';
 import { fallen, inAir, onGround } from './layers.js';
+import { nearRail, onRail } from './onrail.js';
 import { standAt } from './here.js';
 import { makeLimb } from './limbs.js';
 import { lookAhead } from './look.js';
 import { forget, makeMemory, remember } from './memory.js';
 import { AT, COUNT, NAMES } from './poses.js';
 import { BONES, SIZE } from './skeleton.js';
+import { findSteel } from './steel.js';
 
 // How quickly each part goes where it wants (radians a second), and how much it overshoots.
 const TRUNK = 0, ARM = 1, LEG = 2, HEAD = 3;
@@ -89,6 +91,7 @@ export function makePose() {
   function update(s, dt) {
     const { m, body, wish, quick } = b;
     standAt(s);
+    findSteel(s);
     fromQuat(body, s.q);
     whirl(body, s, m);
     const fresh = s.cuts !== m.cuts;
@@ -96,7 +99,11 @@ export function makePose() {
     const step = fresh ? 0 : dt;
     remember(m, s, body, step);
     if (s.mode === 0) onGround(wish, s, m);
-    else if (s.mode === 1) inAir(wish, s, m);
+    else if (s.mode === 1) {
+      inAir(wish, s, m);
+      nearRail(wish, s, m);
+    }
+    else if (s.mode === 3) onRail(wish, s, m);
     else fallen(wish, s, m);
     lookAhead(b, s);
     takeHold(b, s, step);
@@ -120,6 +127,13 @@ export function makePose() {
       quick[ARM] = 1 + 0.55 * pop + 0.35 * hit + 0.9 * whip + 1.1 * push + fall;
       quick[LEG] = 1 + 0.5 * pop + 0.6 * hit + fall;
       quick[HEAD] = 1 + fall;
+      if (s.mode === 3) {
+        // Steel gives you no time. And while the chest goes down, the head stays where it is.
+        quick[TRUNK] += 0.25;
+        quick[ARM] += 0.2;
+        quick[LEG] += 0.35;
+        quick[HEAD] += 0.7;
+      }
       springs(step);
     }
 
@@ -128,7 +142,7 @@ export function makePose() {
     placeTrunk(b);
     pointKnees(b, step, fresh);
     balance(b);
-    if (s.mode !== 0) {
+    if (s.mode !== 0 && s.mode !== 3) {
       keepOut(b, s, step);
       fitFeet(b);
       grabSkis(b);

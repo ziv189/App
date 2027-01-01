@@ -3,11 +3,12 @@
 // float). In the air they hang where the legs put them.
 
 import { rideableAt, snowAt } from './here.js';
-import { addScaled, clamp, copy, dot, mix, ramp, set, share, turn, vec } from '../../sim/vec.js';
+import { addScaled, clamp, copy, dot, mix, ramp, scale, set, share, turn, vec } from '../../sim/vec.js';
 import { aim, along, between, copyFrame, makeFrame, seen, stand, step } from './frame.js';
 import { AT } from './poses.js';
 import { SIZE } from './skeleton.js';
 import { drag, makeWeight } from './springs.js';
+import { layOnSteel } from './steel.js';
 
 const HALF = 0.05; // half the width of a ski
 const HEEL = 0.045; // the ankle sits this far behind the middle of the boot
@@ -24,6 +25,7 @@ export function makeFoot(side) {
     splay: 0.01, up: 0.01, // how far the knee above it leans out to the right, and is held off the snow
     points: vec(0, 0, -1), knows: false, // which way the knee above it pointed in the last picture
     weight: makeWeight(), // the boot when nobody controls it any more
+    was: vec(), left: vec(), // where it was in the last picture, and how far it still is from where it should be after a step onto a rail
   };
 }
 
@@ -159,6 +161,7 @@ function foldRight(foot, b) {
 
 // ------------------------------------------------------------------------------------- both of them
 
+const TIPS = 0.17; // radians that the skis tip over a rail with somebody who is about to fall off it
 const _air = vec();
 const _from = makeFrame();
 const _to = makeFrame();
@@ -166,7 +169,8 @@ const _to = makeFrame();
 /** `b` is the whole body (pose.js), `s` the moment. */
 export function placeSkis(b, s, dt) {
   const { x, m, leg: far, feet } = b;
-  const air = s.mode !== 0;
+  const rail = s.mode === 3;
+  const air = s.mode !== 0 && !rail;
   // How far under the weight the skis hang.
   let want = s.leg - softer(s.leg) * b.near - x[AT.sink];
   if (s.mode === 1) {
@@ -192,8 +196,10 @@ export function placeSkis(b, s, dt) {
     far.down = want;
     far.speed = 0;
   }
-  if (!air && far.contact < 1) far.contact = Math.min(1, far.contact + dt / 0.085);
+  if (!air && far.contact < 1) far.contact = Math.min(1, far.contact + dt / (rail ? 0.05 : 0.085)); // steel is there at once
   const c = air ? 0 : far.contact * far.contact * (3 - 2 * far.contact);
+  const pc = Math.cos(m.pre);
+  const ps = Math.sin(m.pre);
 
   for (let i = 0; i < 2; i++) {
     const foot = feet[i];
@@ -203,9 +209,12 @@ export function placeSkis(b, s, dt) {
     const yaw = -side * x[AT.toe[i]];
     if (c < 1) {
       copy(foot.at, b.at.weight);
-      step(foot.at, b.body, side * (SIZE.footHalf + out), x[AT.footY[i]] - far.down, ahead - x[AT.shift] - HEEL);
+      // Turned across for a rail before the body is: then the boots come round with them.
+      const apart = side * (SIZE.footHalf + out);
+      const front = ahead - HEEL;
+      step(foot.at, b.body, apart * pc - front * ps, x[AT.footY[i]] - far.down, front * pc + apart * ps - x[AT.shift]);
       foot.roll = side * x[AT.edge[i]];
-      aim(foot.ski, b.body, x[AT.skew] + yaw, x[AT.tip[i]], foot.roll);
+      aim(foot.ski, b.body, x[AT.skew] + yaw + m.pre, x[AT.tip[i]], foot.roll);
       foot.tip += (0.02 - foot.tip) * share(dt, 0.05);
       foot.tail += (0.015 - foot.tail) * share(dt, 0.05);
       if (s.mode === 2) {
@@ -216,11 +225,12 @@ export function placeSkis(b, s, dt) {
     if (c > 0) {
       copy(_air, foot.at);
       copyFrame(_from, foot.ski);
+      if (rail) layOnSteel(foot, s, out, ahead, x[AT.skew] + m.pre, yaw, m.hop + Math.max(0, x[AT.footY[i]]), s.railTip * TIPS, m.first);
       const way = s.switched ? -1 : 1;
       const edge = (i === 0 ? s.edgeL : s.edgeR) * way;
       // Wedge: tips together, tails apart. Splits: feet drifting away from each other.
       const wide = out + 0.2 * s.plow + 0.36 * s.spread * s.spread + 0.1 * s.spread;
-      layOnSnow(foot, s, wide, ahead, x[AT.skew], yaw - side * (-0.384 * s.plow + 0.16 * s.spread), edge * 0.92 + side * x[AT.edge[i]], Math.max(0, x[AT.footY[i]] - 0.004), s.butter === 0 ? -0.36 * Math.min(m.combL, m.combR) * ramp(m.landed, 0.25, 0.7) : clamp(0.45 + 0.6 * m.back, 0.2, 0.7) * ramp(s.buttered, 0, 0.2));
+      if (!rail) layOnSnow(foot, s, wide, ahead, x[AT.skew], yaw - side * (-0.384 * s.plow + 0.16 * s.spread), edge * 0.92 + side * x[AT.edge[i]], Math.max(0, x[AT.footY[i]] - 0.004), s.butter === 0 ? -0.36 * Math.min(m.combL, m.combR) * ramp(m.landed, 0.25, 0.7) : clamp(0.45 + 0.6 * m.back, 0.2, 0.7) * ramp(s.buttered, 0, 0.2));
       if (c < 1) {
         set(foot.at, mix(_air.x, foot.at.x, c), mix(_air.y, foot.at.y, c), mix(_air.z, foot.at.z, c));
         copyFrame(_to, foot.ski);
@@ -228,12 +238,25 @@ export function placeSkis(b, s, dt) {
       }
     }
     if (c < 1) keepAbove(foot, b.gear.skis[i].off);
+    stepOver(foot, s, m.stepped, dt);
     if (s.mode !== 2) {
       foot.weight.fresh = true;
       foot.up = 0;
     }
     placeAnkle(foot);
   }
+}
+
+/** From the snow onto a rail the feet take a step up, and that takes a moment. */
+function stepOver(foot, s, now, dt) {
+  const { at, was, left } = foot;
+  if (now) set(left, was.x + s.v.x * dt - at.x, was.y + s.v.y * dt - at.y, was.z + s.v.z * dt - at.z);
+  if (left.x !== 0 || left.y !== 0 || left.z !== 0) {
+    if (Math.abs(left.x) + Math.abs(left.y) + Math.abs(left.z) < 1e-3) set(left, 0, 0, 0);
+    addScaled(at, left, 1);
+    scale(left, Math.exp(-dt * 20));
+  }
+  copy(was, at);
 }
 
 export function placeAnkle(foot) {
@@ -280,4 +303,5 @@ export function leaveSnow(b) {
     for (let j = AT.footX[i]; j <= AT.knee[i]; j++) v[j] = 0;
   }
   x[AT.skew] = x[AT.side] = v[AT.skew] = v[AT.side] = 0;
+  b.m.pre = b.m.twists = 0; // however far they were turned ahead of the body, it is in `toe` now
 }

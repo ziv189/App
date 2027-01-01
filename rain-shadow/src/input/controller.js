@@ -1,6 +1,8 @@
 // A real controller, through the browser's Gamepad API: reading it, and deciding what it should
 // feel like. Which motor does what is in rumble.js.
 
+import { SURFACE_BY_ID } from '../sim/numbers.js';
+import { makeTicks } from '../sim/railtick.js';
 import { makeRumble } from './rumble.js';
 
 // Sticks never rest exactly in the middle. On a Mac the system has already taken care of most of
@@ -10,8 +12,10 @@ const BUTTON = { push: 0, bail: 1, hold: 3, lb: 4, rb: 5, lt: 6, rt: 7, start: 9
 
 export function makeController() {
   const rumble = makeRumble();
+  const ticks = makeTicks();
   navigator.getGamepads?.(); // browsers only start listening at the first call, and swallow a press right after it
   let feeling = false;
+  let round = 0; // 1 while the skis swing round above a rail
   const was = new Uint8Array(20);
   const c = {
     touched: 0, connected: false, menu: '', step: 0, pick: false,
@@ -119,10 +123,13 @@ export function makeController() {
     feeling = true;
     let left = 0;
     let right = 0;
+    const kink = Math.abs(ticks(shot));
     if (shot.mode === 0 && shot.speed > 0.8) {
       const fast = Math.min(1, shot.speed / 18);
       // Snow buzzes with the edge, powder goes silent, sand drags.
-      const ground = shot.surface === 2 ? 0 : shot.sand ? 0.14 + 0.1 * fast : 0.02 + 0.05 * fast;
+      // A roof or a road rattles all the time, and never quite evenly.
+      const hard = SURFACE_BY_ID[shot.surface].kind === 'hard';
+      const ground = shot.surface === 2 ? 0 : shot.sand ? 0.14 + 0.1 * fast : hard ? 0.08 + (0.13 + 0.04 * Math.sin(shot.time * 71)) * fast : 0.02 + 0.05 * fast;
       const bite = shot.sand ? 0.12 * Math.abs(shot.lean) : 0.34 * fast;
       const slide = shot.sand ? 0 : 0.055;
       // The ramp pressing on your legs, twice before the lip. The third beat is the pop.
@@ -136,7 +143,23 @@ export function makeController() {
       const side = Math.sin(shot.time * 26);
       left += 0.6 * shot.shaky * Math.max(0, side);
       right += 0.6 * shot.shaky * Math.max(0, -side);
-    }
+    } else if (shot.mode === 3) {
+      // On a rail both hands feel the same scrape, and the side you are tipping over to gets more and more of it.
+      const fast = Math.min(1, shot.speed / 14);
+      const turning = shot.railTime > 0.3 ? Math.min(1, Math.abs(shot.swing) / 9) : 0;
+      const wood = shot.railMade === 'wood';
+      const rough = wood ? 0.17 + 0.07 * Math.sin(shot.time * 53) : shot.railMade === 'plastic' ? 0.08 : 0.13;
+      const hum = rough * (0.45 + 0.75 * fast) * (1 - turning);
+      const tip = shot.railTip;
+      const shake = 0.5 + 0.5 * Math.sin(shot.time * (22 + 16 * Math.abs(tip)));
+      left = hum + Math.max(0, -tip - 0.15) * (0.25 + 0.4 * shake);
+      right = hum + Math.max(0, tip - 0.15) * (0.25 + 0.4 * shake);
+      if (kink > 0) rumble.knock(0.18 + 0.34 * kink, 0.4 + 0.5 * kink, 0.08);
+      if (round > 0.6 && turning < 0.25) {
+        rumble.knock(0.2, 0.5, 0.08); // both skis down again after a swap
+        round = 0;
+      } else round = Math.max(round, turning);
+    } else round = 0;
     // In the air your hands are quiet, and that is how you know you are up there.
     rumble.skis(Math.min(1, left), Math.min(1, right));
     rumble.update(gamepad, dt);
@@ -157,6 +180,12 @@ export function makeController() {
       rumble.knock(hard, hard, 0.3);
     } else if (type === 'push') rumble.knock(0.1, 0.16, 0.1);
     else if (type === 'pivot') rumble.knock(0.2, 0.2, 0.25);
+    else if (type === 'rail') {
+      // Steel is one hard click, a box or a log a round knock.
+      const steel = b === 'steel';
+      const hard = Math.min(1, 0.3 + 0.35 * a);
+      rumble.knock(steel ? hard * 0.7 : hard, steel ? Math.min(1, hard + 0.35) : hard * 0.6, steel ? 0.1 : 0.13);
+    }
     else if (type === 'plant') rumble.knock(a < 0 ? 0.45 : 0.2, a < 0 ? 0.2 : 0.45, 0.14);
   };
   return c;

@@ -59,8 +59,11 @@ export function onSnow(s, h, help, dt, out) {
   s.tired = ramp(s.windTime, WIND_SLIP, WIND_SLIP + 0.7);
   // Swinging the skis round, they are flat and free.
   const loose = s.pivot !== 0 || s.ahead !== 0 ? 0.12 : 1 - 0.85 * s.tired;
-  const gripScale = (GRIP * s.surface.grip + (s.surface.bank || 0)) * loose;
-  const holds = press * (0.25 * loose + gripScale); // the most sideways push this snow gives
+  // Tin, wood, concrete and steel take no edge: a ski only rubs on them, however far you roll it over.
+  const plain = s.surface.kind === 'hard';
+  const gripScale = (GRIP * s.surface.grip * (plain ? 0.5 : 1) + (s.surface.bank || 0)) * loose;
+  const flat = (plain ? 0.08 : 0.25) * loose;
+  const holds = press * (flat + gripScale); // the most sideways push this snow gives
 
   let bend = s.loadL * curve(s.edgeL) + s.loadR * curve(s.edgeR);
   bend *= 1 + 0.22 * tips - 0.15 * tails;
@@ -94,8 +97,8 @@ export function onSnow(s, h, help, dt, out) {
 
   // Each ski: friction along it, edge across it.
   out.x = out.y = out.z = 0;
-  s.slipL = ski(s, out, -1, s.edgeL, s.loadL, press, gripScale, loose);
-  s.slipR = ski(s, out, 1, s.edgeR, s.loadR, press, gripScale, loose);
+  s.slipL = ski(s, out, -1, plain ? 1 : s.edgeL, s.loadL, press, gripScale, flat);
+  s.slipR = ski(s, out, 1, plain ? 1 : s.edgeR, s.loadR, press, gripScale, flat);
 
   // Sideways push asked for, against what there is. At 1 the ski is about to go.
   const asked = Math.abs(bend) * along * along;
@@ -112,7 +115,7 @@ export function onSnow(s, h, help, dt, out) {
   out.leanSpeed = 11;
 }
 
-function ski(s, out, side, edge, load, press, gripScale, loose) {
+function ski(s, out, side, edge, load, press, gripScale, flat) {
   const { v, f, r } = s;
   // In a plow the left ski points right and the right ski points left.
   const toe = -side * s.plow * WEDGE;
@@ -125,7 +128,7 @@ function ski(s, out, side, edge, load, press, gripScale, loose) {
 
   // Even a flat ski is stood on a little edge, enough to track where it points.
   const e = Math.abs(edge);
-  const bite = press * load * (0.25 * loose + gripScale * clamp(0.4 + e / 0.35, 0, 1));
+  const bite = press * load * (flat + gripScale * clamp(0.4 + e / 0.35, 0, 1));
   const slide = Math.abs(across);
   const broken = 1 - 0.38 * ramp(slide, 0.9, 2.8); // once it goes, it holds less
   const sideways = -bite * broken * Math.tanh(across / 0.35);

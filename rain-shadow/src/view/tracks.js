@@ -14,6 +14,7 @@ import {
   positionView, saturate, sign, smoothstep, step, uniform, vec2,
 } from 'three/tsl';
 import { HAND } from '../sim/handplant.js';
+import { SURFACE_BY_ID } from '../sim/numbers.js';
 import * as V from '../sim/vec.js';
 import * as W from '../sim/world.js';
 import { sinks } from './slump.js';
@@ -27,6 +28,9 @@ const RIM = 0.1; // meters of ribbon beside the groove, for the banks
 const FOOT = 0.15; // half the distance between the skis
 const HEEL = 0.045; // the ankle sits this far behind the middle of the boot
 const SKI = 0.88; // half the length of a ski
+
+/** Snow, sand and salt keep a track. Tin, concrete, steel, water and the big bag don't. */
+const KEEPS = { snow: true, sand: true, salt: true };
 
 // How each side marks, and how long the wind takes to fill a track: never on snow.
 const SNOW = { floor: 0x6c7783, bank: 0xd3d9df, banks: 0.3, fill: 0 };
@@ -99,6 +103,10 @@ export function makeTracks(scene) {
     const moved = p.on ? Math.hypot(x - p.x, z - p.z) : 0;
     if (p.on && moved < 0.02) return;
     W.sample(x, z, ground);
+    if (KEEPS[ground.surface.kind] !== true) {
+      lift(p);
+      return;
+    }
     const w = half + RIM;
     p.along += p.on ? 0 : 1.7; // so no two lines have the same lumps
     corner(left, x - side.x * w - go.x * skew, z - side.z * w - go.z * skew, -w, half, depth, bank, p.along + moved);
@@ -189,6 +197,7 @@ export function makeTracks(scene) {
   const was = { cuts: -1, mode: 0, x: 0, y: 0, z: 0 }; // the frame before: its speed is what you land with
   let hit = 0; // how deep the skis still sit after a landing
   let combing = 0; // the hand that draws the line: 0 the left one
+  let off = true; // whether the skis were on something that keeps a track when they left it
 
   function update(s, dt, { feet, arms }) {
     const { v, n, base } = s;
@@ -196,7 +205,7 @@ export function makeTracks(scene) {
     if (buffer.updateRanges.length === 0) sent = laid; // three has emptied it, so all of it is up
     if (s.cuts !== was.cuts) {
       for (let i = 0; i < pens.length; i++) lift(pens[i]); // put down somewhere else
-    } else if (s.mode === 1 && s.airTime < 0.3 && v.y - was.y > 0.3 + dt * 18) {
+    } else if (s.mode === 1 && off && s.airTime < 0.3 && v.y - was.y > 0.3 + dt * 18) {
       // Nothing but legs can speed you up that fast. Mark where the skis were when they left.
       const back = s.airTime + 0.95 / Math.max(3, Math.hypot(v.x, v.z));
       dashes(s, base.x - v.x * back, base.z - v.z * back, 0.8);
@@ -211,6 +220,8 @@ export function makeTracks(scene) {
     }
     was.cuts = s.cuts;
     was.mode = s.mode;
+    if (s.mode === 0) off = KEEPS[SURFACE_BY_ID[s.surface].kind] === true;
+    else if (s.mode === 3) off = false;
     V.set(was, v.x, v.y, v.z);
     hit *= 1 - Math.min(1, dt / 0.09);
 

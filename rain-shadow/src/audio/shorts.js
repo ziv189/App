@@ -23,6 +23,8 @@ const PLAYERS = {
   tick: { of: 2, side: 0.5 },
   plant: { of: 2, side: 0.15 },
   pat: { of: 2, side: 0.35 },
+  clang: { of: 4, side: 0.25 }, // two skis, and the kink may come before the knock has rung out
+  thunk: { of: 3, side: 0.25 },
 };
 const PUFFS = 8;
 

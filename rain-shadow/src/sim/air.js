@@ -16,7 +16,6 @@
 
 import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, HELP, LIMITS, RAD } from './numbers.js';
 import { carried, rollOver } from './handplant.js';
-import { CARRY, LIFT } from './land/wind.js';
 import { turnOff } from './railoff.js';
 import { aimPath, forecast } from './throw.js';
 import { keepIn, stepOut, wallPath } from './vert.js';
@@ -71,8 +70,10 @@ export function flyStep(s, a, h, dt) {
   s.v.z -= s.v.z * k * dt;
   s.gust = W.gust(s.p.x, s.p.z, s.time);
   if (s.gust > 0) {
-    s.v.x += CARRY * s.gust * dt;
-    s.v.y += LIFT * s.gust * dt;
+    const { wind } = W;
+    s.v.x += wind.x * wind.carry * s.gust * dt;
+    s.v.y += wind.lift * s.gust * dt;
+    s.v.z += wind.z * wind.carry * s.gust * dt;
   }
   s.p.x += s.v.x * dt;
   s.p.y += s.v.y * dt;
@@ -141,7 +142,9 @@ export function flyStep(s, a, h, dt) {
   a.under = upY < (a.under ? 0.2 : 0);
 
   // Legs: folded in a tuck, reaching for the ground at the end unless you are still holding on.
-  const reach = a.hop ? a.stands : left < 0.24 && h.squeeze < 0.6 ? (a.wall && !a.deck ? a.reach + 0.01 : 0.98) : mix(0.93, 0.56, s.tuck);
+  // In a small air over the edge of a wall they stay as short as they left it, or the skis would hang on the deck.
+  const back = a.wall && !a.deck ? a.reach + 0.01 : 0.98;
+  const reach = a.hop ? a.stands : left < 0.24 && h.squeeze < 0.6 ? back : mix(Math.min(0.93, back), 0.56, s.tuck);
   s.leg = toward(s.leg, a.rail === null ? reach : Math.min(reach, a.fits), dt * 3.4);
 }
 

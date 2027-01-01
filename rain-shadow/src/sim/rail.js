@@ -33,6 +33,7 @@ const KIND = { round: 1, flat: 2, box: 3, log: 4, wire: 5, edge: 6 };
 
 const STIFF = { cruise: 0.95, session: 0.85, feet: 0.78 }; // how much of a drop straight legs take, as in land.js
 const KNEES_BEFORE = 0.26;
+export const NEARLY = 0.2; // the sine of 11 degrees: skis closer to straight than that go to the side of the stick, or of the last rail
 const CROOKED = 12; // degrees further over than a landing on snow lets you be
 
 const LEANS = 0.34; // radians the whole body is over when you are about to fall off
@@ -151,7 +152,7 @@ function getOn(s, h, r, at, way, flew) {
   const aside = Math.sin(o.turn);
   let goal = Math.abs(o.turn) < Math.PI / 2 ? 0 : Math.PI;
   if (!wide(r) || Math.abs(aside) >= 0.64) {
-    if (Math.abs(aside) > 0.03) o.side1 = Math.sign(aside);
+    if (Math.abs(aside) > NEARLY) o.side1 = Math.sign(aside);
     else if (Math.abs(h.leanX) > 0.25) o.side1 = -Math.sign(h.leanX);
     goal = (o.side1 * Math.PI) / 2;
   }

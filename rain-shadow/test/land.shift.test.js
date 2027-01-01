@@ -74,6 +74,7 @@ describe('The Shift', () => {
     between(high(5424, 1030), 104, 115, 'Quitting Time');
     for (let X = 4560; X < 5860; X += 7) {
       for (let Z = 1060; Z < 1700; Z += 7) { // where nothing but sand stands
+        if (Math.abs((X - 5155) * 0.9752 - (Z - 2010) * 0.2212) < 3) continue; // and the belt, which stands on legs
         const up = Math.max(Math.abs(high(X + 1, Z) - high(X, Z)), Math.abs(high(X, Z + 1) - high(X, Z)));
         assert.ok(up < 1.5, `a step of ${up.toFixed(1)} m at ${X}, ${Z}`);
       }

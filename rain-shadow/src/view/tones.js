@@ -1,44 +1,52 @@
 // What everything is painted in the gray world: one tone for each thing the ground can be made of (sim/numbers.js).
 //
-// A tone is one whole number, four bytes: red, green, blue, and how much of it is sand, 0 to 127, which tells the look
-// (look.js) to draw ripples instead of a grid. Colors are kept as their square roots, because a byte has too few steps
-// for dark ones otherwise.
+// A tone is one whole number, four bytes: red, green, blue, and what lines belong on it, 0 to 127 (look.js): from a full
+// grid on everything pressed or built, over hardly any lines on soft snow, to ripples on sand. Colors are kept as their
+// square roots, because a byte has too few steps for dark ones otherwise.
 
+import { forest } from '../sim/land/forest.js';
 import { groomed, ridgeLine, rock, snowLine } from '../sim/land/mountain.js';
-import { mapX, mapZ } from '../sim/land/map.js';
+import { mapX, mapZ, RIVER } from '../sim/land/map.js';
 import { noise } from '../sim/land/noise.js';
 import { near } from '../sim/land/pieces.js';
 import { SURFACE_BY_ID, SURFACES } from '../sim/numbers.js';
 import { saltEdge } from '../sim/world.js';
 
-/** Snow light gray and powder a touch darker, rock dark, sand brown, salt pale. What people built has its own grays. */
+/**
+ * Pressed snow is the lightest and powder a clear step darker and bluer, ice is blue, rock dark, sand brown, salt warm
+ * and pale. What people built has its own grays. Each has to be told from the next one at 50 km/h.
+ */
 const TOPS = {
-  groomed: 0xb4bac1, salted: 0xbbc0c7, powder: 0xa6adb5, hardpack: 0xadb2b8, slab: 0xaeb4bb, ice: 0x99aebf,
-  loose: 0x7d746b, rippled: 0x867c72, salt: 0xc6c2bd, saltflat: 0xb5b0a9, rock: 0x585e65, tin: 0x79828a, steel: 0x545c64,
-  wood: 0x85786a, concrete: 0x8e8f8c, brine: 0xa98e98, water: 0x6b7984, bag: 0x9a8c88,
+  groomed: 0xc9ced4, salted: 0xd2d5d8, powder: 0xadb7c3, hardpack: 0xbcc1c7, slab: 0xb7bfc8, ice: 0x83aac6,
+  loose: 0x8a7e70, rippled: 0x968a7b, salt: 0xd5cfc6, saltflat: 0xc0b9af, rock: 0x5b6067, tin: 0x77818b, steel: 0x4d565f,
+  wood: 0x92795c, concrete: 0x9b9c98, brine: 0xb08c98, water: 0x5c7080, bag: 0x8e7f8e,
 };
 /** Their sides, where something was cut, stacked or built. Houses have darker walls than roofs. */
 const SIDES = {
-  tin: 0x59616a, steel: 0x454c53, wood: 0x6c6155, concrete: 0x757672, rock: 0x50565d, loose: 0x6e655c, rippled: 0x6e655c,
-  salt: 0xaaa6a1, saltflat: 0xa19d97, bag: 0x7c716d,
+  tin: 0x59636e, steel: 0x3f474f, wood: 0x705c46, concrete: 0x7b7c79, rock: 0x53585f, loose: 0x776b5e, rippled: 0x776b5e,
+  salt: 0xb0aaa1, saltflat: 0xa59f96, bag: 0x716471,
 };
-const CUT_SNOW = 0x959eaa;
+const CUT_SNOW = 0x8a97a7;
+/** Which lines belong on it: 0 a full grid, SOFT only a faint one, 127 ripples. */
+const SOFT = 32;
+const LINES = { powder: SOFT, slab: 20, rock: SOFT, water: SOFT, brine: SOFT, loose: 127, rippled: 127 };
+/** What a forest looks like from so far away that nobody sees trees any more. */
+const FOREST = 0x3d4543;
 
-/** The square root of how bright each color of a screen color really is, 0 to 255. */
-function pack(hex, sand) {
+/** The square root of how bright each color of a screen color really is, 0 to 255. `lines` is 0 to 127. */
+function pack(hex, lines) {
   const part = (shift) => {
     const v = ((hex >> shift) & 255) / 255;
     return Math.round(Math.sqrt(v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * 255);
   };
-  return (part(16) | (part(8) << 8) | (part(0) << 16) | (sand ? 127 << 24 : 0)) >>> 0;
+  return (part(16) | (part(8) << 8) | (part(0) << 16) | (lines << 24)) >>> 0;
 }
 const names = Object.entries(SURFACES);
 const nameOf = (s) => names.find(([, v]) => v === s)[0];
-const sandy = (s) => s.kind === 'sand';
 
 /** By the number of the surface: the tone on top of it, and the tone of a wall cut into it. */
-export const TOP = SURFACE_BY_ID.map((s) => pack(TOPS[nameOf(s)], sandy(s)));
-export const SIDE = SURFACE_BY_ID.map((s) => pack(SIDES[nameOf(s)] ?? CUT_SNOW, sandy(s)));
+export const TOP = SURFACE_BY_ID.map((s) => pack(TOPS[nameOf(s)], LINES[nameOf(s)] ?? 0));
+export const SIDE = SURFACE_BY_ID.map((s) => pack(SIDES[nameOf(s)] ?? CUT_SNOW, LINES[nameOf(s)] ?? 0));
 
 const part = (tone, k) => (tone >>> (k * 8)) & 255;
 
@@ -57,7 +65,15 @@ const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 /** 0 to 1 over `wide` meters around an edge that is `d` meters away. */
 const over = (d, wide) => smooth(d / wide + 0.5);
 
-const { groomed: run, powder, hardpack, slab, rock: stone, loose, rippled, saltflat } = Object.fromEntries(names.map(([k, s]) => [k, TOP[s.id]]));
+const { groomed: run, powder, hardpack, slab, rock: stone, loose, rippled, saltflat, water } = Object.fromEntries(names.map(([k, s]) => [k, TOP[s.id]]));
+const woods = pack(FOREST, SOFT);
+
+/** How many meters this is inside the Coldwater. */
+function river(X, Z) {
+  const u = Math.min(RIVER.length - 1.001, Math.max(0, Z / 200));
+  const i = Math.floor(u);
+  return 13 - Math.abs(X - RIVER[i] - (RIVER[i + 1] - RIVER[i]) * (u - i));
+}
 
 /**
  * The tone of ground that nobody built on, much quicker than asking world.js what it is made of. `steep` is the slope,
@@ -75,9 +91,15 @@ export function bareTone(x, z, steep, wide) {
       // The wind packs the snow near the ridge, and nothing stays on the rocks.
       tone = blend(tone, slab, over(X + 60 * noise(X / 90, Z / 90, 7) - ridgeLine(Z) + 110, 16 + wide));
       if (X > 3000) tone = blend(tone, stone, smooth((rock(X, Z) - 0.32) / 0.36));
-    } else if (X < 1100) tone = blend(tone, hardpack, over((1 - Math.hypot((X - 640) / 330, (Z - 2080) / 420)) * 330, 30 + wide));
+    } else if (X < 1100) {
+      tone = blend(tone, hardpack, over((1 - Math.hypot((X - 640) / 330, (Z - 2080) / 420)) * 330, 30 + wide));
+      if (X < 260) tone = blend(tone, water, over(river(X, Z), 3 + wide * 0.5));
+    }
     tone = blend(tone, stone, smooth((steep - 1.9) / 1));
-    tone = blend(tone, run, over(groomed(x, z), Math.max(0.9, wide)));
+    // From where points lie this far apart, trees are specks. So the ground between them gets dark as well, and the
+    // forest under the ridge is one dark carpet instead of pepper and salt.
+    if (wide > 6) tone = blend(tone, woods, 0.88 * smooth((wide - 6) / 26) * smooth(forest(x, z) / 0.45));
+    tone = blend(tone, run, over(groomed(x, z), Math.max(0.7, wide * 0.7)));
   }
   if (sand > 0) {
     let dry = blend(rippled, loose, smooth((steep - 0.12) / 0.12));
@@ -85,6 +107,13 @@ export function bareTone(x, z, steep, wide) {
     tone = blend(tone, dry, sand);
   }
   return tone;
+}
+
+/** Four tones in one. */
+export function even(a, b, c, d) {
+  if (a === b && a === c && a === d) return a;
+  const at = (i) => ((part(a, i) + part(b, i) + part(c, i) + part(d, i) + 2) >> 2) << (i * 8);
+  return (at(0) | at(1) | at(2) | at(3)) >>> 0;
 }
 
 /** The same, and what was built there without bringing its own picture, or, with `soft`, without having an edge. */

@@ -11,7 +11,7 @@ import { hitAt, inTheWay, letThemBe, raise } from './land/hits.js';
 import { arrow } from './land/frames.js';
 import { makeKit } from './land/kit.js';
 import { mapX, mapZ, gx, gz } from './land/map.js';
-import { ground, groomed, prepare, ridgeLine, rock, snowLine, SQUARES } from './land/mountain.js';
+import { BANK, GORGE, gorgeLine, ground, groomed, prepare, ridgeLine, riverLine, rock, snowLine, SQUARES } from './land/mountain.js';
 import { noise } from './land/noise.js';
 import { clock, movers } from './land/movers.js';
 import { near, pieces } from './land/pieces.js';
@@ -116,6 +116,7 @@ export const saltEdge = (Z) => (Z < 2670 ? 5680 : Z > 2760 ? 4700 : 5680 - ((Z -
 function nature(x, z, steep) {
   const X = mapX(x);
   const Z = mapZ(z);
+  if (X < 260 && Math.abs(X - riverLine(Z)) < BANK) return SURFACES.water;
   if (X > saltEdge(Z)) return SURFACES.saltflat;
   if (X > snowLine(Z)) return steep > 0.18 ? SURFACES.loose : SURFACES.rippled;
   if (groomed(x, z) > 0) return SURFACES.groomed;
@@ -181,6 +182,7 @@ const world = { height, ground };
 const kits = regions.map((r) => makeKit(world, r.name));
 regions.forEach((r, i) => r.shape?.(kits[i]));
 regions.forEach((r, i) => r.build?.(kits[i]));
+clock.on = true; // and from now on the trains run
 
 /** Work out the whole mountain ahead of time, a part `n` of `PARTS` at a time, so nothing has to wait for it later. */
 export const PARTS = SQUARES;
@@ -220,12 +222,22 @@ export function below(x, z, home) {
   return on > p.end && on < p.end + 420 && Math.abs((z - p.z) * p.fx - (x - p.x) * p.fz) < 200;
 }
 
-/** Past the end of the map there is nothing to ski on. */
-export function offTheMap(x, z) {
+/**
+ * "There are no invisible walls. Every edge has a reason" (p.29). Past the end of the map this says which one: the river in
+ * the west, the patrol's rope in the north, the gorge in the south, the haze over the salt in the east. Or nothing.
+ */
+export function endAt(x, y, z) {
   const X = mapX(x);
   const Z = mapZ(z);
-  return X < 60 || X > 6120 || Z < -60 || Z > 4060;
+  if (X < 60) return 'river';
+  if (X > 6120) return 'haze';
+  if (Z < -60) return 'rope';
+  const line = Z > 4000 ? gorgeLine(X) : Infinity;
+  if (Z > line + GORGE.half + 6) return 'gorge';
+  return Z > line - GORGE.half && y < ground(x, gz(line - GORGE.half - 12)) - 8 ? 'gorge' : '';
 }
+
+export const offTheMap = (x, z) => endAt(x, ground(x, z), z) !== '';
 
 /** Is this the edge of a cliff or a cornice, give or take three meters? */
 export function onCliff(x, z) {
@@ -234,6 +246,47 @@ export function onCliff(x, z) {
   for (let i = 0; i < list.length; i++) {
     const p = list[i];
     if ((p.of || p).kind === 'cliff' && height(x, z) - ground(x, z) > 0.8) return true;
+  }
+  return false;
+}
+
+/** The name of whatever stands at this point and is higher than `y` there: the last thing that was put on top. Nothing if it is the hill itself. */
+export function standsAt(x, z, y = -Infinity) {
+  const list = near(x, z);
+  let name = '';
+  let high = ground(x, z);
+  if (list) for (let i = 0; i < list.length; i++) {
+    const before = high;
+    high = list[i].at(x, z, high);
+    if (high > y && high - before > 0.1) name = list[i].name || name;
+  }
+  return name;
+}
+
+const AROUND = [[0, 0], [1.7, 0], [-1.7, 0], [0, 1.7], [0, -1.7]];
+
+/** Water to go under in. A creek that your skis reach across is none. */
+export function deep(x, z) {
+  let wet = 0;
+  for (let i = 0; i < AROUND.length; i++) if (sample(x + AROUND[i][0], z + AROUND[i][1], _g).surface.kind === 'water') wet++;
+  return wet >= 4;
+}
+
+const RIDDEN = { pipe: true, sweep: true, ramp: true, field: true };
+
+/**
+ * Has something been built here that you can ride up like a wall? Mountains, dunes, cliffs, boulders and roofs are none,
+ * however steep: on those you only ever go down.
+ */
+export function wallAt(x, z) {
+  const list = near(x, z);
+  if (!list) return false;
+  let y = ground(x, z);
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
+    const before = y;
+    y = p.at(x, z, y);
+    if (y - before > 0.05 && RIDDEN[(p.of || p).kind]) return true;
   }
   return false;
 }
@@ -268,7 +321,7 @@ const planting = {
     const y = ground(x, z);
     if (list) for (let i = 0; i < list.length; i++) if (!list[i].trees && Math.abs(list[i].at(x, z, y) - y) > 0.02) return false;
     sample(x, z, _g);
-    return _g.ny > 0.72;
+    return _g.ny > 0.72 && _g.surface.kind !== 'water';
   },
 };
 
@@ -319,5 +372,5 @@ export function moverAt(x, z, room) {
 }
 
 export { ground };
-export { gust } from './land/wind.js';
+export { gust, wind } from './land/wind.js';
 export { clock, movers, pieces, rails, railsNear };

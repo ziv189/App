@@ -4,13 +4,15 @@
 import { HAND } from '../../sim/handplant.js';
 import { clamp, copy, dot, mix, qconj, qcopy, qmul, quat, ramp, share, toward, vec } from '../../sim/vec.js';
 import { makeRandom } from '../../sim/random.js';
+import { restFrom, restInTheAir, steel } from './steel.js';
 
 export function makeMemory() {
   return {
     clock: 0, // seconds, never goes back
     mode: 0, cuts: -1,
-    touched: false, // true for the one picture in which the skis meet the snow
+    touched: false, // true for the one picture in which the skis meet the snow, or a rail
     left: false, // and the one in which they leave it
+    stepped: false, // and the one in which they change from one to the other
     landed: 9, // seconds since touchdown
     hit: 0, // how hard that was: 1 is a drop of about two meters
     offPitch: 0, offSway: 0, bad: 0, // how crooked it was, and how much of a fight that will be, 0 to 1
@@ -41,6 +43,13 @@ export function makeMemory() {
     corked: 0, // coming down folded over, out of a cork
     short: 0, // radians the skis still have to come round when they touch
     miss: 0, // and how far from straight, forward or backward, this landing will be judged
+    rail: 0, // coming down on a rail, sliding, and for a moment after it: 0 to 1
+    twists: 0, pre: 0, lay: 0, // the skis turn across before the body does: how much of it they have taken, how far that is, and how they lie then
+    lies: 1, // which way they lie across it: 1 turned to the left, -1 to the right, in between on their way round
+    first: 1, // and the foot that goes first because of that: 1 the right one
+    hop: 0, before: true, side: 1, // meters the feet are off the steel in a swap, whether that is still its first half, and the side it began on
+    bent: vec(0, 0, -1), press: 0, // the way the rail ran a moment ago, and how hard its last bend presses, fading: + down, - up
+    off: false, // in the air because a rail has ended
     round: [0, 0], // how far round the arms have gone, rolling the windows down
     calm: 1, // 0 while something holds the eyes
     v: vec(), q: quat(),
@@ -54,9 +63,13 @@ const _d = quat();
 export function remember(m, s, body, dt) {
   m.clock += dt;
   const was = m.mode;
-  m.left = s.mode !== 0 && was === 0;
+  const stood = was === 0 || was === 3;
+  const stands = s.mode === 0 || s.mode === 3;
+  m.left = stood && !stands;
+  m.stepped = stood && stands && s.mode !== was;
   m.up = body.u.y;
-  m.touched = s.mode === 0 && was === 1;
+  m.touched = stands && was === 1;
+  if (m.left) m.off = was === 3;
   m.mode = s.mode;
   m.landed += dt;
   m.pop += dt;
@@ -77,7 +90,7 @@ export function remember(m, s, body, dt) {
     m.spin += (clamp(_d.y * k, -20, 20) - m.spin) * quick;
     m.tumble += (Math.min(20, Math.hypot(_d.x, _d.z) * Math.abs(k)) - m.tumble) * quick;
   }
-  if (s.mode === 0) m.flip = m.tumble = 0;
+  if (stands) m.flip = m.tumble = 0;
   if (Math.abs(m.spin) > 1.5) m.turned = Math.sign(m.spin);
 
   // Legs let go. Only counts near a take-off; standing up slowly is not a jump.
@@ -101,8 +114,9 @@ export function remember(m, s, body, dt) {
     m.offPitch = s.pitch;
     m.offSway = s.sway;
     const aside = Math.atan2(Math.abs(dot(s.v, s.r)), Math.abs(dot(s.v, s.f)));
-    m.bad = ramp(Math.max(Math.abs(s.pitch), Math.abs(s.sway), s.speed > 2 ? aside : 0), 0.06, 0.3) * ramp(m.hit, 0.15, 0.5);
+    m.bad = ramp(Math.max(Math.abs(s.pitch), Math.abs(s.sway), s.speed > 2 && s.mode === 0 ? aside : 0), 0.06, 0.3) * ramp(m.hit, 0.15, 0.5);
   }
+  onSteel(m, s, body, dt);
   if (s.wind > 0) m.windDir = s.windDir;
   // Winding up on the way to a lip you first stand up tall, and only then the feet part: a little for a small
   // spin, more than a meter for a big one. On the last meters they come together again.
@@ -147,7 +161,7 @@ export function remember(m, s, body, dt) {
   const wantR = s.dragR > 0.02 || (m.save > 0 && m.combR > m.combL);
   m.combL = toward(m.combL, wantL ? 1 : 0, dt * (wantL ? 7 : 2.6));
   m.combR = toward(m.combR, wantR ? 1 : 0, dt * (wantR ? 7 : 2.6));
-  if (s.mode !== 0) m.combL = m.combR = 0;
+  if (!stands) m.combL = m.combR = 0;
   else if (s.kick !== 0) m[s.kick < 0 ? 'combL' : 'combR'] = 1;
   if (s.hand !== 0) {
     // The hand you are going over stays down until you are past it.
@@ -159,6 +173,44 @@ export function remember(m, s, body, dt) {
   copy(m.v, s.v);
   qcopy(m.q, s.q);
 }
+
+/** Everything about a rail: getting on it, which way you lie across it, swaps, and its kinks. */
+function onSteel(m, s, body, dt) {
+  const sliding = s.mode === 3;
+  const coming = s.mode === 1 && s.rail !== null ? ramp(s.landIn, 0.4, 0.1) : 0;
+  m.rail = sliding ? 1 : Math.max(coming, toward(m.rail, 0, dt * 3.5));
+  m.press *= 1 - share(dt, 0.12);
+  if (!sliding) {
+    // The legs turn the skis across in the last moment before they touch. The body comes round after them.
+    m.twists = coming > 0 ? ramp(s.landIn, 0.24, 0.03) : 0;
+    m.pre = toward(m.pre, coming > 0 ? m.twists * clamp(restInTheAir(s, body.a, m.spin), -TWIST, TWIST) : 0, WHIRLS * dt);
+    if (coming > 0) m.lies = Math.sin(steel.goal);
+    m.hop = 0;
+    m.before = true;
+    return;
+  }
+  if (m.twists > 0) {
+    // The body turns under them now. What counts is how the skis lie, and those never whirl round faster than legs can.
+    const to = s.railTurn + m.twists * clamp(restFrom(steel.rail, s.railTurn, s.railSide), -TWIST, TWIST);
+    m.pre = toward(m.touched ? s.railTurn + m.pre : m.lay, to, WHIRLS * dt) - s.railTurn;
+    if (Math.abs(m.pre) < 0.02 || s.railTime > 0.5) m.twists = m.pre = 0;
+  }
+  m.lay = s.railTurn + m.pre;
+  m.lies = Math.sin(s.railTurn + m.pre);
+  if (m.touched || m.stepped) m.first = Math.abs(Math.sin(steel.goal)) > 0.5 && m.touched ? Math.sign(Math.sin(steel.goal)) : s.railSide;
+  else if (Math.abs(m.lies) > 0.35) m.first = Math.sign(m.lies);
+  // Half round in a third of a second: nobody does that with the skis on the steel. Turning across at the start they stay.
+  // And turning straight for the end they stay on it as well: nobody begins a swap this late.
+  const quick = s.railTime > 0.3 && (m.hop > 0.004 || steel.ends > 0.3) ? ramp(Math.abs(s.swing), 3, 11) : 0;
+  m.hop += (0.12 * quick - m.hop) * share(dt, 0.02);
+  if (quick === 0) m.side = m.lies;
+  m.before = m.side * m.lies > 0;
+  // Where it bends, the body goes on the way it went, and the legs take the difference.
+  if (!m.touched && !m.stepped) m.press += 0.9 * (dot(steel.d, s.n) - dot(m.bent, s.n)) * s.speed;
+  copy(m.bent, steel.d);
+}
+const TWIST = 1.35; // radians that legs and hips turn against the chest, at the very most
+const WHIRLS = 16; // and how many of them in a second
 
 /** Every jump is flown a little differently, or ten minutes of straight airs would look like one. */
 function takeOff(m, s) {
@@ -190,6 +242,8 @@ export function forget(m, s) {
   m.hit = m.offPitch = m.offSway = m.bad = m.early = m.late = m.popSize = m.whipSize = 0;
   m.crouch = s.crouch;
   m.save = 0;
+  m.rail = m.twists = m.pre = m.hop = m.press = 0;
+  m.off = false;
   m.peak = m.wind = m.hard = m.slipTo = m.over = m.tall = m.set = m.toe = m.dive = m.folds = m.combL = m.combR = m.flip = m.spin = m.tumble = m.fold = m.uneven = m.corked = m.short = m.waits = m.bows = 0;
   m.sand = s.sand ? 1 : 0;
   m.round[0] = m.round[1] = 0;

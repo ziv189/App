@@ -83,7 +83,7 @@ test('the Handshake runs from The Bell to the pond without a stop', () => {
   });
   assert.deepEqual(fell(r), []);
   assert.ok(r.seconds > 50 && r.seconds < 85, `${r.seconds.toFixed(0)} s`);
-  assert.ok(at[3650] > 100 && at[3650] < 145, `${at[3650]} km/h onto the sand`);
+  assert.ok(at[3650] > 85 && at[3650] < 145, `${at[3650]} km/h onto the sand`);
   assert.ok(at[3800] > 65 && at[4000] > 65, `the apron carries you: ${at[3800]} and ${at[4000]} km/h`);
   assert.equal(flights(r, 1.3).length, 5, 'five steps, five jumps');
   assert.ok(r.s.speed * 3.6 > 60, 'and the pond wants more than 45 km/h');

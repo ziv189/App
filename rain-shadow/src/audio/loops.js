@@ -10,7 +10,7 @@ export const RATE = 48000; // samples a second in everything drawn here
 const TAU = Math.PI * 2;
 
 /** Scale to an average level (rms), so that ride.js can think in loudness. */
-function level(x, rms) {
+export function level(x, rms) {
   let sum = 0;
   for (let i = 0; i < x.length; i++) sum += x[i] * x[i];
   const k = rms / Math.sqrt(sum / x.length || 1);
@@ -19,7 +19,7 @@ function level(x, rms) {
 }
 
 /** A two-pole filter run round the circle. The last stretch goes through first, to warm it up. */
-function filter(x, kind, hz, q = 0.7) {
+export function filter(x, kind, hz, q = 0.7) {
   const n = x.length;
   const g = Math.tan((Math.PI * hz) / RATE);
   const k = 1 / q;
@@ -40,7 +40,7 @@ function filter(x, kind, hz, q = 0.7) {
   return x;
 }
 
-function white(seconds, random) {
+export function white(seconds, random) {
   const x = new Float32Array(Math.round(seconds * RATE));
   for (let i = 0; i < x.length; i++) x[i] = random() * 2 - 1;
   return x;

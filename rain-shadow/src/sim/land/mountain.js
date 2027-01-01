@@ -4,7 +4,7 @@
 // It is worked out square by square, the first time somebody goes there, and then kept. Skis read it through a smooth
 // curve, so it has no creases. Everything with an edge, every ramp, wall and roof, stands on top of it (kit.js).
 
-import { EAST, gx, gz, mapX, mapZ, NET, RIDGE, ROCKS, SNOW_LINE, WEST } from './map.js';
+import { EAST, gx, gz, mapX, mapZ, NET, RIDGE, RIVER, ROCKS, SNOW_LINE, WEST } from './map.js';
 import { noise } from './noise.js';
 
 const CELL = 5; // meters between the points that are kept
@@ -105,8 +105,32 @@ function spread(i, j, k) {
 const LAKE = -200; // 2,060 m
 const SUMMIT = { X: 3220, Z: 1900, high: 33, wide: 85 }; // The Bell has its own knob
 
+/** Map x of the middle of the Coldwater. It is 26 m wide. */
+export const riverLine = (Z) => along(RIVER, 200, Z);
+export const BANK = 13;
+const PLAIN = 290; // map x of the lowest line in the valley. From there to the water it is as good as flat
+
 /** The mountain in meters over Button Shack, at map x and z. */
 export function natural(X, Z) {
+  let y = hills(X, Z);
+  if (X < PLAIN) y = valley(X, Z, y);
+  return Z > GORGE.z - 50 ? y - GORGE.deep * smooth((GORGE.half + 5 - Math.abs(Z - gorgeLine(X))) / 10) : y;
+}
+
+/** The end of the map in the south (p.29): "a gorge 40 m across. You can jump. You can't land it." */
+export const GORGE = { z: 4095, half: 20, deep: 60 };
+export const gorgeLine = (X) => GORGE.z + 9 * Math.sin(X / 83) + 4 * Math.sin(X / 31);
+
+/** The Coldwater has made its own bed: level from bank to bank, a meter under the plain, and the far side is cut into the hill. */
+function valley(X, Z, y) {
+  const level = hills(PLAIN, Z) - 1.7;
+  const off = X - riverLine(Z);
+  if (off < 0) return level + Math.max(0, y - level) * smooth((-off - BANK) / 28);
+  const plain = level + 1.1 * smooth((off - BANK) / 6) + 0.6 * smooth((X - 180) / (PLAIN - 180));
+  return plain + (y - plain) * smooth((X - PLAIN + 40) / 40);
+}
+
+function hills(X, Z) {
   const west = net(WEST, X, Z);
   const east = net(EAST, X, Z);
   const apart = Math.abs(west - east);

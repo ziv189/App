@@ -7,13 +7,14 @@ import { afterFall, DOWN_TIME } from './marker.js';
 import { forgetRail } from './rail.js';
 import { DRAG_STANDING, GRAVITY, SURFACES } from './numbers.js';
 import { hitWall } from './ride.js';
-import { clamp, cross, length, qnormalize, qrotate, qspin, toward, vec } from './vec.js';
+import { swim } from './water.js';
+import { clamp, cross, length, qnormalize, qrotate, qspin, set, toward, vec } from './vec.js';
 import * as W from './world.js';
 
 // "Your skis come off when the force passes your binding setting" (p.68): the hit, and a part of the speed
 // that depends on what caught you. All in m/s.
 const BINDING = 6.5;
-const WRENCH = { bail: 0, tree: 0.7, wall: 0.7, tips: 0.8, splits: 0.7, hit: 0.6, shins: 0.7, across: 0.5 };
+const WRENCH = { bail: 0, tree: 0.7, wall: 0.7, tips: 0.8, splits: 0.7, hit: 0.6, shins: 0.7, across: 0.5, water: 0 };
 const AGAIN = 0.35; // after a fall, any button from here on means: again
 const RISE = 9; // m/s: how fast the snow can lift you back on top of it
 
@@ -72,10 +73,13 @@ export function downStep(s, h, pad, dt) {
   p.x += v.x * dt;
   p.y += v.y * dt;
   p.z += v.z * dt;
-  hitWall(s, dt);
   const g = W.sample(p.x, p.z, _g);
+  const wet = swim(s, g, dt);
+  if (!wet) hitWall(s, dt);
   const gap = (p.y - g.y) * g.ny - 0.3;
-  if (gap < 0) {
+  const on = g.mover; // whoever lies on a wagon goes where it goes
+  if (on !== null) set(v, v.x - on.vx, v.y - on.vy, v.z - on.vz);
+  if (gap < 0 && !wet) {
     p.y += Math.min(-gap / g.ny, RISE * dt);
     const into = v.x * g.nx + v.y * g.ny + v.z * g.nz;
     if (into < 0) {
@@ -99,6 +103,7 @@ export function downStep(s, h, pad, dt) {
     tumble.y *= calm;
     tumble.z *= calm;
   }
+  if (on !== null) set(v, v.x + on.vx, v.y + on.vy, v.z + on.vz);
   qspin(q, tumble.x, tumble.y, tumble.z, dt);
   qnormalize(q);
   s.leg = toward(s.leg, 0.62, dt * 2);

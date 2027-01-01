@@ -3,11 +3,12 @@
 // of loaders have pressed smooth. On those you keep what you came with.
 
 import { SURFACES } from '../../numbers.js';
-import { beside, curve, stretch } from '../frames.js';
+import { beside, curve, stretch, way } from '../frames.js';
 import { gx, gz, mapX, mapZ } from '../map.js';
 import { ground, shaping } from '../mountain.js';
 import { add } from '../pieces.js';
 import { ease } from '../shapes.js';
+import { lifts } from '../things.js';
 
 export const BED = 2060; // meters over the sea, the floor of the old lake
 export const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -70,10 +71,15 @@ export function heap({ name, path, high = null, half = 4, fall = 0.75, toe = 1.2
   });
 }
 
-/** A pressed road: only what you ski on. `rolls(s, length)` adds meters along the way, and dies away toward both edges. */
+/**
+ * A pressed road: only what you ski on. `rolls(s, length)` adds meters along the way, and dies away toward both edges. `half`
+ * may be a function of the meters along it, for a road that begins as wide as the place you come from.
+ */
 export function road({ name, path, half = 6, made = 'salt', rolls = null, step = 6 }) {
   const c = curve(path, step);
   const surface = SURFACES[made];
+  const wide = give(half);
+  const reach = Math.max(...c.s.map((s) => wide(s)));
   const o = {};
   const version = (a, b) => ({
     name, trees: true,
@@ -81,21 +87,24 @@ export function road({ name, path, half = 6, made = 'salt', rolls = null, step =
       if (!rolls) return y;
       beside(c, x, z, a, b, o);
       const t = Math.abs(o.t);
-      return t >= half || o.s < 0 || o.s > c.length ? y : y + rolls(o.s, c.length) * smooth((half - t) / 2);
+      return o.s < 0 || o.s > c.length || t >= wide(o.s) ? y : y + rolls(o.s, c.length) * smooth((wide(o.s) - t) / 2);
     },
     made(x, z) {
       beside(c, x, z, a, b, o);
-      return Math.abs(o.t) > half || o.s < 0 || o.s > c.length ? null : surface;
+      return o.s < 0 || o.s > c.length || Math.abs(o.t) > wide(o.s) ? null : surface;
     },
   });
   return add({
-    kind: 'road', curve: c, ...boxOf(c, half), ...version(0, c.count - 1),
+    kind: 'road', curve: c, ...boxOf(c, reach), ...version(0, c.count - 1),
     part(box) {
-      const range = stretch(c, box, half);
+      const range = stretch(c, box, reach);
       return range && version(range[0], range[1]);
     },
   });
 }
+
+/** From one width to another along a road: wide where you come from, `b` meters to each side from `to` meters on. */
+export const narrows = (a, b, from, to) => (s) => a + (b - a) * smooth((s - from) / (to - from));
 
 /** Smooth humps for a road: [meters along, height, how long]. */
 export const humps = (list) => (s) => {
@@ -128,6 +137,27 @@ export function lay({ name, path, high, half, blend, ends = blend }) {
 /** A ramp (shapes.js) whose pen starts level, `on` meters over whatever stands at (x, z) already. */
 export const slab = (k, { x, z, on = 0, ...rest }) => k.ramp({ x, z, level: true, lift: k.sea(x, z) - 2260 - ground(gx(x), gz(z)) + on, ...rest });
 
+/**
+ * The wind has piled salt against a wall, so that what looked like the end of your run goes on over the roof. (x, z) is the
+ * middle of the wall at its foot and `faces` the way you come. `high` is how high the roof is over the lake bed, or a function
+ * of the meters to the right, for a roof that falls. `down` is the other side of the house.
+ */
+export function drift(k, { name = 'salt against the wall', x, z, faces, high, half = 10, down = false }) {
+  const roof = give(high);
+  const long = 1.5 + (Math.max(roof(-half), roof(0), roof(half)) + 6) / DRIFTS;
+  const middle = k.from(x, z, faces, down ? long / 2 : 0.7 - long / 2);
+  const surface = (s, t) => {
+    const d = down ? s + long / 2 : long / 2 - s;
+    return BED - 2260 + roof(Math.min(half, Math.max(-half, t))) - ease(d - 0.9, 3) * DRIFTS - Math.max(0, Math.abs(t) - half) * 0.8;
+  };
+  return k.field({
+    name, ...middle, faces, long, wide: 2 * half + 18, size: 1.1, made: (s, t) => (surface(s, t) > BED - 2260 - 1.5 ? 'salt' : null),
+    // Its foot runs out softly onto the flat. Where the roof begins it only fills up to it.
+    raise: (s, t, y) => (y > BED - 2260 + 2 ? Math.max(y, surface(s, t)) : y + ease(surface(s, t) + 2.4 - y, 4.8)),
+  });
+}
+const DRIFTS = 0.44; // meters up for every meter
+
 /** Two bumps of salt to play with on the way: up, a flat top, and down again. */
 export const table = (k, { name = 'a pile to jump', x, z, faces, half = 3, lip = 16, r = 9, top = 4, down = 22 }) =>
   slab(k, { name, x, z, faces, half, wall: 1.2, made: 'salt', calm: 0.05, draw: (pen) => pen.arc(lip, r).mark('lip').drop(0.12).line(top, -3).arc(-down, 5).lineToHeight(0.25).arc(0, 9) });
@@ -136,4 +166,27 @@ export const table = (k, { name = 'a pile to jump', x, z, faces, half = 3, lip =
 export function lamp(k, x, z, tall = 9) {
   k.post({ name: 'a lamp', x, z, high: tall, trunk: 0.12 });
   k.box({ x, z, long: 0.9, wide: 0.5, high: 0.3, on: tall, tone: 'pink' });
+}
+
+/** What a belt looks like that lies on something: dark rubber, and lumps of salt on their way up. */
+export function strip(k, { from: [x0, z0], to: [x1, z1], wide, speed, over = 0.03 }) {
+  const long = Math.hypot(x1 - x0, z1 - z0);
+  const faces = way(x0, z0, x1, z1);
+  const n = Math.max(1, Math.round(long / 0.9));
+  const high = [];
+  const held = [];
+  for (let i = 0; i <= n; i++) {
+    const p = k.from(x0, z0, faces, (long * i) / n);
+    high.push(k.sea(p.x, p.z));
+    held.push([gx(p.x), high[i] - 2260 + 0.06, gz(p.z)]);
+  }
+  for (let i = 1; i <= n; i++) {
+    const p = k.from(x0, z0, faces, (long * (i - 0.5)) / n);
+    const rise = high[i] - high[i - 1];
+    k.box({
+      ...p, faces, long: Math.hypot(rise, long / n) + 0.06, wide, high: 0.06, tone: 'dark',
+      on: (high[i] + high[i - 1]) / 2 - k.sea(p.x, p.z) + over, lean: (Math.atan2(rise, long / n) * 180) / Math.PI,
+    });
+  }
+  lifts.push({ key: `${Math.round(x0)}`, kind: 'belt', seats: 1, gauge: 0.02, every: 2.4, speed, held });
 }

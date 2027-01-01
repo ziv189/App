@@ -88,10 +88,11 @@ export function strip(on, s, t = 0, turn = 0) {
 /**
  * Snow on a boulder, with a top that is nearly level however steep the hill is. (x, z) is its nose, `front` how high the
  * nose stands over the snow below, `tilt` how much the top falls toward it. At the back it grows out of the hill, so
- * whoever comes from above never meets a wall. If that takes more than `most` meters, the top falls less. `wide` is its
- * half width.
+ * whoever comes from above never meets a wall. If that takes more than `most` meters, the top falls less. `half` is its
+ * half width. Only its nose is a drop. To both sides it gets lower and lower, because people come across it too.
  */
-export function pillow({ name = 'pillow', x, z, faces, front, wide, tilt = 5, made = 'powder', soft = 0.5, most = 26 }) {
+export function pillow({ name = 'pillow', x, z, faces, front, wide: half, tilt = 5, made = 'powder', soft = 0.5, most = 26 }) {
+  const wide = half * 1.35;
   const f = frame(x, z, faces);
   const nose = ground(f.x, f.z) + front;
   const hill = (s) => ground(f.px(-s, 0), f.pz(-s, 0));
@@ -101,12 +102,12 @@ export function pillow({ name = 'pillow', x, z, faces, front, wide, tilt = 5, ma
   const long = back / 2 + 0.6;
   const m = -long; // where its middle is, seen from the nose
   // Square with round corners, seen from above: a boulder somebody has slept on.
-  const how = (d) => (1 - d ** 8) ** 0.5;
+  const how = (d, t) => (1 - d ** 8) ** 0.5 * (1 - smooth((Math.abs(t) / wide - 0.5) / 0.47));
   const out = (s, t) => ((Math.abs(s - m) / long) ** 3 + (Math.abs(t) / wide) ** 3) ** (1 / 3);
   const up = (px, pz) => {
     const s = (px - f.x) * f.fx + (pz - f.z) * f.fz;
     const d = out(s, (pz - f.z) * f.fx - (px - f.x) * f.fz);
-    return d >= 1 ? null : [nose - fall * s, how(d)];
+    return d >= 1 ? null : nose - fall * s;
   };
   const surface = SURFACES[made];
   return add({
@@ -114,12 +115,13 @@ export function pillow({ name = 'pillow', x, z, faces, front, wide, tilt = 5, ma
     ...around(f, -2 * long, 0, -wide, wide),
     at(px, pz, y) {
       const s = (px - f.x) * f.fx + (pz - f.z) * f.fz;
-      const d = out(s, (pz - f.z) * f.fx - (px - f.x) * f.fz);
-      return d >= 1 ? y : y + ease(nose - fall * s - y, soft) * how(d);
+      const t = (pz - f.z) * f.fx - (px - f.x) * f.fz;
+      const d = out(s, t);
+      return d >= 1 ? y : y + ease(nose - fall * s - y, soft) * how(d, t);
     },
     made(px, pz) {
-      const u = up(px, pz);
-      return u && u[0] > ground(px, pz) ? surface : null;
+      const high = up(px, pz);
+      return high !== null && high > ground(px, pz) ? surface : null;
     },
     net: {
       place(d, a, o) {

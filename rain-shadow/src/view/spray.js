@@ -13,6 +13,9 @@ import { makeLumps } from './spray/lumps.js';
 
 const SKI = 0.88; // half the length of a ski
 
+/** What there is nothing to throw from: a roof, a wall, a road, the big bag. */
+const BARE = { hard: true, bag: true };
+
 // How each side of the mountain flies. Dry sand is heavy, so grains keep going and drop fast, but the
 // finest of it stays up and goes where the wind goes.
 const AIR = {
@@ -41,6 +44,7 @@ export function makeSpray(scene) {
   const bits = makeBits(scene, random, AIR);
   const lumps = makeLumps(scene, random);
   const ground = { ...W.makeSample(), x: 0, z: 0 }; // under the skier, read once a frame
+  let bare = false; // nothing loose under the skis right now, or under the last thing they were on
 
   // --------------------------------------------------------------------------------- the jet
 
@@ -175,6 +179,20 @@ export function makeSpray(scene) {
     blow(150 * much * dt, 40 * much * dt, 5 * much * dt);
   }
 
+  /** Off the end of a rail the tails knock off the bit of snow that lies there. */
+  function comesOff(s, popped) {
+    V.copy(way, s.v);
+    V.normalize(way);
+    V.normalize(V.set(beside, -way.z, 0, way.x));
+    for (let i = 0; i < 4; i++) {
+      const o = (i / 3) * 2 - 1;
+      sum(jet.from, s.base, 1, beside, 0.1 * o, way, -0.12 * random());
+      sum(jet.go, s.v, 0.3, s.n, 0.7 + 1.1 * popped, beside, o * (0.5 + 0.5 * popped));
+      nozzle(0.5, 0, 0.1, 0.5);
+      blow(5 + 5 * popped, 1 + 1.5 * popped, 0.6);
+    }
+  }
+
   /** Just off the ground, what was lying on the skis streams off their tails and stays hanging there. */
   function trail(s, dt) {
     const left = 1 - s.airTime / (s.sand ? 0.6 : 0.35);
@@ -293,14 +311,19 @@ export function makeSpray(scene) {
     }
   }
 
-  /** Snow on its way over the pass, low over the ground, whenever a gust comes through. */
+  /** Snow on its way over the pass, or salt on its way down the Flat, low over the ground, whenever a gust comes through. */
   function blowing(s, dt) {
     const many = s.gust * 130 * dt;
     for (let n = Math.floor(many + random()); n > 0; n--) {
-      const x = s.p.x + (random() - 0.75) * 26;
-      const z = s.p.z + (random() - 0.5) * 18;
+      const { wind } = W;
+      const on = (random() - 0.75) * 26;
+      const aside = (random() - 0.5) * 18;
+      const x = s.p.x + wind.x * on - wind.z * aside;
+      const z = s.p.z + wind.z * on + wind.x * aside;
+      const fast = 9 + 13 * s.gust;
+      const drifts = 1.5 * (random() - 0.5);
       V.set(jet.from, x, W.height(x, z) + 0.15 + 1.1 * random() * random(), z);
-      V.set(jet.go, 9 + 13 * s.gust, 0.4, 1.5 * (random() - 0.5));
+      V.set(jet.go, wind.x * fast - wind.z * drifts, 0.4, wind.z * fast + wind.x * drifts);
       nozzle(1.2, 0.8, 0.7, 1.5);
       blow(1.6, 0.8, 0);
     }
@@ -317,7 +340,7 @@ export function makeSpray(scene) {
   // ------------------------------------------------------------------------------- every frame
 
   // Things that happened since the last frame. They wait here until the skier's new place is known.
-  const due = { pop: 0, land: 0, thump: 0, slab: 0, arm: 0, shed: 0 };
+  const due = { pop: 0, land: 0, thump: 0, slab: 0, arm: 0, shed: 0, off: -1 };
 
   function tell(type, a, b, c) {
     if (type === 'pop') {
@@ -331,6 +354,7 @@ export function makeSpray(scene) {
     else if (type === 'plant') due.arm = 0.5; // an arm going into the crest throws sand like two skis
     else if (type === 'brush') veil(a, b, c);
     else if (type === 'shed') due.shed = 3.2;
+    else if (type === 'offrail') due.off = a;
     else if (type === 'slab') due.slab = 0.5; // half a second's worth when it breaks loose, and when it breaks up
   }
 
@@ -342,7 +366,12 @@ export function makeSpray(scene) {
     W.sample(me.x, me.z, ground);
     ground.x = me.x;
     ground.z = me.z;
-    if (s.mode === 0 && !(s.going > 0)) { // held still on the marker, nobody is skiing yet
+    if (s.mode !== 1) bare = s.mode === 3 || BARE[ground.surface.kind] === true;
+    if (bare) {
+      // Nothing to throw on steel, tin or concrete. What comes down with you (`shed`) and what hangs at the end of a rail still flies.
+      due.pop = due.thump = due.slab = due.arm = 0;
+      if (s.mode !== 1) due.land = 0;
+    } else if (s.mode === 0 && !(s.going > 0)) { // held still on the marker, nobody is skiing yet
       ski(s, -1, dt, feet[0]);
       ski(s, 1, dt, feet[1]);
       hand(s, -1, s.dragL, arms[0].fist, dt);
@@ -359,8 +388,10 @@ export function makeSpray(scene) {
     if (due.arm > 0 && s.hand === 0) landed(s, due.arm);
     if (due.thump > 0) thump(s, due.thump);
     if (due.shed > 0) shed(s, due.shed);
+    if (due.off >= 0) comesOff(s, due.off);
     if (s.gust > 0.12) blowing(s, dt);
     due.pop = due.land = due.thump = due.slab = due.arm = due.shed = 0;
+    due.off = -1;
     lumps.move(dt);
     bits.send();
   }

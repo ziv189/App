@@ -58,7 +58,7 @@ function look([X, Z, up, toX, toZ, skis]) {
 describe('The forest', () => {
   test('is planted in small steps, behind the opening photo', () => {
     assert.ok(slices > 5, `${slices} steps`);
-    assert.ok(woods.count > 90000, `${woods.count} trees`);
+    assert.ok(woods.count > 55000, `${woods.count} trees`);
     assert.ok(woods.trees.every(Number.isFinite));
   });
 

@@ -116,6 +116,13 @@ export function makeRig(ctx, drawings, random) {
   ripples.connect(judder);
   ripples.start(clock.now);
 
+  // Rails, roofs, roads. All five scrape along without a sound until you are on one of them.
+  const under = pan(0, ground);
+  const hard = ['steel', 'plastic', 'timber', 'tin', 'stone'].map((name) => {
+    const source = loop(buffer(name));
+    return { scrape: strand(source, under, { kind: 'lowpass', hz: 3000, glide: 0.012 }), speed: knob(source.playbackRate, 1, 0.04) };
+  });
+
   const combing = pan(0, ground);
   const sheets = pan(0, thrown);
 
@@ -135,6 +142,8 @@ export function makeRig(ctx, drawings, random) {
     sheetSide: knob(sheets.pan, 0, 0.12),
     crumble: strand(taps, ground, { kind: 'bandpass', hz: 1300, q: 0.6, glide: 0.03 }),
     hum: strand(loop(buffer('hum')), ground, { kind: '', glide: 0.12 }),
+    // Neither.
+    hard, hardSide: knob(under.pan, 0, 0.06),
     // Both.
     load: strand(winds, ground, { kind: 'lowpass', hz: 300, q: 0.6 }), // your weight pressing the skis in
     comb: strand(noises[1], combing, { kind: 'bandpass', hz: 1500, q: 0.9, glide: 0.02, white: true }),

@@ -2,7 +2,7 @@
 // lanes that bring you down here from the Sock Drawer.
 
 import { drawProfile } from '../../profile.js';
-import { heap, humps, lay, road, slab, smooth, table } from './dry-ground.js';
+import { heap, humps, lay, narrows, road, slab, smooth, table } from './dry-ground.js';
 
 const o = { y: 0, slope: 0 };
 const steps = (list) => (s) => {
@@ -14,29 +14,33 @@ const steps = (list) => (s) => {
 
 // ------------------------------------------------------------------------------------------------- Skim
 
-/** 28 m from the last step of Overtime to the dock, 90 m from end to end. Half sizes. */
+/** 28 m from the last step of Overtime to the dam, 90 m from end to end. Half sizes. */
 export const POND = { x: 4500, z: 2345, half: 14, long: 45, up: 2084.6 };
-// Your own way in: down the side of Overtime, round the corner, and along the water.
+/** The last step of Overtime, from where you come straight down onto the water. */
+export const STEP = { x: 4410, z: 2351, faces: 96 };
+// Another way in: down the side of Overtime, round the corner, and along the water.
 export const RUNIN = [[4352, 2211], [4376, 2213], [4400, 2216], [4432, 2222], [4462, 2236], [4483, 2256], [4494, 2280], [4500, 2302]];
-/** From the dam down to the station. */
-const AFTER = [[4536, 2362], [4600, 2392], [4680, 2442], [4770, 2512], [4850, 2592], [4915, 2668], [4965, 2735], [5030, 2762]];
+/** Over the dam, as wide as the pond, and then the road down to the station. */
+export const AFTER = [[4509, 2352], [4538, 2359], [4568, 2370], [4610, 2394], [4680, 2442], [4770, 2512], [4850, 2592], [4915, 2668], [4965, 2735], [5030, 2762]];
+/** The old siding: level over the dam, and then down its far side with the ground. */
+export const SIDING = [[4515.5, 2342, 0.12], [4519, 2342.2, 0.3], [4530, 2343, 0.35], [4542, 2345, 0.35], [4554, 2349, 0.35], [4564, 2354, 0.35], [4569, 2357, 0.3]];
 
 function skim(k) {
   const away = (s, t) => Math.hypot(s / POND.long, t / POND.half);
   k.field({
     name: 'Skim', x: POND.x, z: POND.z, faces: 0, long: 164, wide: 56,
     // The water lies a hand deeper than its shore.
-    raise: (s, t, y) => y + 0.14 * smooth((away(s, t) - 1) / 0.12) * smooth((1.8 - away(s, t)) / 0.5),
+    raise: (s, t, y) => y + 0.14 * smooth((away(s, t) - 1) / 0.34) * smooth((1.9 - away(s, t)) / 0.5),
     made: (s, t) => (away(s, t) < 1 ? 'brine' : away(s, t) < 1.7 ? 'salt' : null),
   });
   road({ name: 'the sand run-in', path: RUNIN, half: 6 });
   // The far bank is a dam. The dock is a way up onto it, and the old siding goes over its edge.
   slab(k, { name: 'the salt dock', x: 4516.5, z: 2373, faces: 92, half: 3.5, wall: 0.1, made: 'wood', draw: (pen) => pen.arc(7, 20).line(3.5).arc(0, 20).mark('dock').line(5) });
-  const siding = [[4519, 2346, 0.12], [4530, 2346.4, 0.2], [4546, 2349, 0.3], [4560, 2354, 0.3]];
-  k.rail({ name: 'the siding', kind: 'flat', points: siding });
-  k.wire({ points: siding.map(([x, z, h]) => [x - 0.1, z + 1.4, h]), thick: 0.05 });
-  for (const z of [2394, 2408]) k.block({ name: 'a wagon on the siding', x: 4527, z, faces: 0, long: 11, wide: 3, high: 3.2, made: 'tin' });
-  road({ name: 'from the pond to the station', path: AFTER, half: 7, rolls: humps([[92, 0.7, 20], [112, 0.7, 20], [330, 0.5], [344, 0.5], [358, 0.5], [500, 0.5]]) });
+  k.rail({ name: 'the siding', kind: 'flat', soft: true, points: SIDING });
+  k.wire({ points: SIDING.map(([x, z, h]) => [x - 0.2, z + 1.44, h]), thick: 0.05 });
+  for (const z of [2396, 2410]) k.block({ name: 'a wagon on the siding', x: 4527, z, faces: 0, long: 11, wide: 3, high: 3.2, made: 'tin' });
+  // The dam is made of what they took out of the pond, so you keep what you have when you come off the water.
+  road({ name: 'from the pond to the station', path: AFTER, half: narrows(27, 7, 62, 150), rolls: humps([[142, 0.7, 20], [162, 0.7, 20], [362, 0.5], [376, 0.5], [390, 0.5], [532, 0.5]]) });
   road({ name: 'round the end of the dam', path: [[4504, 2398], [4512, 2424], [4540, 2440], [4590, 2434], [4650, 2432], [4690, 2450]], half: 7 });
   table(k, { x: 4752, z: 2497, faces: 127, half: 3.5, lip: 14 });
   table(k, { x: 4886, z: 2633, faces: 139, half: 3, lip: 14 });
@@ -78,10 +82,10 @@ function payGrades(k) {
     },
     made: (s, t) => (Math.abs(t) < PANS.half + 2 ? 'salt' : null),
   });
-  // Boards between the rows. You can roll onto each of them.
+  // Boards between the rows. You can roll onto each of them, and they are low enough to cross.
   for (const [i, side] of [[1, -1], [3, 1], [5, -1], [7, 1], [9, -1]]) {
     const x = PANS.x + i * PANS.long + (side < 0 ? 0 : 1);
-    k.rail({ name: 'a rim', kind: 'log', points: [[x + 1.2, 0.12], [x + 3, 0.3], [x + 10, 0.32]].map(([X, h]) => [X, PANS.z + side * (PANS.row - 0.9), h]) });
+    k.rail({ name: 'a rim', kind: 'log', points: [[x + 1.2, 0.12], [x + 3, 0.25], [x + 10, 0.26]].map(([X, h]) => [X, PANS.z + side * (PANS.row - 0.9), h]) });
   }
 }
 
@@ -96,7 +100,7 @@ function boiler(k) {
   k.sweep({
     name: 'The Boiler', path: [[BOILER.from, BOILER.z], [BOILER.to, BOILER.z]], step: 1, from: -(edge + high / Math.tan((34 * Math.PI) / 180)),
     // It lies half buried at its upper end, so nobody runs into it.
-    scale: (s) => 0.05 + 0.95 * smooth((s + 1) / 9),
+    scale: (s) => smooth(s / 10),
     made: (s, t) => (Math.abs(t) < edge ? 'steel' : 'salt'),
     inside: (marks, t) => t > marks.left.s && t < marks.right.s,
     section(pen) {

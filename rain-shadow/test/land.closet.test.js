@@ -181,13 +181,18 @@ describe('The Linen Closet', () => {
       }
     }
     assert.ok(trunks > 400, `${trunks} trunks beside the thread`);
-    ski('thread', thread.line.along(0, thread.line.length - 6), { cap: 9 });
+    // 9 m/s is a careful speed in there, and it is 430 m long.
+    ski('thread', thread.line.along(0, thread.line.length - 6), { cap: 9, seconds: 60 });
   });
 
   test('Curtain Rod: five planks and a drop, at more than one speed', () => {
     const heights = [30, 55, 78, 98, 115].map((s) => high(rod(s)) - bare(rod(s)));
     assert.ok(Math.max(...heights) > 2.4 && Math.max(...heights) < 4, `${heights}`);
-    for (const cap of [8, 99]) assert.ok(ski('rod', [rod(0), rod(60), rod(110), rod(150)], { cap }).length >= 5);
+    // Snow lies under the planks now, so that they are no wall for whoever crosses them. Slowly you roll through the gaps
+    // and only the end is a drop. Fast you fly over them as before.
+    const way = [rod(0), rod(60), rod(110), rod(150)];
+    assert.ok(longest(ski('rod', way, { cap: 8 })).down > 2.5);
+    assert.ok(ski('rod', way, { cap: 99 }).length >= 4);
   });
 
   test('The Drawstring: three kickers on the right, and the speed lasts to the end', () => {

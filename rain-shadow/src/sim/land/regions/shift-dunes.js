@@ -1,6 +1,8 @@
 // The dunes themselves, where the bible's map has them (p.40). Their steep sides look west, toward the mountain. The
 // Foreman is a star: three arms, and a steep bowl between each two of them.
 
+import { curve } from '../frames.js';
+import { mapX, mapZ } from '../map.js';
 import { BED, ledge, trail } from './shift-sand.js';
 
 /** Map points with the height of the crest over the lake bed. All of them run away from the top, or from north to south. */
@@ -17,7 +19,7 @@ export const HOME = [[5424, 1036, 113.6], [5428, 1130, 96], [5443, 1240, 74], [5
 export const EAST = [[5050, 1550, 190], [5190, 1556, 146], [5330, 1510, 108], [5405, 1470, 87], [5470, 1437, 69], [5513, 1430, 57.5], [5537, 1458, 49]];
 export const WORKS = [[4990, 250, 0], [4941, 390, 54], [4924, 490, 82], [4920, 563, 88], [4927, 660, 76], [4966, 817, 0]];
 /** The salt road down the Picket Line's dune (shift-picket.js). */
-export const ROAD = [[5537, 1452, 46.6], [5539, 1500, 39.5], [5535, 1565, 31], [5530, 1640, 23], [5537, 1720, 14.5], [5551, 1800, 7], [5570, 1880, 1]];
+export const ROAD = [[5537, 1452, 46.6], [5537, 1500, 39.5], [5535, 1565, 31], [5531, 1640, 23], [5537, 1720, 14.5], [5551, 1800, 7], [5570, 1880, 1]];
 const SMALL = {
   'the Lunch Table’s dune': [[4806, 1610, 0], [4793, 1680, 26], [4788, 1772, 32], [4793, 1860, 26], [4812, 1950, 0]],
   'the one below the pass': [[4603, 377, 0], [4590, 450, 22], [4590, 550, 28], [4604, 690, 18], [4610, 790, 0]],
@@ -37,19 +39,39 @@ export function dunes(k) {
   }
   k.ridge({ name: 'the Picket Line’s dune', base: BED, path: ROAD.map(([x, z, h]) => [x, z, h * 0.95]), left: 13, right: 33, toe: 4, step: 6, made: 'loose' });
   // Room for the sail at the very top, and for whoever steps off the belt.
-  ledge(k, { name: 'the Foreman’s hat', x: 5050, z: 1550, r: 8, top: 187.5, made: 'saltflat' });
+  ledge(k, { name: 'the Foreman’s hat', x: 5050, z: 1550, r: 11, top: 187.5, made: 'salt' });
 }
 
 /** Hard where the wind has been, soft where sand has blown over it. The more sand, the slower. */
-const patches = (sand, hard = 'saltflat') => (s) => (s % 9 < 9 * sand ? 'loose' : hard);
+const patches = (sand, hard = 'saltflat', soft = 'loose') => (s) => (s % 9 < 9 * sand ? soft : hard);
+
+/**
+ * Points along a crest, as high as it really is there. `aside(z)` moves them to its left, onto the gentle side: then the
+ * sharp crest itself is the edge of the way, and you can roll off it anywhere.
+ */
+function onCrest(k, path, aside = () => 0) {
+  const c = curve(path.map(([x, z]) => [x, z]), 12);
+  return c.x.map((x, i) => {
+    const at = (t) => [mapX(x - c.fz[i] * t), mapZ(c.z[i] + c.fx[i] * t)];
+    let top = 0;
+    for (let t = -1.5; t <= 1.5; t += 0.5) top = Math.max(top, k.sea(...at(t)) - BED);
+    return [...at(-aside(mapZ(c.z[i]))), top + 0.65];
+  });
+}
 
 /** Crests you can ride. They end where the next one begins, so one drop takes you over two or three dunes. */
 export function crests(k) {
-  const along = (name, path, more) => trail({ name, path: path.map(([x, z, h]) => [x, z, h - 3]), half: 4.5, dish: 0.5, made: 'saltflat', ...more });
+  const along = (name, path, aside, more) => trail({ name, path: onCrest(k, path, aside), half: 4, dish: 0.15, made: 'saltflat', ...more });
   const rollers = (from, to, long, high) => (s) => (s > from && s < to ? (high / 2) * (1 - Math.cos(((s - from) / long) * Math.PI * 2)) : 0);
-  along('the east arm', EAST, { rolls: rollers(190, 292, 17, 0.9) });
-  along('the northwest arm', ARMS.northwest, { made: patches(0.35) });
-  along('the south arm', [...ARMS.south.slice(0, 4), [4952, 2040, 22]], { made: patches(0.2) });
-  along('Payday’s crest', PAYDAY.slice(3, 6), { made: patches(0.2) });
-  along('the way home', HOME, { made: (s) => (s < 110 && s % 9 < 2.5 ? 'loose' : 'salt') });
+  const behind = () => 4.6;
+  // All of them are as high as the crest is before any of these ways lies on it.
+  const ways = [
+    () => along('the east arm', EAST, undefined, { rolls: rollers(190, 292, 17, 0.9) }),
+    () => along('the northwest arm', ARMS.northwest, undefined, { made: patches(0.35) }),
+    () => along('the south arm', [...ARMS.south.slice(0, 4), [4952, 2040, 22]], undefined, { made: patches(0.2) }),
+    () => along('Payday’s crest', PAYDAY.slice(2, 6), behind, { round: 1.6, made: patches(0.2, 'salt', 'saltflat') }),
+    () => along('the crest of the works', [[4922, 500], [4920, 563], [4926, 640]], behind, { round: 2, made: 'salt' }),
+    () => along('the way home', HOME, (z) => 4.6 * Math.min(1, Math.max(0, (1290 - z) / 90)), { round: 2.4, made: (s) => (s < 110 && s % 9 < 2.5 ? 'saltflat' : 'salt') }),
+  ];
+  for (const way of ways) way();
 }

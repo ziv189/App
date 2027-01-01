@@ -4,6 +4,7 @@
 import { curve } from '../frames.js';
 import { mapX, mapZ } from '../map.js';
 import { bareSea, lane, pillow, strip } from './closet-tools.js';
+import { packed } from './packed.js';
 
 const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
@@ -27,6 +28,8 @@ const WAYS = [
   // Hospital Corners to the creek, and the other way to the top of the forest road.
   { path: [[1594, 885], [1566, 901], [1543, 926], [1526, 956]], rut: 1.3, half: 11 },
   { path: [[1590, 882], [1552, 880], [1500, 898], [1450, 918], [1416, 944]], bits: [['stump', 58, 0], ['log', 92, 4], ['stump', 130, 0], ['roll', 168, 0]] },
+  // Off the fallen spruce, straight down to the forest road.
+  { path: [[1476, 1030], [1440, 1046], [1400, 1060], [1349, 1076]], bits: [['stump', 52, 0], ['roll', 92, 0]], half: 9 },
   // Curtain Rod to Thread Count.
   { path: [[1892, 912], [1864, 938], [1840, 982], [1822, 1036], [1796, 1070]], bits: [['roll', 50, 0], ['roll', 62, 0]], rut: 1.4 },
   // The long way round the south, from the hut and from Cold Storage, to Thread Count.
@@ -75,7 +78,7 @@ function bit(k, on, [what, s, t]) {
   if (what === 'stump') pillow({ name: 'a stump', ...strip(on, s, t), front: 1.6, wide: 3, tilt: 8, most: 12 });
   if (what === 'log') {
     const p = (a, h) => [...on.point(a, t).slice(0, 2), h];
-    k.rail({ name: 'a log', kind: 'log', points: [p(s, 0.15), p(s + 2.5, 0.5), p(s + 9, 0.5)] });
+    packed(k, k.rail({ name: 'a log', kind: 'log', points: [p(s, 0.15), p(s + 2.5, 0.5), p(s + 9, 0.5)] }));
   }
 }
 

@@ -13,7 +13,7 @@
 import * as W from '../sim/world.js';
 import { beyond } from './beyond.js';
 import { SOFT_RINGS } from './soft.js';
-import { groundTone } from './tones.js';
+import { even, groundTone } from './tones.js';
 
 export const RINGS = 10;
 export const FINEST = 0.25; // meters between the points of the first net
@@ -37,6 +37,7 @@ export function makeRings(covers) {
   const whole = new Uint32Array(RINGS * COUNT * PER);
   const real = new Float32Array(whole.buffer); // the same memory, read as heights
   const plain = new Float32Array(RINGS * COUNT); // heights before anything was pushed out of sight
+  const stains = new Uint32Array(RINGS * COUNT); // the tone in the middle of every square of a net
   const at = new Int32Array(RINGS * 2).fill(NOWHERE); // the first point drawn of each net, in steps of its own
   const fresh = new Uint8Array(RINGS * BLOCKS * BLOCKS); // blocks the graphics chip doesn't have yet
 
@@ -63,7 +64,25 @@ export function makeRings(covers) {
     rings.made += (i1 - i0) * (j1 - j0);
   }
 
-  /** Slopes and tones of these points. All their neighbors have to have a height already. */
+  /** What the ground is made of in the middle between point (i, j) and (i + 1, j + 1). */
+  function stain(ring, i0, i1, j0, j1) {
+    const step = stepOf(ring);
+    for (let i = i0; i < i1; i++) {
+      for (let j = j0; j < j1; j++) {
+        const k = slot(ring, i, j);
+        const a = plain[k];
+        const b = plain[slot(ring, i + 1, j)];
+        const c = plain[slot(ring, i, j + 1)];
+        const d = plain[slot(ring, i + 1, j + 1)];
+        stains[k] = groundTone((i + 0.5) * step, (j + 0.5) * step, (b + d - a - c) / (2 * step), (c + d - a - b) / (2 * step), step, ring < SOFT_RINGS);
+      }
+    }
+  }
+
+  /**
+   * Slopes and tones of these points. All their neighbors have to have a height already, and the squares around them a
+   * tone. A point shows what those four come to together, so the edge of a run is a soft line and never a saw.
+   */
   function dress(ring, i0, i1, j0, j1) {
     const step = stepOf(ring);
     for (let i = i0; i < i1; i++) {
@@ -73,7 +92,7 @@ export function makeRings(covers) {
         const dz = (plain[slot(ring, i, j + 1)] - plain[slot(ring, i, j - 1)]) / (2 * step);
         const l = 32767 / Math.sqrt(1 + dx * dx + dz * dz);
         whole[k * PER + 1] = (Math.round(-dx * l) & 0xffff) | (Math.round(-dz * l) << 16);
-        whole[k * PER + 2] = groundTone(i * step, j * step, dx, dz, step, ring < SOFT_RINGS);
+        whole[k * PER + 2] = even(stains[k], stains[slot(ring, i - 1, j)], stains[slot(ring, i, j - 1)], stains[slot(ring, i - 1, j - 1)]);
         fresh[k >> 6] = 1;
       }
     }
@@ -90,6 +109,7 @@ export function makeRings(covers) {
     at[ring * 2] = i;
     at[ring * 2 + 1] = j;
     strips(raise, ring, i - 1, j - 1, i0 - 1, j0 - 1, CELLS + 3);
+    strips(stain, ring, i - 1, j - 1, i0 - 1, j0 - 1, CELLS + 2);
     strips(dress, ring, i, j, i0, j0, CELLS + 1);
     return true;
   }

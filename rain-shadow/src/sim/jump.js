@@ -3,6 +3,7 @@
 
 import { flyStep } from './air.js';
 import { armInCrest } from './brink.js';
+import { scrape } from './bump.js';
 import { clearHands, moveFeet } from './feet.js';
 import { HAND, onTheArm } from './handplant.js';
 import { popThatLands } from './care.js';
@@ -11,10 +12,10 @@ import { AIR, FOLDED, GROUND, LEG_MOST } from './legs.js';
 import { judgedPop, popLate, popWindow } from './lip.js';
 import { HELP, LIMITS, RAD, SURFACES } from './numbers.js';
 import { forgetRail, railsInTheAir } from './rail.js';
-import { aimAtRail } from './railaim.js';
+import { aimAtRail, giveBack } from './railaim.js';
 import { nameSlide } from './railname.js';
 import { comesRound } from './railoff.js';
-import { hitTree, hitWall, kickSlab } from './ride.js';
+import { hitTree, kickSlab } from './ride.js';
 import { setUp } from './setup.js';
 import { STEEP } from './steep.js';
 import { takeOff } from './throw.js';
@@ -117,9 +118,10 @@ export function airStep(s, h, dt) {
   s.kneesOpen = h.squeeze <= 0.05;
   if (setUp(s, h, dt)) popLate(s);
   if (a.rail !== null) aimAtRail(s, a, dt);
+  else giveBack(s, a, dt);
   flyStep(s, a, h, dt);
-  if (hitWall(s, dt)) {
-    fall(s, 'wall');
+  if (W.height(s.p.x, s.p.z) > s.p.y - 0.12) {
+    if (scrape(s, s.p.x, s.p.z, s.p.y - 0.3, dt)) fall(s, 'wall');
     return;
   }
   // Over one hand the stick and the trigger are still holding the arm down. On Both Feet they move your feet again
@@ -145,10 +147,16 @@ export function airStep(s, h, dt) {
   base.z = p.z + _v.z * s.leg;
   if (railsInTheAir(s, h, dt)) return;
   const g = W.sample(base.x, base.z, _g);
+  const below = W.height(p.x, p.z);
+  if ((!a.wall || a.deck) && (g.y - base.y > 0.5 || (g.y > below + 0.5 && (p.y - below) * Math.max(0.5, g.ny) > 1.35))) {
+    // Skis that reach into the wall beside you, or still hang over the edge that you are past: what lies under you counts.
+    set(base, p.x, p.y - s.leg, p.z);
+    W.sample(p.x, p.z, g);
+  }
   const gap = (base.y - g.y) * g.ny;
-  const body = (p.y - W.height(p.x, p.z)) * g.ny;
+  const close = p.y - below < 1 && (p.y - below) * g.ny < 0.42; // your body is about to touch, whatever your skis are doing
   const falling = s.v.x * g.nx + s.v.y * g.ny + s.v.z * g.nz < 0.2;
-  if (a.wall && !a.deck ? backOnWall(s, a, g) : (gap <= 0 || body < 0.42) && falling && !onTheArm(s)) touchDown(s, g, h);
+  if (a.wall && !a.deck ? backOnWall(s, a, g) : (gap <= 0 || close) && falling && !onTheArm(s)) touchDown(s, g, h);
   else if (s.airTime > 9) fall(s, 'lost');
   else {
     const tree = W.treeAt(p.x, p.z, 0.24);
@@ -208,8 +216,8 @@ export function touchDown(s, g, h) {
     miss = p.y - n.y * leg - g.y;
     leg += miss * g.ny;
   }
-  if (Math.abs(miss) * (wall ? n.y : 1) > 0.02) {
-    // In a crease "straight down through your soles" can miss the ground. Then it is just down.
+  if (Math.abs(miss) * (wall ? n.y : 1) > 0.02 || leg < 0) {
+    // In a crease "straight down through your soles" can miss the ground, or end on top of a wall. Then it is just down.
     set(n, 0, 1, 0);
     W.sample(p.x, p.z, g);
     base.x = p.x;
@@ -227,8 +235,8 @@ export function touchDown(s, g, h) {
   s.surface = g.surface;
   s.sand = g.surface.kind === 'sand';
   s.switched = m.switched;
-  s.pitch = m.pitch * RAD;
-  s.sway = m.roll * RAD;
+  s.pitch = m.tipped * RAD;
+  s.sway = m.leaned * RAD;
   s.lean = s.leanRate = s.swing = s.pivot = 0;
   if (rest !== 0) {
     turn(f, n, -rest);

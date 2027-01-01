@@ -27,6 +27,12 @@ export const LANES = {
   twins: { rails: [{ kind: 'round', at: [[1.2, 0, 0.5], [15, 0, 0.5]] }, { kind: 'round', at: [[3, 3, 0.5], [19, 3, 0.5]] }] },
   high: { rails: [{ kind: 'flat', at: [[1.2, 0, 0.45], [12, 0, 2.2]] }] },
   long: { rails: [{ kind: 'flat', at: [[1.2, 0, 0.45], [61.2, 0, 0.6]] }] },
+  // Three in a row like Cutlery: ten meters of steel, ten meters of snow, and a kicker before each.
+  row: { kicks: [0, 20, 40], rails: [{ kind: 'flat', at: [[0.6, 0, 0.32], [10.6, 0, 0.5]] }, { kind: 'box', at: [[20.6, 0, 0.32], [30.6, 0, 0.5]] }, { kind: 'round', at: [[40.6, 0, 0.32], [50.6, 0, 0.5]] }] },
+  // A washing line that sags onto the snow, and a little under it.
+  sag: { rails: [{ kind: 'wire', soft: true, at: [[1.2, 0, 0.5], [6, 0, 0.2], [11, 0, -0.05], [16, 0, 0.2], [21, 0, 0.5]] }] },
+  // A house right beside the rail, and a low step on the other side.
+  alley: { rails: [{ kind: 'round', at: [[1.2, 0, 0.45], [14, 0, 0.5]] }], house: true },
 };
 const names = Object.keys(LANES);
 const across = (name) => (names.indexOf(name) - (names.length - 1) / 2) * APART;
@@ -44,12 +50,18 @@ regions.push({
         const p = k.from(X, Z, FACES, LIP + s, t + side);
         return [p.x, p.z];
       };
-      if (!lane.flat) {
+      if (!lane.flat) for (const s of lane.kicks || [0]) {
         // A little kicker: two and a half meters long, its lip 30 cm over the snow and 13 degrees steeper than the hill.
         const r = 12;
         const long = r * (Math.sin((3 * Math.PI) / 180) + Math.sin((SLOPE * Math.PI) / 180));
-        const [x, z] = on(-long);
+        const [x, z] = on(s - long);
         k.ramp({ name: `${name} kicker`, x, z, faces: FACES, half: 1.6, wall: 0.25, made: 'salted', draw: (p) => p.arc(3, r).mark('lip') });
+      }
+      if (lane.house) {
+        const [x, z] = on(8, 2.4);
+        k.block({ name: 'house', x, z, faces: FACES, long: 14, wide: 3, high: 4, made: 'tin' });
+        const [x1, z1] = on(8, -1.5);
+        k.block({ name: 'step', x: x1, z: z1, faces: FACES, long: 10, wide: 1, high: 0.18, tilt: SLOPE, made: 'concrete' });
       }
       if (lane.ledge) {
         const [x, z] = on(7.2, 1.5);

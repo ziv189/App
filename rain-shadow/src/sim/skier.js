@@ -14,6 +14,7 @@ import { arrive, backAlone, backToMarker, dropMarker, FADE, makeMarker, note, tr
 import { GRAVITY, MARKER_HOLD, SKIS, STEP, SURFACES } from './numbers.js';
 import { forgetRail, makeSlide, railStep } from './rail.js';
 import { groundStep, kickSlab, push, STROKE } from './ride.js';
+import { makeWall } from './steep.js';
 import { makeFlight } from './throw.js';
 import { meetMovers } from './traffic.js';
 import { downStep, fall } from './tumble.js';
@@ -44,7 +45,11 @@ export class Skier {
     this.surface = SURFACES.salted;
     this.sand = false;
     this.under = null; // the moving thing you stand on
-    this.met = ''; // and the one that ran into you
+    this.met = ''; // the one that ran into you, or what you ran into...
+    this.metAt = 0; // ...and how fast, in m/s
+    this.wet = 0; // how far you have gone under, 0 to 1 (water.js)...
+    this.planes = false; // ...or whether you are fast enough to ride on top...
+    this.had = 0; // ...and how fast you were, in m/s
     this.brushed = -9; // when you last touched the branches of a tree
     this.gust = 0; // how hard the wind blows, 0 to 1
     this.ski = SKIS.no4;
@@ -63,10 +68,11 @@ export class Skier {
     this.crouch = 0;
     this.deepest = 0; // how low you were a moment ago, which is what a pop has to spend
     this.steep = 0; // how much of a wall you are on, 0 to 1 (steep.js)
+    this.wall = makeWall(); // and which way it rises
     this.pumped = 0; // what its bend has pressed into your legs, 0 to 1
     this.bend = 0; // and how hard it presses right now, in m/s²
     this.piped = false; // inside a pipe, which runs the way `flow` says
-    this.flow = { fx: 0, fz: 0, s: 0, long: 0 };
+    this.flow = { fx: 0, fz: 0, s: 0, long: 0, tall: 1 };
     this.tuck = 0;
     this.edgeL = this.edgeR = 0;
     this.loadL = this.loadR = 0.5;
@@ -180,6 +186,7 @@ export class Skier {
     flatten(set(this.f, fx, 0, fz), this.n);
     cross(this.r, this.f, this.n);
     this.surface = g.surface;
+    this.under = g.mover;
     this.sand = g.surface.kind === 'sand';
     this.ski = this.sand ? SKIS.countertop : SKIS.no4;
     this.leg = this.legGoal = this.sand ? SAND_STAND : STAND;
@@ -194,7 +201,7 @@ export class Skier {
     this.plow = this.spread = this.splits = this.hard = this.dig = this.dragL = this.dragR = 0;
     this.pivot = this.slab = this.ahead = this.tired = this.shove = this.heels = this.kick = 0;
     this.heelsAt = -9;
-    this.butter = this.buttered = this.round = this.combed = 0;
+    this.butter = this.buttered = this.round = this.combed = this.wet = 0;
     this.flight.hand = 0; // whatever was going on up there is over
     this.flight.trip = false;
     forgetRail(this);

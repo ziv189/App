@@ -30,7 +30,7 @@ export function placeWeight(b, s, dt, fresh) {
     addScaled(weight, body.u, s.leg);
   } else copy(weight, s.p);
   // Leaving the snow or landing leaning over, physics starts counting from another point. Fade that out.
-  if ((m.left || m.touched) && !fresh) {
+  if ((m.left || m.touched || m.stepped) && !fresh) {
     set(drift, _was.x + s.v.x * dt - weight.x, _was.y + s.v.y * dt - weight.y, _was.z + s.v.z * dt - weight.z);
     addScaled(drift, body.u, softer(s.leg) + x[AT.sink]);
     addScaled(drift, body.a, -x[AT.shift]);
@@ -39,7 +39,7 @@ export function placeWeight(b, s, dt, fresh) {
   weight.x += drift.x;
   weight.y += drift.y + b.lift.by;
   weight.z += drift.z;
-  b.near = s.mode === 0 ? 1 : s.mode === 2 ? 0 : Math.max(1 - ramp(s.airTime, 0, 0.3), 1 - ramp(s.landIn, 0.02, 0.35));
+  b.near = s.mode === 0 || s.mode === 3 ? 1 : s.mode === 2 ? 0 : Math.max(1 - ramp(s.airTime, 0, 0.3), 1 - ramp(s.landIn, 0.02, 0.35));
   addScaled(weight, body.u, -(softer(s.leg) * b.near + x[AT.sink]));
   addScaled(weight, body.a, x[AT.shift]);
 }

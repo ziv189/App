@@ -150,6 +150,7 @@ export function makePlay(stage) {
     /** For a camera that has left the skier (tools/see.mjs): it stands at `a` and looks at `b`. */
     watchFrom(a, b) {
       const far = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      stage.setMood(isSand(a[0], a[2]) ? 1 : 0); // the light and the air of the side it stands on
       if (far < 160) ground.follow({ x: b[0], z: b[2] });
       else ground.look(a[0], a[2], far);
       stage.follow({ x: b[0], y: b[1], z: b[2] });

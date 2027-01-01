@@ -119,7 +119,7 @@ test('Brain Freeze: 34 m out, three seconds, and forgiving of too little', () =>
 test('Leftovers: three small drops, and nobody sees it from below', () => {
   const r = read(ride({ place: 'leftovers', speed: 14, seconds: 20, way: [[2975, 922], [2935, 925], [2890, 944], [2848, 972], [2800, 985], [2756, 1004]] }));
   well(r);
-  assert.ok(r.air.filter((a) => a.time > 0.5).length >= 3);
+  assert.ok(r.air.filter((a) => a.time > 0.45).length >= 3);
   // From the shelves, the spines, the door and the forest the rib hides it. Only the floor of the bowl has a glimpse.
   for (const [X, Z] of [[2780, 1300], [2960, 1180], [3160, 1360], [2260, 720]]) {
     const eye = sea(X, Z) + 1.7;

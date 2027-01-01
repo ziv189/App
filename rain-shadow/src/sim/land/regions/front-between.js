@@ -1,6 +1,7 @@
 // What lies on the way from one place to the next, and a few things that make it look like a resort.
 
 import { hit, on } from './front-tools.js';
+import { packed } from './packed.js';
 
 /** Side hits on the two runs that have no name: meters along, side, degrees over the slope, how round. */
 const PAST = [[560, 1, 10, 46], [640, -1, 11, 46], [980, 1, 10, 46], [1060, -1, 12, 50]];
@@ -9,7 +10,7 @@ const IRON = [[300, -1, 9, 48], [390, 1, 10, 48], [620, -1, 10, 46]];
 /** A trunk that somebody dragged to the edge of a run, with its thin end in the snow so you can ride up onto it. */
 function log(k, run, s, t, long) {
   const [a, b] = [on(run, s, t), on(run, s + long, t)];
-  k.rail({ name: 'log', kind: 'log', points: [[a.x, a.z, 0.12], [b.x, b.z, 0.55]] });
+  packed(k, k.rail({ name: 'log', kind: 'log', points: [[a.x, a.z, 0.12], [b.x, b.z, 0.55]] }));
 }
 
 export function buildBetween(k, { runs, tumble }) {

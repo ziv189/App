@@ -2,6 +2,7 @@
 // pushes back through the skis (snow.js, sand.js).
 
 import { armInCrest, brinkButter } from './brink.js';
+import { lowStep, scrape } from './bump.js';
 import { brushOff, lookAfter } from './care.js';
 import { settleFeet } from './feet.js';
 import { leave } from './jump.js';
@@ -11,15 +12,16 @@ import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, HELP, LIMITS } from './numbers.j
 import { onSand } from './sand.js';
 import { comeRound, setUp, windUp } from './setup.js';
 import { railsOnSnow } from './rail.js';
+import { linesUp } from './railside.js';
 import { onSnow } from './snow.js';
 import { remember } from './marker.js';
 import { aimUp, alongWall, followFall, steepness } from './steep.js';
+import { glide, overWater } from './water.js';
 import { fall } from './tumble.js';
 import {
   addScaled, clamp, copy, cross, dot, flatten, length, mix, qaxis, qbasis, qmul, quat, ramp, scale, set, share,
   smooth, tilt, toward, turn, vec,
 } from './vec.js';
-import { PUSH } from './land/wind.js';
 import * as W from './world.js';
 
 const SHOVES = 1.75; // m/s from one good push at a standstill
@@ -37,6 +39,7 @@ const _g = W.makeSample();
 export function groundStep(s, h, dt) {
   const { p, v, n, f, r, base, out } = s;
   const help = HELP[s.help];
+  if (overWater(s, dt)) return;
   const letGo = setUp(s, h, dt);
   windUp(s, h, dt);
   settleFeet(s, dt);
@@ -63,19 +66,28 @@ export function groundStep(s, h, dt) {
   s.piped = !s.sand && W.pipeAt(base.x, base.z, s.flow);
   // On something that moves, your skis only know how fast you are going over it.
   const { under } = s;
-  if (under) set(v, v.x - under.vx, v.y, v.z - under.vz);
+  if (under !== null && under.follow !== null) under.follow(n);
+  if (under !== null) set(v, v.x - under.vx, v.y - under.vy, v.z - under.vz);
   if (s.sand) onSand(s, h, help, dt, out);
   else {
     aimUp(s, h);
     onSnow(s, h, help, dt, out);
     followFall(s, out);
+    glide(s, out);
   }
-  if (under) set(v, v.x + under.vx, v.y, v.z + under.vz);
+  if (under !== null) set(v, v.x + under.vx, v.y + under.vy, v.z + under.vz);
   if (s.care > 0) brushOff(s, out);
   s.gust = W.gust(p.x, p.z, s.time);
-  out.x += PUSH * s.gust;
+  if (s.gust > 0) {
+    // The faster you go with it, the less of it you feel.
+    const { wind } = W;
+    const push = wind.push * s.gust * (1 - wind.sail * s.crouch) * clamp(1 - (v.x * wind.x + v.z * wind.z) / wind.speed, 0, 1);
+    out.x += wind.x * push;
+    out.z += wind.z * push;
+  }
   if (help.pickGrab) {
-    out.swing += aroundTrees(s, (h.rollL + h.rollR) / 2);
+    const steer = (h.rollL + h.rollR) / 2;
+    out.swing += aroundTrees(s, steer) + linesUp(s, steer);
     const hold = s.thick * Math.max(0, s.speed - 7.5) * 0.9;
     if (hold > 0) {
       out.x -= (v.x / s.speed) * hold;
@@ -145,6 +157,11 @@ export function groundStep(s, h, dt) {
     if (s.time - s.lastPush > SHOVE + dt) s.shove = 0;
   }
 
+  if (under !== null && popped === 0 && carried(s, dt)) {
+    settle(s, h, dt);
+    return;
+  }
+
   // On a wall the boots run along it, whatever the legs are doing.
   if ((s.steep > 0 || (s.piped && s.speed > 3)) && popped === 0) {
     const how = alongWall(s, out, dt);
@@ -172,26 +189,34 @@ export function groundStep(s, h, dt) {
   p.x += v.x * dt;
   p.y += v.y * dt;
   p.z += v.z * dt;
-  const fast = s.speed;
-  if (hitWall(s, dt)) {
-    if (fast > 1.5) fall(s, 'wall');
+  if (W.height(p.x, p.z) > p.y - 0.12) {
+    if (scrape(s, p.x, p.z, base.y, dt)) fall(s, 'wall');
     return;
   }
 
   // Where are the boots now? Straight down through the soles onto the ground.
   const oldY = base.y;
+  const climbs = Math.hypot(v.x, v.z) * dt * 2.4 + 0.02;
   let leg = s.leg + rise * dt;
   let g = _g;
   for (let i = 0; i < 2; i++) {
     base.x = p.x - n.x * leg;
     base.z = p.z - n.z * leg;
     g = W.sample(base.x, base.z, _g);
+    if (g.y - oldY > climbs) {
+      if (lowStep(s, base.x, base.z, oldY)) {
+        leg = (p.y - g.y) / n.y; // the knees take it
+        break;
+      }
+      // The boots are in a wall. Nobody ever gets on top of it that way.
+      const hard = scrape(s, base.x, base.z, oldY, dt);
+      copy(base, p);
+      addScaled(base, n, -s.leg);
+      if (hard) fall(s, 'wall');
+      return;
+    }
     leg += (p.y - n.y * leg - g.y) * g.ny;
     if (leg > 1.06) break; // over an edge: looking further down would only put the boots back on top of it
-  }
-  if (g.y - oldY > Math.hypot(v.x, v.z) * dt * 2.4 + 0.02 && s.speed > 1) {
-    fall(s, 'wall');
-    return;
   }
 
   // Is the ground dropping away faster than legs can follow?
@@ -202,7 +227,7 @@ export function groundStep(s, h, dt) {
   }
 
   base.y = g.y;
-  s.steep = steepness(g, base.x, base.z);
+  s.steep = steepness(s, g);
   tilt(n, _v, TIP_OVER * dt);
   flatten(f, n);
   cross(r, f, n);
@@ -246,7 +271,7 @@ function settle(s, h, dt) {
     return;
   }
   const tree = W.treeAt(p.x, p.z, 0.24);
-  if (tree) hitTree(s, tree);
+  if (tree && base.y < tree.y + tree.height - 0.05) hitTree(s, tree); // the legs of a bridge or a belt are under you
   else {
     remember(s);
     railsOnSnow(s, h, dt);
@@ -305,10 +330,11 @@ function aroundTrees(s, steer) {
   return s.dodge * (s.dodge * steer > 0 ? 1 - ramp(Math.abs(steer), 0.5, 0.95) : 1); // steering right is negative here
 }
 
-/** The jump is cut square and taller than you (p.11). Run into it and you bounce off. True if you did. */
+/** Jumps are cut square and taller than you (p.11), and so are houses and wagons. Run into one and you bounce off. True if you did. */
 export function hitWall(s, dt) {
   const { p, v } = s;
   if (W.height(p.x, p.z) <= p.y - 0.12) return false;
+  s.met = W.standsAt(p.x, p.z, p.y - 0.5);
   p.x -= v.x * dt;
   p.z -= v.z * dt;
   v.x *= -0.22;
@@ -316,9 +342,33 @@ export function hitWall(s, dt) {
   return true;
 }
 
+/**
+ * On a wagon or a belt, standing still is going where it goes, however steep that is, until you push off or jump. True if
+ * it carries you in this step.
+ */
+function carried(s, dt) {
+  const { p, v, n, f, r, base, under } = s;
+  if (s.time - s.lastPush < 0.5 || Math.hypot(n.x, n.z) > under.holds) return false;
+  if (Math.hypot(v.x - under.vx, v.y - under.vy, v.z - under.vz) > under.catches) return false;
+  const g = W.sample(base.x + under.vx * dt, base.z + under.vz * dt, _g);
+  if (g.mover !== under) return false; // here it ends, and you ride on
+  set(v, under.vx, under.vy, under.vz);
+  set(base, base.x + v.x * dt, g.y, base.z + v.z * dt);
+  tilt(n, set(_v, g.nx, g.ny, g.nz), TIP_OVER * dt);
+  flatten(f, n);
+  cross(r, f, n);
+  s.leg = toward(s.leg, s.legGoal, dt * 1.5);
+  s.press = GRAVITY * n.y;
+  copy(p, base);
+  addScaled(p, n, s.leg);
+  s.steep = 0;
+  return true;
+}
+
 /** Nobody slides off while standing about. A push or a proper slope gets you going. */
 export function standStill(s) {
   const { v, n } = s;
+  if (s.under !== null) return; // what moves under you takes you along (carried)
   if (s.speed > 0.35 || length(v) > 0.4 || s.time - s.lastPush < 0.4) return;
   const downhill = Math.hypot(n.x, n.z); // sine of the slope
   if (downhill < (s.sand ? 0.34 : 0.2) || Math.abs(s.f.x * n.x + s.f.z * n.z) < 0.1) {

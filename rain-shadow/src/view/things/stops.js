@@ -109,15 +109,15 @@ export function makeSmoke(stoves) {
     const at = positionGeometry.add(vec3(up.pow(1.5).mul(SMOKE.drift).add(sway), up.mul(SMOKE.high), sin(up.mul(5).sub(t.mul(0.8)).add(1)).mul(up).mul(3))).toVar();
     const away = cameraPosition.sub(at).xz;
     const side = vec2(away.y, away.x.negate()).div(length(away).add(0.01));
-    const wide = max(up.pow(0.75).mul(3.4).add(0.2), pixelAt(at).mul(1.3));
+    const wide = max(up.pow(0.75).mul(2.3).add(0.16), pixelAt(at).mul(1.1));
     return at.add(vec3(side.x, 0, side.y).mul(puff.y).mul(wide));
   })();
   const billow = mx_noise_float(vec3(puff.y.mul(0.9), up.mul(15).sub(clock.mul(0.6)), puff.z)).mul(0.5).add(0.5);
   const edge = smoothstep(1, 0.25, abs(puff.y).add(billow.mul(0.45).mul(smoothstep(0, 0.2, up))));
   // The stove glows on it. Close by that is a spark over the chimney, from far away it is what you look for.
   const glow = mix(0.018, 0.3, smoothstep(0.25, 1.2, varying(pixelAt(positionGeometry))));
-  look.colorNode = mix(color(TONES.orange), color(0x737b83), smoothstep(0, glow, up));
-  look.opacityNode = edge.mul(smoothstep(1, 0.45, up)).mul(mix(0.9, 0.7, up));
+  look.colorNode = mix(color(TONES.orange), color(0x9aa4ae), smoothstep(0, glow, up)); // a little darker than the sky, or nobody would find it
+  look.opacityNode = edge.mul(smoothstep(1, 0.3, up)).mul(mix(0.8, 0.45, up));
   const mesh = new THREE.Mesh(g, look);
   mesh.name = 'smoke';
   mesh.frustumCulled = false;
