@@ -54,8 +54,8 @@ function flown(look) {
 }
 
 /**
- * How much of a bit you may see, 0 to 1. It is gone before it could fill the lens, and thinner between
- * the camera and the skier, because "you can always see yourself" (p.24).
+ * How much of a bit you may see, 0 to 1. It is gone before it could fill the lens, and nearly so between
+ * the camera and the skier, because "you can always see yourself" (p.24). A big puff counts from its edge.
  */
 function allowed(look, { at, size, trail }) {
   const from = at.sub(cameraPosition).toVar();
@@ -64,8 +64,8 @@ function allowed(look, { at, size, trail }) {
   const room = smoothstep(near.mul(0.3), near.mul(1.1), far).mul(smoothstep(0.95, 0.4, size.div(max(far, 0.01))));
   const view = look.skier.sub(cameraPosition).toVar();
   const share = from.dot(view).div(view.dot(view)).toVar();
-  const beside = from.sub(view.mul(share)).length();
-  return room.mul(mix(0.3, 1, max(smoothstep(0.25, 0.85, beside), step(0.95, share))));
+  const beside = from.sub(view.mul(share)).length().sub(size.mul(0.6));
+  return room.mul(mix(0.1, 1, max(smoothstep(0.2, 0.8, beside), smoothstep(0.93, 1, share))));
 }
 
 /** One soft dot, flat to the camera. */

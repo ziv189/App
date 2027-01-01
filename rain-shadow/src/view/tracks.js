@@ -164,6 +164,12 @@ export function makeTracks(scene) {
     drawTo(p, at.x + ski.a.x * on, at.z + ski.a.z * on, half, cut * (0.45 + 0.55 * line) + hit, bank, skew);
   }
 
+  /** A thin line under a glove, where you see that glove. */
+  function combs(p, fist, drag) {
+    if (fist.y - W.height(fist.x, fist.z) > 0.2) lift(p); // on its way down, or up again
+    else drawTo(p, fist.x, fist.z, 0.02, 0.8 * drag, 0, 0);
+  }
+
   /** One mark as long as a ski, `off` to the right of (x, z), soft at both ends. */
   function mark(s, x, z, off, half, depth) {
     lift(spare);
@@ -186,9 +192,10 @@ export function makeTracks(scene) {
 
   const was = { cuts: -1, mode: 0, x: 0, y: 0, z: 0 }; // the frame before: its speed is what you land with
   let hit = 0; // how deep the skis still sit after a landing
+  let combing = 0; // the hand that draws the line: 0 the left one
 
   function update(s, dt, { feet, arms }) {
-    const { v, n, r, base } = s;
+    const { v, n, base } = s;
     look.clock.value += dt;
     if (buffer.updateRanges.length === 0) sent = laid; // three has emptied it, so all of it is up
     if (s.cuts !== was.cuts) {
@@ -230,13 +237,13 @@ export function makeTracks(scene) {
       runs(v.x, 0, v.z, n);
       drawTo(glove, fist.x, fist.z, 0.03, 0.9, 0, 0);
     } else if (drag > 0.3) {
-      const o = (!both && s.dragR > s.dragL ? 1 : -1) * handReach(s);
-      drawTo(glove, base.x + r.x * o, base.z + r.z * o, 0.02, 0.8 * drag, 0, 0);
+      const hand = both || s.dragL > s.dragR ? 0 : 1;
+      if (hand !== combing) lift(glove); // the other one now: a new line
+      combing = hand;
+      combs(glove, arms[hand].fist, drag);
     } else lift(glove);
-    if (both) {
-      const o = handReach(s);
-      drawTo(spare, base.x + r.x * o, base.z + r.z * o, 0.02, 0.8 * drag, 0, 0);
-    } else if (s.mode === 2 && moving && (s.p.y - W.height(s.p.x, s.p.z)) * n.y < 0.42) {
+    if (both) combs(spare, arms[1].fist, drag);
+    else if (s.mode === 2 && moving && (s.p.y - W.height(s.p.x, s.p.z)) * n.y < 0.42) {
       // A fallen skier leaves a trough where they slide, and nothing where they bounce.
       runs(v.x, v.y, v.z, n);
       drawTo(spare, s.p.x, s.p.z, 0.24, 0.6, 0, 0);
@@ -287,10 +294,6 @@ export function makeTracks(scene) {
 
   return { update, setMood, clear };
 }
-
-/** How far to the side a dragging glove reaches: leaning further over, a little less. */
-/** How far out to the side a dragging hand is. In a layback both are close to the hips. */
-export const handReach = (s) => V.mix(0.95 - 0.2 * Math.abs(s.lean), 0.42, Math.min(s.dragL, s.dragR));
 
 /** Put something flat on the ground: drawn right after it, and under everything that stands on it. */
 function lay(scene, geometry, material, name) {

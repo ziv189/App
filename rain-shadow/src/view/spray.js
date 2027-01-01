@@ -10,7 +10,6 @@ import * as V from '../sim/vec.js';
 import * as W from '../sim/world.js';
 import { makeBits } from './spray/bits.js';
 import { makeLumps } from './spray/lumps.js';
-import { handReach } from './tracks.js';
 
 const SKI = 0.88; // half the length of a ski
 
@@ -152,12 +151,13 @@ export function makeSpray(scene) {
   }
 
   /** A glove combing the snow: a small fan behind a thin line (view/tracks.js draws the line). */
-  function hand(s, side, drag, dt) {
+  function hand(s, side, drag, fist, dt) {
     const much = drag * V.ramp(s.speed, 1, 7);
     if (much < 0.02) return;
     // Sitting right back, both hands dig in, "and snow flies over the camera" (p.55).
     const both = Math.min(s.dragL, s.dragR);
-    sum(jet.from, s.base, 1, s.r, side * handReach(s), s.n, 0.03, s.f, -0.4 * both);
+    if (fist.y - W.height(fist.x, fist.z) > 0.2) return; // on its way down, or up again
+    V.copy(jet.from, fist);
     sum(jet.go, s.v, 0.4 - 0.06 * both, s.n, 0.5 + 0.09 * s.speed + both * (1.6 + 0.25 * s.speed), s.r, side * 0.08 * s.speed * (1 - 0.7 * both));
     nozzle(0.12 * s.speed, 0, 0, 0.6 + 0.4 * both);
     along(s.r, 0.04, s.v, dt);
@@ -271,7 +271,7 @@ export function makeSpray(scene) {
   // ------------------------------------------------------------------------------- every frame
 
   // Things that happened since the last frame. They wait here until the skier's new place is known.
-  const due = { pop: 0, land: 0, thump: 0, slab: 0 };
+  const due = { pop: 0, land: 0, thump: 0, slab: 0, arm: 0 };
 
   function tell(type, a, b) {
     if (type === 'pop') {
@@ -282,7 +282,7 @@ export function makeSpray(scene) {
       due.pop = a * (off <= POP_PERFECT ? 1 : b < 0 || b === 0.1 ? 0.55 : late);
     } else if (type === 'land') due.land = Math.max(due.land, a, 0.02);
     else if (type === 'fall' || type === 'thump') due.thump = Math.max(due.thump, a, 1.5);
-    else if (type === 'plant') due.land = Math.max(due.land, 0.5); // an arm going in throws sand like two skis
+    else if (type === 'plant') due.arm = 0.5; // an arm going into the crest throws sand like two skis
     else if (type === 'slab') due.slab = 0.5; // half a second's worth when it breaks loose, and when it breaks up
   }
 
@@ -295,8 +295,8 @@ export function makeSpray(scene) {
     if (s.mode === 0 && !(s.going > 0)) { // held still on the marker, nobody is skiing yet
       ski(s, -1, dt, feet[0]);
       ski(s, 1, dt, feet[1]);
-      hand(s, -1, s.dragL, dt);
-      hand(s, 1, s.dragR, dt);
+      hand(s, -1, s.dragL, arms[0].fist, dt);
+      hand(s, 1, s.dragR, arms[1].fist, dt);
       if (s.slab > 0 || due.slab > 0) boil(s, dt + due.slab);
     } else if (s.mode === 1) {
       shed(s, dt);
@@ -305,8 +305,9 @@ export function makeSpray(scene) {
     else if (s.mode === 2) plough(s, dt);
     if (due.pop > 0.02) popped(s, due.pop);
     if (due.land > 0) landed(s, due.land);
+    if (due.arm > 0 && s.hand === 0) landed(s, due.arm);
     if (due.thump > 0) thump(s, due.thump);
-    due.pop = due.land = due.thump = due.slab = 0;
+    due.pop = due.land = due.thump = due.slab = due.arm = 0;
     lumps.move(dt);
     bits.send();
   }
