@@ -236,15 +236,16 @@ describe('The body', () => {
     over(later, 38, 'degrees it is bent a third of a second later'); // 24 to 75, mostly 54
   });
 
-  test('two skis are hardly ever side by side in the air', (t) => {
+  test('p.12 in a straight air the skis stay side by side, in a big spin and a cork they hardly ever do', (t) => {
     const said = [];
-    for (const [name, o, least] of [['straight air', {}, 8], ['720', { hold: 0.4 }, 18], ['double cork', { hold: 0.9, x: -0.35, y: -0.55, tuck: [0.25, 1.3, 0.8] }, 14]]) {
+    for (const [name, o, least, most] of [['straight air', {}, 0, 10], ['720', { hold: 0.4 }, 10, 60], ['double cork', { hold: 0.9, x: -0.35, y: -0.55, tuck: [0.25, 1.3, 0.8] }, 14, 60]]) {
       const { pictures } = film(off(o));
       const air = pictures.filter((p) => p.big);
       const middle = air.slice(Math.round(air.length * 0.3), Math.round(air.length * 0.65));
       const open = middle.reduce((sum, { j }) => sum + Math.acos(Math.min(1, dot(j.skiL, j.skiR))) * DEG, 0) / middle.length;
       said.push(`${name} ${round(open, 0)}`);
-      over(open, least, `degrees between the skis in the middle of a ${name}`); // 23 to 39 in the clips
+      over(open, least, `degrees between the skis in the middle of a ${name}`); // 23 to 39 in the later clips...
+      under(open, most, `degrees between the skis in the middle of a ${name}`); // ...and next to nothing in Video 4
     }
     t.diagnostic(`degrees between the skis: ${said.join(', ')}`);
   });

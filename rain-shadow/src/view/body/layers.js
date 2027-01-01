@@ -508,11 +508,12 @@ export function inAir(g, s, m) {
   // One shoulder dropped: one arm up, the other down across the body.
   if (s.shoulder !== 0) mixUpper(g, DROPPED[s.shoulder > 0 ? 0 : 1], Math.min(1, Math.abs(s.shoulder) / 0.42));
 
-  // Two skis are hardly ever side by side up there, in none of the clips. Your own feet go before that, and so do grabs.
-  const spun = spinning * (1 - corking) * ramp(t, 0.16, 0.4) * ramp(left, 0.26, 0.55) * ramp(all, 0.8, 1.4);
+  // In a big spin the skis are hardly ever side by side. In a plain straight air they are, all the way (Video 4). Your
+  // own feet go before that, and so do grabs.
+  const spun = spinning * mix(0.45, 1, ramp(Math.abs(m.spin), 3, 6)) * (1 - corking) * ramp(t, 0.16, 0.4) * ramp(left, 0.26, 0.55) * ramp(all, 0.8, 1.4);
   // And they never stand still: slowly the legs change places.
   const beat = Math.cos(Math.max(0, t - 0.5) * 3.3);
-  scissor(g, (Math.max(0.95 * spun, 0.5 * flipping * (1 - corking) * up * (1 - down)) + 0.38 * float * (1 - turning)) * (1 - asked) * Math.abs(beat), beat > 0 ? m.lead : 1 - m.lead);
+  scissor(g, (Math.max(0.95 * spun, 0.5 * flipping * (1 - corking) * up * (1 - down)) + 0.1 * float * (1 - turning)) * (1 - asked) * Math.abs(beat), beat > 0 ? m.lead : 1 - m.lead);
 
   letGo(g, m, (1 - 0.4 * turning) * (1 - corking * ramp(t, 0.14, 0.3)));
   mixUpper(g, DIVED[m.whipDir > 0 ? 0 : 1], m.dive * (1 - ramp(t, 0.06, 0.24)));

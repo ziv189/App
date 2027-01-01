@@ -85,7 +85,8 @@ export function pointKnees(b, dt, fresh) {
   for (let i = 0; i < 2; i++) {
     const foot = b.feet[i];
     const out = foot.side * 0.7 * dot(foot.ski.a, f.hips.r) + Math.tan(clamp(x[AT.knee[i]], -0.6, 0.9));
-    const want = foot.side * (b.m.mode === 1 ? Math.max(0.02, out) : out); // up there skis cross, knees don't: one would go through the other
+    // Up there skis cross and knees don't, or one would go through the other. In a grab the hand decides where the legs are.
+    const want = foot.side * (b.m.mode === 1 ? out + Math.max(0, 0.02 - out) * (1 - b.deepK) : out);
     foot.splay += (want - foot.splay) * (fresh ? 1 : share(dt, 0.03));
   }
 }
