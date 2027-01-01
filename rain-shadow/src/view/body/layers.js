@@ -444,6 +444,7 @@ function overHand(g, s, m) {
   mixIn(g, OVER[side], ramp(t, 0.1, 0.32));
   mixIn(g, BALL[side], ramp(t, 0.44, 0.58));
   mixIn(g, DROP[side], ramp(t, 0.64, 0.8));
+  sticks(g, s, ramp(t, 0.5, 0.62)); // on Both Feet they are yours again by now
   m.fold = 0;
   alive(g, m, 0.6, 0);
 }

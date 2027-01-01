@@ -238,6 +238,28 @@ describe('The pop', () => {
     }
   });
 
+  test('and far from any lip, opening one of them while you lean puts that glove on the snow. It is no hop', () => {
+    for (const help of HELPS) {
+      for (const side of [-1, 1]) {
+        let down = 0;
+        const r = ride({
+          help,
+          seconds: 2.5,
+          setup: (s) => startAt(s, { x: -480, z: 0, speed: 11 }),
+          player: (pad, t) => {
+            if (t > 0.2) pad.lt = pad.rt = 1;
+            if (t > 0.9) pad.lx = pad.rx = 0.8 * side;
+            if (t > 1.3) pad[side < 0 ? 'rt' : 'lt'] = 0;
+          },
+          watch: (s) => (down = Math.max(down, side < 0 ? s.dragL : s.dragR)),
+        });
+        const label = `${help}, ${side < 0 ? 'left' : 'right'} hand`;
+        assert.equal(r.heard('takeoff').length, 0, `${label}: hops`);
+        over(down, 0.95, `${label}: how far down the hand gets`);
+      }
+    }
+  });
+
   test('p.44 early costs direction: you leave flatter than off the very end of the lip', (t) => {
     const angle = (letGo) => {
       let a = null;

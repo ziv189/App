@@ -71,6 +71,27 @@ describe('Over one hand', () => {
     }
   });
 
+  test('p.45 with help on it always ends well. On Both Feet, sticks you never let go of turn your feet aside', () => {
+    for (const help of HELPS) {
+      for (const until of [1.7, 9]) { // let go over the top, or never
+        const r = ride({
+          help,
+          seconds: 2.6,
+          setup: (s) => startAt(s, { x: -480, z: 0, speed: 11 }),
+          player: (pad, t) => {
+            if (t < 0.2 || t > until) return;
+            pad.lx = pad.rx = -0.9;
+            pad.lt = 1;
+            if (t > 1 && t < 1.1) pad.push = 1;
+          },
+        });
+        assert.equal(r.heard('plant').length, 1, `${help}: no hand plant`);
+        if (until < 9 || help !== 'feet') assert.ok(!r.heard('fall').length, `${help}, ${until < 9 ? 'let go in time' : 'holding on'}: ${r.s.why}`);
+        else assert.match(r.s.why, /feet|degrees/i, 'Both Feet, holding on: nothing happened');
+      }
+    }
+  });
+
   test('no arm climbs the cut walls of the jump: beside them a hand plant is never a catapult', (t) => {
     let most = 0;
     let plants = 0;

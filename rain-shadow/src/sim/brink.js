@@ -48,7 +48,7 @@ export function brinkButter(s, h, dt) {
 
 /** "Punch an arm into the crest and swing your body around it." 1 the right arm, -1 the left, 0 none. */
 export function armInCrest(s) {
-  if (!s.sand || s.combed <= 0 || s.combed > PUNCH || s.speed < LEAST) return 0;
+  if (!s.sand || s.switched || s.combed <= 0 || s.combed > PUNCH || s.speed < LEAST) return 0;
   if (s.base.x > W.SHIFT.brinkX + 0.15 || !W.onBrink(s.base.x, s.base.z)) return 0;
   return s.dragR > 0.25 ? 1 : s.dragL > 0.25 ? -1 : 0;
 }

@@ -4,7 +4,7 @@
 import { flyStep } from './air.js';
 import { armInCrest } from './brink.js';
 import { clearHands, moveFeet } from './feet.js';
-import { onTheArm } from './handplant.js';
+import { HAND, onTheArm } from './handplant.js';
 import { judge, KEEPS, measureLanding, SHAKES } from './land.js';
 import { AIR, FOLDED, GROUND, LEG_MOST } from './legs.js';
 import { judgedPop, popLate, popWindow } from './lip.js';
@@ -108,7 +108,9 @@ export function airStep(s, h, dt) {
     fall(s, 'wall');
     return;
   }
-  if (a.hand === 0) moveFeet(s, h, dt); // the stick and the trigger are still holding the arm down
+  // Over one hand the stick and the trigger are still holding the arm down. On Both Feet they move your feet again
+  // as soon as it lets go, and then it can go wrong. With help on, nobody has to hurry.
+  if (a.hand === 0 || (s.airTime > HAND && HELP[s.help].landing === 0)) moveFeet(s, h, dt);
   s.speed = length(s.v);
   const flat = 1 - Math.min(1, dt * 9); // the skis level out, the feet come together
   s.edgeL *= flat;

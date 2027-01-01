@@ -216,6 +216,21 @@ describe('Short Shift', () => {
     t.diagnostic([...said].join(', '));
   });
 
+  test('and riding backward over the crest with a hand down you just ride off it', () => {
+    for (const side of [-1, 1]) {
+      const r = ride({
+        place: 'shift',
+        help: 'session',
+        seconds: 4,
+        setup: (s) => startAt(s, { x: SHIFT.brinkX + 4, speed: 6, switched: true }),
+        player: (pad, now, s) => {
+          if (s.mode === GROUND && (s.base.x - SHIFT.brinkX) / Math.max(1, s.speed) < 0.45) Object.assign(pad, { lx: side * 0.9, [side < 0 ? 'lt' : 'rt']: 1 });
+        },
+      });
+      assert.equal(r.heard('plant').length, 0, `${side < 0 ? 'left' : 'right'} hand: an arm in the crest`);
+    }
+  });
+
   test('p.52 elbow plant: punch an arm into the crest and your body swings over it', () => {
     for (const help of HELPS) {
       for (const side of [-1, 1]) {
