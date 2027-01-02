@@ -10,10 +10,23 @@ import { makeRumble } from './rumble.js';
 const DEAD = /Mac/.test(navigator.userAgent) ? 0.06 : 0.1;
 const BUTTON = { push: 0, bail: 1, hold: 3, lb: 4, rb: 5, lt: 6, rt: 7, start: 9, up: 12, down: 13, left: 14, right: 15 };
 
+const NONE = [];
+let forbidden = false;
+/** Every controller there is. Inside somebody else's page even asking may be forbidden, and then it throws. */
+function plugged() {
+  if (forbidden) return NONE;
+  try {
+    return navigator.getGamepads?.() ?? NONE;
+  } catch {
+    forbidden = true;
+    return NONE;
+  }
+}
+
 export function makeController() {
   const rumble = makeRumble();
   const ticks = makeTicks();
-  navigator.getGamepads?.(); // browsers only start listening at the first call, and swallow a press right after it
+  plugged(); // browsers only start listening at the first call, and swallow a press right after it
   let feeling = false;
   let round = 0; // 1 while the skis swing round above a rail
   const was = new Uint8Array(20);
@@ -57,7 +70,7 @@ export function makeController() {
     c.menu = '';
     c.step = c.wayX = c.wayY = c.page = 0;
     c.pick = c.turn = false;
-    const list = navigator.getGamepads ? navigator.getGamepads() : [];
+    const list = plugged();
     gamepad = null;
     for (let i = 0; i < list.length; i++) {
       const g = list[i];

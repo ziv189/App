@@ -105,6 +105,19 @@ export function makePoints(root, { best = null } = {}) {
       }
     },
 
+    /** Nothing of it is over there any more: you left, or a speed test begins. */
+    clear() {
+      stays = didLeft = from = to = sum = 0;
+      write('did', did, '');
+      spell('');
+      write('times', times, '');
+      write('total', total, '');
+      was.by = was.total = -1;
+      line('clock', clock, 0);
+      line('fill', fill, 0);
+      root.classList.remove('lost', 'yours', 'record', 'flow');
+    },
+
     /** Where you are: which best result is shown. Not in the middle of a combination. */
     at(name) {
       if (name === place) return;

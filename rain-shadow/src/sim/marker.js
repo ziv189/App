@@ -101,6 +101,25 @@ function freeWay(at) {
   at.fz = fz;
 }
 
+const CLIMBS = 0.9; // meters: higher than that nobody gets with what is left of UP
+
+/**
+ * Came up short on a big one? From right in front of it nobody gets up its lip a second time, and then you stand there, or
+ * you roll off its edge and fall again. So you get up behind it, where you lie, and the landing is in front of you.
+ */
+function behindIt(s, at) {
+  const { flight, p } = s;
+  const j = W.jumpAt(flight.x, flight.z);
+  if (!j || j.lip.y - at.y < CLIMBS) return;
+  const on = (x, z) => (x - j.lip.x) * j.frame.fx + (z - j.lip.z) * j.frame.fz;
+  if (on(at.x, at.z) > 0 || on(p.x, p.z) < 4) return;
+  at.x = p.x;
+  at.z = p.z;
+  at.y = W.height(p.x, p.z);
+  at.fx = j.frame.fx;
+  at.fz = j.frame.fz;
+}
+
 const SOON = [0, 1, 2, 3]; // seconds
 const _spot = { x: 0, z: 0 };
 
@@ -207,6 +226,7 @@ export function arrive(s) {
   if (s.getUp) {
     s.getUp = false;
     const at = s.safe[1].set ? s.safe[1] : s.safe[0];
+    behindIt(s, at);
     freeWay(at);
     const { x, z } = outOfTheWay(s, at.x, at.z);
     s.stand(x, z, at.fx, at.fz);

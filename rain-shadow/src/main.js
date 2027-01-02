@@ -52,6 +52,7 @@ let speed = null; // the 60-second test, while it runs
 let left = false; // full screen ended while you were skiing
 let here = 'pour'; // the place you last came to
 let asked = false; // you picked the next one on the map
+let wipe = () => {}; // takes the points and the table off the screen
 
 boot().catch((e) => {
   console.error(e);
@@ -102,8 +103,16 @@ async function boot() {
   const points = makePoints(document.querySelector('#points'), { best });
   const runs = makeRuns({
     root: document.querySelector('#table'), say: screens.say,
-    back: (key) => (play.skier.home !== key ? '' : devices.using === 'pad' ? 'D-pad down for the next run.' : 'Press 2 for the next run.'),
+    back: (key) => {
+      const { home, going, time, cameAt } = play.skier;
+      if (home !== key || going > 0 || time - cameAt < 10) return ''; // somewhere else, or back up already
+      return devices.using === 'pad' ? 'D-pad down for the next run.' : 'Press 2 for the next run.';
+    },
   });
+  wipe = () => {
+    points.clear();
+    runs.clear();
+  };
   const board = (play.board = makeBoard(play.score, play.event));
   play.judge((type, now) => {
     if (speed) return;
@@ -142,12 +151,24 @@ async function boot() {
   play.flow.sound = sound.music;
   play.flow.late = () => sound.music.step(5); // no good moment for the dive: flow begins all the same
   const held = makePad();
+  const spent = makePad();
+  let skipped = false;
   let away = false; // in the dive there is nothing to read
-  addEventListener('keydown', (e) => !e.repeat && screens.screen === 'play' && skips()); // any key gets you out of the dive
+  addEventListener('keydown', (e) => {
+    if (!e.repeat && screens.screen === 'play' && play.flow.skip()) skipped = true;
+  });
 
-  /** That key was for the dive, so it isn't a push or a throw as well. */
-  function skips() {
-    if (play.flow.skip()) copyPad(play.skier.prev, play.pad);
+  /** Any key gets you out of the dive. It was for the dive, so for as long as it is down it is no push and no throw as well. */
+  function skips(pad) {
+    for (let i = 0; i < BUTTONS.length; i++) if (pad[BUTTONS[i]] > 0.5 && held[BUTTONS[i]] < 0.3 && play.flow.skip()) skipped = true;
+    for (let i = 0; i < BUTTONS.length; i++) {
+      const k = BUTTONS[i];
+      if (pad[k] === 0) spent[k] = 0;
+      else if (skipped && pad[k] > held[k]) spent[k] = 1;
+      held[k] = pad[k];
+      if (spent[k] === 1) pad[k] = 0;
+    }
+    skipped = false;
   }
 
   stage.renderer.setAnimationLoop((t) => {
@@ -174,8 +195,7 @@ async function boot() {
       return;
     }
     if (!settings.helpChosen) follow();
-    if (BUTTONS.some((k) => play.pad[k] > 0.5 && held[k] < 0.3)) skips();
-    copyPad(held, play.pad);
+    skips(play.pad);
     play.advance(dt);
     play.show(dt);
     if (play.flow.thump > 0) devices.controller.beat(play.flow.thump);
@@ -185,7 +205,7 @@ async function boot() {
     sound.update(play.now, dt);
     pace(late);
     screens.update(dt, play.now.veil);
-    if (settings.hints) screens.say(hints.text(dt), 4);
+    if (settings.hints && !away) screens.say(hints.text(dt), 4);
     screens.setNumbers(settings.numbers ? numbers.text(dt) : '');
     points.update(dt, play.score);
     runs.update(dt);
@@ -251,6 +271,7 @@ function quit() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   play.place('pour'); // the next click on Ski starts where the first one did
   screens.quiet(); // whatever that ended has nothing to say any more
+  wipe();
   play.show(0);
   play.stage.draw();
 }
@@ -280,6 +301,9 @@ function land() {
 function test() {
   if (!play || speed) return;
   go();
+  play.score.tell('back'); // what you had is yours, and the music hears that it is over
+  play.score.reset();
+  wipe();
   screens.setNumbers('');
   speed = makeSpeedTest(play);
   play.flow.off = true; // the test is the same every time, whatever the points say

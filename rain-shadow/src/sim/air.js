@@ -96,6 +96,9 @@ export function flyStep(s, a, h, dt) {
   }
   const left = Math.max(0, a.lands - t);
   s.landIn = left;
+  // On Cruise nobody comes down on folded legs just because a key is still held: in the last moment they get long by themselves.
+  // Not over steel: there it is the turning that has to fit, and who is small still turns.
+  if (HELP[s.help].pickGrab && a.rail === null && left < 0.3 && h.squeeze > 0.4) h.squeeze = 0.4;
   // In the smallest hops nobody knows where they end, so don't follow every new guess at once.
   if (a.wall) {
     stepOut(s, a, dt);

@@ -108,7 +108,8 @@ src/ui/                    the few words, the points (points.js, best.js), the r
 src/perf/                  the 60-second run, its four numbers, and what happens when frames run late: a smaller picture, then
                            fewer things (`calm` in play.js)
 test/                      the bible as tests, one file for each topic, and one for each region (land.*.test.js).
-                           coach.js tells the skier what to do, bots.js plays
+                           coach.js tells the skier what to do, bots.js plays. page.js opens the whole game without a browser, and
+                           play.test.js and bare.test.js play stories in it
 tools/                     chart.mjs    a gray picture of any place from above, in a second, without a browser
                            try.mjs      a test rider skis any line and says what happened
                            links.mjs    riders who never stop doing something: how long does a combination live, and who falls
@@ -119,7 +120,7 @@ tools/                     chart.mjs    a gray picture of any place from above, 
 `skier.on(type, a, b, c)` hears everything the moment it happens:
 `push(gain)`, `pop(strength, error)`, `takeoff(popped, error)`, `land(drop, grade, name)`, `knees`, `fall(impact, kind, skis that came off)`, `thump(speed)`, `grab`, `trip`, `pivot`, `slab(1 or 0)`, `crumble(amount)`, `kick(1 right hand, -1 left: pushing off to go over it)`, `plant(1 right arm, -1 left)`, `rail(drop, material, name)`, `swap(1 or -1, what it is called)`, `offrail(popped)`, `spot(how many turns)` opening up now lands the trick, `brush(x, y, z)` a tree, `shed(speed)` a roof or a cornice, `gust(strength)`, `marker(1 if it keeps your speed)`, `back(1 if nobody asked for it)`, `arrive`, `place(name)`. A pop error under 0.05 is perfect, late is positive.
 
-`play.judge(fn)` hears about the competitions: `start`, `finish` (under the arch, or after a fall), `mark` two and a half seconds later, and `end`. What it gets is `play.event.now`: `key`, `name`, `run` (1 to 3), `going`, `time`, `marks`, `best`, `place` (1 to 8), `others` with their names and marks, and `parts`, what the last mark is made of. Between two runs `skier.travel(now.key)` brings you back up to the gate. When it is over, `play.event.last` keeps it.
+`play.judge(fn)` hears about the competitions: `start`, `finish` (under the arch, or after a fall), `mark` a moment later, and `end`. What it gets is `play.event.now`: `key`, `name`, `run` (1 to 3), `going`, `time`, `marks`, `best`, `place` (1 to 8), `others` with their names and marks, and `parts`, what the last mark is made of. Between two runs `skier.travel(now.key)` brings you back up to the gate. When it is over, `play.event.last` keeps it.
 
 ## How it looks, and how to make it again
 

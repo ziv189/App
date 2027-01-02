@@ -13,7 +13,7 @@ const sin = (a) => Math.sin(a * RAD);
  * big ones here need a shorter `flat` and a `round` with a wider bend, so that somebody who forgets to pop comes down
  * on a slope and not on a table. `gap` is from the lip to where the landing is as steep as it gets, `fade` how long it goes on,
  * `side` how many meters its sides take to come down: cut square they are a wall, and from 2.5 on you can ride
- * over them. Then the deck grows wider bit by bit as well, and nobody who comes past the kicker runs into its corner.
+ * over them. The deck grows wider bit by bit, and nobody who comes past the kicker runs into its corner.
  */
 export function kicker(k, { name, x, z, faces, gap, lip, r, half, deck = half + 1.8, land = half + 5, flat, round, down, fade, drop = 0.2, side = 0.35 }) {
   // The kicker ends at the lip, so first find out where it has to begin.
@@ -24,8 +24,9 @@ export function kicker(k, { name, x, z, faces, gap, lip, r, half, deck = half + 
     back = r * (sin(lip) - Math.sin(Math.atan(k.sea(b.x, b.z) - k.sea(a.x, a.z))));
   }
   const foot = k.from(x, z, faces, -back);
-  const wider = (s) => smooth((s - back - flat * 0.7) / (gap * 0.6));
-  const deckAt = side < 1 ? () => deck : (s) => half + (deck - half) * smooth((s - back) / 9);
+  const wider = (s) => smooth((s - back - flat * 0.7) / (side < 1 ? Math.max(11, gap * 0.6) : gap * 0.6));
+  const grows = side < 1 ? Math.max(16, gap * 1.2) : 9; // so slowly that whoever passes close beside the kicker slides along its deck and doesn't run into it
+  const deckAt = (s) => half + (deck - half) * smooth((s - back) / grows);
   const p = k.ramp({
     name, x: foot.x, z: foot.z, faces, square: side < 1,
     // Salt makes the lip hard. Where people come down it is raked every evening, and stays soft.

@@ -141,6 +141,6 @@ export function clothLook(cloth, { folds, sewn, worn, weave }, snow) {
   const fleece = mix(WOOL.dark, WOOL.light, saturate(lit.mul(0.45).add(sheet.z.sub(0.5).mul(0.9)).add(yarn.mul(0.22)).add(0.78)));
   const c = jersey.mul(knit).add(denim.mul(jeans)).add(fleece.mul(wool)).toVar('clothColor');
   m.colorNode = mix(c, SNOW, snowy);
-  asCloth(m, open.mul(holes.mul(0.6).oneMinus()), { hairy: mix(float(0.3), 0.2, snowy), deep: knit.mul(0.45).add(jeans.mul(0.4)).add(wool.mul(0.2)).mul(snowy.oneMinus()), vivid: jeans.mul(0.4).mul(snowy.oneMinus()), even: vec4(JEANS[2], jeans.mul(0.24).mul(snowy.oneMinus())) });
+  asCloth(m, open.mul(holes.mul(0.6).oneMinus()), { hairy: mix(float(0.3), 0.2, snowy), deep: knit.mul(0.45).add(jeans.mul(0.4)).add(wool.mul(0.2)).mul(snowy.oneMinus()), vivid: jeans.mul(0.4).mul(snowy.oneMinus()), even: vec4(JEANS[2], jeans.mul(0.32).mul(snowy.oneMinus())) });
   return { material: m };
 }

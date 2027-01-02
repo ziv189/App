@@ -24,6 +24,7 @@ export function makeAbove({ stage, show, root, pick }) {
   const goal = { x: 0, z: 0, far: 2600, yaw: 0, tilt: 48 * RAD };
   const now = { ...goal, y: 0 };
   const names = [];
+  const stars = new Set(); // the small places that have a name up here already
   const spot = new THREE.Vector3();
   const look = new THREE.Vector3();
   const keys = new Set();
@@ -46,8 +47,16 @@ export function makeAbove({ stage, show, root, pick }) {
     names.push({ tag, kind, x, z, y: W.height(x, z) + (kind === 'region' ? 60 : 6), w: 0, shown: false, left: 0, top: 0 });
   }
 
+  function star(p) {
+    stars.add(p.key);
+    name('extra', p.name, '', gx(p.X), gz(p.Z), W.PLACES[p.key] ? p.key : '');
+  }
+
   function label() {
-    if (names.length) return;
+    if (names.length) {
+      for (const p of extras) if (!hidden.has(p.key) && !stars.has(p.key)) star(p); // found since the last look
+      return;
+    }
     const middles = {};
     for (const p of spots) (middles[p.region] ||= []).push(p);
     for (const r in middles) {
@@ -56,7 +65,7 @@ export function makeAbove({ stage, show, root, pick }) {
     }
     for (const p of stops) if (W.PLACES[p.key]) name(p.what === 'sail' ? 'stop sand' : 'stop', p.name, '', W.PLACES[p.key].x, W.PLACES[p.key].z, p.key);
     for (const p of spots) name('spot', p.name, p.number, gx(p.X), gz(p.Z), W.PLACES[p.key] ? p.key : '');
-    for (const p of extras) if (!hidden.has(p.key)) name('extra', p.name, '', gx(p.X), gz(p.Z), W.PLACES[p.key] ? p.key : '');
+    for (const p of extras) if (!hidden.has(p.key)) star(p);
     for (const p of lifts) if (W.PLACES[p.key]) name('lift', p.name, '', W.PLACES[p.key].x, W.PLACES[p.key].z, p.key);
   }
 

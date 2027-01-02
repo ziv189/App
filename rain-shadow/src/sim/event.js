@@ -25,7 +25,8 @@ import { difficulty } from './score.js';
 
 export const RUNS = 3;
 export const UP_AGAIN = 6; // seconds you have to get up after a fall
-const THINK = 2.5; // seconds until the judges hold up their numbers
+const THINK = 2.5; // seconds until the judges hold up their numbers...
+const QUICK = 1; // ...and when you went back to the gate yourself: it is two seconds away, and you want to read them before that
 const WAIT = 240; // seconds between two runs until they stop waiting for you
 const SEEN = 32; // things of one run that are remembered
 const TINY = 0.55; // seconds: a shorter hop is nothing to a judge
@@ -176,11 +177,11 @@ export function makeEvent(s) {
     return undefined;
   }
 
-  function finish(whole) {
+  function finish(whole, think = THINK) {
     const { now } = event;
     now.going = false;
     now.whole = whole;
-    thinks = THINK;
+    thinks = think;
     waits = 0;
     event.on('finish', now);
   }
@@ -238,7 +239,7 @@ export function makeEvent(s) {
     else if (type === 'fall') {
       falls++;
       downAt = s.time;
-    } else if (type === 'back' && a !== 2) finish(false); // back to the marker, and not only back on your feet
+    } else if (type === 'back' && a !== 2) finish(false, QUICK); // back to the marker, and not only back on your feet
   }
 
   function step() {

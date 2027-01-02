@@ -152,13 +152,16 @@ export function makePlay(stage) {
     /** Hear about everything that happens. */
     watch: (fn) => watchers.push(fn),
 
-    /** Hear about the points: 'scored', 'bank', 'lost', 'flow', 'flowend' (score.js). */
+    /** Hear about the points: 'scored', 'bank', 'lost', 'flow', 'flowend' (score.js), and 'found' and 'through' (secrets.js). */
     count: (fn) => counters.push(fn),
 
     /** Hear about the competitions: 'start', 'finish', 'mark', 'end' (event.js). */
     judge: (fn) => judges.push(fn),
 
+    /** There at once, wherever you were. In the air that costs what you had, like going back to the marker. */
     place(name) {
+      score.tell('back');
+      skier.stay();
       skier.goTo(name, true);
       play.settle();
     },

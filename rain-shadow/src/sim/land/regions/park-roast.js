@@ -5,6 +5,7 @@
 //                 under you. The further left you leave, the longer you fly. Whoever has had enough goes around the left.
 
 import { RAD } from '../../numbers.js';
+import { smooth } from './bits.js';
 import { kicker } from './park-jumps.js';
 import { IN } from './park-potluck.js';
 
@@ -59,7 +60,7 @@ function lastOrders(k) {
   const big = gap / 32;
   // Somebody else's way crosses this one, and the snow there is raked to be slow. Here it is swept, or nobody gets far enough.
   k.field({ name: 'swept snow', x: 2110, z: 3786.5, faces: 275, long: 96, wide: 13, made: 'groomed', raise: (s, t, y) => y });
-  kicker(k, { name: 'Last Orders', x, z, faces: WEST, gap, lip: 20, r: 40, half: 5.5, deck: 8, land: 14, flat: gap * 0.45, round: 48, down: 42, fade: 90 });
+  kicker(k, { name: 'Last Orders', x, z, faces: WEST, gap, lip: 20, r: 40, half: 5.5, deck: 8, land: 14, flat: gap * 0.45, round: 48, down: 42, fade: 90, side: 3 });
   Object.assign(k.extra({ key: 'lastorders', name: 'Last Orders', x: 2010, z: 3776, text: 'The jump beside Last Call, 58 meters, onto the same landing. Roll, and you come down on the table. Stay in a crouch, and you come down where the others do.' }), { level: 'black' });
   k.start('lastorders', { x: 2286, z: 3798, faces: 273, speed: 9, end: 410, lines: [
     'Just roll. The table is soft, and nobody minds.',
@@ -70,6 +71,28 @@ function lastOrders(k) {
   k.sign({ ...k.from(2286, 3798, 273, 6, -9), faces: 94, text: 'Last Orders', number: 0 });
 }
 
+/**
+ * The hill leans to the left here, and the kicker is level. So on its left side its foot was a step a meter high, in the way
+ * of people at 90 km/h. Snow is filled in there, rising softly over the 15 m before it. (x, z) is the middle of the foot.
+ */
+function foot(k, x, z) {
+  const from = 16;
+  const over = 12;
+  const middle = (from + over) / 2;
+  const line = []; // how high the hill is along the middle, for every meter
+  for (let s = -from; s <= over; s++) { const p = k.from(x, z, WEST, s); line.push(k.sea(p.x, p.z) - 2260); }
+  k.field({
+    name: 'the foot of The Roast', ...k.from(x, z, WEST, middle - from), faces: WEST, long: from + over, wide: 30, made: 'groomed', size: 1,
+    raise(u, t, y) {
+      const s = u + middle;
+      const i = Math.max(0, Math.min(line.length - 2, Math.floor(s)));
+      const level = line[i] + (line[i + 1] - line[i]) * (s - i);
+      const fills = smooth(s / (from - 1)) * smooth((from + over - s) / (over - 2)) * smooth((15 - Math.abs(t)) / 5);
+      return y + Math.max(0, level - y) * fills;
+    },
+  });
+}
+
 function roast(k) {
   const { x, z } = ROAST;
   const r = 56;
@@ -77,9 +100,11 @@ function roast(k) {
   const a = k.from(x, z, WEST, -16);
   const b = k.from(x, z, WEST, -15);
   const back = r * (Math.sin(lip * RAD) - Math.sin(Math.atan(k.sea(b.x, b.z) - k.sea(a.x, a.z))));
+  foot(k, x + 4, z);
   const p = k.ramp({
     name: 'The Roast', x: x + back, z, faces: WEST, made: (s) => (s < back + 12 ? 'salted' : 'groomed'),
-    half: (s) => (s <= back ? 8 + Math.max(0, 1 - s / back) * 3 : 10 + (s - back) * 0.2), wall: (s) => (s <= back ? 0.6 : 2 + (s - back) * 0.2),
+    // Its sides run out softly. People come by at 120 km/h, and a corner there would be a wall.
+    square: false, half: (s) => (s <= back ? 8 + Math.max(0, 1 - s / back) * 3 : 8 + (s - back) * 0.28), wall: (s) => (s <= back ? 2.5 : 2.5 + (s - back) * 0.18),
     draw: (pen) => pen.arc(lip, r).mark('lip').drop(0.3).line(26, -12.5).mark('landing'),
   });
   p.kind = 'jump';

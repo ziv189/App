@@ -124,6 +124,8 @@ function boat(k) {
   k.clear({ path: [[2200, 3160], [2172, 3190], [2160, 3250], [2156, 3320]], half: 34 });
   // In its last bend, behind the shack, the wind has built its side up into a wall. Lean on it, or you meet the shack.
   wall(k, 'the side of the boat', [[2202, 3171], [2190, 3188], [2179, 3214], [2170, 3240], [2158, 3264]], { r: 6, steep: 58, top: 0.8, fade: 12, step: 2.5, made: 'slab' });
+  // Who doesn't get around that bend comes down outside of it, straight at the back of the shack. A drift turns them to its front.
+  wall(k, 'the drift behind the shack', [[2141, 3230], [2149, 3229], [2156, 3225], [2162, 3218], [2167, 3208]], { r: 5, steep: 50, top: 0.6, fade: 7, made: 'slab' });
   // Where it bends the outside is higher, and somebody has always gone over it.
   lip(k, { name: 'the spout', x: 2352, z: 3106, faces: 258, up: 8, high: 1.1, half: 3, soft: 2.6 });
   lip(k, { name: 'the handle', x: 2268, z: 3148, faces: 276, up: 8, high: 1, half: 3, soft: 2.6 });

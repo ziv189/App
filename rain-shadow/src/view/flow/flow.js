@@ -95,6 +95,10 @@ export function makeFlow({ stage, body, glide, skier, score }) {
         body.echo?.clear();
         blocks.clear();
       }
+      if (type === 'back' && when.t >= 0) { // the picture is covered for that, and two things over it are one too many
+        flow.sound?.surface();
+        when.drop();
+      }
       if (type === 'flow') {
         when.wish();
         score.flow.waits = true;

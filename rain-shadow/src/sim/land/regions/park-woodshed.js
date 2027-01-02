@@ -172,7 +172,7 @@ function grain(k) {
   bank(k, 'grain', 374, 432, 1, 'the armchair');
   trunk(k, 'grain', 446, 18, -3, { name: 'the long trunk', wide: 0.6 });
   trunk(k, 'grain', 474, 11, 5.8, { name: 'the rocking chair', lift: [[0.3, 0.85], [0.6, 0.95]] });
-  planks(k, g(518, 2.5), { name: 'the axe', up: 0, r: 11, half: 2.6 });
+  planks(k, g(518, 2.5), { name: 'the axe', up: -6, r: 11, half: 2.6 }); // in the middle of a bend, so it must not throw anybody in flow farther than the trees
   bank(k, 'grain', 580, 632, -1, 'the sofa cushion');
   hollow(k, 'grain', 644, 18, 0, { name: 'the hollow trunk' });
   pile(k, g(712, 4.5));
@@ -216,7 +216,7 @@ function secrets(k) {
   hollow(k, 'crawl', 128, 16, 0, { name: 'the second hole', r: 2.1, high: 1 });
   trunk(k, 'crawl', 102, 10, 0, { name: 'the drain' });
   // The Attic
-  shelf(k, 'attic', 26, 9, { name: 'the first beam' });
+  shelf(k, 'attic', 26, 6.5, { name: 'the first beam' }); // short enough that somebody who only steers can stand what comes after it
   shelf(k, 'attic', 76, 11, { name: 'the lookout' });
   planks(k, at('attic', 140), { name: 'the skylight', up: -6, half: 1.8 });
   // The Spare Key

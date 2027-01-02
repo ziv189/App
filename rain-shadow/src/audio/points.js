@@ -1,9 +1,11 @@
 // What the points sound like. All of it is tiny, and all of it is in tune with whatever plays: the notes come from the chord
 // of the music at that very moment.
 //
-//   points.tell(type, item, score)   everything the score says ('scored', 'bank', 'lost', 'flow', 'flowend')
+//   points.up(times)    the multiplier goes up
+//   points.count(sum)   a combination is yours
+//   points.lost()       or it is gone
 //
-// It also tells the music how far the combination has come.
+// stepOf() is how far the combination has come, for the music. sound.js says when.
 
 import { PING } from './music/strikes.js';
 import { makeNeedles } from './shorts.js';

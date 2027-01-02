@@ -2,6 +2,7 @@
 
 import { RAD } from '../../numbers.js';
 import { mapX, mapZ } from '../map.js';
+import { raked } from './raked.js';
 
 /**
  * Small line: around the top of the lift, and then in long bends. The bends are there to keep you slow: straight down
@@ -74,7 +75,23 @@ function sideHit(k, run, s, side, high = 1.2) {
   k.lump({ name: 'side hit', ...at, long: 7 * high, wide: 3.6, high, kind: 'hill', made: 'groomed', drawn: false });
 }
 
+/**
+ * Where a way bends down into the next thing the snow is raked. At 85 km/h its edge threw everybody who only steered so far
+ * that no legs could take it: below Shake, before the pipe, out of The Bag toward the steps and The Grinder, behind
+ * The Grinder, and where its way out drops into the one to Button. And above Pour: from the lift you came to it at 80 km/h,
+ * twice as fast as it is made for, and landed 20 m behind the soft part.
+ */
+function slow(k) {
+  raked(k, [[1662, 3160], [1651, 3161], [1640, 3168]], 24);
+  raked(k, [[1636, 3361], [1616, 3345], [1588, 3314]], 26);
+  raked(k, [[1590, 3452], [1560, 3448], [1524, 3432], [1496, 3416]], 22);
+  raked(k, [[1470, 3413], [1414, 3409], [1336, 3408]], 24);
+  raked(k, [[2000, 3240], [1880, 3240]], 50);
+  raked(k, [[1184, 3393], [1150, 3381], [1126, 3361]], 18);
+}
+
 export function build(k) {
+  slow(k);
   k.clear({ path: [[1560, 3440], [1480, 3424], [1380, 3408], [1240, 3405]], half: 38 });
   for (const [s, side] of [[250, 1], [290, -1], [330, 1]]) sideHit(k, 'small', s, side);
   for (const [s, side] of [[185, 1], [250, -1]]) sideHit(k, 'medium', s, side);

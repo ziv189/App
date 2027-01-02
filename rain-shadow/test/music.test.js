@@ -241,6 +241,11 @@ test('in flow the floor goes before a lip and comes in again on it', async () =>
   assert.ok(loud('bass') > was * 0.9);
   music.tell('land', 1, 'stomped');
   go(2);
+  // Straight onto a rail, without a moment in the air: it may not stay silent for the whole of it.
+  go(0.45, (s) => ({ ...standing, lipIn: 0.5 - s }));
+  go(0.3, () => ({ mode: 3, lipIn: Infinity, airTime: 0, landIn: 0, speed: 12 }));
+  assert.ok(loud('bass') > was * 0.9, 'on the rail it is all there again');
+  go(1);
   // A lip you turn away from gives it back as well.
   go(0.42, (s) => ({ ...standing, lipIn: 0.5 - s }));
   go(0.3);

@@ -59,14 +59,13 @@ export function makeScore(s) {
   };
   const known = new Map(); // how often you have done each thing since you came here, and which one it was when you did it last
   let told = 0;
-  const flow = { on: false, left: 0, began: -9, due: FLOW_AT, times: 1, level: 0 };
+  const flow = { on: false, waits: false, left: 0, began: -9, due: FLOW_AT, times: 1, level: 0 }; // waits: the dive is still to come (view/flow/flow.js)
   let held = 0; // seconds of this flight with a hand on a ski...
   let tweaked = 0; // ...and with the feet somewhere they have to be held
   let hand = false; // over one hand
   let lastDir = 0;
-  let fell = false;
 
-  const score = { total: 0, best: 0, biggest: null, by: 1, combo, flow, links, on: () => {}, tell, step, reset, bank };
+  const score = { total: 0, best: 0, by: 1, combo, flow, links, on: () => {}, tell, step, reset, bank };
 
   /**
    * How often have you done this lately? Whoever goes back to the same jump for the same trick again and again gets less and
@@ -104,7 +103,8 @@ export function makeScore(s) {
     item.grade = grade;
     item.at = s.time;
     item.fresh = before === 0;
-    item.base = Math.round((hard * score.by * 0.5 ** Math.min(LEAST, Math.max(before, lately(key) * TIRED))) / 10) * 10; // the same again is worth half
+    const old = 0.5 ** Math.min(LEAST, Math.max(before, lately(key) * TIRED)); // the same again is worth half...
+    item.base = Math.round((hard * score.by * old) / 10) * 10;
     if (item.fresh) combo.kinds += kind === 'link' ? raise : Math.max(SMALL, Math.min(1, hard / PROPER));
     combo.sum += item.base;
     combo.left = Math.min(1, combo.left + clock * Math.max(0.4, 0.75 ** before));
@@ -112,7 +112,7 @@ export function makeScore(s) {
     item.times = combo.times * flow.times;
     item.points = item.base * item.times;
     score.on('scored', item);
-    if (flow.on) flow.left = Math.min(1, flow.left + FLOW_MORE * (kind === 'link' ? 0.25 : 1) * 0.5 ** before);
+    if (flow.on) flow.left = Math.min(1, flow.left + FLOW_MORE * (kind === 'link' ? 0.25 : 1) * old); // ...and keeps you in flow half as long
     else if (combo.sum * combo.times >= flow.due) begin();
     return item;
   }
@@ -220,17 +220,14 @@ export function makeScore(s) {
     else if (type === 'land') {
       landed(b, c);
       hand = false;
-    } else if (type === 'fall') {
-      fell = true;
-      lose();
-    } else if (type === 'place') {
+    } else if (type === 'fall') lose();
+    else if (type === 'place') {
       bank();
       reset();
     } else if (type === 'back') {
-      // What you had before you went back is still yours. But nobody gets out of a landing that way.
-      if (s.mode === AIR) lose();
-      else if (!fell) bank();
-      fell = false;
+      // What you had before you went back is still yours. But nobody gets out of a landing that way, or out of the gorge.
+      if (s.mode === AIR || s.mode === DOWN) lose();
+      else bank();
     }
     links.tell(type, a, b, c);
   }

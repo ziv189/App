@@ -130,6 +130,26 @@ test('flow: past the limit, three times the points, and it ends by itself', () =
   assert.equal(s.rush, 0);
 });
 
+test('flow does not live on one easy jump and the marker', () => {
+  const { jump, wait, score } = run();
+  for (const [i, dir] of [1, -1, 1].entries()) jump(`Double cork ${i}`, { degrees: 1080, flips: 2, dir, air: 2.4 });
+  assert.ok(score.flow.on);
+  for (let lap = 0; lap < 30 && score.flow.on; lap++) {
+    wait(5);
+    score.tell('back', 0);
+    jump('Left 360', { degrees: 360 });
+  }
+  assert.equal(score.flow.on, false);
+});
+
+test('nobody flies into the gorge with a combination and keeps it', () => {
+  const { jump, score, s } = run();
+  jump('Left 360', { degrees: 360 });
+  s.mode = 2; // that is where the end of the map puts you
+  score.tell('back', 3);
+  assert.equal(score.total, 0);
+});
+
 test('a million is there, for a whole run of hard and different things, and for nothing less', () => {
   const great = run();
   const line = [

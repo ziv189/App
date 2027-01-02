@@ -3,6 +3,7 @@
 
 const STAYS = 11; // seconds that the table can be read
 const AGAIN = 4; // seconds after the first mark
+const STILL = 5; // seconds into the next run that it stays: whoever falls in the last one is at the gate again before reading it
 
 const ENDS = ['th', 'st', 'nd', 'rd'];
 /** 1 as 1st. */
@@ -27,7 +28,7 @@ export function makeRuns({ root, say, back = () => '' }) {
   let key = '';
 
   function clear() {
-    left = 0;
+    left = again = 0;
     root.hidden = true;
     delete document.body.dataset.table;
   }
@@ -47,7 +48,8 @@ export function makeRuns({ root, say, back = () => '' }) {
   return {
     tell(type, now) {
       if (type === 'start') {
-        clear();
+        if (left > STAYS - STILL) left = STILL;
+        else clear();
         again = 0;
         say(`${now.name}, run ${now.run} of 3`, 2.4);
       } else if (type === 'mark') {

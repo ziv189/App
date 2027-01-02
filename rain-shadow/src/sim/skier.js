@@ -266,6 +266,14 @@ export class Skier {
     this.on('place', place);
   }
 
+  /** Wherever you were on the way to, you aren't going there any more. */
+  stay() {
+    this.next = this.booked = '';
+    this.going = this.veil = 0;
+    this.getUp = this.toRolling = false;
+    this.dropHeld = -1;
+  }
+
   step(pad) {
     const dt = STEP;
     this.tick++;

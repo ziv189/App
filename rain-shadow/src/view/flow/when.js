@@ -49,6 +49,7 @@ export function makeWhen() {
 
     /** Is this a moment to look away? `free(s)` says whether anything stands in the way of the next second. */
     good(s, free) {
+      if (s.going > 0) return false; // on the way to somewhere else
       if (s.mode === 0) return ground > SETTLED && s.lipIn > CLEAR && s.shaky < 0.35 && s.pivot === 0 && s.speed > 3 && free(s);
       if (s.mode !== 1 || s.hand !== 0) return false;
       return s.airTime + s.landIn > 1.5 && Math.abs(s.v.y) < 1.6 && s.landIn > 0.7;

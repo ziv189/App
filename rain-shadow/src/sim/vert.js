@@ -120,6 +120,7 @@ export function fallBack(s, a) {
     }
     a.lands = s.airTime + Math.max(0.02, t + dt);
     const far = toTheEdge(a, x, z);
+    const before = a.below;
     // Skis a whole leg past the edge: then the rest of you is over the deck too, and there you stand up straight.
     const deck = far < -1.03 || far === NONE;
     a.below = far === NONE ? 0 : far > 0 ? _edge - _g.y : far * a.slope;
@@ -127,12 +128,19 @@ export function fallBack(s, a) {
     a.deck = deck;
     // Right at the edge the ground says "deck". A little further in it says what you land on.
     if (!deck && a.below < 0.3) W.sample(x + a.inX * 0.08, z + a.inZ * 0.08, _g);
+    // A wall with no deck falls away again right behind its edge. Nobody means to land there, so look at the side you came up.
+    if (!deck && far < 0 && _g.nx * a.inX + _g.nz * a.inZ < -0.2) W.sample(x + a.inX * (0.08 - far), z + a.inZ * (0.08 - far), _g);
     if (deck || _g.ny < 0.9) set(_a, _g.nx, _g.ny, _g.nz);
     else if (other) set(_a, a.inX * 0.98, 0.2, a.inZ * 0.98);
     else copy(_a, n);
     // Facing another way the skis come down somewhere else, so look again until it fits.
     const fits = dot(_a, n) > 0.985;
     copy(n, _a);
+    if (look > 0 && other && !deck) {
+      // Lying out from the wall the skis are past the edge, and standing on the deck they are not there yet. That is too far out.
+      a.below = Math.min(a.below, before);
+      break;
+    }
     if (fits && !other) break;
   }
   copy(a.spot, _p);

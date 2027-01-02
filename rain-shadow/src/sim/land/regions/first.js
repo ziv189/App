@@ -114,7 +114,7 @@ export function build(k) {
     'Straight over it first. Crouch on the way in, let go at the edge, ride away.',
     'Lean back as you let go and it is a back flip. Wind up on the way in and it spins.',
     'Straight on after the landing, the run goes down the whole park to the pipe.',
-    'From Button Shack you come twice as fast as you need to.',
+    'From Button Shack you come faster than you need to. Brake a little.',
   ] });
   k.start('shift', { x: 5030 - Dune.START_S, z: 2600, faces: 270, end: Dune.BRINK.s - Dune.START_S, lines: [
     'One push, roll over the crest, and the steep side is your landing.',

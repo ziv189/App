@@ -30,6 +30,8 @@ const LIKE = [
   [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], // rock, tin, steel, wood, concrete
   [0, 0.3, 0.5, 0, 0], [0, 0.3, 0.5, 0, 0], // water, with salt in it and without
   [0, 0, 0.4, 0, 0], // the big bag
+  [0.55, 0.3, 0.25, 0, 0], // raked snow
+  [0, 0, 0, 0, 0], // a flight of steps
 ];
 
 export function makeRide(rig, random) {

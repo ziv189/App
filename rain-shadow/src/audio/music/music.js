@@ -61,6 +61,7 @@ export function makeMusic({ random = Math.random } = {}) {
   let nextBeat = 0; // of the heart, while flow lasts
   let later = []; // [when, what to do]
   const beats = Array.from({ length: 6 }, () => ({ at: -99, v: 0 }));
+  const seen = { t: 0.5, step: 0, flow: false, dive: false, air: 0.5, lip: 0, away: false, fallen: false, program: null, hz: 0.5 };
   let b = 0;
 
   const now = () => mixer.ctx.currentTime;
@@ -207,6 +208,7 @@ export function makeMusic({ random = Math.random } = {}) {
   }
 
   function endFlow() {
+    later = []; // also what was still to come in a dive. Its last moment is silence, and nobody would end that
     flow = false;
     dive = null;
     lip = 0;
@@ -428,6 +430,7 @@ export function makeMusic({ random = Math.random } = {}) {
         } else touch('');
       } else {
         if (flow && !dive && s.mode === 0) edge(s);
+        else if (lip > 0 && !dive) noLip(); // straight from the snow onto steel, and there the floor is back
         if (program?.waiting && !dive && lip === 0 && t - lipAt > 0.6) program.forget();
       }
     },
@@ -455,9 +458,19 @@ export function makeMusic({ random = Math.random } = {}) {
     /** Set by the radio. */
     skip: () => {},
 
-    /** For the radio and for tests. */
+    /** For the radio and for tests. Always the same object: it is asked for with every picture. */
     get state() {
-      return { t, step, flow, dive: dive !== null, air, lip, away, fallen: t - fallen < LOST, program, hz: mixer?.hz ?? 0 };
+      seen.t = t;
+      seen.step = step;
+      seen.flow = flow;
+      seen.dive = dive !== null;
+      seen.air = air;
+      seen.lip = lip;
+      seen.away = away;
+      seen.fallen = t - fallen < LOST;
+      seen.program = program;
+      seen.hz = mixer?.hz ?? 0;
+      return seen;
     },
   };
 
@@ -477,12 +490,14 @@ export function makeMusic({ random = Math.random } = {}) {
       lipAt = t;
       settle(0.008);
       if (mixer && program?.waiting && Math.abs(program.off(now() + s.lipIn, aim)) > 0.02) meet(s.lipIn, 2); // it knows better now
-    } else if (!near || t - lipAt > 1) { // you turned away, or it was no lip after all
-      lip = 0;
-      lipAt = t;
-      settle(0.03);
-      program?.forget();
-    }
+    } else if (!near || t - lipAt > 1) noLip(); // you turned away, or it was no lip after all
+  }
+
+  function noLip() {
+    lip = 0;
+    lipAt = t;
+    settle(0.03);
+    program?.forget();
   }
 
   function leave() {
