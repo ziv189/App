@@ -86,9 +86,13 @@ export async function makeStage(canvas, onLost) {
   const light = pass(scene, camera, { samples: 4, type: THREE.HalfFloatType, storeMultisampledColorBuffer: false, storeMultisampledDepthBuffer: false });
   pipeline.outputNode = film.develop(light.getTextureNode());
   pipeline.outputColorTransform = false; // the film's table already answers with what the screen shows
+  // Whoever covers the picture may draw in there meanwhile, for the same size again on the chip would be a lot.
+  const room = { target: light.renderTarget, used: false };
   const draw = () => {
     const { cover } = stage; // the dive into the eye (flow/dive.js). Often it hides all there is
     if (!cover?.whole) {
+      if (room.used) renderer._nodes.nodeFrame.update(); // or three.js says the scene has been drawn in this frame, and shows what somebody left there
+      room.used = false;
       film.next(camera);
       pipeline.render();
     }
@@ -155,6 +159,7 @@ export async function makeStage(canvas, onLost) {
 
   const stage = {
     renderer, scene, camera, sun, toSun, sky, film, shadows, eye, follow, asMap, setMood, draw, warmUp, keepSharp,
+    room, // the picture the scene is drawn in: { target, used }
     cover: null, // { whole, draw() }: something that lies over the finished picture
     also: [], // what else has to be drawn once before the first run
   };

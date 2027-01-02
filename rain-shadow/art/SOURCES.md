@@ -1,6 +1,14 @@
 # What was not made by us
 
-All of it is free of any conditions (CC0).
+All of it is free of any conditions (CC0), apart from the body in the dive, whose makers want to be named.
+
+## The bones and the heart in the dive
+
+**BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International** (https://creativecommons.org/licenses/by/4.0/). The scan of a real body, cut into its parts: https://lifesciencedb.jp/bp3d/ and https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html. It may be used and changed, also in something that is sold, as long as they are named. The game does that at the foot of the page with the keys, on the back of the map.
+
+What we changed: parts put together, gaps closed, far fewer triangles, finer arteries added, and a second shape of the heart for when it beats. `art/chest.py` and `art/heart.py` do that and say at the top which files they need. The files themselves are not in here.
+
+## Everything else
 
 - Clouds of the evening sky: "Glasshouse Sunset", a photo of the whole sky from Poly Haven, https://polyhaven.com/a/glasshouse_sunset (8K, because it is all of the sky)
 - Heights of the far mountains: the Sangre de Cristo range beside the Great Sand Dunes, from the free terrain tiles at https://elevation-tiles-prod.s3.amazonaws.com (made from USGS 3DEP and SRTM, public domain)

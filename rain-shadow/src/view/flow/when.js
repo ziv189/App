@@ -12,6 +12,11 @@ export const LONG = { iris: 0.4, brain: 0.95, ribs: 1.5, out: 2.05, end: 2.4, fr
 /** Once in a run is enough for all of it. After that: eye, one heartbeat, out. */
 export const SHORT = { iris: 0.22, brain: 0.52, ribs: 0.52, out: 0.85, end: 1.15, free: 1.45 };
 
+/** The heart beats once in there, lub and dub, and is counted back from the end, as in audio/music/music.js. */
+export const lub = (shots) => shots.end - 0.85;
+const thump = (t) => (t < 0 ? 0 : Math.min(1, t / 0.06) * Math.exp(-Math.max(0, t - 0.06) / 0.11));
+export const pulse = (t) => Math.max(thump(t), 0.62 * thump(t - 0.27));
+
 const ALMOST = 0.02; // how fast the mountain runs in there. Never nothing at all, or the cloth would take it for a cut
 const STOPS = 0.12; // seconds
 const SETTLED = 0.25; // seconds on the snow after a landing

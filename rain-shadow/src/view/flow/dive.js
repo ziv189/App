@@ -9,15 +9,17 @@ import { Fn, fract, max, pow, screenCoordinate, screenSize, screenUV, smoothstep
 import { brain, SLICES } from './brain.js';
 import { eye, makeFan } from './eye.js';
 import { makeChest } from './heart.js';
+import { lub, pulse } from './when.js';
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 const mix = (a, b, k) => a + (b - a) * k;
 
-export function makeDive(renderer) {
+/** `room` is the picture the mountain is drawn in. Most of the time in here it has nothing to do. */
+export function makeDive(renderer, room) {
   const fan = makeFan(renderer);
   fan.draw();
-  const u = Object.fromEntries(['pupil', 'awake', 'zoom', 'blur', 'z', 'glow', 'near', 'light', 'beat', 'since', 'hole', 'disc', 'soft', 'wide', 'time'].map((k) => [k, uniform(0)]));
+  const u = Object.fromEntries(['pupil', 'awake', 'zoom', 'blur', 'z', 'glow', 'near', 'light', 'beat', 'early', 'since', 'ago', 'hole', 'disc', 'soft', 'wide', 'time'].map((k) => [k, uniform(0)]));
   const p = screenUV.sub(0.5).mul(vec2(screenSize.x.div(screenSize.y), -1));
   // The film has grain, so this has some too.
   const grain = fract(sin(dot(screenCoordinate.xy.add(u.time.mul(61)), vec2(12.9898, 78.233))).mul(43758.5453)).sub(0.5).mul(0.022);
@@ -44,15 +46,14 @@ export function makeDive(renderer) {
     })()),
     brain: over(Fn(() => vec4(shown(brain(p.div(u.near), { z: u.z, glow: u.glow }).rgb.mul(u.light)), 1))()),
   };
-  const chest = makeChest({ beat: u.beat, since: u.since, hole: u.wide });
+  const chest = makeChest({ beat: u.beat, early: u.early, since: u.since, ago: u.ago, hole: u.wide, shown, room });
 
   /** Finished colors, straight to the screen and on top of what is there. */
   function put(quad, clear) {
     const { autoClear, outputColorSpace } = renderer;
     renderer.autoClear = clear;
     renderer.outputColorSpace = THREE.ColorManagement.workingColorSpace;
-    if (quad === chest) renderer.render(chest.scene, chest.camera);
-    else quad.render(renderer);
+    quad.render(renderer);
     renderer.autoClear = autoClear;
     renderer.outputColorSpace = outputColorSpace;
   }
@@ -106,6 +107,8 @@ export function makeDive(renderer) {
         const out = clamp((t - shots.out) / (shots.end - shots.out));
         u.beat.value = beat;
         u.since.value = since;
+        u.early.value = pulse(t - lub(shots) + 0.1);
+        u.ago.value = t - lub(shots) > since + 0.1 ? t - lub(shots) : 9;
         // In the dark of the heart a pupil opens, and behind it is the mountain.
         const wide = (u.wide.value = out > 0 ? 0.02 + 1.3 * out ** 2.1 : 0);
         chest.look(k, aspect);
@@ -123,10 +126,13 @@ export function makeDive(renderer) {
       }
     },
 
+    /** The body came from a scan, and has to come over the net. */
+    load: chest.load,
+
     /** Draw every shot once, so that nothing has to be prepared later. */
     warmUp() {
-      for (const quad of [quads.brain, quads.eye, chest]) put(quad, false);
       chest.look(0, 1.6);
+      for (const quad of [quads.brain, quads.eye, chest]) put(quad, false);
     },
   };
   return dive;

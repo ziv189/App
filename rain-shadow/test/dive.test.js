@@ -2,7 +2,7 @@
 
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LONG, makeWhen, SHORT } from '../src/view/flow/when.js';
+import { LONG, lub, makeWhen, pulse, SHORT } from '../src/view/flow/when.js';
 import { stepOf } from '../src/audio/points.js';
 
 const DT = 1 / 60;
@@ -96,6 +96,16 @@ describe('The time in there', () => {
     assert.ok(when.rate({ ...top, airTime: 0.4, landIn: 0.5 }, 1) > 0.99, 'not on a small one');
     assert.equal(when.rate(snow, 1), 1);
   });
+});
+
+test('the heart beats when it always did', () => {
+  for (const [shots, first] of [[LONG, 1.55], [SHORT, 0.3]]) {
+    const beat = (t) => pulse(t - lub(shots));
+    assert.ok(Math.abs(lub(shots) - first) < 1e-9);
+    assert.equal(beat(first - 0.01), 0);
+    assert.ok(beat(first + 0.06) > 0.999);
+    assert.ok(beat(first + 0.26) < 0.2 && Math.abs(beat(first + 0.33) - 0.62) < 1e-9, 'and once more, softer');
+  }
 });
 
 test('the floor of the music waits for the dive', () => {

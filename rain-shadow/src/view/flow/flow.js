@@ -14,7 +14,7 @@ import { BONE, PLACES } from '../body/skeleton.js';
 import * as W from '../../sim/world.js';
 import { makeBlocks } from './blocks.js';
 import { makeDive } from './dive.js';
-import { makeWhen } from './when.js';
+import { lub, makeWhen, pulse } from './when.js';
 
 const NEAR = 0.24; // meters in front of them the flight ends
 const LENS = 50; // degrees there
@@ -28,14 +28,10 @@ const HEAD = BONE.head * 16;
 const GLASS = [PLACES[BONE.head].x, PLACES[BONE.head].y + 0.095, PLACES[BONE.head].z - 0.1]; // the middle of the goggles, standing straight
 const smooth = (k) => k * k * (3 - 2 * k);
 
-/** A heart for when nobody plays any sound: lub, dub, and a long pause. */
-const thump = (t) => (t < 0 ? 0 : Math.min(1, t / 0.06) * Math.exp(-Math.max(0, t - 0.06) / 0.11));
-const pulse = (t) => Math.max(thump(t), 0.62 * thump(t - 0.27));
-
 export function makeFlow({ stage, body, glide, skier, score }) {
   const { camera, film } = stage;
   const when = makeWhen();
-  const dive = makeDive(stage.renderer);
+  const dive = makeDive(stage.renderer, stage.room);
   const blocks = makeBlocks(stage.scene);
   film.threads.value = dive.fan;
 
@@ -129,7 +125,7 @@ export function makeFlow({ stage, body, glide, skier, score }) {
 
       const before = flow.beat;
       if (flow.sound) flow.beat = flow.sound.heart();
-      else if (t >= 0) flow.beat = pulse(t - (shots.end - 0.85));
+      else if (t >= 0) flow.beat = pulse(t - lub(shots)) ; // for when nobody plays any sound
       else flow.beat = flow.level > 0 ? pulse(clock % 0.9) * 0.7 : 0;
       const beats = flow.beat > before + 0.05 && since > 0.12;
       since = beats ? 0 : since + dt;
@@ -178,6 +174,9 @@ export function makeFlow({ stage, body, glide, skier, score }) {
       body.echo?.hide();
       blocks.mesh.visible = false;
     },
+
+    /** What has to come over the net first. */
+    load: dive.load,
 
     /** Everything once, behind the opening photo. */
     warmUp() {

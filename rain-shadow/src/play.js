@@ -131,7 +131,7 @@ export function makePlay(stage) {
       let sum = 0;
       // What the snow looks like from close up, the clouds of snow, the surfaces of things. Without one of them you can ski.
       const extras = [ground.load(), spray.load(), weather.load(), things.words()].map(spare);
-      const clothes = body.load();
+      const clothes = Promise.all([body.load(), flow.load()]);
       clothes.catch(() => {}); // it is told below
       for (const [much, work] of works) {
         let until = performance.now() + SLICE;

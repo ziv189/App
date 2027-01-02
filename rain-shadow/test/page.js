@@ -138,7 +138,7 @@ const made = {
     update(shot) { Object.assign(this.group.position, shot.p); },
   }),
   makeBlocks: () => ({ mesh: {}, clear: nothing, land: nothing, update: nothing }),
-  makeDive: () => ({ fan: null, hides: (t, shots) => t > shots.iris && t < shots.out, draw: () => { page.dived = (page.dived || 0) + 1; }, warmUp: nothing }),
+  makeDive: () => ({ fan: null, hides: (t, shots) => t > shots.iris && t < shots.out, draw: () => { page.dived = (page.dived || 0) + 1; }, load: async () => {}, warmUp: nothing }),
   makeAbove: ({ show, pick }) => (page.above = { on: false, pick, whole: nothing, fit: nothing, start() { this.on = true; }, stop() { this.on = false; }, update() { show(0, 0, 900); } }),
   makeSheet: ({ go, skier, found, best }) => (page.sheet = { go, open: () => { page.home = skier()?.home; found('sleeve'); best('lanes'); }, prepare: () => skier(), step: nothing, other: nothing, back: nothing, move: () => true, type: nothing }),
   makeChip: () => ({ tells: false, waiting: 0, answers: () => true, time: (draw) => draw() }),

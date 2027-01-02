@@ -1,10 +1,8 @@
 // The page side of flow.mjs: the pictures of flow, without the mountain.
 
-import { LONG, SHORT } from '../src/view/flow/when.js';
+import { LONG, SHORT, lub, pulse } from '../src/view/flow/when.js';
 import { makeDive } from '../src/view/flow/dive.js';
 import { setUp } from './skier.page.js';
-
-const thump = (t) => (t < 0 ? 0 : Math.min(1, t / 0.06) * Math.exp(-Math.max(0, t - 0.06) / 0.11));
 
 export async function start() {
   await setUp({});
@@ -12,19 +10,20 @@ export async function start() {
   const { stage, body } = studio;
   const { renderer } = stage;
   studio.size(innerWidth, innerHeight);
-  const dive = makeDive(renderer);
+  stage.draw(); // now the picture everything is drawn in has its size
+  const dive = makeDive(renderer, stage.room);
+  await dive.load();
   dive.warmUp();
   body.echo.warmUp();
   const done = () => renderer.backend.device.queue.onSubmittedWorkDone();
 
-  /** The dive, `t` seconds in. */
-  const shot = async (t, short) => {
+  /** The dive, `t` seconds in. `still`: with a heart that doesn't beat. */
+  const shot = async (t, short, still) => {
     const shots = short ? SHORT : LONG;
-    const lub = shots.end - 0.85;
-    const beat = Math.max(thump(t - lub), 0.62 * thump(t - lub - 0.27));
+    const s = t - lub(shots);
     renderer.setClearColor(0x9fa8c8, 1); // where the mountain would be
     renderer.clear();
-    dive.draw(t, shots, beat, t > lub + 0.27 ? t - lub - 0.27 : t > lub ? t - lub : 9, innerWidth / innerHeight);
+    dive.draw(t, shots, still ? 0 : pulse(s), still || s < 0 ? 9 : s > 0.27 ? s - 0.27 : s, innerWidth / innerHeight);
     await done();
   };
 

@@ -203,6 +203,7 @@ label input:focus { outline: 2px solid var(--orange); outline-offset: 2px; }
 .keys td, .keys thead th { color: var(--ink); font-weight: 800; }
 .keys th:first-child { width: 42%; text-wrap: balance; }
 .keys td { width: 29%; }
+.page .from { grid-column: 1 / -1; font-size: 0.78em; opacity: 0.75; } /* whose work is in here, and wants to be named */
 
 /* The radio. Two pencil lines with a knob on them, and a list written by hand. */
 #loud label { display: flex; align-items: center; gap: 1em; padding-left: 0; }
