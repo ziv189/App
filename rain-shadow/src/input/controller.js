@@ -188,5 +188,8 @@ export function makeController() {
     }
     else if (type === 'plant') rumble.knock(a < 0 ? 0.45 : 0.2, a < 0 ? 0.2 : 0.45, 0.14);
   };
+  /** In flow you feel your own heart. */
+  c.beat = (hard) => rumble.knock(0.55 * hard, 0.18 * hard, 0.14);
+
   return c;
 }

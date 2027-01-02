@@ -1,9 +1,9 @@
 // The skeleton for Blender: where every bone is on somebody standing straight, and how all of them move through a few real
-// runs. The clothes are draped on these (art/skier.py), and checked on them (art/skier_check.py).
+// runs. The clothes are draped on these (art/skier_hang.py).
 //
 //   node tools/bones.mjs <folder>
 //
-// Writes bones.json and moves.bin: for each picture (30 a second) 37 matrices of 16 numbers, measured from the skier, then
+// Writes bones.json and moves.bin: for each picture (30 a second) all matrices of 16 numbers, measured from the skier, then
 // 12 more: the skier's place, speed in three directions, seconds since the start, what they are doing (0 on the ground, 1 in
 // the air, 2 fallen), seconds since the last touchdown, and the snow's up.
 
@@ -81,6 +81,7 @@ const runs = {};
 for (const [name, o] of Object.entries(RUNS)) {
   const shot = makeShot();
   const body = makePose();
+  body.m.poles = true; // skating moves the legs too much for a pose that everything else is mixed from
   const first = rows.length;
   let n = 0;
   ride({

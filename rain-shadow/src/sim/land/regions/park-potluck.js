@@ -20,7 +20,7 @@ const crest = [];
 let long = 0;
 
 /** The ways in and out. */
-const IN = [[1552, 3722], [1540, 3772], [1524, 3812], [1500, 3836], [1474, 3841]];
+export const IN = [[1578, 3728], [1548, 3730], [1526, 3744], [1514, 3770], [1507, 3802], [1494, 3828], [1474, 3841]]; // it leaves the run-out of The Roast
 const OUT = [[1240, 3706], [1204, 3676], [1172, 3628], [1148, 3566], [1132, 3500], [1122, 3440]];
 export const made = {};
 
@@ -156,7 +156,7 @@ function five(k) {
 
 /** Three mugs, one behind the other and beside each other: slide one, tap one, hop from one to the next. */
 function six(k) {
-  for (const [s, t] of [[-6, -8], [-1, 0], [4, 8]]) {
+  for (const [s, t] of [[-6, -8], [-1, 0], [1, 8]]) {
     step(k, TABLE, { s: crest[5] + s, t, half: 1.5 });
     on(k, { name: 'a mug', flush: true, kind: 'box', wide: 1.2, legs: false, s: crest[5] + s, t, points: [[0, 0, 0.5], [2.2, 0, 0.8]] });
     k.box({ ...k.from(TABLE.x, TABLE.z, TABLE.faces, crest[5] + s + 1.1, t), faces: TABLE.faces, long: 2, wide: 1.1, high: 1, on: -0.45, tone: 'dark' });

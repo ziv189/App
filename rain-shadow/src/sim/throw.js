@@ -1,7 +1,7 @@
 // Throwing a trick: what your hands did at the lip, turned into spin (p.44, steps 3 to 5). "You leave
 // the lip with all the spin you will ever have" (p.46), so this runs once. air.js takes it from here.
 
-import { SLIM, TUCK } from './air.js';
+import { SLIM, TUCK, UNFOLD } from './air.js';
 import { armSpin, butterSpin } from './brink.js';
 import { handTime } from './handplant.js';
 import { DRAG_STANDING, GRAVITY, HELP, LIMITS, RAD } from './numbers.js';
@@ -62,6 +62,7 @@ export function makeFlight() {
     popError: 0, popped: false, lipSpeed: 0, x: 0, z: 0, high: 0,
     // Rails (railaim.js, railoff.js). The one this flight comes down on, where, which way along it, how far off its line it
     // would be, and how long the legs may be as they get there.
+    unseen: false, // and whether it only turned up in the last moment
     rail: null, railAt: 0, railWay: 1, miss: 0, fits: 9, aim: vec(),
     reaching: false, lentX: 0, lentZ: 0, // whether the feet are on their way to it, and the m/s that this has added to your flight
     leaves: null, beside: false, sideways: false, fromRail: false, // the one you just stepped off, jumping over to the next one, skis across
@@ -150,7 +151,7 @@ export function aimPath(q, n, v) {
 export function takeOff(s, a) {
   s.airTime = 0;
   a.dips = a.turns = a.shoulder = a.helped = a.tip = a.lentX = a.lentZ = 0;
-  a.loose = a.under = a.reaching = false;
+  a.loose = a.under = a.reaching = a.unseen = false;
   a.smallAt = a.dropAt = -1;
   a.dipsSeen = 0;
   a.slim = a.slim0 = SLIM;
@@ -189,6 +190,13 @@ export function takeOff(s, a) {
   s.landIn = a.lands;
 
   aimPath(a.path0, s.n, s.v);
+  if (a.wall && !a.fromRail) {
+    // Nobody goes up a wall without leaning on his edges, with the skis a little behind. What is left of that at the top
+    // belongs to the way up and not to the trick, or every flip would come down just as crooked as it began.
+    qrotate(_a, qaxis(_r, s.f.x, s.f.y, s.f.z, s.lean), s.n);
+    const way = s.switched ? -1 : 1;
+    aimPath(a.path0, _a, Math.abs(a.ahead) < 0.05 ? set(_b, s.f.x * way, s.f.y * way, s.f.z * way) : s.v);
+  }
   aimPath(a.path1, a.spotN, a.spotV);
   qcopy(a.path, a.path0);
 
@@ -268,7 +276,16 @@ function throwTrick(s, a) {
       // A little hop on the flat has room for exactly one half turn, if you wound up for it.
       y = wind > 0.45 ? (a.dir * Math.PI) / (SLIM * time) : 0;
       a.thrown = a.half = y !== 0;
-    } else a.snap = a.dir * wind * SNAP * (s.sand || help.pickGrab ? 0.4 : 1); // sand gives your feet less to hold on to
+    } else {
+      a.snap = a.dir * wind * SNAP * (s.sand || help.pickGrab ? 0.4 : 1); // sand gives your feet less to hold on to
+      if (help.pickGrab && wind > 0 && !a.wall) {
+        // On Cruise you throw just as much as lands on a half turn if you do nothing at all up there. Get small and it is more.
+        const own = Math.abs(a.snap) + Math.abs(a.ahead);
+        const turning = SLIM * (time + ((TUCK - 1) * s.tuck * s.tuck) / (2 * UNFOLD)); // what is left of the crouch makes you quick at first
+        const goal = Math.max(1, Math.round((Math.abs(y) * turning + own) / Math.PI)) * Math.PI;
+        y = (a.dir * Math.max(0, goal - own)) / turning;
+      }
+    }
   } else {
     a.snap = -a.ahead; // a flip starts from square feet
     if (wind > 0 && help.landing > 0) {

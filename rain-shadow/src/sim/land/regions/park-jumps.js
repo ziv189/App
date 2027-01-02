@@ -11,9 +11,11 @@ const sin = (a) => Math.sin(a * RAD);
 /**
  * A jump with its lip at (x, z): kicker, clean cut, flat deck, round knuckle, landing. Like `jump` in the kit, but the
  * big ones here need a shorter `flat` and a `round` with a wider bend, so that somebody who forgets to pop comes down
- * on a slope and not on a table. `gap` is from the lip to where the landing is as steep as it gets, `fade` how long it goes on.
+ * on a slope and not on a table. `gap` is from the lip to where the landing is as steep as it gets, `fade` how long it goes on,
+ * `side` how many meters its sides take to come down: cut square they are a wall, and from 2.5 on you can ride
+ * over them. Then the deck grows wider bit by bit as well, and nobody who comes past the kicker runs into its corner.
  */
-export function kicker(k, { name, x, z, faces, gap, lip, r, half, deck = half + 1.8, land = half + 5, flat, round, down, fade, drop = 0.2 }) {
+export function kicker(k, { name, x, z, faces, gap, lip, r, half, deck = half + 1.8, land = half + 5, flat, round, down, fade, drop = 0.2, side = 0.35 }) {
   // The kicker ends at the lip, so first find out where it has to begin.
   let back = r * (sin(lip) + 0.08);
   for (let i = 0; i < 5; i++) {
@@ -23,12 +25,13 @@ export function kicker(k, { name, x, z, faces, gap, lip, r, half, deck = half + 
   }
   const foot = k.from(x, z, faces, -back);
   const wider = (s) => smooth((s - back - flat * 0.7) / (gap * 0.6));
+  const deckAt = side < 1 ? () => deck : (s) => half + (deck - half) * smooth((s - back) / 9);
   const p = k.ramp({
-    name, x: foot.x, z: foot.z, faces,
+    name, x: foot.x, z: foot.z, faces, square: side < 1,
     // Salt makes the lip hard. Where people come down it is raked every evening, and stays soft.
     made: (s) => (s < back + flat ? 'salted' : 'groomed'),
-    half: (s) => (s <= back ? half + Math.max(0, 1 - s / back) * 1.6 : deck + (land - deck) * wider(s)),
-    wall: (s) => (s <= back ? 0.35 : 0.35 + 3.2 * wider(s)),
+    half: (s) => (s <= back ? half + Math.max(0, 1 - s / back) * 1.6 : deckAt(s) + (land - deck) * wider(s)),
+    wall: (s) => (s <= back ? side : side < 1 ? side + 3.2 * wider(s) : 1.5 + (side - 1.5) * (1 - smooth((s - back) / 6))),
     draw(pen) {
       pen.arc(lip, r).mark('lip').drop(drop).mark('deck').line(flat, -2);
       return (round ? pen.arc(-down, round) : pen).mark('landing').line(fade);

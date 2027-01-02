@@ -14,10 +14,10 @@ import { near, pieces } from '../src/sim/land/pieces.js';
 const out = resolve(process.argv[2] ?? 'art/out');
 mkdirSync(out, { recursive: true });
 
-/** Button Shack, the run-in, Pour, its landing and what you see beside them, and the four lines on the south side. */
-export const PLACE = { x0: -960, x1: 200, z0: -260, z1: 560 };
+/** The whole park: Button Shack, Pour, the pipe, the lanes, and everything from the Woodshed in the north to Seven Courses in the south. */
+export const PLACE = { x0: -1070, x1: 200, z0: -550, z1: 650 };
 /** What throws shadows into it: the sun stands low in the west. */
-export const AROUND = { x0: -1700, x1: 420, z0: -900, z1: 1000 };
+export const AROUND = { x0: -1900, x1: 420, z0: -1100, z1: 1000 };
 /** The whole mountain, for the long view. */
 export const ALL = { x0: -2140, x1: 3860, z0: -3240, z1: 760 };
 

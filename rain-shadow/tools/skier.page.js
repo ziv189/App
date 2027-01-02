@@ -68,7 +68,7 @@ export async function setUp({ plain }) {
       skier.goTo(o.place ?? 'pour', true);
       if (o.stand) skier.stand(...o.stand);
       Object.assign(studio, { key, skier, pad: makePad(), shot: makeShot(), memory: {}, t: 0, bot: bots[o.bot ?? 'stand'](o.options ?? {}), fresh: true });
-      if (o.white !== undefined) body.setOutfit(o.white);
+      body.setPoles(Boolean(o.poles));
     }
     const s = studio;
     const end = Math.round(t * HZ);

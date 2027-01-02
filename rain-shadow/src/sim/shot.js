@@ -38,6 +38,9 @@ export function makeShot() {
   s.butter = 0;
   s.plant = s.hand = s.kick = s.leans = s.tips = s.halves = 0; // tips: in the air out of a butter, 1 off the tips and -1 off the tails
   s.vault = s.flat = false; // flat: a hop off the snow, no jump
+  s.finds = false; // in the air: opening up now would land it, or the hands have let go and the body is on its way there
+  s.proud = 0; // how big the last landing was: 0 nothing special, 1 more than two turns, clean
+  s.wonAt = -9; // when a big combination was banked
   s.going = 0;
   s.cuts = 0;
   s.surface = 0;
@@ -70,6 +73,10 @@ export function takeShot(shot, skier) {
   shot.leans = skier.mode === GROUND && skier.time - skier.said.at < 0.2 ? skier.said.size : 0;
   shot.vault = skier.mode === AIR && skier.flight.vault;
   shot.flat = skier.mode === AIR && skier.flight.flat;
+  shot.finds = skier.mode === AIR && skier.flight.thrown && (skier.flight.ready || skier.flight.finding);
+  const { last } = skier;
+  shot.proud = (last.grade === 'stomped' || last.grade === 'clean') && last.degrees >= 850 ? 1 : 0;
+  shot.wonAt = skier.wonAt;
   shot.tips = skier.mode === AIR && skier.flight.butter !== 0 ? skier.flight.tips : 0;
   shot.grabL = skier.grab[0].what;
   shot.holdL = skier.grab[0].hold;
@@ -116,6 +123,9 @@ export function blendShots(out, a, b, k) {
   out.vault = b.vault;
   out.flat = b.flat;
   out.tips = b.tips;
+  out.finds = b.finds;
+  out.proud = b.proud;
+  out.wonAt = b.wonAt;
   out.grabL = b.grabL;
   out.grabR = b.grabR;
   // Getting on and off is a cut in these, and so is a turn that passes straight backward.

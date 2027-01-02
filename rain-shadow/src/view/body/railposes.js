@@ -24,6 +24,16 @@ export const ACROSS = pose({
   R: { swing: 55, out: 26, bend: 10, turn: 0, wrist: 22, footX: 0.38, toe: 24, knee: 0 },
 });
 
+/**
+ * From half a second on, and for as long as it goes (four of the twelve clips): tall. The legs are nearly long and the bend
+ * is in the hips, and the arms lie on one tipped line: the hand in front at head height, the one behind at the hip.
+ */
+export const TALL = pose({
+  hipPitch: 18, pitch: 36, roll: 2, hipYaw: -6, yaw: -26, nod: -8, skew: -12, sink: -0.06, shift: -0.02,
+  L: { swing: -10, out: 50, bend: 12, turn: 0, wrist: -8, footX: 0.05, knee: 3 },
+  R: { swing: 60, out: 80, bend: 8, turn: 0, wrist: 6, footX: 0.24, toe: 12, knee: 1 },
+});
+
 /** 0.55 s: both knees share it now, the skis lie side by side again, and the arm behind has come round to the front. */
 export const SETTLED = pose({
   hipPitch: 32, pitch: 58, roll: 4, hipYaw: -6, yaw: -24, nod: -12, skew: -14, sink: 0.05, shift: -0.05,

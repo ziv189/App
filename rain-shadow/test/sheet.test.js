@@ -8,6 +8,7 @@ import { calm, trace } from '../src/ui/sheet/contours.js';
 import { gather, ORDER } from '../src/ui/sheet/layout.js';
 import { square } from '../src/ui/sheet/note.js';
 import { makeWeb, next, reach } from '../src/ui/sheet/ways.js';
+import { arrangePark, gatherPark } from '../src/ui/sheet/park.js';
 import { near, over, under } from './coach.js';
 
 // How wide the drawing is in a window of 900 x 700, 1280 x 720, 1440 x 900, 1920 x 1080 and 2560 x 1440.
@@ -76,6 +77,32 @@ describe('Nothing on top of anything else', () => {
       }
       // A window of 900 is only "usable": two names may touch something there.
       under(hidden, wide < 900 ? 2 : 0, 'names that touch something');
+    });
+  }
+});
+
+describe('The sheet of the park', () => {
+  for (const wide of WIDTHS) {
+    const places = gatherPark(() => true);
+    const plan = arrangePark(places, wide, measure);
+    test(`every name is readable on a sheet ${wide} wide, and clear of the headings`, () => {
+      assert.equal(plan.always.length, places.length);
+      assert.equal(plan.titles.length, 7);
+      let hidden = 0;
+      plan.always.forEach(({ box, p }, i) => {
+        assert.ok(box[0] > 0 && box[1] > 0 && box[2] < wide && box[3] < wide / 1.48, `${p.name} runs off the sheet`);
+        const others = [...plan.always.slice(i + 1).map((n) => [n.box, n.p.name]), ...plan.titles.map((t) => [t.box, t.region]), ...places.map((d) => [[d.x - d.r * 0.65, d.y - d.r * 0.65, d.x + d.r * 0.65, d.y + d.r * 0.65], `the dot of ${d.name}`])];
+        for (const [other, name] of others) {
+          const part = shared(box, other) / area(box);
+          if (part > 0.06) hidden++;
+          under(part, 0.3, `part of ${p.name} that lies on ${name}`);
+        }
+      });
+      under(hidden, wide < 900 ? 4 : 1, 'names that touch something');
+    });
+    test(`arrows lead from anywhere to everywhere on it, ${wide} wide`, () => {
+      const web = makeWeb(places);
+      for (const start of places) assert.equal(reach(web, start).size, places.length, start.name);
     });
   }
 });

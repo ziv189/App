@@ -6,6 +6,8 @@
 //   wind, jacket, breath -> air ----+-> limiter -> game -+-> ceiling -> volume -> mute -> speaker
 //   pops, landings ...   -> hits ---+                    |
 //   the music, with a limiter of its own (music/mixer.js) +
+//
+// Both have a volume of their own in front of the ceiling.
 
 import { RATE } from './loops.js';
 import { Knob, makeFilter, Strand } from './knobs.js';
@@ -46,7 +48,9 @@ export function makeRig(ctx, drawings, random) {
   limiter.ratio.value = 8;
   limiter.attack.value = 0.002;
   limiter.release.value = 0.15;
-  const game = bus(1, half); // everything but the music: a pause takes only this away
+  const loud = bus(1, half); // how loud the player wants the game...
+  const song = bus(1, half); // ...and the music
+  const game = bus(1, loud); // everything but the music: a pause takes only this away
   limiter.connect(bus(0.746, game));
 
   const ground = bus(0, limiter); // everything that stops when you leave the ground
@@ -161,7 +165,10 @@ export function makeRig(ctx, drawings, random) {
     // The way out.
     thrown: knob(thrown.gain, 1, 0.006),
     game: knob(game.gain, 1, 0.018),
-    half, hits, // where the music and the points come in
+    loud: knob(loud.gain, 1, 0.03),
+    song: knob(song.gain, 1, 0.03),
+    half, music: song, hits, air, // where the crowd, the music and the points come in
+    make: { buffer, loop, strand, pan, knob }, // for a part with loops of its own (crowd.js)
     volume: knob(volume.gain, 1, 0.03),
     mute: knob(mute.gain, 0, 0.018),
     shorts: makeShorts(ctx, drawings, noises, hits),

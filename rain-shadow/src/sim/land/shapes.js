@@ -45,9 +45,10 @@ function readDrawing(profile) {
 
 /**
  * `draw` gets a pen (profile.js) that stands on the ground at (x, z) and points the way the ground runs there.
- * `half` and `wall` (how wide its cut sides are) may be functions of s. `lift` starts it higher up.
+ * `half` and `wall` (how wide its cut sides are) may be functions of s. `lift` starts it higher up. Without `square` its
+ * sides are no cut but a slope you can ride on.
  */
-export function ramp({ name, x, z, faces, half, wall = 0.35, draw, made = 'groomed', lift = 0, level = false, calm = 0.12 }) {
+export function ramp({ name, x, z, faces, half, wall = 0.35, draw, made = 'groomed', lift = 0, level = false, calm = 0.12, square = true }) {
   const f = frame(x, z, faces);
   const g = {};
   const y0 = ground(f.x, f.z, g) + lift;
@@ -82,7 +83,7 @@ export function ramp({ name, x, z, faces, half, wall = 0.35, draw, made = 'groom
     cut(px, pz) {
       const s = f.s(px, pz);
       const t = Math.abs(f.t(px, pz));
-      if (s < 0 || s > long || t < halfAt(s) + 0.02 || t > halfAt(s) + wallAt(s)) return false;
+      if (!square || s < 0 || s > long || t < halfAt(s) + 0.02 || t > halfAt(s) + wallAt(s)) return false;
       profile.at(s, o);
       return y0 + o.y > ground(px, pz) + 0.4;
     },

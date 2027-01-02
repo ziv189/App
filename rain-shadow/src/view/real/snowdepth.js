@@ -14,6 +14,7 @@ const SNOW = {
   salted: { flat: 0.005, edge: 0.024, hit: 0.025, aside: 0.8, holds: 0.95, stands: 8 },
   hardpack: { flat: 0.012, edge: 0.026, hit: 0.03, aside: 0.8, holds: 0.95, stands: 8 },
   ice: { flat: 0.001, edge: 0.007, hit: 0.01, aside: 0.9, holds: 0.9, stands: 20 },
+  sugar: { flat: 0.035, edge: 0.05, hit: 0.06, aside: 0.7, holds: 0.9, stands: 4 },
   slab: { flat: 0.05, edge: 0.06, hit: 0.07, aside: 0.5, holds: 0.9, stands: 4 },
   powder: { flat: 0.17, edge: 0.11, hit: 0.12, aside: 0.45, holds: 0.7, stands: 1.5 },
 };

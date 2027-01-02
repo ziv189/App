@@ -10,7 +10,7 @@ const LONG = Math.floor(SIZE / APART);
 const squares = new Map();
 export const clearings = []; // { x0, z0, x1, z1, inside(x, z) => true where no tree may stand }
 export const single = []; // trees somebody planted by hand: { x, z, height, trunk }
-export const thickets = []; // { x0, z0, x1, z1, inside(x, z), apart }: trees closer together than anywhere else
+export const thickets = []; // { x0, z0, x1, z1, inside(x, z), apart, also }: trees closer together than anywhere else
 
 function chance(i, j, k) {
   let t = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 1274126177);
@@ -57,7 +57,9 @@ export function plant(i, j, world) {
   const list = [];
   const x0 = i * SIZE;
   const z0 = j * SIZE;
-  const thick = thickets.find((t) => t.x0 < x0 + SIZE && t.x1 > x0 && t.z0 < z0 + SIZE && t.z1 > z0);
+  // One of them for a square, and those that want to be there `also`.
+  const here = thickets.filter((t) => t.x0 < x0 + SIZE && t.x1 > x0 && t.z0 < z0 + SIZE && t.z1 > z0);
+  const thick = here.filter((t, n) => n === 0 || t.also);
   const stand = (x, z, n, m) => {
     const tall = 6 + 9 * chance(n, m, 4) + 3 * chance(n, m, 5);
     list.push(x, world.height(x, z), z, tall, 0.13 + tall * 0.018);
@@ -69,19 +71,21 @@ export function plant(i, j, world) {
       const m = j * LONG + b;
       const x = x0 + (a + 0.15 + 0.7 * chance(n, m, 1)) * (SIZE / LONG);
       const z = z0 + (b + 0.15 + 0.7 * chance(n, m, 2)) * (SIZE / LONG);
-      if (thick && inBox(thick, x, z) && thick.inside(x, z)) continue;
+      if (thick.some((t) => inBox(t, x, z) && t.inside(x, z))) continue;
       const wood = forest(x, z);
       if (wood < 0.12 || chance(n, m, 3) > 0.05 + wood * 0.9 || lane(x, z) > 0.35 + 0.4 * chance(n, m, 8)) continue;
       if (free(x, z)) stand(x, z, n, m);
     }
   }
-  if (thick) {
-    const step = thick.apart;
+  for (let q = 0; q < thick.length; q++) {
+    const own = thick[q];
+    const step = own.apart;
     for (let n = Math.ceil(x0 / step); n * step < x0 + SIZE; n++) {
       for (let m = Math.ceil(z0 / step); m * step < z0 + SIZE; m++) {
         const x = (n + 0.28 * (chance(n, m, 6) * 2 - 1)) * step;
         const z = (m + 0.28 * (chance(n, m, 7) * 2 - 1)) * step;
-        if (x < x0 || x >= x0 + SIZE || z < z0 || z >= z0 + SIZE || !inBox(thick, x, z) || !thick.inside(x, z)) continue;
+        if (x < x0 || x >= x0 + SIZE || z < z0 || z >= z0 + SIZE || !inBox(own, x, z) || !own.inside(x, z)) continue;
+        if (q > 0 && thick.some((t, a) => a < q && inBox(t, x, z) && t.inside(x, z))) continue; // the other one has planted here
         if (free(x, z)) stand(x, z, n, m);
       }
     }

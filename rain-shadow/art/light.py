@@ -3,7 +3,7 @@
 #
 #   python art/light.py <folder of place.json> <scratch folder> <folder for the game> [step ...]
 #
-# Steps: sun, far and sky for each of two maps (near: where you ski, 12 cm a pixel; wide: all around it, 33 cm), then join.
+# Steps: sun, far and sky for each of two maps (near: where you ski, 12 cm a pixel; wide: all around it, 40 cm), then join.
 # They end up in one picture, shade.webp: red is the sun, green is the sky, and blue is the sun again, but without the
 # shadows of trees and poles that stand less than 25 m away. Those are thrown while you play (src/view/real/shadows.js),
 # sharper and by things that move. What the ground itself throws, like the kicker, always comes from here.
@@ -16,8 +16,8 @@ import cv2, numpy as np
 src, keep, out = sys.argv[1:4]
 AZ, EL = 254, 1.9
 CLOSE = 25                                                    # meters: from here on, shadows are baked only
-MAPS = {'near': (-420, -60, 460, 120, 8), 'wide': (-960, -256, 1280, 832, 3)}   # x0, z0, long, wide, pixels for a meter
-SHEET, SPOT = (3872, 3528), {'near': (0, 0), 'wide': (0, 1000)}
+MAPS = {'near': (-420, -60, 460, 120, 8), 'wide': (-1080, -560, 1400, 1216, 2.5)}   # x0, z0, long, wide, pixels for a meter
+SHEET, SPOT = (3712, 4072), {'near': (0, 0), 'wide': (0, 1000)}
 steps = sys.argv[4:] or [f'{a}-{b}' for b in MAPS for a in ('sun', 'far', 'sky')] + ['join']
 at = lambda n: os.path.join(keep, n)
 
@@ -35,7 +35,7 @@ def scene():
     dark = bpy.data.materials.new('spruce'); dark.diffuse_color = (.01, .014, .01, 1)
     # The very spruces of the game, each of its own kind, so a shadow fits the tree that throws it.
     import spruce
-    for o in spruce.plant_shadows([t for t in p['trees'] if -1260 < t[0] < 330 and -450 < t[2] < 900], dark): o.visible_camera = False
+    for o in spruce.plant_shadows([t for t in p['trees'] if -1420 < t[0] < 330 and -760 < t[2] < 1000], dark): o.visible_camera = False
     for t in p['posts']:
         if t['height'] > 2: upright('post', t, t['trunk'] * 2, t['trunk'] * 2, t['height'])
     for t in p['boxes']: upright('box', t, t['long'], t['wide'], t['high'], t['faces'])
@@ -64,9 +64,9 @@ def material(m, toward=None, skip=0):
 
 def shoot(name, box):
     """Draws a map from above, in bands, because a large picture takes a lot of memory."""
-    x0, z0, long, wide, px = box; cam = sc.camera; cam.data.ortho_scale = long; t = time.time(); bands = []; n = math.ceil(wide * px / 1300); high = wide / n
+    x0, z0, long, wide, px = box; cam = sc.camera; cam.data.ortho_scale = long; t = time.time(); bands = []; n = math.ceil(wide * px / 1000); high = wide / n
     for k in range(n):
-        cam.location = (x0 + long / 2, -(z0 + high * (k + .5)), 900); sc.render.resolution_x, sc.render.resolution_y = long * px, round(high * px)
+        cam.location = (x0 + long / 2, -(z0 + high * (k + .5)), 900); sc.render.resolution_x, sc.render.resolution_y = round(long * px), round(high * px)
         sc.render.filepath = at('band.hdr'); bpy.ops.render.render(write_still=True); bands.append(cv2.imread(at('band.hdr'), cv2.IMREAD_UNCHANGED)[..., 1])
     a = np.concatenate(bands); np.save(at(name + '-raw.npy'), a); print(name, a.shape, round(time.time() - t), 's', flush=True); return a
 

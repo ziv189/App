@@ -14,7 +14,7 @@ function toRun(x, z) {
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2;
       sample(x + Math.sin(a) * far, z - Math.cos(a) * far, _s);
-      if (_s.surface.id > 1) continue; // neither groomed nor salted
+      if (_s.surface.id > 1 && _s.surface.id !== 18) continue; // neither groomed nor salted nor raked
       ex += Math.sin(a);
       ez -= Math.cos(a);
     }

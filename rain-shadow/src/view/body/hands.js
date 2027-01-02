@@ -120,17 +120,17 @@ export function bendDown(b, s, dt) {
   }
   const shoulder = arms[right ? 1 : 0].root;
   const high = shoulder.y - snowAt(shoulder.x, shoulder.z);
-  // About half a meter up, the arm hangs into the snow nearly straight.
-  const off = high - 0.52;
+  // A little over half a meter up, the arm hangs into the snow nearly straight.
+  const off = high - 0.6;
   hands.dip[0] = clamp(hands.dip[0] + off * dt * (off > 0 ? 17 : 8), -1.1, 2);
   const dip = clamp(hands.dip[0] + off * 1.8, -1.2, 2.2) * k;
   const more = Math.max(0, dip);
   const side = right ? 1 : -1;
-  wish[AT.roll] += side * dip * 0.46;
+  // Sit down to it, don't bow to it: the legs fold and lie over, and the trunk stays nearly upright (the later clips).
+  wish[AT.roll] += side * dip * 0.2;
   wish[AT.hipRoll] += side * dip * 0.2;
-  wish[AT.pitch] += more * 0.13;
-  wish[AT.hipPitch] += more * 0.05;
-  wish[AT.sink] += more * 0.25; // sit down to it, don't bow to it
+  wish[AT.pitch] += more * 0.03;
+  wish[AT.sink] += more * 0.3;
 }
 
 // -------------------------------------------------------------------------------------- after the hips
@@ -142,7 +142,7 @@ const _from = vec();
 /** The place on the ski the fingers go round: this far along it, on that edge. */
 function gripAt(o, foot, at, edge) {
   const t = at > 0 ? at * SIZE.tip : at * SIZE.tail;
-  const wide = 0.062 + 0.012 * Math.min(1, Math.abs(at) * 1.3);
+  const wide = 0.077 + 0.02 * Math.min(1, Math.abs(at) * 1.15); // half the width of the ski there, and half a finger
   const up = at > 0.75 ? (at - 0.75) * 0.3 : at < -0.75 ? (-0.75 - at) * 0.26 : 0;
   copy(o, foot.at);
   return step(o, foot.ski, edge * wide, up + 0.012, t);
@@ -298,12 +298,16 @@ function outOfTheSnow(s, arm, dt) {
 
 // ---------------------------------------------------------------------------------------------- pushing
 
-/** Both poles swing forward, stick in the snow, and stay there while the body goes past them. */
+/** Whoever has poles swings both forward. They stick in the snow and stay there while the body goes past them. */
 function plantPoles(b, s) {
   const { m, hands, feet, cloth } = b;
   const { plants } = hands;
   const again = m.pushes !== hands.pushed;
   hands.pushed = m.pushes;
+  if (!m.poles) {
+    plants[0].on = plants[1].on = false;
+    return;
+  }
   // "Both skis leave the snow while you hang on one pole" (p.55). It goes in well ahead, and you swing past it.
   const vaulting = m.left && s.vault;
   for (let i = 0; i < 2; i++) {

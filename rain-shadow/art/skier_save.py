@@ -47,7 +47,7 @@ def picture(path, a, quality):
 
 def colors(path, a, quality):
     from PIL import Image
-    Image.fromarray(np.clip(a * 255 + .5, 0, 255).astype(np.uint8), 'RGB').save(path, quality=quality, method=5); print(path, os.path.getsize(path) // 1024, 'kB')
+    Image.fromarray(np.clip(a * 255 + .5, 0, 255).astype(np.uint8)).save(path, quality=quality, alpha_quality=quality, exact=True, method=5); print(path, os.path.getsize(path) // 1024, 'kB')
 
 def save(path, parts):
     os.makedirs(os.path.dirname(path), exist_ok=True); tight(parts, path)

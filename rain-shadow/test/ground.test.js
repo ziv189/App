@@ -10,6 +10,7 @@ import { SURFACES } from '../src/sim/numbers.js';
 import { makeShot, takeShot } from '../src/sim/shot.js';
 import { gx } from '../src/sim/land/map.js';
 import { POUR, SHIFT } from '../src/sim/world.js';
+import { meadow } from './meadow.js';
 
 describe('The marker', () => {
   const press = (pad, key, t, at, long = 0.08) => {
@@ -235,7 +236,7 @@ describe('The marker', () => {
 });
 
 describe('On the ground', () => {
-  const FLAT_SNOW = { x: gx(1122), speed: 0 }; // the level yard at the foot of Button
+  const FLAT_SNOW = { ...meadow(20), speed: 0 }; // where nobody builds
   const RUNOUT = { x: -408, speed: 9 }; // 6 degrees, plain sailing
   const FLAT_SAND = { x: SHIFT.x - 69, speed: 0 };
   const shot = makeShot();
@@ -268,12 +269,12 @@ describe('On the ground', () => {
   };
 
   /** How flat ground slows you, as a friction and an air drag: a = friction x g + drag x speed squared. */
-  const slowing = (place, x) => {
+  const slowing = (place, at) => {
     const rows = [];
     for (const speed of [17, 14, 11, 8, 5, 3, 1.5]) {
       let first = null;
       let last = null;
-      ride({ place, seconds: 0.7, setup: (s) => startAt(s, { x, speed }), watch: (s, t) => {
+      ride({ place, seconds: 0.7, setup: (s) => startAt(s, { ...at, speed }), watch: (s, t) => {
         if (t > 0.1 && !first) first = { t, v: len(s.v) };
         if (t < 0.6 && len(s.v) > 0.3) last = { t, v: len(s.v) };
       } });
@@ -290,7 +291,7 @@ describe('On the ground', () => {
   test('p.49 from 60 km/h on the flat: 175 m to stop on snow', (t) => {
     // The 175 m belong to the "about 3 degrees" row above them: snow with a friction of 0.05 (p.47).
     // The yard is groomed snow, 0.04 on p.47, so it runs further. Check that number, then the 175.
-    const { friction, drag } = slowing('pour', FLAT_SNOW.x);
+    const { friction, drag } = slowing('pour', FLAT_SNOW);
     const [salted, plain] = [stopping(friction, drag), stopping(0.05, drag)].map((meters) => round(meters, 0));
     t.diagnostic(`groomed snow: friction ${round(friction, 4)}, drag ${round(drag, 5)}, ${salted} m to stop`);
     t.diagnostic(`snow with a friction of 0.05: ${plain} m`);
@@ -315,8 +316,8 @@ describe('On the ground', () => {
   });
 
   test('p.49 sand needs about 21 degrees to keep you sliding, snow about 3', (t) => {
-    const sand = Math.atan(slowing('shift', FLAT_SAND.x).friction) * DEG;
-    const snow = Math.atan(slowing('pour', FLAT_SNOW.x).friction) * DEG;
+    const sand = Math.atan(slowing('shift', FLAT_SAND).friction) * DEG;
+    const snow = Math.atan(slowing('pour', FLAT_SNOW).friction) * DEG;
     t.diagnostic(`sand ${round(sand, 1)} degrees, groomed snow ${round(snow, 1)} degrees`);
     near(sand, 21, 1.5, 'slope that keeps you sliding on sand');
     near(snow, 3, 1.5, 'slope that keeps you sliding on snow');
@@ -338,9 +339,9 @@ describe('On the ground', () => {
       return at;
     };
     const ratios = [];
-    const spots = { level: [gx(1122), SHIFT.x - 69], steep: [-362.5, SHIFT.brinkX - 3] };
+    const spots = { level: [meadow(20), { x: SHIFT.x - 69 }], steep: [{ x: -362.5 }, { x: SHIFT.brinkX - 3 }] };
     for (const [where, speed] of [['level', 10], ['steep', 8], ['steep', 11]]) {
-      const [a, b] = ['pour', 'shift'].map((place, i) => best(place, { x: spots[where][i], speed }));
+      const [a, b] = ['pour', 'shift'].map((place, i) => best(place, { ...spots[where][i], speed }));
       const times = b[45] / a[45];
       ratios.push(times);
       const took = `${round(a[45])} s on snow, ${round(b[45])} s on sand, ${round(times, 1)} times`;

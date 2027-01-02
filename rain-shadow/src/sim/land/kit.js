@@ -90,11 +90,29 @@ export function makeKit(world, region) {
       });
     },
 
-    /** Trees `apart` meters from each other inside a frame, closer than anywhere else. */
-    thicket({ x, z, faces = 0, long, wide, apart }) {
+    /** Trees `apart` meters from each other inside a frame, closer than anywhere else. `also`: even where there is another one. */
+    thicket({ x, z, faces = 0, long, wide, apart, also = false }) {
       const f = frame(x, z, faces);
       const r = Math.hypot(long, wide) / 2;
-      thickets.push({ x0: f.x - r, z0: f.z - r, x1: f.x + r, z1: f.z + r, apart, inside: (px, pz) => Math.abs(f.s(px, pz)) < long / 2 && Math.abs(f.t(px, pz)) < wide / 2 });
+      thickets.push({ x0: f.x - r, z0: f.z - r, x1: f.x + r, z1: f.z + r, apart, also, inside: (px, pz) => Math.abs(f.s(px, pz)) < long / 2 && Math.abs(f.t(px, pz)) < wide / 2 });
+    },
+
+    /** The same along a row of map points: a hedge on both sides of it, from `near` to `far` meters away. */
+    hedge({ path, near, far, apart }) {
+      const points = path.map(([X, Z]) => [gx(X), gz(Z)]);
+      for (let i = 1; i < points.length; i++) {
+        const [ax, az] = points[i - 1];
+        const [bx, bz] = points[i];
+        const [dx, dz] = [bx - ax, bz - az];
+        const off = (x, z) => {
+          const u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+          return Math.hypot(x - ax - dx * u, z - az - dz * u);
+        };
+        thickets.push({
+          x0: Math.min(ax, bx) - far, z0: Math.min(az, bz) - far, x1: Math.max(ax, bx) + far, z1: Math.max(az, bz) + far,
+          apart, also: true, inside: (x, z) => { const d = off(x, z); return d > near && d < far; },
+        });
+      }
     },
 
     /** One tree, exactly here. */
@@ -104,8 +122,8 @@ export function makeKit(world, region) {
     post: (o) => post(o, world.height),
 
     /** A box to look at. You go straight through it, so use a block for anything you should meet. `on` lifts it off the ground. */
-    box({ x, z, faces = 0, long, wide, high: tall, on = 0, lean = 0, tone = 'wall' }) {
-      const b = { x: gx(x), z: gz(z), y: high(x, z) + on, long, wide, high: tall, faces, lean, tone };
+    box({ name = '', x, z, faces = 0, long, wide, high: tall, on = 0, lean = 0, tone = 'wall' }) {
+      const b = { name, x: gx(x), z: gz(z), y: high(x, z) + on, long, wide, high: tall, faces, lean, tone };
       boxes.push(b);
       return b;
     },

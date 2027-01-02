@@ -6,7 +6,7 @@ import { makePlace, nearestOn, placeAt, upOn, wayAt } from '../../sim/railline.j
 import { NEARLY } from '../../sim/rail.js';
 import { wide } from '../../sim/railoff.js';
 import { addScaled, clamp, copy, cross, dot, mix, ramp, set, turn, vec } from '../../sim/vec.js';
-import { stand } from './frame.js';
+import { aim, copyFrame, makeFrame, stand } from './frame.js';
 import { SIZE } from './skeleton.js';
 
 const HALF = 0.05; // half the width of a ski
@@ -69,7 +69,7 @@ const _e = vec();
  * over the rail to the right, as somebody who is about to fall off tips it. `first` is the foot that goes first: 1 the
  * right one.
  */
-export function layOnSteel(foot, s, out, ahead, skew, yaw, hop, tips, first) {
+export function layOnSteel(foot, s, out, ahead, skew, yaw, hop, tips, first, press = 0) {
   const { at, ski, side } = foot;
   const { rail } = steel;
   const turned = s.railTurn + skew;
@@ -107,6 +107,14 @@ export function layOnSteel(foot, s, out, ahead, skew, yaw, hop, tips, first) {
   const lift = Math.max(bend(foot, 1, along, beside, wayIn), bend(foot, -1, along, beside, wayIn));
   addScaled(at, _u, lift + hop + (rail.wide / 2) * Math.abs(Math.sin(over) * Math.sin(wayIn)));
   addScaled(at, steel.off, 1);
+  // Up on the tips or the tails: only skis that lie along it can do that. Across it there is no other end to lift.
+  const up = press * 0.7 * ramp(Math.abs(Math.cos(wayIn)), 0.6, 0.95);
+  if (Math.abs(up) > 0.01) {
+    copyFrame(_flat, ski);
+    aim(ski, _flat, 0, -up, 0);
+    addScaled(at, _u, up > 0 ? SIZE.tip * 0.92 * Math.sin(up) : -0.376 * up);
+    if (up < 0) foot.tail = Math.max(foot.tail, -0.8 * up);
+  }
   foot.roll = 0;
 }
 
@@ -142,6 +150,7 @@ function bend(foot, sign, along, beside, turned) {
 
 // ----------------------------------------------------------------------------------------- on the way down to one
 
+const _flat = makeFrame();
 const _place = makePlace();
 const _f = vec();
 const ACROSS = 0.64; // on a box, skis turned further than this go all the way across (sim/rail.js)

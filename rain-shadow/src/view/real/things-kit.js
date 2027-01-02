@@ -4,7 +4,7 @@
 import { model } from './files.js';
 import { sheetOf } from './things-look.js';
 
-const FILES = ['things_rails', 'things_lift', 'things_hut', 'things_park', 'things_groomer'];
+const FILES = ['things_rails', 'things_lift', 'things_hut', 'things_park', 'things_groomer', 'things_arena', 'things_marks', 'things_wood', 'things_street', 'crowd'];
 const kit = new Map(); // name: [{ sheet, drape, place, way, spot, more, shade, index }]
 
 let asked = null;
@@ -17,7 +17,7 @@ export function fetchKit() {
         if (!kit.has(name)) kit.set(name, []);
         const { position, normal, uv, uv1, color } = geometry.attributes;
         kit.get(name).push({
-          sheet: sheetOf[sheet], drape: flag === 'drape',
+          sheet: sheetOf[sheet], drape: flag === 'drape', flag,
           place: position.array, way: normal.array, spot: uv.array, more: uv1.array, shade: color.array, index: geometry.index.array,
         });
       }
@@ -27,11 +27,13 @@ export function fetchKit() {
 }
 
 export const has = (name) => kit.has(name);
+/** The parts of one model as lists of numbers, for whoever puts them together in a way of his own (things/crowd.js). */
+export const partsOf = (name) => kit.get(name) ?? [];
 
 /**
  * Put a model on a pile. `o` says where it stands and which way it faces (pile.js: stand). `high` stretches it upward,
  * `wide` in both other directions. What lies on the ground follows it, if `height(x, z)` is given. `tint` colors what is
- * painted, as [red, green, blue] to multiply with. `bare` leaves out the snow on the ground around it.
+ * painted, as [red, green, blue] to multiply with. `bend(x, y, z, lies)` moves corners; `lies` is true for what lies on the ground. `bare` leaves out the snow on the ground around it.
  */
 export function put(pile, name, o, { high = 1, wide = 1, height = null, tint = null, bend = null, bare = false } = {}) {
   for (const p of kit.get(name) ?? []) {
@@ -49,7 +51,7 @@ export function put(pile, name, o, { high = 1, wide = 1, height = null, tint = n
       let x = p.place[i * 3] * wide; // right
       let y = p.place[i * 3 + 1] * high; // up
       let z = -p.place[i * 3 + 2] * wide; // ahead
-      if (bend) [x, y, z] = bend(x, y, z);
+      if (bend) [x, y, z] = bend(x, y, z, p.drape);
       const nx = p.way[i * 4] / 127;
       const ny = p.way[i * 4 + 1] / 127;
       const nz = -p.way[i * 4 + 2] / 127;

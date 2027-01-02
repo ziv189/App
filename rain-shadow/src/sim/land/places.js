@@ -23,7 +23,7 @@ const SPOTS = [
   [18, 'shake', 'Shake', 'park', 1700, 3160, 'A 14 m gap, 1.7 seconds of air.'],
   [19, 'pour', 'Pour', 'park', 1740, 3300, 'A 22 m gap, 2.2 seconds of air.'],
   [20, 'spill', 'The Spill', 'park', 1920, 3440, 'A 32 m gap, 2.9 seconds of air.'],
-  [21, 'sink', 'Deep Sink', 'park', 1420, 3300, 'The superpipe: 180 m long, 20 m wide, 6.7 m walls.'],
+  [21, 'sink', 'Deep Sink', 'park', 1420, 3288, 'The superpipe: 220 m long, 22 m wide, 7 m walls.'],
   [22, 'cutlery', 'Cutlery', 'park', 1400, 3120, 'Nine rails in a line, from the Knife to the Ladle.'],
   [23, 'bag', 'The Bag', 'park', 1620, 3440, 'An airbag behind an exact copy of Pour’s lip.'],
   [24, 'sheet', 'Fitted Sheet', 'closet', 1960, 900, 'Eleven pillows in a curve, 62 m from top to bottom.'],
@@ -107,3 +107,5 @@ export const stops = STOPS.map(([key, name, what, X, Z, high, text]) => ({ kind:
 export const lifts = LIFTS.map(([key, name, what, X, Z, toX, toZ]) => ({ kind: 'lift', key, name, what, X, Z, toX, toZ }));
 /** Places that are not in the bible. Regions add theirs here: { kind: 'extra', key, name, region, X, Z, text }. */
 export const extras = [];
+/** Keys of extras that nobody has found yet (sim/secrets.js). Until then no map may show them. */
+export const hidden = new Set();

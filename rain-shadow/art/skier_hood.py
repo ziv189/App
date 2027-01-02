@@ -1,85 +1,66 @@
-# The hood, as a real one: two halves with a seam over the head, sewn to the neck of the jacket. On snow it is thrown back and
-# lies behind the helmet, on sand it is pulled up over it. Both are the same cloth, so both have the right amount of it.
-#
-#   python art/skier_hood.py <work>      after skier_hang.py
-import os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+# The hood of the white hoodie under the jersey. Nobody wears it up: it lies open around the neck like a thick collar and hangs
+# down behind. Heavy fleece with a lining keeps its shape by itself, so nothing has to fall here. The shape is given as cuts
+# through the hood, from the neck up its inside, over the rim, and down its outside onto the shoulders.
 import numpy as np
-import skier_bones, skier_cut as cut, skier_fit as fit, skier_gear, skier_hang, skier_hold as hold, skier_parts as parts
+from scipy.interpolate import PchipInterpolator as curve
+import skier_cut as cut, skier_fit as fit, skier_hold as hold
+from skier_parts import step
 
-OVER, DEEP = 26, 10         # squares from one side of the neck over the head to the other, and from the face to the back
+ROUND, DEEP = 30, 10        # squares from the middle in front round the neck and back to it, and from the neck over the rim to the edge outside
+
+# For each cut: degrees from the back, then pairs: meters from the middle of the neck, and meters over its lower end. Inside up, over the
+# rim, and outside down. Measured on the owner's sheet: from behind it ends in a point, in front its edges run down into the V.
+CUTS = {
+    0: [(.072, -.030), (.086, -.005), (.108, .040), (.130, .080), (.150, .098), (.166, .088), (.178, .050), (.196, -.005), (.195, -.055), (.174, -.097), (.152, -.098)],
+    24: [(.072, -.030), (.086, -.005), (.108, .040), (.131, .080), (.153, .097), (.170, .086), (.181, .048), (.196, -.002), (.194, -.042), (.176, -.070), (.155, -.072)],
+    50: [(.071, -.032), (.084, -.008), (.106, .034), (.130, .072), (.153, .089), (.171, .078), (.181, .044), (.190, .006), (.188, -.016), (.175, -.028), (.157, -.032)],
+    68: [(.070, -.034), (.080, -.012), (.094, .024), (.109, .054), (.125, .067), (.145, .061), (.162, .036), (.176, .008), (.176, -.008), (.166, -.018), (.150, -.024)],
+    90: [(.068, -.040), (.072, -.016), (.076, .010), (.081, .032), (.090, .043), (.107, .041), (.127, .026), (.143, .008), (.148, -.005), (.142, -.015), (.128, -.022)],
+    112: [(.067, -.046), (.069, -.026), (.072, -.002), (.077, .018), (.086, .028), (.099, .026), (.114, .014), (.126, -.003), (.130, -.014), (.126, -.022), (.114, -.028)],
+    135: [(.069, -.054), (.070, -.038), (.073, -.018), (.078, .002), (.086, .010), (.097, .007), (.109, -.005), (.118, -.018), (.120, -.027), (.116, -.034), (.106, -.038)],
+    160: [(.084, -.064), (.085, -.054), (.088, -.042), (.092, -.031), (.099, -.025), (.107, -.029), (.115, -.038), (.120, -.047), (.121, -.054), (.117, -.060), (.109, -.063)],
+    180: [(.098, -.078), (.099, -.071), (.101, -.064), (.104, -.057), (.107, -.053), (.111, -.055), (.114, -.060), (.116, -.066), (.116, -.071), (.114, -.074), (.110, -.076)],
+}
+SINK = .0       # the hoodie sits a little lower on the neck in front than the numbers say
+
+def shape(u, v, folds=True):
+    """Where the hood is: `u` round the neck from the middle in front over the left and the back to the right, `v` along a cut, both 0 to 1. Meters, from the neck."""
+    a = (u * 2 - 1) * max(CUTS); k = np.array(sorted(CUTS)); table = np.array([CUTS[x] for x in k], float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(table, axis=1).mean(0).T))]; d /= d[-1]
+    fine = curve(d, table, axis=1)(np.linspace(0, 1, 65)); both = np.concatenate([fine[:0:-1], fine]); at = np.r_[-k[:0:-1], k]; rows = curve(at, both, axis=0)
+    c = rows(a.ravel()); w = v.ravel() * 64; i = np.minimum(w.astype(int), 63); t = (w - i)[:, None]; n = np.arange(len(i)); q = c[n, i] * (1 - t) + c[n, i + 1] * t; r, y = q.T; a = np.radians(a.ravel()); v = v.ravel(); side = np.sign(a)
+    if folds:       # it is soft: shallow dents round the back, deeper where it turns over the shoulder, and no two alike
+        open_ = step(np.abs(np.degrees(a)), 172, 118); out = step(v, .42, .62); r = r + open_ * out * (.003 * np.sin(a * 5.2 + 1.1 + v * 4) + .0025 * np.sin(a * 9.3 - v * 7.5) + .003 * np.sin(v * 15 + 2.2 * np.sin(a * 2.3)) * step(v, .55, .75))
+        y = y + open_ * (.003 * np.sin(a * 3.1 + .6) + .002 * np.sin(a * 7.7 + 2.)) * step(v, .1, .4) * step(v, 1.02, .6); r = r + .004 * open_ * np.sin(a * 6.5 + 9 * v) * step(v, .05, .2) * step(v, .45, .25)
+    low = SINK * step(np.abs(np.degrees(a)), 95, 150); z = np.cos(a) * r + .006; return np.stack([np.sin(a) * r, y - low, z], 1)
 
 def net_():
-    net = cut.Net(); ids = net.points(OVER + 1, DEEP + 1)
-    for i in range(OVER // 2): ids[OVER - i, DEEP] = ids[i, DEEP]      # the seam at the back, from the top down to the neck
-    net.sheet('hood', ids); d = net.done(); return d, np.vectorize(d['new'].get)(ids)
+    net = cut.Net(); ids = net.points(DEEP + 1, ROUND + 1); net.sheet('hood', ids); d = net.done(); return d, np.vectorize(d['new'].get)(ids)
 
 class Hood:
-    """The cut of the hood on somebody standing straight, as three nets like those of the jacket."""
+    """The hood on somebody standing straight, as three nets like those of the jersey."""
     def __init__(self, b):
-        self.b = b; d, ids = net_(); self.ids = ids; self.H = b.at('head')[1] + b.size['crown']; neck = b.at('neck')[1]
-        u, v = np.meshgrid(np.linspace(0, 1, OVER + 1), np.linspace(0, 1, DEEP + 1), indexing='ij'); a = np.pi * u
-        # An arch for every row: from the neck up the left side, over the helmet and down on the right.
-        k = np.sin(a) ** .55; z = -.155 + .345 * v * (.35 + .65 * k) - .035 * (1 - k); wide = (.098 + .062 * np.sin(a) ** .5) * np.sqrt(np.clip(1 - np.clip(v - .45, 0, 1) ** 2 / .36, 0, 1)); p = np.zeros((d['n'], 3))
-        q = np.stack([-np.cos(a) * np.where(np.abs(np.cos(a)) > .999, .098 * np.sqrt(1 - (2 * v - 1) ** 2 * .8), wide), neck + .035 + .365 * k * (1 - .14 * v ** 3), z], -1); p[ids] = q; seam = ids[:OVER // 2, DEEP]; p[seam, 0] = 0
-        base = np.r_[ids[0], ids[OVER]]; t = np.r_[np.linspace(0, 1, DEEP + 1), np.linspace(0, 1, DEEP + 1)]; side = np.r_[-np.ones(DEEP + 1), np.ones(DEEP + 1)]; f = np.pi * (.06 + .94 * t)
-        ring = np.stack([side * .099 * np.sin(f), neck + .012 + .022 * t, -.100 * np.cos(f) + .006], 1); p[base] = ring; held = np.zeros(d['n'], bool); held[base] = True
-        adj, _ = fit.near(d); adj = fit.diags(1 / np.asarray(adj.sum(1)).ravel()) @ adj; face = np.zeros(d['n'], bool); face[ids[:, 0]] = True
-        for _ in range(160):
-            s = adj @ p; p = np.where((held | face)[:, None], p, p + .5 * (s - p)); c = np.array([0, self.H - .01, .012]); r = (p - c) / [.158, .172, .192]; l = np.linalg.norm(r, axis=1, keepdims=True); low = np.clip((p[:, 1:2] - neck - .03) / .09, 0, 1)
-            p = np.where((held | face)[:, None], p, p + (c + (p - c) * np.maximum(1, 1 / l) - p) * low)     # over the helmet with some room
-        along = np.zeros(d['n']); along[ids] = np.minimum(np.arange(OVER + 1), OVER - np.arange(OVER + 1))[:, None] / (OVER / 2); along[seam] = np.arange(OVER // 2) / (OVER / 2)
-        across = np.zeros(d['n']); across[ids] = (np.arange(OVER + 1) / OVER)[:, None]; face = face * 1.
-        self.all = [dict(net=d, p=p, along=along, pin=held * 1., face=face, across=across, table=None)]
-        for _ in range(2):
-            d2, table = cut.halve(d); q = p[table].mean(1); q = _soft(d2, q); pin = (along[table].mean(1) < 1e-6) * 1.; along, across, face = (x[table].mean(1) for x in (along, across, face)); face = (face > .99) * 1.; self.all.append(dict(net=d2, p=q, along=along, pin=pin, face=face, across=across, table=table)); d, p = d2, q
+        self.b = b; d, ids = net_(); u, v = np.zeros(d['n']), np.zeros(d['n']); v[ids], u[ids] = np.meshgrid(np.linspace(0, 1, DEEP + 1), np.linspace(0, 1, ROUND + 1), indexing='ij'); self.all = []; table = None; o = b.at('neck')
+        for n in range(3):
+            if n: d, table = cut.halve(d); u, v = u[table].mean(1), v[table].mean(1)
+            # How freely it moves: not at the neck and the ends in front, most at the rim behind.
+            free = step(v, .03, .4) * step(np.abs(u - .5), .46, .24); self.all.append(dict(net=d, p=o + shape(u, v), along=free, pin=((v < 1e-6) | (np.abs(u - .5) > .4999)) * 1., face=0 * v, u=u, v=v, table=table))
 
-    def cord(self, c):
-        """Pulled up, a cord holds the edge of the hood close round the goggles. Answers its points and where they are."""
-        i = np.flatnonzero((c['face'] > .5) & (c['pin'] < .5)); a = np.pi * c['across'][i]; low = self.b.at('neck')[1] + .014; k = np.sin(a) ** .6
-        return i, np.stack([-np.cos(a) * (.060 + .090 * np.sin(a) ** .35), low + (self.H + .104 - low) * k, -.104 - .078 * np.sin(a) ** .8 + .006 * np.sin(5 * a)], 1)
-
-    def shares(self, bone):
-        """The lower edge belongs to the jacket, the rest to a bone of its own."""
+    def shares(self):
+        """The ends and the inside belong to the jersey and the neck, the rest to a bone of its own."""
         b = self.b; out = []
-        for c in self.all:
-            k = hold.rise(c['along'], .02, .42); w = np.zeros((c['net']['n'], len(b.names))); w[:, b.id['chest']] = (1 - k) * .68; w[:, b.id['neck']] = (1 - k) * .32; w[:, b.id[bone]] = k; out.append(w)
+        for c in self.all: k = .85 * c['along']; w = np.zeros((c['net']['n'], len(b.names))); w[:, b.id['chest']] = (1 - k) * .78; w[:, b.id['neck']] = (1 - k) * .22; w[:, b.id['hoodDown']] = k; out.append(w)
         return out
 
-def _soft(d, p, rounds=2):
-    f = d['faces']; es = np.sort(np.stack([f, np.roll(f, -1, 1)], -1).reshape(-1, 2), 1); u, n = np.unique(es, axis=0, return_counts=True); still = np.zeros(d['n'], bool); still[u[n == 1].ravel()] = True; a, _ = fit.near(d); a = fit.diags(1 / np.asarray(a.sum(1)).ravel()) @ a
-    for _ in range(rounds):
-        for k in (.5, -.52): p = p + k * (a @ p - p) * (~still)[:, None]
-    return p
-
-def under(b, m, jacket, faces, full=0.):
-    """What the hood lies on: jacket and helmet. `full`: how large its own thick lining is, a cushion behind the neck that nobody sees.
-    Without it the hood lies there like a napkin, and not as the lump in the video."""
-    import skier_drape as drape
-    s = [x for x in skier_gear.head(b) if x.name in ('helmet', 'warmer', 'strap')]; g = parts.mesh(b, s, parts.put(s, 1024)[0], 1024); h = skier_bones.skin(m, g['p'], g['index'], g['share'])
-    p, f = [jacket, h], [list(x) for x in faces] + [list(x + len(jacket)) for x in g['tri']]
-    if full:
-        i, j = np.meshgrid(np.arange(13), np.arange(24), indexing='ij'); a, c = np.pi * (i + .5) / 13, 2 * np.pi * j / 24; q = b.at('neck') + [0, .062, .098] + np.stack([np.sin(a) * np.cos(c) * .122, np.cos(a) * .078, np.sin(a) * np.sin(c) * .066], -1).reshape(-1, 3) * full; k = b.id['chest']; n = len(jacket) + len(h)
-        p.append(q @ m[k, :3, :3].T + m[k, :3, 3]); f += [[n + 24 * r + s, n + 24 * r + (s + 1) % 24, n + 24 * r + 24 + (s + 1) % 24, n + 24 * r + 24 + s] for r in range(12) for s in range(24)]
-    return drape.Near(np.concatenate(p), f)
-
-def lay(clothes, hood, bone, jacket):
-    """Lets the hood fall in the pose `ride`. Answers every point as it would be on somebody standing straight."""
-    import skier_pull as pull, skier_drape as drape
-    # First it falls, then it is filled.
-    b = clothes.b; m = clothes.pose('ride'); w = hood.shares(bone); near = [under(b, m, jacket, clothes.all['jacket'][2]['net']['faces'], k if bone == 'hoodDown' else 0) for k in (0, .6, 1)]; q = None; r = np.random.default_rng(4)
-    for n, c in enumerate(hood.all):
-        idx, sh = hold.four(w[n]); straight = c['p'].copy(); held = c['pin'] > .5
-        if bone == 'hoodDown' and n == 0:     # thrown back: turned round the nape, the more the further from the neck
-            k = hold.rise(c['along'], 0, .55); o = b.at('neck') + [0, .035, .085]; a = np.radians(122) * k; d = straight - o; y = d[:, 1] * np.cos(a) - d[:, 2] * np.sin(a); z = d[:, 1] * np.sin(a) + d[:, 2] * np.cos(a); straight = np.where(held[:, None], straight, o + np.stack([d[:, 0] * (1 + .12 * k), y + .03 * k, z], 1)) + r.normal(0, .0015, straight.shape) * ~held[:, None]
-        q = skier_bones.skin(m, straight, idx, sh) if n == 0 else drape.soft(c['net'], q[c['table']].mean(1), held, 2); at = c['p'].copy(); pin = c['pin'].copy()
-        if bone == 'hoodUp': i, edge = hood.cord(c); at[i] = edge; pin[i] = 1
-        held = pin > .5; pinned = skier_bones.skin(m, at, idx, sh); q[held] = pinned[held]
-        q = pull.pull(b, c['net'], q, m, m, c['p'], c['p'], idx, sh, pin, move=0, rest=(1.2, .5, .25)[n], rate=840 if n < 2 else 1200, damp=4, solid=near[n], firm=(1., .4, .45), gap=.014 if bone == 'hoodUp' else .004)
-    return [skier_bones.unskin(m, q[:c['net']['n']], *hold.four(x)) for c, x in zip(hood.all, w)][2]
-
-if __name__ == '__main__':
-    work = sys.argv[1]; clothes = skier_hang.Clothes(work); hood = Hood(clothes.b); jacket = np.load(os.path.join(work, 'jacket_ride.npy'))
-    for bone in ('hoodDown', 'hoodUp'):
-        if len(sys.argv) > 2 and bone not in sys.argv[2:]: continue
-        np.save(os.path.join(work, f'{bone}.npy'), lay(clothes, hood, bone, jacket))
+def over(c, p, jersey, turn, gap=.006, reach=.10):
+    """Lays the hood `c` on the jersey, (points, squares): a soft push up and out wherever the jersey would look through. What goes down to
+    the neck stays inside of it, where nobody looks. `turn`: how the chest is turned."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons(jersey[0].tolist(), [list(map(int, f)) for f in jersey[1]]); a = (c['u'] * 2 - 1) * np.pi; back = step(np.abs(a), 1.9, .7); side = .35 + .55 * back * step(c['v'], .5, .8); way = np.stack([np.sin(a) * side, np.sqrt(1 - side ** 2), np.cos(a) * side], 1) @ turn.T; lift = np.zeros(len(p))
+    for i, (q, w) in enumerate(zip(p, way)):
+        if c['v'][i] < .4: continue
+        at = tree.ray_cast(Vector(q + reach * w), Vector(-w), reach + gap)[3]; lift[i] = 0 if at is None else reach + gap - at
+    near, _ = fit.near(c['net']); near = fit.diags(1 / np.asarray(near.sum(1)).ravel()) @ near; top = lift
+    for _ in range(10 if len(p) > 2000 else 5): top = np.maximum(lift, near @ top * .97)
+    for _ in range(12 if len(p) > 2000 else 5): top = .4 * top + .6 * (near @ top)
+    return p + way * (top * step(c['v'], .30, .52))[:, None]

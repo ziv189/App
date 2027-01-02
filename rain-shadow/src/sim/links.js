@@ -43,8 +43,8 @@ const BUTTERS = [0, 400, 700, 900, 1000]; // ...and up on one end of your skis
 
 const upper = (line) => line.charAt(0).toUpperCase() + line.slice(1);
 const landed = (grade) => (grade ? LANDING[grade] ?? 1 : 1);
-/** kind: 'link', or 'rail' for a thing of its own. more: only points for the one before. clock: what it gives back. ends: the combination is over, and yours. */
-const makeLink = () => ({ kind: 'link', name: '', key: '', worth: 0, more: false, grade: '', clock: CLOCK, ends: false });
+/** kind: 'link', or 'rail' for a thing of its own. raise: how much it lifts the number that everything is multiplied with. more: only points for the one before. clock: what it gives back. ends: the combination is over, and yours. */
+const makeLink = () => ({ kind: 'link', name: '', key: '', worth: 0, more: false, grade: '', clock: CLOCK, raise: 0.5, ends: false });
 
 export function makeLinks(s) {
   const going = LINKS.map(() => 0); // seconds
@@ -62,6 +62,7 @@ export function makeLinks(s) {
   let onHand = false; // ...over one hand
   let off = ''; // what threw you off the flat, if it was no jump
   let railTime = 0;
+  let slides = 0; // plain ones in this combination
   let stopped = true;
 
   const share = (key) => 0.5 ** Math.min(6, used.get(key));
@@ -78,6 +79,7 @@ export function makeLinks(s) {
     link.worth = points * landed(grade);
     link.clock = clock;
     link.grade = grade;
+    link.raise = kind === 'link' ? 0.5 : 1;
     link.more = link.ends = false;
     return link;
   }
@@ -96,7 +98,11 @@ export function makeLinks(s) {
     runs: 1, // how fast the clock goes otherwise: half as fast while you ride backward
     now: '', // the name of the one that is going on
     list: LINKS,
-    fresh: allNew, // a combination is over, and everything helps the next one again
+    /** A combination is over, and everything helps the next one again. */
+    fresh() {
+      allNew();
+      slides = 0;
+    },
     /** Was the flight that just ended one of these, and no jump? */
     small: () => off !== '' && (off !== 'hop' || s.last.air < SMALL),
 
@@ -104,7 +110,7 @@ export function makeLinks(s) {
       going.fill(0);
       paid.fill(false);
       allNew();
-      count = halves = railTime = 0;
+      count = halves = railTime = slides = 0;
       near = -9;
       off = '';
       links.busy = false;
@@ -140,15 +146,16 @@ export function makeLinks(s) {
         const which = o.last?.name ?? '';
         if (o.tap !== 0) railTime = 0; // that is told already
         else if (railTime < TAPPED) along('tap', 12, `tap ${which}`);
-        else along('slide', 8 + 9 * Math.min(4, railTime), `slide ${which}`);
+        // Every rail is a new one. But only to slide over ten of them is still one idea.
+        else along('slide', 8 + 9 * Math.min(4, railTime), `slide ${which}`).raise = slides++ === 0 ? 0.5 : 0.15;
         railTime = 0;
         off = '';
       } else if (type === 'land' && b) {
         if (f.fromRail) {
           if (o.word) steel(o.word, 8 + difficulty({ degrees: s.last.degrees, flips: f.dipsSeen }) + 5 * s.grabs.length, b);
         } else if (!links.small()) allNew();
-        else if (off !== 'hop') once(off, c, off === 'hand plant' ? 600 : 700, b);
-        else if (s.last.degrees > 90) once('hop', c, 100 * Math.round(s.last.degrees / 180) + 100, b);
+        else if (off !== 'hop') once(off, c, off === 'hand plant' ? 500 : 450, b);
+        else if (s.last.degrees > 90) once('hop', c, 80 * Math.round(s.last.degrees / 180) + 40, b);
         else if (s.last.air > HOPPED) once('hop', 'Hop', 50, b);
         off = '';
       }
@@ -170,9 +177,9 @@ export function makeLinks(s) {
             names[i] = l.key === 'slash' && s.time - s.landedAt < TOUCHED && s.last.air > SMALL ? 'Landing slash' : l.name;
             shares[i] = share(l.key);
           }
-          if (l.slow) links.runs = 0.5;
           gone[i] = 0;
           going[i] += dt;
+          if (l.slow && going[i] < l.need + l.most) links.runs = 0.5;
           if (going[i] < l.need) continue;
           if (going[i] < l.need + l.most * shares[i]) {
             links.busy ||= !l.slow;
@@ -192,7 +199,8 @@ export function makeLinks(s) {
       }
       // Round and round on the snow counts once, when it is over.
       if (halves > 0 && on && s.pivot === 0 && s.time - s.pivotAt > 0.15) {
-        if (onEnd !== 0) once('butter', `${onEnd > 0 ? 'Nose' : 'Tail'} butter ${halves * 180}`, BUTTERS[halves]);
+        if (s.speed <= FAST) halves = 0; // round and round on the spot is nothing at all
+        else if (onEnd !== 0) once('butter', `${onEnd > 0 ? 'Nose' : 'Tail'} butter ${halves * 180}`, BUTTERS[halves]);
         else if (onHand) once('hand spin', 'Hand spin', 400);
         else once('turn', halves === 1 ? 'Half turn' : `${halves * 180} on the snow`, SPINS[halves]);
         halves = 0;

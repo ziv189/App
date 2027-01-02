@@ -105,19 +105,19 @@ function chimney(s) {
   return stand(...point(stand(s.x, levelOf(s), s.z, s.faces), -1.4, 4.4, -0.75), s.faces);
 }
 
-/** One column of smoke out of every chimney, as ribbons that turn to you. */
+/** One column of smoke out of every chimney, as ribbons that turn to you. A stove knows where its chimney is, everything else says it itself: { x, y, z, size: how thick its smoke is }. */
 export function makeSmoke(stoves) {
   if (!stoves.length) return null;
   const places = [];
   const puffs = [];
   const index = [];
   stoves.forEach((s, n) => {
-    const c = chimney(s);
+    const c = s.kind === 'stove' ? chimney(s) : s;
     for (let i = 0; i <= SMOKE.steps; i++) {
       const up = (i / SMOKE.steps) ** 1.7; // closer together at the foot, where it bends most
       for (const side of [-1, 1]) {
         places.push(c.x, c.y, c.z);
-        puffs.push(up, side, n * 1.7);
+        puffs.push(up, side, n * 1.7, s.size ?? 1);
       }
       const k = places.length / 3 - 4;
       if (i) index.push(k, k + 1, k + 2, k + 2, k + 1, k + 3);
@@ -125,10 +125,10 @@ export function makeSmoke(stoves) {
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(places, 3));
-  g.setAttribute('puff', new THREE.Float32BufferAttribute(puffs, 3));
+  g.setAttribute('puff', new THREE.Float32BufferAttribute(puffs, 4));
   g.setIndex(index);
 
-  const puff = attribute('puff', 'vec3');
+  const puff = attribute('puff', 'vec4'); // how far up, to which side, a number of its own, and how thick
   const up = puff.x;
   const look = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
   // 0 close by, 1 from so far away that you only look for the column: then it is wider and easier to find.
@@ -139,7 +139,7 @@ export function makeSmoke(stoves) {
     const at = positionGeometry.add(vec3(up.pow(1.3).mul(SMOKE.drift).add(sway), up.mul(SMOKE.high), sin(up.mul(5).sub(t.mul(0.8)).add(1)).mul(up).mul(3))).toVar();
     const off = cameraPosition.sub(at).xz;
     const side = vec2(off.y, off.x.negate()).div(length(off).add(0.01));
-    const wide = max(up.pow(0.8).mul(3.2).add(0.075), pixelAt(at).mul(1.1));
+    const wide = max(up.pow(0.8).mul(3.2).add(0.075).mul(puff.w), pixelAt(at).mul(1.1));
     return at.add(vec3(side.x, 0, side.y).mul(puff.y).mul(wide));
   })();
   // Two sizes of billows rise with it and tear holes into it.
@@ -154,7 +154,7 @@ export function makeSmoke(stoves) {
   const spark = smoothstep(mix(0.0, 0.3, away), 0, up).mul(away);
   look.colorNode = mix(mix(lit, vec3(0.34, 0.42, 0.55), away.mul(0.55)), color(TONES.orange).mul(3), spark);
   const thin = smoothstep(0, 0.006, up).mul(mix(smoothstep(0.5, 0.02, up), smoothstep(1, 0.3, up), away));
-  look.opacityNode = edge.mul(thin).mul(mix(0.34, 0.62, away)).mul(mix(1, body.mul(1.5), 0.6));
+  look.opacityNode = edge.mul(thin).mul(mix(smoothstep(0.5, 3, puff.w).mul(0.5).add(0.28), 0.62, away)).mul(mix(1, body.mul(1.5), 0.6));
   const mesh = new THREE.Mesh(g, look);
   mesh.name = 'smoke';
   mesh.frustumCulled = false;

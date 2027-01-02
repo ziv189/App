@@ -13,7 +13,7 @@ import { length } from './vec.js';
 import { PLANES } from './water.js';
 
 /** What you can run into that is no tree. */
-const STANDS = { 'a boulder': 'Boulder', 'a stump': 'Stump', 'a log': 'Fallen log', 'the groomer': 'Groomer' };
+const STANDS = { 'a boulder': 'Boulder', 'a stump': 'Stump', 'a log': 'Fallen log', 'the groomer': 'Groomer', 'the chimney': 'The chimney' };
 
 const ms = (seconds) => Math.round(Math.abs(seconds) * 100) * 10;
 const deg = (d) => Math.min(180, Math.round(Math.abs(d) / 5) * 5);

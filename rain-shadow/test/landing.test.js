@@ -48,7 +48,13 @@ describe('Landing', () => {
     }
   });
 
-  for (const help of HELPS) {
+  test('on Cruise every spin you throw ends on a half turn if you do nothing at all up there', () => {
+    // More than the 25 degrees of p.45. Whoever plays for the first time winds up, lets go and does not know about getting
+    // small yet, and half of all wind-ups ended on the back of the head.
+    for (const limit of LIMITS) for (const { wind, r } of spun('cruise', limit)) assert.ok(!r.fell, `${limit}, wound up ${round(wind, 3)} s: ${r.why}`);
+  });
+
+  for (const help of ['session', 'feet']) {
     const most = LANDING_HELP[help];
     test(`p.45 ${help}: the landing help turns you ${most ? `up to ${most} degrees toward clean` : 'not at all'}`, (t) => {
       let biggest = 0;
@@ -67,11 +73,11 @@ describe('Landing', () => {
     });
   }
 
-  test('p.45 help and limits are separate: all nine pairs save the sum of both', (t) => {
+  test('p.45 help and limits are separate: every pair saves the sum of both', (t) => {
     const rows = [];
     const wrong = [];
     for (const limit of LIMITS) {
-      for (const help of HELPS) {
+      for (const help of ['session', 'feet']) {
         const wanted = LIMIT[limit].save + LANDING_HELP[help];
         const ridden = spun(help, limit).filter(({ r }) => !r.fell);
         const saved = Math.max(...ridden.map(({ r }) => Math.abs(fromClean(r.crooked.yaw - r.helped))));

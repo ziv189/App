@@ -4,7 +4,7 @@
 import { clearHands } from './feet.js';
 import { AIR } from './legs.js';
 import { popWindow } from './lip.js';
-import { LIMITS, RAD } from './numbers.js';
+import { LIMITS, popOf, RAD } from './numbers.js';
 import { placeAt, wayAt } from './railline.js';
 import { forecast, takeOff } from './throw.js';
 import { pressHeld } from './press.js';
@@ -40,7 +40,7 @@ export const wide = (r) => r.kind === 'box' || r.wide >= 0.4;
 export function leaveRail(s, h, popped) {
   const o = s.slide;
   const wound = s.time - o.windAt <= 0.12 + s.lag ? s.wind : 0;
-  const lift = popped * (LIMITS[s.limit].pop + PUSH);
+  const lift = popped * (popOf(s) + PUSH);
   const aside = popped > 0 && Math.abs(h.leanX) > 0.55 ? Math.sign(h.leanX) : 0;
   flyOff(s, h, popped, lift, aside * ASIDE, wound);
 }

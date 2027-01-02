@@ -8,37 +8,8 @@ import { carve, hit } from './bots.js';
 import { makeShot, takeShot } from '../src/sim/shot.js';
 import { height } from '../src/sim/world.js';
 import { fitLens, makeGlide } from '../src/view/glide.js';
-
-const triple = () => ({ x: 0, y: 0, z: 0, set(x, y, z) { Object.assign(this, { x, y, z }); } });
-
-/** Where a point is in the picture, 0 to 1 from the left and from the top. */
-function inPicture(c, p) {
-  const { x: tip, y: yaw, z: roll } = c.rotation;
-  const dx = p.x - c.position.x;
-  const dy = p.y - c.position.y;
-  const dz = p.z - c.position.z;
-  const x1 = dx * Math.cos(yaw) - dz * Math.sin(yaw);
-  const z1 = dx * Math.sin(yaw) + dz * Math.cos(yaw);
-  const y2 = dy * Math.cos(tip) + z1 * Math.sin(tip);
-  const ahead = dy * Math.sin(tip) - z1 * Math.cos(tip);
-  const tall = 2 * Math.tan(c.fov / DEG / 2);
-  return {
-    x: 0.5 + (x1 * Math.cos(roll) + y2 * Math.sin(roll)) / ahead / (tall * c.aspect),
-    y: 0.5 - (y2 * Math.cos(roll) - x1 * Math.sin(roll)) / ahead / tall,
-    ahead,
-  };
-}
-
-/** Is there snow between the lens and that point? */
-function hidden(c, p) {
-  for (let i = 1; i < 40; i++) {
-    const k = i / 40;
-    const x = c.position.x + (p.x - c.position.x) * k;
-    const z = c.position.z + (p.z - c.position.z) * k;
-    if (height(x, z) > c.position.y + (p.y - c.position.y) * k) return true;
-  }
-  return false;
-}
+import { hidden, inPicture, triple } from './lens.js';
+import { meadow } from './meadow.js';
 
 /** A run through the lens, sixty pictures a second. */
 function film({ seconds = 6, ...o }) {
@@ -79,9 +50,9 @@ const RUNS = {
   'double cork': off({ hold: 0.9, x: -0.35, y: -0.55, tuck: [0.25, 1.35, 0.8] }),
   'back flip': off({ y: -1, tuck: [0.3, 0.9, 1] }),
   'the dune': { place: 'shift', seconds: 9, player: ((bot, memory) => (pad, t, s) => bot(pad, s, memory, t))(hit({ pushes: 1 }), {}) },
-  'hard turns': { setup: (s) => startAt(s, { x: -480, z: 0, speed: 14 }), player: (pad, t, s) => turns(pad, s, {}, t) },
+  'hard turns': { setup: (s) => startAt(s, { ...meadow(), speed: 14 }), player: (pad, t, s) => turns(pad, s, {}, t) },
   'hand plant': {
-    setup: (s) => startAt(s, { x: -480, z: 0, speed: 12 }),
+    setup: (s) => startAt(s, { ...meadow(), speed: 12 }),
     player: (pad, t, s) => {
       if (s.mode !== GROUND || t < 0.3 || t > 2.2) return;
       pad.lx = pad.rx = -0.9;

@@ -16,7 +16,6 @@ export function shape(k) {
 export function build(k) {
   berms(k);
   splashback(k);
-  funnel(k);
   steps(k);
   hip(k);
   cellar(k);
@@ -50,7 +49,7 @@ function berms(k) {
 function splashback(k) {
   k.sweep({
     name: 'the Splashback', step: 1, fade: 14, from: 0,
-    path: [[1552, 3329], [1568, 3344], [1592, 3365], [1622, 3386], [1658, 3401], [1696, 3406]],
+    path: [[1569, 3316], [1583, 3333], [1603, 3358], [1630, 3385], [1662, 3400], [1698, 3406], [1722, 3407]],
     section: (p) => p.arc(72, 6.2).lineToHeight(5.4).mark('top').line(3, 0).lineToHeight(0, -36),
   });
   k.extra({ key: 'splashback', name: 'The Splashback', x: 1625, z: 3380, text: 'The wall behind the sink, 90 m long and over 5 m high. Write something on it.' });
@@ -62,22 +61,6 @@ function splashback(k) {
       'Past it, straight into Deep Sink.',
     ],
   });
-}
-
-/**
- * Before the pipe its walls grow out of the snow, and behind it they sink back into it. Otherwise you would ski into
- * their cut ends, or fall off them. Same shape as Deep Sink.
- */
-function funnel(k) {
-  const bend = 6.2 * (1 - Math.cos(80 * RAD));
-  const out = 3.6 + 6.2 * Math.sin(80 * RAD) + (6.7 - bend) / Math.tan(80 * RAD) + 4 + 6.7 / Math.tan(38 * RAD);
-  const end = (name, from, to, more, scale) => k.sweep({
-    name, path: [[from, 3300], [to, 3300]], step: 1, from: -out, scale, more,
-    inside: (marks, t) => t > marks.left.s && t < marks.right.s, // skis should know that it is the same pipe
-    section: (p) => p.lineToHeight(6.7, 38).line(4, 0).mark('left').lineToHeight(bend, -80).arc(0, 6.2).line(7.2).arc(80, 6.2).lineToHeight(6.7).mark('right').line(4, 0).lineToHeight(0, -38),
-  });
-  end('the way into Deep Sink', 1533, 1515, [0, 180], (s, long) => smooth(s / long));
-  end('the way out of Deep Sink', 1335, 1309, [198, -26], (s, long) => smooth(1 - s / long));
 }
 
 const TREAD = 8;

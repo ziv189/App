@@ -4,7 +4,7 @@
 //   node tools/skier.mjs --run '{"bot":"hit","options":{"y":-1}}' --times 2,2.4,2.8 --eye '{"from":[3,0.4,2],"at":[0,0,0]}'
 //   node tools/skier.mjs --file shots.json          { run, shots, width, height, cols, out } from a file
 //
-// More: --width 560 --height 560 --cols 4 --plain (an even light that shows the shape) --white (the outfit for the sand)
+// More: --width 560 --height 560 --cols 4 --plain (an even light that shows the shape) --poles (with poles)
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -15,7 +15,7 @@ const job = args.file ? JSON.parse(readFileSync(resolve(args.file), 'utf8')) : {
 const width = job.width ?? number('width', 560);
 const height = job.height ?? number('height', 560);
 const run = job.run ?? (args.run ? JSON.parse(args.run) : { bot: 'hit', options: { pushes: 1, crouchAt: 2.4 } });
-if (args.white) run.white = 1;
+if (args.poles) run.poles = true;
 const eye = args.eye ? JSON.parse(args.eye) : { from: [-2.6, 0.5, 1.5], at: [0, -0.1, 0], fov: 42 };
 const shots = job.shots ?? (args.shots ? JSON.parse(args.shots) : (args.times ?? '1.6').split(',').map((t) => ({ t: Number(t) })));
 

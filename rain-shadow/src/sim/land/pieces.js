@@ -7,7 +7,8 @@
 //   made(x, z)      what it is made of here (numbers.js), or null if you are still on whatever is under it
 //
 // and optional ones: cut(x, z) says you are on a side wall that is cut square, part(box) gives a quicker version of
-// itself for one square, and `net` says how it is drawn (view/nets.js). Pieces are asked in the order they were added.
+// itself for one square, and `net` says how it is drawn (view/nets.js). With `unseen` it is only felt, because something
+// else shows it: the line over the edges of a flight of steps. Pieces are asked in the order they were added.
 
 const SIZE = 32; // meters along a square
 const X0 = -2640;

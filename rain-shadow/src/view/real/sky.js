@@ -25,6 +25,9 @@ const FOG = { top: FOG_TOP, thick: 70, inside: 260 }; // it ends here, and over 
 const INSIDE = 0.9; // and this is how bright it is from within, next to the light that things get
 const EDGE = { x0: -2140, x1: 3860, z0: -3240, z1: 760 }; // the map, in the game's own meters
 
+/** The sky in a direction, once it has been made: for the glass of the goggles, which mirrors it. */
+export const seen = { sky: null };
+
 /** Where a direction lies in an all-round picture. */
 export const allRound = /*@__PURE__*/ Fn(([d]) => vec2(atan(d.z, d.x).div(2 * PI).add(0.5), asin(clamp(d.y, -1, 1)).div(PI).add(0.5)));
 
@@ -149,7 +152,7 @@ export async function makeSky() {
     const over = max(max(float(EDGE.x0).sub(p.x), p.x.sub(EDGE.x1)), max(float(EDGE.z0).sub(p.z), p.z.sub(EDGE.z1)));
     const gone = smoothstep(0, 1500, over).mul(dust.oneMinus());
     // The last number is for the film: one over the distance, and less than nothing for the skier, who stays sharp.
-    const a = material.transparent || material.blending === THREE.CustomBlending ? output.a : material.userData.sharp ? float(SKIER) : float(1).div(max(positionView.z.negate(), 0.05));
+    const a = material.transparent || material.blending === THREE.CustomBlending ? output.a : material.userData.sharp ? float(SKIER * material.userData.sharp) : float(1).div(max(positionView.z.negate(), 0.05));
     const seen = plan.oneMinus();
     If(max(fog, gone).mul(seen).greaterThan(0.002), () => {
       const behind = beyond(d).toVar();
@@ -159,5 +162,6 @@ export async function makeSky() {
     return vec4(c, a);
   })();
 
+  seen.sky = sky;
   return { texture: around(lit, wide, high), backdrop, air, dust, plan, base, sky };
 }

@@ -87,7 +87,7 @@ test('the other two runs keep you going too', () => {
 });
 
 test('Collar and Cuffs: all fourteen can be linked, and every one lands on the run', () => {
-  const { r, got, of } = link(/^Cuff/, 'collar', made.runs.shirt, 545, 1960, 16);
+  const { r, got, of } = link(/^Cuff/, 'collar', made.runs.shirt, 545, 1960, 15);
   assert.equal(of, 14);
   assert.equal(got, 14);
   clean(r);

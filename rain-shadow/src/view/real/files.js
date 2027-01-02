@@ -146,7 +146,7 @@ export const numbers = (name) => once(`numbers ${name}`, async () => {
  */
 const PACKED = {
   shade: { plain: true }, spruce_sheet: {}, spruce_shape: { plain: true }, spruce_sky: {}, spruce_sun: { plain: true },
-  things_color: {}, things_shape: { plain: true }, skier_black: { plain: true }, skier_white: { plain: true },
+  things_color: {}, things_shape: { plain: true }, skier_paint: {},
 };
 
 /**

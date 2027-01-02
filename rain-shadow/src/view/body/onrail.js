@@ -3,13 +3,17 @@
 
 import { clamp, mix, ramp } from '../../sim/vec.js';
 import { add, alive, both, copyIn, mixIn, mixUpper, wave, windingUp } from './layers.js';
-import { AT } from './poses.js';
+import * as P from './poses.js';
 import * as R from './railposes.js';
 import { steel } from './steel.js';
 
+const { AT } = P;
 const RAD = Math.PI / 180;
+const PRESSED = both(P.PRESSED);
+const ON_NOSE = both(P.ON_NOSE);
 const TOUCHED = both(R.TOUCHED);
 const ACROSS = both(R.ACROSS);
+const TALL = both(R.TALL);
 const SETTLED = both(R.SETTLED);
 const READY = both(R.READY);
 const SWAPPING = both(R.SWAPPING);
@@ -30,6 +34,9 @@ export function onRail(g, s, m) {
   // in turns. Nobody does that in time, so on a long rail every time takes a little longer or shorter.
   const beat = 0.5 - 0.5 * Math.cos(Math.max(0, t - 0.3) * 4.6 + 0.9 * wave(m.clock, 0.9, 1.7, 2));
   mixIn(g, SETTLED[i], lies * beat);
+  // Down for a third of a second after the touch, and then up again, tall. Every kink and every wobble brings it back down.
+  const tall = lies * ramp(t, 0.35, 0.7) * (1 - 0.35 * beat) * (1 - 0.6 * Math.min(1, Math.abs(m.press))) * (1 - ramp(Math.abs(s.railTip), 0.3, 0.7));
+  mixIn(g, TALL[i], tall);
   // Touching down you are still tall. It takes a third of a second to sink into it.
   if (m.landed < 1) mixIn(g, TOUCHED[i], lies * (1 - ramp(t, 0.05, 0.3)));
   const small = Math.max(s.crouch, 0.4 * ramp(s.leg, 0.66, 0.5));
@@ -46,6 +53,10 @@ export function onRail(g, s, m) {
     mixIn(g, SWAPPING[i], quick * first);
     g[AT.yaw] += Math.sign(s.swing) * 14 * RAD * quick * first; // the shoulders go first
   }
+  // Up on one end of the skis, as far as they lie along it.
+  const end = s.pressing * (1 - lies); // - on the tails, + on the tips. Lying across it there is no end to get up on
+  mixUpper(g, PRESSED[i], 0.8 * Math.max(0, -end));
+  mixUpper(g, ON_NOSE[i], 0.8 * Math.max(0, end));
   windingUp(g, s, m);
   losing(g, s, m, lies);
   kinks(g, m);

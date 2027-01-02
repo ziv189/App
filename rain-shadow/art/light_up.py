@@ -10,7 +10,7 @@ from scipy.ndimage import map_coordinates, maximum_filter
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 
 TO_SUN = np.array([-.9607, .0332, .2755])           # game: x east, y up, z south (src/view/real/light.js)
-X0, Z0, LONG, WIDE, STEP = -960, -256, 1280, 832, 2.5  # the same place as the wide map of shade.webp
+X0, Z0, LONG, WIDE, STEP = -1080, -560, 1400, 1216, 2.5  # the same place as the wide map of shade.webp
 NEAR = 4                                             # meters: nobody stands in their own shadow
 SUN = .0093                                          # the sun is this wide, in radians
 
@@ -44,7 +44,7 @@ def main(src, out):
     kind_of, shape = shapes()
     p = read(src); flat = np.hypot(TO_SUN[0], TO_SUN[2]); a = np.array([TO_SUN[0], TO_SUN[2]]) / flat; b = np.array([-a[1], a[0]]); fall = TO_SUN[1] / flat
     # A net turned to the sun: s runs toward it, t across.
-    cx, cz = X0 + LONG / 2, Z0 + WIDE / 2; res = .5; S = np.arange(-800, 1500, res); T = np.arange(-720, 720, res)
+    cx, cz = X0 + LONG / 2, Z0 + WIDE / 2; res = .5; S = np.arange(-950, 1600, res); T = np.arange(-860, 860, res)
     s, t = np.meshgrid(S, T); x = cx + a[0] * s + b[0] * t; z = cz + a[1] * s + b[1] * t
     land = ground(p, x, z); top = land.copy()
     for tx, ty, tz, high, turn in p['trees']:

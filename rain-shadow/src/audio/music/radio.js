@@ -50,6 +50,7 @@ export function makeRadio({ music, tapes, shelf, hire = hireWorker, store = safe
   let mixer = null;
   let lines = null;
   let line = 0;
+  let barred = false; // the page may not play files itself, so even long ones are taken apart
   let side = 0; // the player that is used next
   let air = null; // { program, id, url } what plays
   let coming = 0; // counts starts, so that a slow one knows when it is too late
@@ -112,13 +113,14 @@ export function makeRadio({ music, tapes, shelf, hire = hireWorker, store = safe
 
   // ------------------------------------------------------------------------------------------ their songs
 
-  async function playSong(id, options) {
+  /** `apart`: take it apart, although it is long. */
+  async function playSong(id, options, apart = barred) {
     const song = songOf(id);
     if (!song || !mixer) return;
     chosen = id;
     const mine = ++coming;
     const short = song.heard ? song.heard.seconds < SHORT : song.seconds !== null && song.seconds < SHORT;
-    if (short || !lines) {
+    if (short || !lines || apart) {
       let buffer = made.get(id);
       if (!buffer) {
         try {
@@ -127,22 +129,26 @@ export function makeRadio({ music, tapes, shelf, hire = hireWorker, store = safe
           if (mine === coming) refuse(song);
           return;
         }
+        if (apart && !short) barred = true; // so it was a good file, and the page that didn't let it play
         made.set(id, buffer);
-        for (const old of made.keys()) if (made.size > 2 && old !== id) made.delete(old);
+        for (const old of made.keys()) if (made.size > (short ? 2 : 1) && old !== id) made.delete(old); // a long one fills 90 MB
       }
       if (mine !== coming || !mixer || station !== 'yours') return;
       song.seconds = buffer.duration;
       const player = mixer.players[side];
       side = 1 - side;
       const tape = { name: song.name, seconds: buffer.duration, buffers: { all: buffer } };
-      put({ program: onPlayer(player, tape, null, song.heard || { bpm: 120, first: 0, sure: 0, drop: null, loud: [], level: -16, peak: 1, loop: null }), id }, options);
+      put({ program: onPlayer(player, tape, null, song.heard || { bpm: 120, first: 0, sure: 0, drop: null, loud: [], level: -16, peak: 1, loop: null }), id, lasts: short ? 0 : Math.max(5, buffer.duration - TAIL) }, options);
       return;
     }
     const l = lines[line];
     line = 1 - line;
     const url = browser.URL.createObjectURL(song.blob);
     l.el.onerror = () => {
-      if (air?.url === url) refuse(song);
+      if (air?.url !== url) return;
+      // Either this file is broken, or the page's home forbids it to play any. Taking it apart finds out which.
+      if (song.blob.size >= BIG) return refuse(song);
+      playSong(id, options, true);
     };
     put({ program: onLine(l, song.name, url, song.heard), id, url }, options);
   }
@@ -199,7 +205,7 @@ export function makeRadio({ music, tapes, shelf, hire = hireWorker, store = safe
       song.state = 'ready';
     } catch {
       // It can't be taken apart. Perhaps the browser can still play it: that shows when somebody wants to hear it.
-      song.state = 'ready';
+      if (song.state !== 'refused') song.state = 'ready'; // unless somebody has tried that in the meantime
     }
     busy = false;
     change();
@@ -306,13 +312,14 @@ export function makeRadio({ music, tapes, shelf, hire = hireWorker, store = safe
       return songs.map((s) => ({ name: s.name, seconds: s.seconds, state: s.state, playing: air?.id === s.id, beats: s.heard && s.heard.sure >= 0.25 ? s.heard.bpm : 0 }));
     },
 
-    async add(files) {
+    async add(given) {
+      const files = Array.from(given || []); // before anything else: a browser empties its list when the event is over
       await look();
       let added = 0;
       let refused = 0;
       let word = '';
       let first = null;
-      for (const file of Array.from(files || [])) {
+      for (const file of files) {
         if (!file || !file.size || !(ENDS.test(file.name || '') || TYPES.test(file.type || ''))) {
           refused++;
           continue;
@@ -335,6 +342,7 @@ export function makeRadio({ music, tapes, shelf, hire = hireWorker, store = safe
         }
       }
       if (refused && !added) word = NOT_THIS;
+      else if (refused && !word) word = refused === 1 ? 'One of them is no music.' : `${refused} of them are no music.`;
       say(word);
       if (added) {
         attend();
@@ -450,7 +458,7 @@ export function makeRadio({ music, tapes, shelf, hire = hireWorker, store = safe
         return;
       }
       air.since ??= t;
-      if (air.over || flow || dive || step > 1 || t - air.since < (air.piece === undefined ? ROUND : STAY)) return;
+      if (air.over || flow || dive || step > 1 || t - air.since < (air.lasts || (air.piece === undefined ? ROUND : STAY))) return;
       if (air.piece !== undefined ? tapes.full((piece + 1) % count()) : playable().length > 1) {
         air.over = true;
         radio.next({ seconds: 4 });

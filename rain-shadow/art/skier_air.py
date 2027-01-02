@@ -11,7 +11,7 @@ def air(clothes, hung, names):
     for i, k in enumerate(names):
         c = clothes.all[k][0]; n = c['net']['n']
         if 'along' in c:        # a hood
-            free = np.clip(c['along'] * 1.6, 0, 1) * (c['pin'] < .5) * (.45 if k == 'hoodUp' else .8); free = free * (1 - c['face'] * (k == 'hoodUp')); out.append(np.stack([.004 / MOST * (free > 0), .03 / MOST * free, free, 0 * free], 1)); continue
+            free = np.clip(c['along'] * 1.6, 0, 1) * (c['pin'] < .5) * .8; out.append(np.stack([.004 / MOST * (free > 0), .03 / MOST * free, free, 0 * free], 1)); continue
         p = c['p']; free = np.zeros(n); room = np.full(n, 1.)
         for q in poses:
             m = clothes.pose(q); x = hung[q][i][:n]

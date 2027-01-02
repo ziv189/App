@@ -26,7 +26,7 @@ function made(x, z, dx, dz, order) {
   const list = near(x, z);
   for (let i = list ? list.length - 1 : -1; i >= 0; i--) {
     const p = list[i];
-    const s = (!p.net || p.order <= order) && p.made ? p.made(x, z, dx, dz) : null;
+    const s = !p.unseen && (!p.net || p.order <= order) && p.made ? p.made(x, z, dx, dz) : null;
     if (!s) continue;
     _by = p.order;
     return s;

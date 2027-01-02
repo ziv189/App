@@ -4,14 +4,14 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AIR, checkWords, GROUND, HELPS, near, over, ride, rolling, round, startAt, under } from './coach.js';
-import { gx } from '../src/sim/land/map.js';
+import { meadow } from './meadow.js';
 import { height, POUR, SHIFT } from '../src/sim/world.js';
 
 /** Where the head points. */
 const up = ({ x, y, z, w }) => ({ x: 2 * (x * y - w * z), z: 2 * (y * z + w * x) });
 
 /** Rolls along, drags the hand on that side, and taps Push. */
-function handPlant({ x = gx(1122), z = 0, help = 'session', side = -1, speed = 9, drag = true, push = true, switched = false } = {}) {
+function handPlant({ x = meadow().x, z = meadow().z, help = 'session', side = -1, speed = 9, drag = true, push = true, switched = false } = {}) {
   let top = 0;
   let lies = 0; // how far over the body lies to the left a tenth of a second later, 1 is flat
   let off = NaN;
@@ -41,7 +41,7 @@ function handPlant({ x = gx(1122), z = 0, help = 'session', side = -1, speed = 9
 
 describe('Over one hand', () => {
   test('drag a hand, tap Push, and you go over the top of that arm: both sides, every level, snow and sand', () => {
-    for (const [where, x, z] of [['the yard', -1022, 0], ['the flat behind the dune', SHIFT.toeX - 14, SHIFT.z]]) {
+    for (const [where, x, z] of [['the meadow', meadow().x, meadow().z], ['the flat behind the dune', SHIFT.toeX - 14, SHIFT.z]]) {
       for (const help of HELPS) {
         for (const side of [-1, 1]) {
           const label = `${where}, ${help}, ${side < 0 ? 'left' : 'right'} hand`;
@@ -78,7 +78,7 @@ describe('Over one hand', () => {
         const r = ride({
           help,
           seconds: 2.6,
-          setup: (s) => startAt(s, { x: -480, z: 0, speed: 11 }),
+          setup: (s) => startAt(s, { ...meadow(), speed: 11 }),
           player: (pad, t) => {
             if (t < 0.2 || t > until) return;
             pad.lx = pad.rx = -0.9;

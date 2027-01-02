@@ -23,20 +23,17 @@ function nearby(near, full) {
 }
 
 export async function loadSkier() {
-  const { cloth: c, gear: g } = await json('skier');
+  const { cloth: c } = await json('skier'); // what isn't cloth has a file of its own, see skiergear.js
   return {
     cloth: {
       points: c.points, corners: c.corners,
       place: places(c), // three times all points: how they hang in each of the three poses
       hold: list(c.hold, Uint32Array), share: list(c.share, Uint32Array), part: list(c.part, Uint32Array), // four bytes in one number
       around: list(c.around, Uint16Array),
-      few: c.few, near: nearby(list(c.near, Uint32Array), list(c.full, Uint16Array)), draw: c.draw, parents: list(c.parents, Uint32Array), air: list(c.air, Uint32Array), // what the chip moves, see skierflow.js
+      few: c.few, near: nearby(list(c.near, Uint32Array), list(c.full, Uint16Array)), parents: list(c.parents, Uint32Array), air: list(c.air, Uint32Array), // what the chip moves, see skierflow.js
       point: list(c.point, Uint16Array), side: list(c.side, Uint16Array), uv: list(c.uv, Uint16Array), index: list(c.index, Uint16Array),
-    },
-    gear: {
-      corners: g.corners,
-      place: places(g), normal: list(g.normal, Int8Array), uv: list(g.uv, Uint16Array),
-      hold: list(g.hold, Uint8Array), share: list(g.share, Uint8Array), index: list(g.index, Uint16Array),
+      kind: list(c.kind, Uint8Array), // knitted mesh 0, denim 1, fleece 2
+      mm: Float32Array.from(list(c.mm, Uint16Array), (v) => v / 16 - 2000), // where on the cloth each corner is, in millimeters
     },
   };
 }

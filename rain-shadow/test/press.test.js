@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ride } from './yard.js';
 
-const FLAT = { at: [1525, 3800], speed: 13, seconds: 3.5 };
+const FLAT = { speed: 13, seconds: 3.5 };
 const over = (a, b, what) => assert.ok(a > b, `${what}: ${a}, and it should be over ${b}`);
 const under = (a, b, what) => assert.ok(a < b, `${what}: ${a}, and it should be under ${b}`);
 

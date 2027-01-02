@@ -14,8 +14,8 @@ test('every jump but Pour has walls, and all of them together stay small', () =>
   const group = new THREE.Group();
   makeWalls(group).load();
   const many = group.children.reduce((sum, m) => sum + m.geometry.index.count / 3, 0);
-  assert.ok(many > 30000 && many < 70000, `${many} triangles`);
-  for (const m of group.children) assert.ok(m.geometry.boundingSphere.radius < 250, m.name); // and no hole in the numbers
+  assert.ok(many > 30000 && many < 90000, `${many} triangles`);
+  for (const m of group.children) assert.ok(m.geometry.boundingSphere.radius < 300, m.name); // and no hole in the numbers. Seven Courses is 500 m long
   for (const p of jumps()) for (const side of [-1, 1]) assert.ok(aroundJump(p, side).places.every((q) => Number.isFinite(q.top.y + q.foot.y)), p.name);
 });
 
@@ -35,7 +35,8 @@ test('the strips with old tracks lie on their lanes and not on each other', () =
     const long = Math.round((l.x0 - l.x1) / STRIP.long);
     assert.ok(l.col + long <= STRIP.picture[0], l.name);
     for (const o of LANES) if (o !== l && o.row === l.row && o.col >= l.col) assert.ok(o.col > l.col + long, `${l.name} and ${o.name}`);
-    for (const p of jumps()) if (Math.abs(p.lip.z - l.z) < 1) assert.ok(p.lip.x < l.x0 - 20 && p.lip.x > l.x1, p.name);
+    // The Roast lies behind the end of Last Call's strip, and has no picture of old tracks.
+    for (const p of jumps()) if (Math.abs(p.lip.z - l.z) < 1 && p.name !== 'The Roast') assert.ok(p.lip.x < l.x0 - 20 && p.lip.x > l.x1, p.name);
   }
 });
 

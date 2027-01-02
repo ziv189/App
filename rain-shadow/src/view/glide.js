@@ -25,6 +25,9 @@ const FEEL = {
   // Further off your line as a jump goes on, so that you don't hide your own landing. Only a little: the filmers go one
   // to three meters, but from there half of you is a dark shape in front of dark trees.
   aside: 0.4,
+  // In flow you leave yourself behind in the air (flow/echo.js). From right behind you they would fly into the lens, so there the
+  // camera steps out to the side and back. For the landing it comes most of the way home.
+  flowAside: 6.4, flowBack: 1, flowLong: -1.9, flowUp: 0.4, flowHome: 1.4, // on a long flight it comes nearly beside you
   rides: 0.52, // share of the jump the camera goes up with you
   // Where your middle sits in the picture: 0 is the top edge, 1 the bottom.
   flat: 0.53, slope: 0.62, rising: 0.45, falling: 0.38,
@@ -82,7 +85,7 @@ export function makeGlide(camera) {
   const onRail = { x: 0, v: 0 }; // 0 on the snow, 1 on a rail
   const spot = makePlace();
 
-  const glide = { camera, update, steady: false };
+  const glide = { camera, update, steady: false, flow: 0 }; // flow: how much of it, 0 to 1
 
   function remember(x, z) {
     if (count > 0) {
@@ -147,6 +150,18 @@ export function makeGlide(camera) {
       if (free) return ASIDE[k];
     }
     return 0;
+  }
+
+  /** Does a tree stand between you and a camera so far off to the side? */
+  function hides(s, distance, side) {
+    behind(s.p.x, s.p.z, distance);
+    const x = at.x - dir.z * side;
+    const z = at.z + dir.x * side;
+    for (let k = 0.25; k <= 1; k += 0.25) {
+      const tree = W.treeAt(s.p.x + (x - s.p.x) * k, s.p.z + (z - s.p.z) * k, 1.1);
+      if (tree && tree.y + tree.height > s.p.y - 1.5) return true;
+    }
+    return false;
   }
 
   /** A rail is ground too, for whoever films somebody on it: a camera under its top edge would see nothing but the rail. */
@@ -222,7 +237,8 @@ export function makeGlide(camera) {
     const level = flying ? 1 : Math.sqrt(Math.max(0.3, s.n.y));
     // A jump is filmed from closer, and only when the landing comes the camera drops back (five of the later clips).
     const part = flying ? airTime / Math.max(0.1, flight) : 0;
-    const jump = flying ? big * (FEEL.closer * (1 - ramp(part, 0.35, 0.6)) + FEEL.flying * ramp(part, 0.45, 0.85)) : FEEL.closer * ramp(s.lipIn, 0.7, 0.25) * ramp(s.speed, 7, 11);
+    const wide = glide.steady ? 0 : glide.flow * big * ramp(flight, 1, 1.9);
+    const jump = flying ? mix(big * (FEEL.closer * (1 - ramp(part, 0.35, 0.6)) + FEEL.flying * ramp(part, 0.45, 0.85)), mix(FEEL.flowBack, FEEL.flowLong, ramp(flight, 1.6, 2.6) * ramp(s.landIn, 1.1, 1.6)), wide) : FEEL.closer * ramp(s.lipIn, 0.7, 0.25) * ramp(s.speed, 7, 11);
     const distance = (FEEL.behind + FEEL.fast * ramp(s.speed, 8, 17) + FEEL.crouched * s.crouch + FEEL.landed * ramp(settle, 0, 0.5)) * level + jump;
     pull(back, distance, settle > 0 ? 5.5 : 3.4, dt);
 
@@ -230,7 +246,9 @@ export function makeGlide(camera) {
     const w1 = Math.sin(clock * 2.7) * calm;
     const w2 = Math.sin(clock * 4.46 + 1.3) * calm;
     if (!flying) way = s.windDir < 0 ? -1 : 1;
-    pull(aside, glide.steady ? 0 : FEEL.aside * way * big * ramp(part, 0.3, 0.75), flying ? 3.2 : 2, dt);
+    const usual = FEEL.aside * ramp(part, 0.3, 0.75);
+    const out = wide > 0 ? mix(usual, s.landIn < clamp(0.42 * flight, 0.6, 1.5) || hides(s, back.x, FEEL.flowAside * way) ? FEEL.flowHome : FEEL.flowAside, wide) : usual;
+    pull(aside, glide.steady ? 0 : way * big * out, flying ? 3.2 + 0.8 * wide : 2, dt);
     pull(onRail, rail !== null ? 1 : 0, 4, dt);
     const side = FEEL.side + FEEL.railSide * onRail.x + aside.x + 0.07 * w1 + 0.03 * w2;
     pull(dodge, around(s, back.x, side), 7, dt);
@@ -279,7 +297,7 @@ export function makeGlide(camera) {
     let yT = f + FEEL.height;
     if (mode === 3) yT = Math.max(yT, s.base.y + FEEL.railHeight); // up there before the camera gets to where it begins
     if (flying) {
-      yT = Math.max(yT, mix(yT, s.p.y, FEEL.rides * big));
+      yT = Math.max(yT, mix(yT, s.p.y, FEEL.rides * big)) + FEEL.flowUp * wide;
       if (sees > 0) {
         const need = clears(landing.x, landing.y - 0.8, landing.z, cx, cz, 0.55);
         yT = mix(yT, clamp(need, yT, Math.max(yT, s.p.y + 0.5)), sees);
@@ -333,7 +351,7 @@ export function makeGlide(camera) {
     pull(roll, clamp(lean, -FEEL.leanMost, FEEL.leanMost) + 0.018 * w1, 4.6, dt);
 
     // Toed in toward you, so you sit a little off center and what comes next has room.
-    const beyond = 1.6 * (1 - fell);
+    const beyond = 1.6 * (1 - fell) - 2.6 * clamp((Math.abs(aside.x) - FEEL.flowHome) / FEEL.flowAside, 0, 1); // in flow those behind you get some room too
     const yaw = Math.atan2(-(px - cx + dir.x * beyond), -(pz - cz + dir.z * beyond));
     camera.position.set(cx, eyeY, cz);
     camera.rotation.set(pitch.x, yaw, -roll.x, 'YXZ');

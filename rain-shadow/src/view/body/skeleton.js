@@ -39,7 +39,7 @@ const places = [
   ['neck', 0, back + SIZE.neck, 0.02],
   ['head', 0, back + SIZE.neck + SIZE.nape, 0.01],
   ['hoodDown', 0, back + SIZE.neck, 0.09],
-  ['hoodUp', 0, back + SIZE.neck + SIZE.nape, 0.01],
+  ['chain', 0, back + SIZE.neck + 0.04, 0.09], // the chain round the neck swings about the nape
   // Four flaps make the hem of the jacket. They hang from the belt.
   ['hemFront', 0, hip + 0.09, -0.13],
   ['hemBack', 0, hip + 0.09, 0.13],

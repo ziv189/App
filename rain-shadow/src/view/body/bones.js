@@ -49,7 +49,7 @@ export function writeBones(b, s, dt) {
   bone(b, BONE.chest, f.chest, at.back);
   bone(b, BONE.neck, f.neck, at.neck);
   bone(b, BONE.head, f.head, at.nape);
-  bone(b, BONE.hoodUp, f.head, at.nape);
+  bone(b, BONE.chain, cloth.chain.frame, cloth.chain.at);
   copy(_p, at.neck);
   step(_p, f.chest, 0, 0, -0.07);
   const { move } = cloth.hood;

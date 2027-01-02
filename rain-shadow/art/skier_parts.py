@@ -30,7 +30,7 @@ class Sheet:
 def put(sheets, size, gap=3):
     """Finds every sheet a place on the picture: the very long ones side by side at the left, the others in rows beside them.
     Sheets with the same name share one."""
-    all_ = sorted({s.name: s for s in sheets}.values(), key=lambda s: -s.px[1]); where, left = {}, gap
+    all_ = sorted({s.name: s for s in sheets}.values(), key=lambda s: (-s.px[1], -s.px[0])); where, left = {}, gap
     for s in [s for s in all_ if s.px[1] > size * .6]: where[s.name] = (left, gap); left += s.px[0] + gap
     x, y, high = left, gap, 0
     for s in [s for s in all_ if s.name not in where]:
@@ -61,15 +61,15 @@ def mesh(b, sheets, where, size):
     N = m[same]; N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12; return dict(p=P, n=N, uv=U, index=I, share=W, tri=T, right=np.array(R))
 
 def pictures(sheets, where, size):
-    """Lets every sheet paint itself. Answers black and white color, tilt, rough, metal."""
-    out = {k: np.full((size, size, n), f, np.float32) for k, n, f in (('black', 3, .02), ('white', 3, .5), ('tilt', 2, 0.), ('rough', 1, .6), ('metal', 1, 0.))}; on = np.zeros((size, size), np.uint8)
+    """Lets every sheet paint itself. Answers color, tilt, rough, metal."""
+    out = {k: np.full((size, size, n), f, np.float32) for k, n, f in (('color', 3, .1), ('tilt', 2, 0.), ('rough', 1, .6), ('metal', 1, 0.))}; on = np.zeros((size, size), np.uint8)
     for s in {s.name: s for s in sheets}.values():
         w, h = s.px; x, y = where[s.name]; u, v = np.meshgrid((np.arange(w) + .0) / (w - 1), (np.arange(h) + .0) / (h - 1)); mx, my = (u * (s.p.shape[1] - 1)).astype(np.float32), (v * (s.p.shape[0] - 1)).astype(np.float32)
         p = cv2.remap(s.p.astype(np.float32), mx, my, cv2.INTER_LINEAR); got = s.paint(u, v, p); high = got.get('high', np.zeros((h, w)))
         du = np.linalg.norm(np.gradient(p, axis=1), axis=2) + 1e-5; dv = np.linalg.norm(np.gradient(p, axis=0), axis=2) + 1e-5
         t = np.stack([-np.gradient(high, axis=1) / du, np.gradient(high, axis=0) / dv], -1); t = t / np.sqrt(1 + (t * t).sum(-1, keepdims=True)); at = (slice(y, y + h), slice(x, x + w)); on[at] = 1
         full = lambda a, n: np.broadcast_to(np.asarray(a, np.float32) if np.ndim(a) in (0, 1, 3) else np.asarray(a, np.float32)[..., None], (h, w, n))
-        out['black'][at] = full(got['black'], 3); out['white'][at] = full(got.get('white', got['black']), 3); out['tilt'][at] = t; out['rough'][at] = full(got.get('rough', .6), 1); out['metal'][at] = full(got.get('metal', 0.), 1)
+        out['color'][at] = full(got['color'], 3); out['tilt'][at] = t; out['rough'][at] = full(got.get('rough', .6), 1); out['metal'][at] = full(got.get('metal', 0.), 1)
     for k, a in out.items():
         o = on.copy()
         for _ in range(3):

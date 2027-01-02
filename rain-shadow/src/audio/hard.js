@@ -7,7 +7,7 @@ import { clamp, mix, ramp } from '../sim/vec.js';
 /** One voice for each, in the order of `rig.hard`. */
 export const STEEL = 0, PLASTIC = 1, WOOD = 2, TIN = 3, STONE = 4;
 const MADE = { steel: STEEL, plastic: PLASTIC, wood: WOOD };
-const GROUND = { 10: STONE, 11: TIN, 12: STEEL, 13: WOOD, 14: STONE }; // by the numbers of the surfaces (sim/numbers.js)
+const GROUND = { 10: STONE, 11: TIN, 12: STEEL, 13: WOOD, 14: STONE, 19: STONE }; // by the numbers of the surfaces (sim/numbers.js)
 
 /** What is under this skier: one of the above, or -1 for everything that is soft. */
 export const hardUnder = (s) => (s.mode === 3 ? MADE[s.railMade] ?? STEEL : GROUND[s.surface] ?? -1);

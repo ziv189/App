@@ -1,9 +1,10 @@
 // Riders who never stop doing something: tricks over the jumps, and presses, butters, slashes and hands on the snow between
 // them. How long does one combination live, how far does its number climb, and who falls?
 //
-//   node tools/links.mjs <place> [--tries 30] [--help cruise] [--limit real] [--dice 5] [--meters 800] [--seconds 60] [--aside 10] [--without] [--tell]
+//   node tools/links.mjs <place> [--tries 30] [--help cruise] [--limit real] [--dice 5] [--meters 800] [--seconds 60] [--aside 10] [--without] [--tell] [--who good] [--way "x,z x,z ..."]
 //
-// --without leaves out everything between the jumps, so the two can be compared. --tell writes down the best run. --aside
+// --without leaves out everything between the jumps, so the two can be compared. --tell writes down the best run. --who first, good or superb: everybody is
+// one of those. --aside
 // starts so many meters to the right of the middle.
 
 import { ride } from './try.mjs';
@@ -40,16 +41,28 @@ const MOVES = {
   hop: [1, (pad, t, side) => { if (t < 0.42) { pad.lt = pad.rt = 0.95; if (t > 0.1) bumper(pad, side); } }],
 };
 
+/** Lines that do not go straight on to their end. */
+const BENDS = { seven: [[1545, 3850], [1508, 3849], [1474, 3841], [1226, 3698]] };
+/**
+ * Three people. `slop` seconds are how far off their hands are, `links` how often they do something on the snow when there is
+ * time, `pops` how often they remember to pop, `kinds` what they throw, `hold` how long they wind up.
+ */
+export const PEOPLE = {
+  first: { slop: 0.11, links: 0.12, pops: 0.6, kinds: ['straight', 'straight', 'spin'], hold: 0.3, far: 360, grabs: 0.5, moves: ['slash', 'half turn', 'hand drag', 'hop'] },
+  good: { slop: 0.04, links: 0.4, pops: 0.95, kinds: ['straight', 'spin', 'spin', 'flip', 'cork'], hold: 0.45, far: 720, grabs: 0.7 },
+  superb: { slop: 0.015, links: 1, pops: 1, kinds: ['spin', 'cork', 'cork', 'flip'], hold: 0.75, far: 9999, grabs: 0.9 },
+};
+
 const known = new Map();
 /** Every jump of a line for somebody who only pops: where it throws you, and how long that is. */
-function jumpsOf(place, help, limit, meters) {
-  const key = `${place} ${help} ${limit}`;
+function jumpsOf(place, help, limit, meters, way, seconds) {
+  const key = `${place} ${help} ${limit} ${way}`;
   if (known.has(key)) return known.get(key);
   const P = W.PLACES[place];
   const list = [];
   let from = null;
   ride({
-    place, help, limit, pop: true, seconds: 60,
+    place, help, limit, pop: true, seconds, ...(way ? { way } : {}),
     hands(pad, s) {
       if (s.mode === 1 && !from) from = { x: s.p.x, z: s.p.z, air: 0 };
       else if (s.mode !== 1 && from) {
@@ -64,12 +77,14 @@ function jumpsOf(place, help, limit, meters) {
   return list;
 }
 
-export function rider({ place, help, limit, random, skill, seconds, meters, aside = 0, links = true }) {
+export function rider({ place, help, limit, random, skill, seconds, meters, aside = 0, links = true, who = null, way = null }) {
   const P = W.PLACES[place];
   const pick = (list) => list[Math.floor(random() * list.length)];
-  const slop = [0.05, 0.03, 0.015][skill];
-  const KINDS = [['straight', 'spin', 'spin'], ['spin', 'spin', 'flip', 'cork'], ['spin', 'cork', 'cork', 'flip']][skill];
-  const jumps = jumpsOf(place, help, limit, meters);
+  const me = who ? PEOPLE[who] : null;
+  const slop = me ? me.slop : [0.05, 0.03, 0.015][skill];
+  const KINDS = me ? me.kinds : [['straight', 'spin', 'spin'], ['spin', 'spin', 'flip', 'cork'], ['spin', 'cork', 'cork', 'flip']][skill];
+  const most = me ? me.far : Infinity; // degrees they would dare
+  const jumps = jumpsOf(place, help, limit, meters, way, seconds);
   /** What to do over the next jump, by somebody who knows how long it is. */
   const next = (s) => {
     let air = 0;
@@ -84,7 +99,7 @@ export function rider({ place, help, limit, random, skill, seconds, meters, asid
     let kind = pick(KINDS);
     if (air < 1.15 && kind === 'cork') kind = 'spin';
     if (air < 1.05 && kind === 'flip') kind = 'spin';
-    return { kind, hold: kind === 'straight' || kind === 'flip' ? 0 : [0.25, 0.45, 0.75][skill] * (0.7 + random() * 0.5), dir: pick([1, -1]), y: kind === 'flip' ? pick([-1, -1, 1]) : kind === 'cork' ? -0.55 : 0, grab: pick(['lt', 'rt', null]), late: (random() - 0.5) * 2 * slop, off: (random() - 0.5) * 2 * slop };
+    return { kind, hold: kind === 'straight' || kind === 'flip' ? 0 : (me ? me.hold : [0.25, 0.45, 0.75][skill]) * (0.7 + random() * 0.5), pops: !me || random() < me.pops, dir: pick([1, -1]), y: kind === 'flip' ? pick([-1, -1, 1]) : kind === 'cork' ? -0.55 : 0, grab: me ? (random() < me.grabs ? pick(['lt', 'rt']) : null) : pick(['lt', 'rt', null]), late: (random() - 0.5) * 2 * slop, off: (random() - 0.5) * 2 * slop };
   };
   const out = { combos: [], log: [], falls: [], done: {}, jumps: 0 };
   let score = null;
@@ -96,7 +111,7 @@ export function rider({ place, help, limit, random, skill, seconds, meters, asid
   const Z = P.z + 3240 + P.fx * aside;
   const r = ride({
     ...(aside ? { from: [X, Z, (Math.atan2(P.fx, -P.fz) * 180) / Math.PI, P.speed] } : { place }), help, limit, seconds,
-    way: [[X + P.fx * 40, Z + P.fz * 40], [X + P.fx * 1500, Z + P.fz * 1500]],
+    way: way || [[X + P.fx * 40, Z + P.fz * 40], ...(BENDS[place] ?? [[X + P.fx * 1500, Z + P.fz * 1500]])],
     hands(pad, s, t) {
       if (!score) {
         score = makeScore(s);
@@ -133,9 +148,10 @@ export function rider({ place, help, limit, random, skill, seconds, meters, asid
         }
         if (links && !move && s.mode === 0 && t > rest && s.lipIn > 1 && s.speed > 6 && s.pivot === 0) {
           const free = snowAhead(s) - 1;
-          const names = Object.keys(MOVES).filter((n) => MOVES[n][0] < free && !lately.includes(n) && (n !== 'slash' || s.speed > 11));
+          const names = (me?.moves ?? Object.keys(MOVES)).filter((n) => MOVES[n][0] < free && !lately.includes(n) && (n !== 'slash' || s.speed > 11));
           rest = t + 0.2;
-          if (names.length) {
+          if (names.length && me && random() > me.links) rest = t + 1;
+          else if (names.length) {
             const name = pick(names);
             lately.push(name);
             if (lately.length > 5) lately.shift();
@@ -150,7 +166,7 @@ export function rider({ place, help, limit, random, skill, seconds, meters, asid
           return;
         }
         if (s.mode === 3 && links && s.slide.time > 0.15 && s.slide.time < 0.25 && ends > 0.9 && plan.dir > 0) pad.lb = 1;
-        if (ends < 0.8 && ends > Math.max(0.004, plan.late + 0.02)) pad.lt = pad.rt = 0.95;
+        if (plan.pops && ends < 0.8 && ends > Math.max(0.004, plan.late + 0.02)) pad.lt = pad.rt = 0.95;
         if (ends < plan.hold) bumper(pad, plan.dir);
         if (plan.y && ends < 0.25) both(pad, plan.y);
       } else if (s.mode === 1) {
@@ -166,7 +182,7 @@ export function rider({ place, help, limit, random, skill, seconds, meters, asid
           const step = over ? 360 : 180;
           const opened = is + total * (left + (s.tuck / 4.4) * (TUCK - 1) * s.tuck * 0.5);
           const folded = is + total * (left + (TUCK - 1) * Math.max(0, left - 0.35));
-          if (!goal && s.airTime > 0.25) goal = Math.max(Math.ceil((opened - 30) / step) * step, skill > 0 ? Math.floor((folded - 20) / step) * step : 0);
+          if (!goal && s.airTime > 0.25) goal = Math.max(Math.ceil((opened - 30) / step) * step, skill > 0 ? Math.min(most, Math.floor((folded - 20) / step) * step) : 0);
           const needs = goal - opened;
           if (goal && needs > 4 && left > 0.1) {
             // A hand on a ski folds you halfway. If that is enough, it is the better way to get there.
@@ -187,7 +203,7 @@ export function rider({ place, help, limit, random, skill, seconds, meters, asid
   return out;
 }
 
-const ENDS = { starters: 300, mains: 290, flambe: 270, cutlery: 200, grinder: 90, potluck: 262 }; // meters to where a line is over
+const ENDS = { starters: 300, mains: 290, flambe: 270, cutlery: 200, grinder: 90, potluck: 262, seven: 1050, stairs: 225 }; // meters to where a line is over
 
 const at = (list, k) => list.slice().sort((a, b) => a - b)[Math.floor((list.length - 1) * k)] ?? 0;
 
@@ -201,10 +217,12 @@ if (process.argv[1]?.endsWith('links.mjs')) {
   const [without, tell] = [flag('without'), flag('tell')];
   const [tries, limit, dice, meters, seconds] = [Number(take('tries', 30)), take('limit', 'real'), Number(take('dice', 5)), Number(take('meters', 0)), Number(take('seconds', 60))];
   const only = take('help', null);
+  const who = take('who', null);
+  const way = take('way', null)?.trim().split(/\s+/).map((p) => p.split(',').map(Number)) ?? null;
   const aside = Number(take('aside', 0));
   for (const place of args) for (const help of only ? [only] : ['cruise', 'session', 'feet']) {
     const runs = [];
-    for (let n = 0; n < tries; n++) runs.push({ skill: n % 3, ...rider({ place, help, limit, random: makeRandom(dice * 1000 + n), skill: n % 3, seconds, meters: meters || ENDS[place] || 500, aside, links: !without }) });
+    for (let n = 0; n < tries; n++) runs.push({ skill: n % 3, ...rider({ place, help, limit, who, random: makeRandom(dice * 1000 + n), skill: who ? Object.keys(PEOPLE).indexOf(who) : n % 3, seconds, meters: meters || (way ? 1e9 : ENDS[place] || 500), aside, way, links: !without }) });
     const longest = runs.map((r) => Math.max(0, ...r.combos.map((c) => c.long)));
     const times = runs.map((r) => Math.max(1, ...r.combos.map((c) => c.times)));
     const whys = {};

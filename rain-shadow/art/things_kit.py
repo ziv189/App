@@ -14,6 +14,7 @@ import numpy as np
 from mathutils import Matrix, Vector, noise as mnoise
 from mathutils.bvhtree import BVHTree
 from scipy import ndimage as nd
+from scipy.spatial import cKDTree
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
@@ -301,7 +302,7 @@ class Model:
                 a = j / n * 2 * math.pi; lee = .5 + .5 * math.cos(a - w); far = r * .8 + (wide * (.55 + .75 * lee ** 2) * (1 + .25 * mnoise.noise(Vector((math.cos(a) * 1.3, math.sin(a) * 1.3, z))))) * k
                 h = high * (.55 + .6 * lee) * (1 - k) ** 1.7 * (1 + .5 * mnoise.noise(Vector((math.cos(a) * 2 + k, math.sin(a) * 2, z + 4)))) - .035 * k ** 2 - .004; row.append((math.cos(a) * far, math.sin(a) * far, h))
             G.append(row)
-        return self.net(np.array(G), 'snow', M=M, flag='drape', **look)
+        return self.net(np.array(G)[::-1], 'snow', M=M, flag='drape', **look)  # from outside to inside, so that it is seen from above
 
     # -------------------------------------------------------------------------------- finish
     def mesh(self, name=None, strong=True):
@@ -339,6 +340,8 @@ class Model:
         s = np.bincount(f, c, n); k = np.maximum(1, np.bincount(f, minlength=n)); v = np.clip(dark + (1 - dark) * (s / k / free) ** soft, 0, 1)
         if ground:  # what goes on under the snow is as bright down there as where it goes in, or its foot would look burned
             deep = P[:, 2] < low + .01; seen = np.where(deep, 0, v)[T].max(1); best = np.zeros(n); np.maximum.at(best, f, np.repeat(seen, 3)); v = np.where(deep, best, v)
+            lost = deep & (v <= 0)  # and what only touches other corners down there takes most of the light that is found above it
+            if lost.any() and (~deep).any(): v[lost] = v[~deep][cKDTree(P[~deep]).query(P[lost], min(24, int((~deep).sum())))[1]].reshape(int(lost.sum()), -1).max(1) * .8
         for r, b in zip(self.rows, base): r['ao'] = v[b:b + len(r['P'])] if r['sheet'] != 'snow' else .35 + .65 * v[b:b + len(r['P'])]  # light goes through snow, so its corners are never black
         bpy.data.objects.remove(o)
         if ground: bpy.data.objects.remove(g)

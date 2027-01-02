@@ -52,6 +52,7 @@ export function groundStep(s, h, dt) {
   s.setting = s.crouch * ramp(s.lipIn, 0.75, 0.45);
   lookAfter(s, h, dt);
   s.shaky = Math.max(0, s.shaky - dt / 0.9);
+  if (s.surface.rough) s.shaky = Math.max(s.shaky, s.surface.rough * ramp(s.speed, 1, 5)); // down a flight of steps
   // A moment too late to bend your knees is not too late: legs are springs.
   if (s.almost) {
     if (s.time - s.landedAt > 0.15) s.almost = false;

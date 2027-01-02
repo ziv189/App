@@ -39,11 +39,11 @@ class Near:
         """How far every point has to be moved to be `gap` outside."""
         far, i = self.tree.query(x, distance_upper_bound=reach); on = far < reach; i = np.where(on, i, 0); out = ((x - self.p[i]) * self.n[i]).sum(1); return self.n[i] * (np.maximum(0, gap - out) * on)[:, None]
 
-def drape(b, net, p, goal, pin, cut_, pictures=10, quality=5, mass=.0006, tension=25., compress=None, bending=.05, friction=3., gap=.002, air=2., soft_=None, solid=None):
+def drape(b, net, p, goal, pin, cut_, pictures=10, quality=5, mass=.0006, tension=25., compress=None, bending=.05, friction=3., gap=.002, air=2., soft_=None, solid=None, full=0.):
     """`p`: where the cloth hangs in the pose `goal`, `cut_`: the same points on a garment that lies there without any pull.
     `soft_`: points that only move a little. `solid`: what it hangs on, if that is not the bare body with boots."""
     t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, pictures; sc.render.fps = 30
-    skin = solid or one_skin(*body.Body(b, 0., low=True).mesh(goal)); lifted = above(p, skin, .003, .06, net=net); p = np.where((pin > .99)[:, None], p, lifted)
+    skin = solid or one_skin(*body.Body(b, 0., low=True, full=full).mesh(goal)); lifted = above(p, skin, .003, .06, net=net); p = np.where((pin > .99)[:, None], p, lifted)
     s = thing('body', *skin); s.modifiers.new('push', 'COLLISION'); k = s.collision; k.thickness_outer = gap; k.cloth_friction = friction; k.damping = .2
     o = thing('cloth', p, net['faces']); g = o.vertex_groups.new(name='pin'); g.add(np.flatnonzero(pin > .99).tolist(), 1., 'REPLACE')
     if soft_ is not None: g.add([int(i) for i in soft_], .3, 'REPLACE')
@@ -64,16 +64,17 @@ def soft(net, p, still, rounds, pull=.5):
 
 def above(p, under, gap=.005, reach=.07, rounds=3, net=None):
     """Lifts points out of the garment `under` them, (points, squares), until they lie a little outside of it. With `net` the
-    neighbors come along, so no dent is left."""
+    neighbors come along, so no dent is left. Past an open edge of that garment there is nothing to be lifted out of."""
     from mathutils.bvhtree import BVHTree
-    tree = BVHTree.FromPolygons(under[0].tolist(), [list(map(int, f)) for f in under[1]]); p = p.copy()
+    tree = BVHTree.FromPolygons(under[0].tolist(), [list(map(int, f)) for f in under[1]]); p = p.copy(); edge = fit.rim(dict(faces=np.asarray([list(f)[:4] for f in under[1]]), n=len(under[0])))[np.asarray([list(f)[:4] for f in under[1]])].any(1)
     if net is not None: a, _ = fit.near(net); a = fit.diags(1 / np.asarray(a.sum(1)).ravel()) @ a
     for _ in range(rounds):
         move = np.zeros_like(p)
         for i, q in enumerate(p):
-            at, n, _, far = tree.find_nearest(q, reach)
+            at, n, which, far = tree.find_nearest(q, reach)
             if at is None: continue
             n = np.array(n); out = float((q - np.array(at)) @ n)
+            if edge[which] and abs(out) < .8 * far and far > .002: continue
             if out < gap and (out > 0 or far < reach * .9): move[i] = n * (gap - out)
         if net is not None:
             m = move.copy()

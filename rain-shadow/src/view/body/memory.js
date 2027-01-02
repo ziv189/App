@@ -27,8 +27,16 @@ export function makeMemory() {
     sand: 0,
     hard: 0, slipTo: 0, // sliding sideways: how much, and which way it really goes, + to the left
     over: 0, overDir: 1, // riding backward, and over which shoulder to look (1 the left one)
+    sways: 0, // the beat of balancing up on one end of the skis
+    low: 0, seat: 0, // how low a slash is sat, and whether it came right out of a landing
+    held: 0, sit: 0, // seconds in a crouch with nothing ahead, and how far that has become a full squat
+    quiet: 0, style: 0, easy: 0, // seconds of rolling without doing anything, how this one spends them, and how much of that there is
+    backs: 0, loll: 0, // seconds backward, and how calm that has become
+    cheer: 0, cheers: 0, cheersAt: 1, cheersFor: 1, // a fist (1) or both hands at the helmet (2), how much of it, when after the touch, for how long
+    finds: 0, // how far the head has found the landing
     combL: 0, combR: 0, save: 0, // hand on its way to the snow, and how long it has to stay there
     push: 9, pushes: 0, // seconds since the last push, and how many there were
+    poles: false, // without them a push is a step as on skates
     flip: 0, spin: 0, // turning in the air, rad/s: backward, to the left
     tumble: 0, // and head over heels, whichever way
     up: 1, // how upright the body is: 1 standing, -1 upside down
@@ -122,7 +130,7 @@ export function remember(m, s, body, dt) {
   // spin, more than a meter for a big one. On the last meters they come together again.
   const big = ramp(s.wind, 0.2, 0.68);
   m.tall = s.mode === 0 ? ramp(s.wind, 0.03, 0.35) * ramp(s.lipIn, 1.2, 0.75) : 0;
-  m.set = m.tall * big * ramp(s.lipIn, 0.05, 0.2);
+  m.set = m.tall * big * ramp(s.lipIn, 0.06, 0.19);
   m.toe = m.tall * big * ramp(s.lipIn, 0.32, 0.08); // only now the skis begin to turn in
   // On the last meters of the lip the skis already swing round. The shoulders go first.
   const early = mix(0.6, 1, big);
@@ -143,6 +151,7 @@ export function remember(m, s, body, dt) {
   m.hard = ramp(Math.abs(m.slipTo), 0.35, 1.0) * ramp(s.speed, 1, 3.5) * (s.pivot === 0 ? 1 : 0);
 
   m.sand = toward(m.sand, s.sand ? 1 : 0, dt * 4);
+  idling(m, s, dt);
   // Swinging round on the snow the eyes stay on the hill, over the other shoulder. Out of a spin in the air the chest
   // goes on the way it was going, and so does the look (four clips, and none against it).
   let backward = s.switched && s.mode === 0;
@@ -172,6 +181,36 @@ export function remember(m, s, body, dt) {
   m.calm = ramp(s.speed, 2.5, 0.5);
   copy(m.v, s.v);
   qcopy(m.q, s.q);
+}
+
+/** What a body does when its hands have nothing to do, and how a slash is sat. */
+function idling(m, s, dt) {
+  const ground = s.mode === 0 && !s.sand;
+  m.sways = Math.sin(m.clock * 6.9); // 1.1 a second
+  // A slash begins low and ends tall (two clips), and one right out of a landing is sat down into.
+  if (m.hard > 0.3 && s.slashed < 0.25 && m.landed < 0.6 && m.hit > 0.2) m.seat = 1;
+  else if (m.hard < 0.15 || !ground) m.seat = toward(m.seat, 0, dt * 4);
+  m.low = ground ? m.hard * (1 - ramp(s.slashed, 0.45, 1.3)) : 0;
+  const still = ground && Math.abs(s.lean) < 0.15 && s.wind === 0 && s.pivot === 0 && s.pressed === 0 && m.hard < 0.05 && Math.max(m.combL, m.combR) < 0.05;
+  m.held = still && s.crouch > 0.55 ? m.held + dt : 0;
+  m.sit = toward(m.sit, m.held > 0.5 && s.lipIn > (m.sit > 0 ? 1.1 : 1.6) ? 1 : 0, dt * (m.held > 0 ? 2 : 3));
+  m.quiet = still && s.crouch < 0.12 && s.speed > 3 ? m.quiet + dt : 0;
+  if (m.touched) m.style = Math.floor(m.random() * 3);
+  m.easy = toward(m.easy, m.quiet > 0.6 && s.speed > 5 && !s.switched && s.lipIn > 1.6 && m.landed > 1.3 ? 1 : 0, dt * (m.quiet > 0 ? 1.8 : 5));
+  m.backs = ground && s.switched ? m.backs + dt : 0;
+  m.loll = toward(m.loll, m.backs > 1 && s.lipIn > 1.2 && s.crouch < 0.2 && s.wind === 0 ? 1 : 0, dt * 2);
+  // Something to be proud of. Only with hands that have nothing else to do, and gone at once when they have.
+  if (m.touched && m.cheer === 1) m.cheer = 0;
+  if (m.touched && s.proud > 0) {
+    m.cheer = 1;
+    m.cheersAt = 0.8 + 0.4 * m.random();
+    m.cheersFor = 1.2 + 1.1 * m.random();
+  }
+  const won = s.time - s.wonAt;
+  if (won >= 0 && won < 0.3 && m.cheers < 0.1) m.cheer = 2;
+  const now = m.cheer === 2 ? won < (s.speed < 3 ? 9 : 2.4) : m.cheer === 1 && m.landed > m.cheersAt && m.landed < m.cheersAt + m.cheersFor;
+  m.cheers = toward(m.cheers, now && m.quiet > (s.speed > 3 ? 0.15 : -1) && s.crouch < 0.12 && s.lipIn > 1.3 && ground ? 1 : 0, dt * (now ? 3.4 : 5));
+  m.finds = toward(m.finds, s.mode === 1 && s.finds ? 1 : 0, dt * (s.mode === 1 && s.finds ? 10 : 4));
 }
 
 /** Everything about a rail: getting on it, which way you lie across it, swaps, and its kinks. */
@@ -245,6 +284,8 @@ export function forget(m, s) {
   m.rail = m.twists = m.pre = m.hop = m.press = 0;
   m.off = false;
   m.peak = m.wind = m.hard = m.slipTo = m.over = m.tall = m.set = m.toe = m.dive = m.folds = m.combL = m.combR = m.flip = m.spin = m.tumble = m.fold = m.uneven = m.corked = m.short = m.waits = m.bows = 0;
+  m.low = m.seat = m.held = m.sit = m.quiet = m.easy = m.backs = m.loll = m.cheers = m.cheer = m.finds = 0;
+  m.style = Math.floor(m.random() * 3);
   m.sand = s.sand ? 1 : 0;
   m.round[0] = m.round[1] = 0;
   copy(m.v, s.v);

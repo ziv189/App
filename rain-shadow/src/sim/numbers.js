@@ -56,6 +56,11 @@ export const SURFACES = {
   brine: { id: 15, kind: 'water', friction: 0.02, grip: 1, absorbs: 3 },
   water: { id: 16, kind: 'water', friction: 0.02, grip: 1, absorbs: 3 },
   bag: { id: 17, kind: 'bag', friction: 0.5, grip: 2, absorbs: 60 }, // the airbag behind The Bag
+  // Raked by hand and never rolled. The faster you are, the more it holds you back, so behind a jump everybody gets to the
+  // next rail at nearly the same speed, whoever brakes and whoever doesn't.
+  sugar: { id: 18, kind: 'snow', friction: 0.05, grip: 7, absorbs: 4, deep: 0.011 },
+  // A flight of steps. Skis ride on their edges, which shakes you and eats your speed, and nothing in it is soft.
+  stairs: { id: 19, kind: 'hard', friction: 0.35, grip: 2, absorbs: 2.2, deep: 0.11, rough: 1 },
 };
 export const SURFACE_BY_ID = Object.values(SURFACES).sort((a, b) => a.id - b.id);
 

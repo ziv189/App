@@ -1,7 +1,10 @@
 // The game itself, without any menus: one skier, stepped 240 times a second and drawn between
 // the last two steps, with everything that watches them.
 
+import { makeCheer } from './sim/cheer.js';
+import { makeEvent } from './sim/event.js';
 import { makeScore } from './sim/score.js';
+import { makeSecrets } from './sim/secrets.js';
 import { Skier } from './sim/skier.js';
 import { STEP } from './sim/numbers.js';
 import { makePad } from './sim/hands.js';
@@ -18,8 +21,11 @@ import { makeSpray } from './view/spray.js';
 import { makeTracks } from './view/tracks.js';
 import { makeMarker } from './view/marker.js';
 import { fitLens, makeGlide } from './view/glide.js';
+import { makeFlow } from './view/flow/flow.js';
 import { makeWeather } from './view/real/air.js';
+import { makeFloods } from './view/real/floods.js';
 import { wind } from './view/real/wind.js';
+import { remember, remembered } from './ui/found.js';
 
 const TALLEST = 1200; // never draw more lines than this (p.21), however sharp the screen is
 const LONGEST = 0.1; // after a hiccup, catch up at most this much
@@ -31,6 +37,7 @@ export function makePlay(stage) {
   const ground = makeGround(scene);
   const forest = makeForest(scene);
   const things = makeThings(scene);
+  makeFloods(scene);
   const movers = makeMovers(scene);
   const others = new Set(scene.children);
   const tracks = makeTracks(scene, stage.renderer);
@@ -45,40 +52,59 @@ export function makePlay(stage) {
 
   const skier = new Skier();
   const score = makeScore(skier);
+  const event = makeEvent(skier);
+  const cheer = makeCheer(skier);
+  const secrets = makeSecrets(skier, score, remembered());
+  secrets.on = (type, item) => {
+    if (type === 'found') remember(secrets.found);
+    for (let i = 0; i < counters.length; i++) counters[i](type, item, score);
+  };
+  const flow = makeFlow({ stage, body, glide, skier, score });
+  stage.also.push(flow.warmUp);
   const pad = makePad();
   const before = makeShot();
   const after = makeShot();
   const now = makeShot();
   const watchers = [];
   const counters = [];
+  const judges = [];
   let left = 0;
-  let sandy = 0; // 0 dressed and lit for snow, 1 for sand
+  let sandy = 0; // 0 lit for snow, 1 for sand
 
   /**
-   * "Black on snow, white on sand. That is why you can always see yourself" (p.24). Ski over the line and the light, the
-   * air and your clothes come along within a second or so. Arrive by the map and they are there already.
+   * Ski over the line between snow and sand, and the light and the air come along within a second or so.
+   * Arrive by the map and they are there already.
    */
   function dress(dt) {
     const sand = isSand(skier.p.x, skier.p.z);
     play.side = sand ? 'sand' : 'snow';
     sandy = dt > 0 ? toward(sandy, sand ? 1 : 0, dt / CHANGE) : sand ? 1 : 0;
     stage.setMood(sandy);
-    body.setOutfit(sandy);
   }
 
   weather.letsGo = (x, y, z) => forest.tell('brush', x, y, z, null); // a branch that got too heavy
 
   score.on = (type, item) => {
+    cheer.tell(type, item);
+    flow.tell(type);
     for (let i = 0; i < counters.length; i++) counters[i](type, item, score);
+  };
+
+  event.on = (type, now) => {
+    cheer.judge(type, now);
+    for (let i = 0; i < judges.length; i++) judges[i](type, now);
   };
 
   skier.on = (type, a, b, c) => {
     if (type === 'place') dress(0);
     score.tell(type, a, b, c);
+    event.tell(type, a, b, c);
+    secrets.tell(type);
     spray.tell(type, a, b, c);
     weather.tell(type, a);
     marker.tell(type);
     forest.tell(type, a, b, c, skier);
+    flow.tell(type, a, b, c);
     for (let i = 0; i < watchers.length; i++) watchers[i](type, a, b, c, now);
   };
 
@@ -92,7 +118,7 @@ export function makePlay(stage) {
   ];
 
   const play = {
-    skier, score, pad, now, stage, body, glide, scale: 1, calmed: 0, side: 'snow', ground, forest, things,
+    skier, score, event, cheer, secrets, pad, now, stage, body, glide, flow, scale: 1, calmed: 0, side: 'snow', ground, forest, things,
     /** What belongs to what, for the speed test. */
     parts: { ground: ground.group, trees: [forest.group, things.group, movers.group], skier: body.group, marks },
 
@@ -129,6 +155,9 @@ export function makePlay(stage) {
     /** Hear about the points: 'scored', 'bank', 'lost', 'flow', 'flowend' (score.js). */
     count: (fn) => counters.push(fn),
 
+    /** Hear about the competitions: 'start', 'finish', 'mark', 'end' (event.js). */
+    judge: (fn) => judges.push(fn),
+
     place(name) {
       skier.goTo(name, true);
       play.settle();
@@ -152,12 +181,14 @@ export function makePlay(stage) {
 
     /** Run the skiing forward. */
     advance(dt) {
-      left += Math.min(dt, LONGEST);
+      left += Math.min(dt, LONGEST) * flow.next(dt); // in flow time gets slower now and then
       const steps = Math.floor(left / STEP);
       for (let i = 0; i < steps; i++) {
         if (i === steps - 1) takeShot(before, skier);
         skier.step(pad);
         score.step();
+        event.step();
+        secrets.step();
       }
       if (steps > 0) takeShot(after, skier);
       left -= steps * STEP;
@@ -165,7 +196,8 @@ export function makePlay(stage) {
     },
 
     /** Move everything you see to where it is now. */
-    show(dt) {
+    show(real) {
+      const dt = real * flow.speed; // only the shutter, the dive and the heart go by your own clock
       if (dt > 0) dress(dt);
       wind.time += Math.min(dt, LONGEST);
       body.update(now, dt);
@@ -173,9 +205,10 @@ export function makePlay(stage) {
       spray.update(now, dt, body.pose);
       marker.update(now, dt, skier.marker);
       glide.update(now, now.mode === 1 ? skier.flight.spot : null, dt);
+      flow.show(now, real);
       camera.updateMatrixWorld();
       weather.update(now, dt, camera);
-      stage.follow(now.p, dt);
+      stage.follow(now.p, real);
       ground.follow(now.p);
       play.around(now, dt);
     },
@@ -193,6 +226,7 @@ export function makePlay(stage) {
     /** For the view from above (view/above.js): the camera looks at this place from so many meters away. */
     from(x, z, far) {
       stage.asMap();
+      flow.rest();
       ground.look(x, z, far);
       play.around(null);
     },
@@ -201,7 +235,8 @@ export function makePlay(stage) {
     around(at, dt = 0) {
       ground.update(camera);
       forest.update(at, camera, dt);
-      things.update(at, camera);
+      cheer.step(dt);
+      things.update(at, camera, cheer.level, play.board?.read);
       movers.update(skier.time, camera.position);
     },
 
@@ -211,16 +246,20 @@ export function makePlay(stage) {
      *   1  the shadows of trees are drawn in every second picture, and grooves lose their finest net
      *   2  no crystals in the air, no snow drifting along the ground, and trees turn into pictures sooner
      *   3  nothing blurs with speed any more, and grooves are only painted
+     * In flow fewer of you stay behind in the air with every step, and from the second on no blocks break out of the picture.
      */
     calm(level) {
       play.calmed = level;
       stage.shadows.every = [1, 2, 2, 3][level];
       ground.coarser = [0, 1, 1, 2][level];
+      things.plainer = [0, 1, 1, 2][level]; // the people at the Bake-Off
       weather.still = level >= 2;
       const { most } = forest.woods;
       most.near = level >= 2 ? NEAR * 0.6 : NEAR;
       most.fine = level >= 2 ? FINE * 0.5 : FINE;
       stage.film.shutter.off = level >= 3;
+      if (body.echo) body.echo.most = [10, 8, 5, 0][level];
+      flow.fewer = level >= 2;
     },
 
     fit() {

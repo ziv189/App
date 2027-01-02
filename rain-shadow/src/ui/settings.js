@@ -12,10 +12,14 @@ export function loadSettings() {
     helpChosen: false,
     limit: 'real',
     autoCrouch: false,
+    poles: false,
     points: true,
+    hints: true,
     numbers: false,
     steady: matchMedia('(prefers-reduced-motion: reduce)').matches,
     sound: true,
+    music: 1, // how loud, 0 to 1
+    game: 1,
   };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '{}');

@@ -32,11 +32,12 @@ const SNAP_TIME = 0.14; // how soon a wind-up is all the way out
 const ARMS = 0.22; // how much faster or slower your arms can make a twist...
 const WIDE = { cruise: 0.5, session: 0.36, feet: 0 }; // ...once they have nothing else to hold
 const FOLD = 5.5; // how fast you get small...
-const UNFOLD = 4.4; // ...and how fast you open up again, in tucks a second
+export const UNFOLD = 4.4; // ...and how fast you open up again, in tucks a second
 const FOLDS = 0.22; // how small you get by yourself after a throw
 const FIND = { cruise: 170, session: 110, feet: 0 }; // degrees of a turn that a body finds by itself once the hands have let go
 const TAIL = 0.2; // seconds before the snow in which the legs are long again
 const REACT = 0.3; // seconds from seeing something to doing something about it
+const LATE = 0.12; // and how late is too late to lie down for something else
 const SOON = 0.45; // seconds after the lip before anybody looks for the snow
 const HANG = 0.45; // how much longer you are with the head up than in the middle of a flip, and how much smaller with it down
 const FOLLOW = 5; // rad/s: how fast a body follows the curve of its flight, at most
@@ -87,8 +88,11 @@ export function flyStep(s, a, h, dt) {
   if (s.p.y > a.high) a.high = s.p.y;
 
   if (!onArm && ((s.tick & 7) === 0 || s.landIn < 0.5)) {
+    const snow = a.rail === null;
     forecast(s, a);
-    aimPath(a.path1, a.spotN, a.spotV);
+    // A rail that only turns up under your skis in the last moment is too late to lean for.
+    a.unseen = a.rail !== null && (a.unseen || (snow && s.landIn < LATE));
+    if (!a.unseen) aimPath(a.path1, a.spotN, a.spotV);
   }
   const left = Math.max(0, a.lands - t);
   s.landIn = left;
@@ -115,7 +119,9 @@ export function flyStep(s, a, h, dt) {
   if (soft && h.squeeze > 0.15 && Math.abs(a.L.y) > total * 0.9) small = s.tuck;
   if (a.leant) small = Math.max(small, FOLDS * ramp(t, 0.12, 0.3) * ramp(t, 0.7, 0.45)); // stretch, fold, stretch (p.12)
   if (small > 0.4 && t > 0.3) a.smallAt = t; // what is left of the run-in crouch doesn't count
-  if (a.thrown && a.hand === 0 && !a.half && !a.planned && !a.hop && a.smallAt >= 0 && left > 0.02) small = finish(s, a, h, small, left);
+  // On Cruise a turn comes home by itself, also for somebody who has never heard of getting small.
+  const may = a.smallAt >= 0 || (HELP[s.help].pickGrab && t > SOON);
+  if (a.thrown && a.hand === 0 && !a.half && !a.planned && !a.hop && may && left > 0.02) small = finish(s, a, h, small, left);
   else a.ready = a.finding = false;
   if (a.hand === 0) s.tuck = toward(s.tuck, small, dt * (small > s.tuck ? FOLD : UNFOLD));
   const quick = a.half ? 1 : 1 + (TUCK - 1) * s.tuck; // the half turn of a hop is exact, whatever your size
@@ -199,12 +205,15 @@ function finish(s, a, h, small, left) {
     return small;
   }
   a.ready = false;
-  a.finding = FIND[s.help] > 0 && goal > 0 && short > -past && short <= FIND[s.help] * RAD;
+  // One that is out of reach would only fold you up again right over the snow. Coming back to a wall there is always a little more time.
+  a.finding = FIND[s.help] > 0 && goal > 0 && short > -past && short <= FIND[s.help] * RAD && (a.wall || size < 1);
   if (flat && FIND[s.help] > 0) {
     // A little past the last half turn, and no time for another one? Arms wide, and the spin slows down.
     const before = (goal - 1) * unit;
     const slower = size > 0.9 && before > done ? clamp((before - done) / (ends - done), 1 - ARMS, 1) : 1;
     a.slim = slower > 1 - ARMS ? a.slim0 * slower : a.slim0;
+    // Soft knees are no tuck: what is left of it would carry you past the half turn you are bringing home.
+    if (!a.wall && left < 0.3 && (a.finding || before > done - past)) small = 0;
     if (a.slim < a.slim0) return small;
   }
   return a.finding ? Math.max(small, clamp(size, 0, 0.95)) : small;

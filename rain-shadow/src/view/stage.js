@@ -87,8 +87,12 @@ export async function makeStage(canvas, onLost) {
   pipeline.outputNode = film.develop(light.getTextureNode());
   pipeline.outputColorTransform = false; // the film's table already answers with what the screen shows
   const draw = () => {
-    film.next(camera);
-    pipeline.render();
+    const { cover } = stage; // the dive into the eye (flow/dive.js). Often it hides all there is
+    if (!cover?.whole) {
+      film.next(camera);
+      pipeline.render();
+    }
+    cover?.draw();
   };
 
   let own = new THREE.Object3D();
@@ -145,10 +149,16 @@ export async function makeStage(canvas, onLost) {
     }
     renderer.setDrawingBufferSize(size.x, size.y, 1);
     for (let i = 0; i < 2; i++) draw();
+    for (const one of stage.also) one();
     await queue.onSubmittedWorkDone();
   }
 
-  return { renderer, scene, camera, sun, toSun, sky, film, shadows, eye, follow, asMap, setMood, draw, warmUp, keepSharp };
+  const stage = {
+    renderer, scene, camera, sun, toSun, sky, film, shadows, eye, follow, asMap, setMood, draw, warmUp, keepSharp,
+    cover: null, // { whole, draw() }: something that lies over the finished picture
+    also: [], // what else has to be drawn once before the first run
+  };
+  return stage;
 }
 
 /** What you can look through leaves the distance behind it as it is (real/film.js needs it). */

@@ -162,6 +162,13 @@ function foldRight(foot, b) {
 // ------------------------------------------------------------------------------------- both of them
 
 const TIPS = 0.17; // radians that the skis tip over a rail with somebody who is about to fall off it
+/** How far one end of the skis is off the snow, in radians: + up on the tips, - on the tails. In a press it breathes. */
+function onEnd(s, m) {
+  if (s.butter !== 0 && s.sand) return clamp(0.45 + 0.6 * m.back, 0.2, 0.7) * ramp(s.buttered, 0, 0.2);
+  const lay = Math.min(m.combL, m.combR) * ramp(m.landed, 0.25, 0.7);
+  return (0.3 + 0.02 * m.sways) * Math.max(0, s.pressing) - Math.max(0.36 * lay, (0.49 + 0.045 * m.sways) * Math.max(0, -s.pressing));
+}
+
 const _air = vec();
 const _from = makeFrame();
 const _to = makeFrame();
@@ -225,12 +232,12 @@ export function placeSkis(b, s, dt) {
     if (c > 0) {
       copy(_air, foot.at);
       copyFrame(_from, foot.ski);
-      if (rail) layOnSteel(foot, s, out, ahead, x[AT.skew] + m.pre, yaw, m.hop + Math.max(0, x[AT.footY[i]]), s.railTip * TIPS, m.first);
+      if (rail) layOnSteel(foot, s, out, ahead, x[AT.skew] + m.pre, yaw, m.hop + Math.max(0, x[AT.footY[i]]), s.railTip * TIPS, m.first, onEnd(s, m));
       const way = s.switched ? -1 : 1;
       const edge = (i === 0 ? s.edgeL : s.edgeR) * way;
       // Wedge: tips together, tails apart. Splits: feet drifting away from each other.
       const wide = out + 0.2 * s.plow + 0.36 * s.spread * s.spread + 0.1 * s.spread;
-      if (!rail) layOnSnow(foot, s, wide, ahead, x[AT.skew], yaw - side * (-0.384 * s.plow + 0.16 * s.spread), edge * 0.92 + side * x[AT.edge[i]], Math.max(0, x[AT.footY[i]] - 0.004), s.butter === 0 ? -0.36 * Math.min(m.combL, m.combR) * ramp(m.landed, 0.25, 0.7) : clamp(0.45 + 0.6 * m.back, 0.2, 0.7) * ramp(s.buttered, 0, 0.2));
+      if (!rail) layOnSnow(foot, s, wide, ahead, x[AT.skew], yaw - side * (-0.384 * s.plow + 0.16 * s.spread), edge * 0.92 + side * x[AT.edge[i]], Math.max(0, x[AT.footY[i]] - 0.004), onEnd(s, m));
       if (c < 1) {
         set(foot.at, mix(_air.x, foot.at.x, c), mix(_air.y, foot.at.y, c), mix(_air.z, foot.at.z, c));
         copyFrame(_to, foot.ski);

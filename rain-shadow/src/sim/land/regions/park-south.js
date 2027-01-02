@@ -8,7 +8,7 @@
 import { RAD } from '../../numbers.js';
 import { mapX, mapZ } from '../map.js';
 import { kicker } from './park-jumps.js';
-import { head, lip } from './bits.js';
+import { gate, head, lip } from './bits.js';
 import { steel, step } from './park-rails.js';
 
 const WEST = 270;
@@ -69,6 +69,9 @@ const WORDS = {
     lines: ['Make it.', 'Make it with a grab.', 'Make it again with a backflip, so that everybody knows it was no accident.'],
   },
 };
+
+/** How hard each of them is, for the map and the gates: green, blue, red, black. First Bite (park-firstbite.js) is the green one. */
+const LEVEL = { starters: 'blue', mains: 'red', flambe: 'black', lastcall: 'black' };
 
 /** At which of its jumps a lane has its star on the map, so that no two names touch. */
 const DOT = { starters: 2, mains: 0, flambe: 1, lastcall: 0 };
@@ -223,7 +226,8 @@ export function build(k) {
       });
     });
     if (key === 'lastcall') k.brave({ x0: l.x - lips[key][0] - 12, x1: l.x + 20, z0: l.z - l.half, z1: l.z + l.half });
-    k.extra({ key, name: l.name, x: l.x - lips[key][DOT[key]], z: l.z, text: WORDS[key].text });
+    k.extra({ key, name: l.name, x: l.x - lips[key][DOT[key]], z: l.z, text: WORDS[key].text }).level = LEVEL[key];
+    if (key !== 'lastcall') gate(k, { ...l, faces: WEST }, 7, l.half + 5.5, LEVEL[key]);
     k.start(key, { x: l.x - 2, z: l.z, faces: WEST, speed: l.speed, end: lips[key].at(-1) + 30, lines: WORDS[key].lines });
     const sign = k.from(l.x, l.z, WEST, 4, l.half - 3);
     k.sign({ ...sign, faces: 90, text: l.name, number: 0 });

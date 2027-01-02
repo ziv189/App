@@ -14,7 +14,7 @@ import {
   balance, bendLeg, fitFeet, keepOut, kneesRound, kneesUp, placeTrunk, placeWeight, pointKnees,
 } from './balance.js';
 import { writeBones } from './bones.js';
-import { clearCloth, makeCloth, moveHem, moveHood, movePole, plantPole } from './cloth.js';
+import { clearCloth, makeCloth, moveChain, moveHem, moveHood, movePole, plantPole } from './cloth.js';
 import { leaveSnow, makeFoot, placeSkis } from './feet.js';
 import { fromQuat, makeFrame } from './frame.js';
 import { dropGear, makeGear, packGear } from './gear.js';
@@ -110,7 +110,7 @@ export function makePose() {
     if (s.mode === 0) {
       bendDown(b, s, step);
       // Knees in the chest is as low as anybody sits.
-      wish[AT.sink] = Math.min(wish[AT.sink], Math.max(0, s.leg - 0.47 + 0.15 * Math.min(m.combL, m.combR))); // but in a layback you sit
+      wish[AT.sink] = Math.min(wish[AT.sink], Math.max(0, s.leg - 0.47 + 0.15 * Math.min(m.combL, m.combR) + 0.25 * Math.max(m.sit, m.low * m.seat, Math.abs(m.combL - m.combR)))); // but in a layback you sit, and in a squat
     }
 
     if (fresh) start(b);
@@ -126,7 +126,7 @@ export function makePose() {
       quick[TRUNK] = 1 + 0.9 * pop + 0.35 * hit + 0.9 * whip + 0.7 * push + 0.5 * comb + fall;
       quick[ARM] = 1 + 0.55 * pop + 0.35 * hit + 0.9 * whip + 1.1 * push + fall;
       quick[LEG] = 1 + 0.5 * pop + 0.6 * hit + fall;
-      quick[HEAD] = 1 + fall;
+      quick[HEAD] = 1 + fall + 0.8 * m.finds;
       if (s.mode === 3) {
         // Steel gives you no time. And while the chest goes down, the head stays where it is.
         quick[TRUNK] += 0.25;
@@ -221,6 +221,7 @@ function dragAlong(b, s, dt) {
   }
   moveHem(cloth, f.hips, at.hips, clamp(lifted, 0, 2), s.speed, m.clock, dt);
   moveHood(cloth.hood, f.chest, at.neck, dt);
+  moveChain(cloth.chain, f.chest, at.neck, dt);
   for (let i = 0; i < 2; i++) {
     const arm = arms[i];
     const plant = b.hands.plants[i];

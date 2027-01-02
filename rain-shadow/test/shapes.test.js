@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import { AIR, DEG, GROUND, over, ride, rolling, startAt, under } from './coach.js';
 import { hit } from './bots.js';
+import { meadow } from './meadow.js';
 import { makeShot, takeShot } from '../src/sim/shot.js';
 import { height } from '../src/sim/world.js';
 import { makePose } from '../src/view/body/pose.js';
@@ -48,7 +49,7 @@ const off = (o) => {
 
 test('a hand plant goes over the hand that is down, and that glove stays on the snow', () => {
   for (const side of [-1, 1]) {
-    const on = film({ setup: (s) => startAt(s, { x: -480, z: 0, speed: 10 }), player: (pad, t) => {
+    const on = film({ setup: (s) => startAt(s, { ...meadow(), speed: 10 }), player: (pad, t) => {
       if (t > 0.3 && t < 1.5) Object.assign(pad, { lx: 0.9 * side, rx: 0.9 * side, [side < 0 ? 'lt' : 'rt']: 1 });
       if (t > 1.1 && t < 1.2) pad.push = 1;
     } }, 3).filter((p) => p.hand === side && p.air > 0.05 && p.air < 0.42);

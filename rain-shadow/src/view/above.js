@@ -7,7 +7,7 @@
 import * as THREE from 'three/webgpu';
 import * as W from '../sim/world.js';
 import { gx, gz } from '../sim/land/map.js';
-import { extras, lifts, REGIONS, spots, stops } from '../sim/land/places.js';
+import { extras, hidden, lifts, REGIONS, spots, stops } from '../sim/land/places.js';
 import { clamp, share } from '../sim/vec.js';
 
 const RAD = Math.PI / 180;
@@ -56,7 +56,7 @@ export function makeAbove({ stage, show, root, pick }) {
     }
     for (const p of stops) if (W.PLACES[p.key]) name(p.what === 'sail' ? 'stop sand' : 'stop', p.name, '', W.PLACES[p.key].x, W.PLACES[p.key].z, p.key);
     for (const p of spots) name('spot', p.name, p.number, gx(p.X), gz(p.Z), W.PLACES[p.key] ? p.key : '');
-    for (const p of extras) name('extra', p.name, '', gx(p.X), gz(p.Z), W.PLACES[p.key] ? p.key : '');
+    for (const p of extras) if (!hidden.has(p.key)) name('extra', p.name, '', gx(p.X), gz(p.Z), W.PLACES[p.key] ? p.key : '');
     for (const p of lifts) if (W.PLACES[p.key]) name('lift', p.name, '', W.PLACES[p.key].x, W.PLACES[p.key].z, p.key);
   }
 

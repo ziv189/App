@@ -7,6 +7,9 @@
 // moment you leave, the speed is turned upward: a few dozen ways to go are tried on paper, and the one with the most air that
 // still comes down where your legs can take it is the one you get. Where the landing is long enough, off a roll of the
 // hill, you keep all of it.
+//
+// In a pipe nothing pulls harder, or you would come over the edge too fast to come back. There it is the edge itself that
+// throws you a fifth faster straight up, and the wall you come down on lies just as steep as always.
 
 import { flown, fly } from './flight.js';
 import { STIFF } from './land.js';
@@ -24,6 +27,8 @@ const SOFT = 0.78; // of what your legs take: there has to be something left for
 const SPARE = 3; // meters past the beginning of a landing
 const WANTED = 1.45; // times the air of the same jump without flow. If just going on does that, nothing has to be turned
 const ENOUGH = 1.5; // and more than this nobody needs
+const RUNS_OUT = 0.05; // what is left of that extra speed on the walls gets less by so much in a second
+const WALLS = 0.88; // so much of that fifth a wall gives, and your legs give no more than always: with both it was three meters too high
 const HOP = 0.6; // seconds. Shorter than that it is a bump, and you never meant to jump
 
 const tried = { on: 0, up: 0, load: 0 };
@@ -33,8 +38,12 @@ export function hurry(s, out, dt) {
   const goal = 1 + (FLOW.speed - 1) * s.rush;
   const before = s.quick;
   if (goal === before && goal === 1) return;
+  if (s.piped || s.steep > 0) {
+    s.quick = toward(before, 1, dt * RUNS_OUT);
+    return;
+  }
   s.quick = toward(before, goal, dt * GAIN);
-  if (s.steep > 0 || s.piped || s.sand) return; // walls have their own way of giving speed back
+  if (s.sand) return;
   const { v, n } = s;
   scale(v, s.quick / before);
   const more = s.quick * s.quick - 1;
@@ -42,6 +51,14 @@ export function hurry(s, out, dt) {
   out.x += out.x * more + pull * n.x;
   out.y += out.y * more + pull * n.y - more * GRAVITY;
   out.z += out.z * more + pull * n.z;
+}
+
+/** Over the edge of a wall: straight up, as much faster as you are not yet. */
+export function higher(s) {
+  const goal = 1 + (FLOW.speed - 1) * WALLS * s.rush;
+  if (goal <= s.quick || s.v.y <= 0) return;
+  s.v.y *= goal / s.quick;
+  s.quick = goal;
 }
 
 /** Is this one of the edges that throw you higher? */

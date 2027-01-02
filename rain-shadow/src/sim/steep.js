@@ -131,9 +131,11 @@ export function aimUp(s, h) {
   const points = Math.atan2(dot(s.f, _left) * way, dot(s.f, _e) * way); // + is to the left of the line
   const goes = Math.atan2(dot(s.v, _left), dot(s.v, _e));
   let goal = idle ? goes : -clamp(x * 1.6, -1, 1) * LINE;
+  let ends = false;
   if (s.piped && !idle) {
     // No more airs where there is no pipe left to come back to. From there on the way is down and out.
     const room = ramp(pipeLeft(s), 26, 38);
+    ends = room < 1 && goes * goal > 0;
     goal *= mix(0.3, 1, Math.min(room, ramp(s.flow.tall, 0.2, 0.9)));
     goal = mix(goal, -Math.sign(_left.y) * OUT, s.steep * (1 - room));
   }
@@ -145,7 +147,7 @@ export function aimUp(s, h) {
   // Up there your speed runs out, and what is left of it points along the wall and then down. So do the skis.
   goal += (clamp(goal, goes - SLIDE, goes + SLIDE) - goal) * s.steep;
   const need = (points - goal) / (18 * RAD); // as a stick: + to the right
-  if (help.pickGrab || held) h.rollL = h.rollR = clamp(need, -1, 1);
+  if (help.pickGrab || held || ends) h.rollL = h.rollR = clamp(need, -1, 1);
   else h.rollL = h.rollR = x * clamp(need * Math.sign(x), 0, 1); // only holds back what would be too much
 }
 
@@ -164,6 +166,7 @@ export function followFall(s, out) {
 // for every radian it turns you, more the faster you are, and it depends on your legs. So a pipe has a height it likes.
 const RUB = { stiff: 0.24, soft: 0.2 }; // at 15 m/s
 const WORK = { real: 12, pushed: 18, unreal: 28 }; // what standing up in time gives back, in joules for every kilo of you. Slow or fast, it is the same push
+const FLOWS = 2; // in flow it is this much more
 const KNOWS = { cruise: 0.6, session: 0.3, feet: 0 }; // how much of this your legs do by themselves
 
 /** How well the legs take a bend right now, 0 stiff to 1 soft. */
@@ -189,7 +192,7 @@ function pump(s, dt) {
 export function standUp(s, most = 1) {
   const gives = Math.min(s.pumped, most);
   s.pumped -= gives;
-  scale(s.v, Math.sqrt(1 + (2 * WORK[s.limit] * gives) / Math.max(1, dot(s.v, s.v))));
+  scale(s.v, Math.sqrt(1 + (2 * WORK[s.limit] * (1 + (FLOWS - 1) * s.rush) * gives) / Math.max(1, dot(s.v, s.v))));
 }
 
 // ------------------------------------------------------------------------------------------------ the edge at the top

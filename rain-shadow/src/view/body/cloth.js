@@ -1,10 +1,10 @@
-// The things that come along a moment later: the hem of the jacket, the pant legs, the hood and the
+// The things that come along a moment later: the hem of the jersey, the pant legs, the hood, the chain and the
 // poles (p.13: "Cloth flaps at the speed you are going"). Each is a small weight on a spring. It is
 // not cloth, but it keeps the clothes loose, and loose clothes are what makes a body out of a doll.
 
 import * as W from '../../sim/world.js';
 import { addScaled, clamp, copy, cross, dot, length, ramp, scale, set, tilt, vec } from '../../sim/vec.js';
-import { along, makeFrame, stand, step } from './frame.js';
+import { aim, along, makeFrame, stand, step } from './frame.js';
 import { drag, makeWeight } from './springs.js';
 import { SIZE } from './skeleton.js';
 
@@ -25,13 +25,14 @@ export function makeCloth() {
     cuffs: [0, 1].map(() => ({ at: vec(), frame: makeFrame(), weight: makeWeight() })),
     poles: [0, 1].map(() => ({ dir: vec(0, -1, 0), tip: vec(), weight: makeWeight() })),
     hood: { move: vec(), weight: makeWeight() },
+    chain: { at: vec(), frame: makeFrame(), weight: makeWeight() },
   };
 }
 
 export function clearCloth(c) {
   for (let i = 0; i < 4; i++) c.flaps[i].weight.fresh = true;
   for (let i = 0; i < 2; i++) c.cuffs[i].weight.fresh = c.poles[i].weight.fresh = true;
-  c.hood.weight.fresh = true;
+  c.hood.weight.fresh = c.chain.weight.fresh = true;
 }
 
 const _rest = vec();
@@ -98,6 +99,18 @@ export function moveHood(hood, chest, nape, dt) {
   set(hood.move, w.x - _rest.x, w.y - _rest.y, w.z - _rest.z);
   const l = length(hood.move);
   if (l > 0.045) scale(hood.move, 0.045 / l);
+}
+
+/** The chain lies on the chest. Bend forward and it hangs away from it, land and it jumps, turn and it slides to the side. */
+export function moveChain(chain, chest, nape, dt) {
+  copy(chain.at, nape);
+  step(chain.at, chest, 0, 0.04, -0.07);
+  copy(_rest, nape);
+  step(_rest, chest, 0, -0.03, 0.13);
+  const w = drag(chain.weight, _rest, 15, 0.16, 0.9, 0.2, dt);
+  set(_way, w.x - _rest.x, w.y - _rest.y, w.z - _rest.z);
+  const ahead = clamp(dot(_way, chest.a) * 2.4 + clamp(dot(_way, chest.u), -0.02, 0.008), 0, 0.045); // never up into the face
+  aim(chain.frame, chest, clamp(-dot(_way, chest.r) * 2.5, -0.16, 0.16), ahead / 0.2, 0);
 }
 
 /** A pole hangs from the fist, swings after it, and never goes through the snow. */

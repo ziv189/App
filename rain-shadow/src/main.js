@@ -10,26 +10,43 @@ import { makeDevices } from './input/devices.js';
 import { makeScreens } from './ui/screens.js';
 import { loadSettings, saveSettings } from './ui/settings.js';
 import { makeHints } from './ui/hints.js';
+import { makeLearned } from './ui/learned.js';
 import { makeNumbers } from './ui/numbers.js';
 import { makePoints } from './ui/points.js';
+import { makeBest } from './ui/best.js';
+import { makeBoard } from './ui/board.js';
+import { remembered } from './ui/found.js';
+import { after, makeRadioPage } from './ui/radio.js';
+import { makeRuns } from './ui/runs.js';
+import { whereAt } from './ui/sheet/zones.js';
 import { makePace } from './perf/pace.js';
 import { makeSpeedTest } from './perf/speedtest.js';
 import { makeSound } from './audio/sound.js';
-import { copyPad } from './sim/hands.js';
+import { copyPad, makePad, PAD_FIELDS } from './sim/hands.js';
 import { PLACES } from './sim/world.js';
 import { arrived, fetchAll } from './view/real/files.js';
 
+const BUTTONS = PAD_FIELDS.filter((k) => !/^[lr][xy]$|^lag$/.test(k)); // everything but the sticks
 const lab = location.hash.startsWith('#lab'); // the filming tool drives the game itself
 const settings = loadSettings();
 const devices = makeDevices(window);
 const sound = makeSound();
+const best = makeBest();
+let tuner = null; // the radio on the back of the map
+let play = null; // the map already asks for it while it is drawn for the first time
 const screens = makeScreens({
   settings,
   hands: () => devices.using,
   skier: () => play?.skier,
-  on: { ski, go, map: () => stop('map'), quit, place, above, whole: () => sky.whole(), test, setting },
+  found: (key) => (play?.secrets.found ?? remembered()).includes(key),
+  best: (key) => best.of(key),
+  on: { ski, go, map: () => stop('map'), quit, place, above, whole: () => sky.whole(), test, setting, radio: () => tuner?.draw() },
 });
-let play = null;
+// Their songs are looked for behind the photo. Without any, or if the browser kept none, it is our own music again.
+sound.radio.look().then(() => {
+  if (sound.radio.station === 'yours' && !sound.radio.list().length) sound.radio.station = 'hollis';
+});
+tuner = makeRadioPage({ radio: sound.radio, seen: () => screens.reading === 'radio', said: (word) => screens.screen === 'play' && screens.say(word, 3.2) });
 let sky = null; // the view from above
 let speed = null; // the 60-second test, while it runs
 let left = false; // full screen ended while you were skiing
@@ -56,6 +73,7 @@ async function boot() {
   const stage = await makeStage(document.querySelector('#game'), lost);
   const made = makePlay(stage);
   await made.build((part) => say((built = part)));
+  sound.follow(made.cheer);
   play = made;
   sky = makeAbove({ stage, show: play.from, root: document.querySelector('#names'), pick: place });
   play.place('pour');
@@ -81,12 +99,24 @@ async function boot() {
   }
 
   const numbers = makeNumbers(play.skier);
-  const points = makePoints(document.querySelector('#points'));
-  play.count((type, item, score) => {
+  const points = makePoints(document.querySelector('#points'), { best });
+  const runs = makeRuns({
+    root: document.querySelector('#table'), say: screens.say,
+    back: (key) => (play.skier.home !== key ? '' : devices.using === 'pad' ? 'D-pad down for the next run.' : 'Press 2 for the next run.'),
+  });
+  const board = (play.board = makeBoard(play.score, play.event));
+  play.judge((type, now) => {
     if (speed) return;
+    if (screens.screen === 'title') runs.clear(); // you left
+    else runs.tell(type, now);
+    board.tell(type);
+  });
+  play.count((type, item, score) => {
+    if (speed || type === 'through') return;
+    if (type === 'found') return screens.say(`You found ${item.name}. Here everything counts three times.`, 3.4); // a secret way (sim/secrets.js). Its star is on the map now
     points.tell(type, item, score, sound.points(type, item, score));
   });
-  const hints = makeHints(play.skier, devices);
+  const hints = makeHints(play.skier, devices, { score: play.score, ...makeLearned() });
   const pace = makePace((smaller) => {
     play.scale = smaller;
     play.fit();
@@ -109,6 +139,17 @@ async function boot() {
   });
 
   let last = performance.now();
+  play.flow.sound = sound.music;
+  play.flow.late = () => sound.music.step(5); // no good moment for the dive: flow begins all the same
+  const held = makePad();
+  let away = false; // in the dive there is nothing to read
+  addEventListener('keydown', (e) => !e.repeat && screens.screen === 'play' && skips()); // any key gets you out of the dive
+
+  /** That key was for the dive, so it isn't a push or a throw as well. */
+  function skips() {
+    if (play.flow.skip()) copyPad(play.skier.prev, play.pad);
+  }
+
   stage.renderer.setAnimationLoop((t) => {
     const dt = Math.min(0.1, Math.max(0, (t - last) / 1000));
     const late = t - last;
@@ -133,16 +174,22 @@ async function boot() {
       return;
     }
     if (!settings.helpChosen) follow();
+    if (BUTTONS.some((k) => play.pad[k] > 0.5 && held[k] < 0.3)) skips();
+    copyPad(held, play.pad);
     play.advance(dt);
     play.show(dt);
+    if (play.flow.thump > 0) devices.controller.beat(play.flow.thump);
+    if (away !== play.flow.away) document.body.toggleAttribute('data-dive', (away = play.flow.away));
     if (document.body.dataset.side !== play.side) document.body.dataset.side = play.side;
     stage.draw();
     sound.update(play.now, dt);
     pace(late);
     screens.update(dt, play.now.veil);
-    screens.say(hints.text(dt), 4);
+    if (settings.hints) screens.say(hints.text(dt), 4);
     screens.setNumbers(settings.numbers ? numbers.text(dt) : '');
     points.update(dt, play.score);
+    runs.update(dt);
+    if (!play.score.combo.on) points.at(whereAt(play.now.p.x, play.now.p.z));
   });
   screens.ready();
 }
@@ -186,6 +233,7 @@ function go() {
 function stop(screen) {
   if (screens.screen === 'title') return;
   land();
+  play.flow.off = false;
   if (speed) {
     speed.stop(); // half a test is worth nothing
     speed = null;
@@ -202,6 +250,7 @@ function quit() {
   sound.hush(true);
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   play.place('pour'); // the next click on Ski starts where the first one did
+  screens.quiet(); // whatever that ended has nothing to say any more
   play.show(0);
   play.stage.draw();
 }
@@ -233,6 +282,7 @@ function test() {
   go();
   screens.setNumbers('');
   speed = makeSpeedTest(play);
+  play.flow.off = true; // the test is the same every time, whatever the points say
   speed.start();
 }
 
@@ -282,8 +332,10 @@ function obey() {
   play.skier.help = settings.help;
   play.skier.limit = settings.limit;
   play.skier.autoCrouch = settings.autoCrouch;
-  play.glide.steady = settings.steady;
+  play.glide.steady = play.flow.steady = settings.steady;
+  play.body.setPoles(settings.poles);
   sound.setVolume(settings.sound ? 1 : 0);
+  sound.setLoud(settings.game, settings.music);
   document.querySelector('#points').hidden = !settings.points;
 }
 
@@ -295,6 +347,19 @@ function follow() {
   play.skier.help = help;
   screens.fill();
 }
+
+/** N is the next song, wherever you are. */
+addEventListener('keydown', (e) => {
+  if (e.code !== 'KeyN' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || screens.screen === 'title') return;
+  const { radio } = sound;
+  if (radio.station === 'off') {
+    if (screens.screen === 'play') screens.say('The radio is off. Its switch is on the back of the map.', 3);
+    return;
+  }
+  const name = after(radio.list());
+  radio.next();
+  if (screens.screen === 'play') screens.say(name, 1.8);
+});
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && screens.screen === 'play') stop('pause'); // hidden tabs stop (p.23)

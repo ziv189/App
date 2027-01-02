@@ -1,7 +1,7 @@
 // The edge, and the pop. "Within 50 milliseconds is perfect. Late costs height, early costs
 // direction." (p.44) Everything about when you let go is in this file.
 
-import { GRAVITY, LIMITS, POP_EARLY, POP_LATE, POP_PERFECT, POP_REACH, RAD } from './numbers.js';
+import { GRAVITY, LIMITS, popOf, POP_EARLY, POP_LATE, POP_PERFECT, POP_REACH, RAD } from './numbers.js';
 import { PUSH } from './railoff.js';
 import { loft } from './rush.js';
 import { climb, wallAhead } from './steep.js';
@@ -117,7 +117,7 @@ export function popLate(s) {
     copy(s.v, a.came);
     s.v.y -= GRAVITY * s.airTime;
     loft(s, a, strength);
-  } else s.v.y += (LIMITS[s.limit].pop + (a.fromRail ? PUSH : 0)) * strength;
+  } else s.v.y += ((a.wall ? LIMITS[s.limit].pop : popOf(s)) + (a.fromRail ? PUSH : 0)) * strength;
   a.popped = true;
   if (a.leant) s.tuck = 0; // legs that push are long
   a.popError = t;

@@ -4,7 +4,8 @@
 // Plain arithmetic in pixels of the screen, without a page, so a test can try every size of window.
 
 import { makeRandom } from '../../sim/random.js';
-import { extras, lifts, REGIONS, spots, stops } from '../../sim/land/places.js';
+import { extras, hidden, lifts, REGIONS, spots, stops } from '../../sim/land/places.js';
+import { inPark } from './zones.js';
 
 /** Regions in the order of the bible, which is also the way you step through them. */
 export const ORDER = Object.keys(REGIONS);
@@ -12,9 +13,16 @@ export const ORDER = Object.keys(REGIONS);
 // Stops and lifts belong to the region of the nearest spot, but for these.
 const ELSEWHERE = { canteensail: 'dry', starch: 'front', clothesline: 'front' };
 
-/** Everything you can go to, as the sheet sees it. X and Z are meters on the map, `place` is the entry in places.js. */
+/**
+ * Everything you can go to, as the sheet sees it. X and Z are meters on the map, `place` is the entry in places.js. What is
+ * not in the bible and lies in the park is only on the sheet of the park (park.js), or nobody could read either of them.
+ */
 export function gather() {
-  const all = [...spots, ...stops, ...lifts, ...extras].map((p) => ({
+  return entries([...spots, ...stops, ...lifts, ...extras.filter((p) => !hidden.has(p.key) && !inPark(p.X, p.Z))]);
+}
+
+export function entries(list) {
+  const all = list.map((p) => ({
     key: p.key, kind: p.kind, what: p.what ?? p.kind, number: p.number ?? 0, name: p.name, label: p.name, region: p.region, place: p,
     X: p.toX ?? p.X, Z: p.toZ ?? p.Z, // a lift is where it lets you off
   }));

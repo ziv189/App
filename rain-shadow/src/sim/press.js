@@ -6,7 +6,7 @@
 // a short wind-up is half a turn that stays on the snow, a full one throws you off it for a whole turn.
 
 import { leave } from './jump.js';
-import { LIMITS } from './numbers.js';
+import { FLOW, popOf } from './numbers.js';
 import { addScaled, ramp, scale, toward, turn } from './vec.js';
 
 const FAST = 3; // m/s: slower than this both sticks mean what they always did
@@ -88,7 +88,7 @@ export function snowButter(s, dt) {
   scale(s.v, Math.exp(-0.12 * dt));
   if (s.buttered < ROUND) return true;
   s.flight.tips = Math.sign(s.pressing) || 1;
-  addScaled(s.v, s.n, Math.max(LIFT, LIMITS[s.limit].pop));
+  addScaled(s.v, s.n, Math.max(LIFT + FLOW.pop * s.rush, popOf(s)));
   s.pressed = s.pressing = s.pressFor = 0;
   leave(s, 1);
   return true;

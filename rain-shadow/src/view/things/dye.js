@@ -40,7 +40,7 @@ function onJumps() {
       edge.push(at(lip - 0.08, side * (p.halfAt(lip - 0.5) - 0.12 - wideOf(big) / 2)));
       list.push({ points: edge, wide: wideOf(big), strong: 0.95 });
       // Short strokes down the landing, and the first is the knuckle's own line.
-      if (p.gap > 15 && p.long > p.marks.landing.s + 6) {
+      if (p.gap > 15 && p.marks.landing && p.long > p.marks.landing.s + 6) {
         for (let s = p.marks.landing.s; s < p.marks.landing.s + 16 + 16 * big && s + 3 < p.long; s += 5) {
           const t = side * (p.halfAt(s) - 1);
           list.push({ points: [at(s, t), at(s + 2.4, side * (p.halfAt(s + 2.4) - 1))], wide: 0.28 + 0.2 * big, strong: 0.9 });

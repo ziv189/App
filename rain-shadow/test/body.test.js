@@ -116,7 +116,7 @@ const RUNS = {
   '720 to the right': off({ hold: 0.4, dir: -1, tuck: [0.2, 0.9, 0.8] }),
   'double back flip': off({ y: -1, tuck: [0.3, 0.9, 1] }),
   'left double cork, mute': off({ hold: 0.9, x: -0.35, y: -0.55, tuck: [0.25, 0.4, 0.8] }, mute),
-  'right double cork, open': off({ hold: 0.9, dir: -1, x: 0.35, y: -0.55, tuck: [0.25, 1.35, 0.8] }),
+  'right double cork, open': off({ hold: 0.9, dir: -1, x: 0.35, y: -0.55, tuck: [0.25, 1.25, 0.8] }),
   'a little pop into a layback': layback,
   'hand plant on the left': plant(-1),
   'hand plant on the right': plant(1),

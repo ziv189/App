@@ -7,6 +7,7 @@ import {
   rolling, round, runs, startAt, under,
 } from './coach.js';
 import { height, POUR, SHIFT } from '../src/sim/world.js';
+import { meadow } from './meadow.js';
 
 describe('The two spots', () => {
   test('p.47 Pour is a 22 m gap off a 31 degree lip', (t) => {
@@ -245,7 +246,7 @@ describe('The pop', () => {
         const r = ride({
           help,
           seconds: 2.5,
-          setup: (s) => startAt(s, { x: -480, z: 0, speed: 11 }),
+          setup: (s) => startAt(s, { ...meadow(), speed: 11 }),
           player: (pad, t) => {
             if (t > 0.2) pad.lt = pad.rt = 1;
             if (t > 0.9) pad.lx = pad.rx = 0.8 * side;

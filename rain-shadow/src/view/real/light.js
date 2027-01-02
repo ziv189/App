@@ -27,9 +27,9 @@ export const EXPOSURE = 0.42;
  * shade.webp holds two maps of the light on the ground: a fine one where you ski, and a wider one around it. Meters, pixels
  * for a meter, and where they lie in the picture. The same numbers are in art/light.py.
  */
-export const SHEET = { wide: 3872, high: 3528 };
+export const SHEET = { wide: 3712, high: 4072 };
 export const NEAR = { x0: -420, z0: -60, long: 460, wide: 120, px: 8, at: [0, 0] };
-export const WIDE = { x0: -960, z0: -256, long: 1280, wide: 832, px: 3, at: [0, 1000] };
+export const WIDE = { x0: -1080, z0: -560, long: 1400, wide: 1216, px: 2.5, at: [0, 1000] };
 /** And a third picture, shade_far.webp, for the whole mountain: art/light_far.py. */
 export const FAR = { x0: -2140, z0: -3240, long: 6000, wide: 4000, px: 0.25 };
 

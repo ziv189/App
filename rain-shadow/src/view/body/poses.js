@@ -122,8 +122,8 @@ export const WOUND = pose({
  */
 export const SET = pose({
   hipPitch: 5, pitch: 15, hipYaw: -10, yaw: -48, look: 42, nod: -4, sink: 0,
-  L: { swing: 50, out: 6, bend: 32, turn: 16, wrist: -24, footX: 0.47, footZ: -0.05, knee: -2 },
-  R: { swing: -28, out: 44, bend: 26, turn: 6, wrist: -10, footX: 0.34, footZ: 0.05, knee: 5 },
+  L: { swing: 50, out: 6, bend: 32, turn: 16, wrist: -24, footX: 0.54, footZ: -0.05, knee: -2 },
+  R: { swing: -28, out: 44, bend: 26, turn: 6, wrist: -10, footX: 0.43, footZ: 0.05, knee: 5 },
 });
 
 /** A quarter of a second before the lip: the chest square again, both arms straight out on their way past each other. */
@@ -162,7 +162,7 @@ export const SPLIT = pose({
 
 /** The right hand combs the snow, the left one keeps the balance (Video 1 at 8.1 s). */
 export const COMB = pose({
-  hipPitch: 8, pitch: 29, roll: 30, hipRoll: 14, yaw: -6, sink: 0.16, shift: -0.06, look: 14,
+  hipPitch: 2, pitch: 14, roll: 2, hipRoll: 8, yaw: -6, sink: 0.26, shift: -0.08, look: 14,
   L: { swing: 38, out: 78, bend: 26, turn: 0, wrist: -14, knee: 4 },
   R: { swing: 2, out: 40, bend: 12, turn: 0, wrist: -66, knee: 14 },
 });
@@ -172,6 +172,64 @@ export const LAYBACK = pose({
   hipPitch: -36, pitch: -36, nod: 34, shift: -0.5, sink: 0.14,
   L: { swing: -30, out: 34, bend: 8, turn: 0, wrist: -40, footZ: 0.1, tip: 2, knee: 12 },
   R: { swing: -24, out: 38, bend: 10, turn: 0, wrist: -46, footZ: 0.06, tip: 2, knee: 14 },
+});
+
+/** Up on the tails, tips in the air, hands free (feet.js lifts the skis): hips half a meter up and over half a meter behind the boots. */
+export const PRESSED = pose({
+  hipPitch: -33, pitch: -27, yaw: -20, nod: 30, shift: -0.56, sink: 0.28,
+  L: { swing: -6, out: 14, bend: 100, turn: 16, wrist: -66, knee: 7 },
+  R: { swing: 4, out: 30, bend: 92, turn: 4, wrist: -44, knee: 8 },
+});
+
+/** Up on the tips, the tails a hand's width and more off the snow: long legs, the chest out over them, arms like a plane. */
+export const ON_NOSE = pose({
+  hipPitch: 20, pitch: 38, shift: 0.24, sink: -0.26, nod: -8, yaw: -8,
+  L: { swing: -34, out: 46, bend: 20, turn: 0, wrist: -16, footX: -0.02, knee: 2 },
+  R: { swing: 62, out: 44, bend: 18, turn: 6, wrist: -14, footX: -0.02, knee: 2 },
+});
+
+// A long way to the next jump (three of the twelve clips): nobody stays in the same crouch for that long.
+
+/** Right down on the heels, trunk upright, both hands crossed in front of the knees. */
+export const SIT = pose({
+  hipPitch: -6, pitch: 6, shift: -0.17, sink: 0.05, nod: 6,
+  both: { swing: 58, out: -6, bend: 34, turn: 45, wrist: 0, footX: -0.02, knee: 3 },
+});
+
+/** Half down, both hands on the knees. */
+export const ON_KNEES = pose({
+  hipPitch: 16, pitch: 40, shift: -0.05, sink: 0.1, nod: -12,
+  L: { swing: 26, out: 4, bend: 6, turn: 0, wrist: -62, footX: -0.02, knee: 4 },
+  R: { swing: 30, out: 5, bend: 8, turn: 0, wrist: -66, footX: -0.02, knee: 5 },
+});
+
+/** Both hands at the hips, boots a little wider. */
+export const AT_HIPS = pose({
+  hipPitch: 10, pitch: 24, nod: -6, sink: 0.02,
+  L: { swing: -28, out: 26, bend: 66, turn: 30, wrist: -10, footX: 0.06, knee: 4 },
+  R: { swing: -24, out: 30, bend: 72, turn: 30, wrist: -20, footX: 0.06, knee: 5 },
+});
+
+/** Riding backward with time to spare: tall, shoulders nearly closed, hands at the thighs. */
+export const SWITCH_CALM = pose({
+  hipPitch: 6, pitch: 18, hipYaw: 6, yaw: 16, look: 38, nod: 6, sink: 0.01,
+  L: { swing: 4, out: 12, bend: 16, turn: 6, wrist: -26, footZ: -0.06, knee: 5 },
+  R: { swing: 6, out: 12, bend: 20, turn: 8, wrist: -34, footZ: 0.06, knee: 6 },
+});
+
+// After a good one.
+
+/** One fist straight up. */
+export const FIST = pose({
+  hipPitch: 2, pitch: 10, nod: -8, sink: -0.03,
+  L: { swing: -10, out: 22, bend: 34, turn: 20, wrist: -10, knee: 4 },
+  R: { swing: 158, out: 12, bend: 6, turn: 0, wrist: 30, knee: 4 },
+});
+
+/** "No way": both hands at the helmet. */
+export const ON_HEAD = pose({
+  hipPitch: -2, pitch: -4, nod: 4, sink: -0.02,
+  both: { swing: 118, out: 52, bend: 128, turn: 20, wrist: -40, footX: 0.06, knee: 7 },
 });
 
 /** Riding backward, looking over the left shoulder: half open, that hand reaching down the hill. */
@@ -406,4 +464,11 @@ export const LOOSE = pose({
   hipPitch: 6, pitch: 20, nod: 10,
   L: { swing: 60, out: 66, bend: 44, wrist: 20, footZ: 0.1, tip: 14, footX: 0.09, toe: 16, knee: 16 },
   R: { swing: 100, out: 40, bend: 62, wrist: 10, footZ: -0.14, tip: -20, footX: 0.05, toe: 8, knee: 10 },
+});
+
+/** The last third of a second of a long way down: tall, and both arms straight up and out. */
+export const HIGH = pose({
+  hipPitch: 2, pitch: 6, nod: 16,
+  L: { swing: 168, out: 30, bend: 10, turn: 0, wrist: 0 },
+  R: { swing: 162, out: 36, bend: 14, turn: 0, wrist: 0 },
 });

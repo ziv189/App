@@ -5,8 +5,10 @@
 //   sound.update(shot, dt);           once per frame
 //   sound.tell(type, a, b, c, shot);  the moment something happens
 //   sound.points(type, item, score);  everything the score says. It also moves the music
+//   sound.follow(cheer);              the crowd at the Bake-Off (sim/cheer.js)
 //   sound.hush(on);                   paused: the game is silent, the music stays, quiet and a little dark
-//   sound.setVolume(v);               0 to 1
+//   sound.setVolume(v);               0 to 1, all of it
+//   sound.setLoud(game, music);       0 to 1 each
 //   sound.music, sound.radio          see music/music.js and music/radio.js
 //
 // The parts: loops.js and hits.js draw the sounds, drawings.js decides when. rig.js wires them up.
@@ -16,6 +18,7 @@
 // may ever reach the game, so everything here checks first and gives up quietly.
 
 import { makeRandom } from '../sim/random.js';
+import { makeCrowd } from './crowd.js';
 import { makeDrawings } from './drawings.js';
 import { makeRig } from './rig.js';
 import { makeRide } from './ride.js';
@@ -46,7 +49,11 @@ export function makeSound(given = null, parts = {}) {
   let ride = null;
   let moments = null;
   let points = null;
+  let crowd = null;
+  let cheer = null;
   let volume = 1;
+  let loud = 1; // the game...
+  let song = 1; // ...and the music, as the player wants them
   let told = 1; // the last multiplier anybody heard of
   let paused = false;
   let sleeping = 0;
@@ -64,7 +71,8 @@ export function makeSound(given = null, parts = {}) {
     ride = makeRide(rig, random);
     moments = makeMoments(rig, ride, random);
     points = makePoints(ctx, drawings, music, rig.hits);
-    const mixer = makeMixer(ctx, drawings, rig.half);
+    if (cheer) crowd = makeCrowd(ctx, drawings, rig, cheer, random);
+    const mixer = makeMixer(ctx, drawings, rig.music);
     music.wire(mixer);
     radio.wire(mixer);
     ctx.addEventListener('statechange', changed);
@@ -73,7 +81,7 @@ export function makeSound(given = null, parts = {}) {
 
   function giveUp() {
     if (ctx && !given && ctx.state !== 'closed') ctx.close().then(nothing, nothing);
-    ctx = rig = ride = moments = points = null; // the next start() tries again
+    ctx = rig = ride = moments = points = crowd = null; // the next start() tries again
     music.wire(null);
     radio.wire(null);
   }
@@ -82,6 +90,8 @@ export function makeSound(given = null, parts = {}) {
   function settle() {
     rig.at(ctx.currentTime);
     rig.volume.to(volume * volume); // squared, so that half sounds like half
+    rig.loud.to(loud * loud);
+    rig.song.to(song * song);
     rig.mute.to(silent() ? 0 : 1); // gone in about 80 ms
     rig.game.to(paused ? 0 : 1);
     music.away(paused);
@@ -145,6 +155,7 @@ export function makeSound(given = null, parts = {}) {
       if (!live()) return;
       moments.settle(shot, ctx.currentTime);
       ride.update(shot, dt, ctx.currentTime);
+      crowd?.update(shot, dt, ctx.currentTime);
       if (!paused) rig.game.to(music.state.dive ? DIVE : 1);
     },
 
@@ -170,6 +181,15 @@ export function makeSound(given = null, parts = {}) {
       return 0;
     },
 
+    /** Whom the crowd watches. */
+    follow(excited) {
+      cheer = excited;
+      if (rig) crowd = makeCrowd(ctx, drawings, rig, cheer, Math.random);
+      cheer.on = (what, much) => {
+        if (live()) crowd?.shout(what, much, ctx.currentTime);
+      };
+    },
+
     hush(on) {
       paused = Boolean(on);
       radio.calm(paused);
@@ -178,6 +198,12 @@ export function makeSound(given = null, parts = {}) {
 
     setVolume(v) {
       volume = Math.min(1, Math.max(0, Number(v) || 0));
+      if (rig) settle();
+    },
+
+    setLoud(game, music) {
+      loud = Math.min(1, Math.max(0, Number(game) || 0));
+      song = Math.min(1, Math.max(0, Number(music) || 0));
       if (rig) settle();
     },
 

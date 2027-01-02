@@ -11,15 +11,19 @@
   <body data-screen="title">
     <canvas id="game" tabindex="0" aria-label="The mountain"></canvas>
     <div id="veil"></div>
-    <!-- The only words shown while skiing (p.7): one line on the left, gone in 1.5 seconds. -->
-    <p id="line" role="status"></p>
-    <!-- The points (src/ui/points.js). -->
-    <div id="points" aria-hidden="true"></div>
+    <!-- Everything that is said while skiing, in one column on the left: one line, gone in a moment (p.7), and the points. -->
+    <div id="left">
+      <p id="line" role="status"></p>
+      <!-- Filled in by src/ui/points.js. -->
+      <div id="points" aria-hidden="true"></div>
+      <!-- After the last run of a competition: eight names (src/ui/runs.js). -->
+      <table id="table" hidden></table>
+    </div>
     <!-- Off unless you ask for it (p.71): speed, air time and spin. -->
     <p id="numbers"></p>
 
     <section id="title">
-      <img src="/photo.jpg" alt="A skier in black, one hand on a ski, high above the trees." />
+      <img src="/photo.jpg" alt="A skier in a blue hockey jersey, one hand on a ski, high above the trees." />
       <button id="ski" disabled>Ski</button>
       <p id="sorry" hidden></p>
     </section>
@@ -31,12 +35,17 @@
     </section>
 
     <section id="map" aria-label="Odile’s map">
-      <div id="paper" data-side="front">
-        <!-- The dots are put on it by src/ui/sheet.js, one for every place there is. -->
-        <div id="sheet">
-          <canvas id="ink" aria-hidden="true"></canvas>
-          <svg id="ring" aria-hidden="true"><path class="loop" pathLength="1" /><path class="arrow" /></svg>
-          <svg id="words" aria-hidden="true"></svg>
+      <div id="paper" data-side="front" data-view="park">
+        <!-- Two drawings: the park from close up and the whole mountain. The dots are put on them by src/ui/sheet/chart.js. -->
+        <div id="close" class="sheet">
+          <canvas class="ink" aria-hidden="true"></canvas>
+          <svg class="ring" aria-hidden="true"><path class="loop" pathLength="1" /><path class="arrow" /></svg>
+          <svg class="words" aria-hidden="true"></svg>
+        </div>
+        <div id="sheet" class="sheet">
+          <canvas class="ink" aria-hidden="true"></canvas>
+          <svg class="ring" aria-hidden="true"><path class="loop" pathLength="1" /><path class="arrow" /></svg>
+          <svg class="words" aria-hidden="true"></svg>
         </div>
         <div id="margin">
           <div id="note" aria-live="polite">
@@ -44,6 +53,7 @@
             <p id="where"></p>
             <p id="about"></p>
             <ul id="do"></ul>
+            <p id="most"></p>
           </div>
           <div id="more">
             <p id="regions">
@@ -51,57 +61,112 @@
               <button type="button" id="after" aria-label="The next region"><svg viewBox="0 0 12 18"><path d="M2.6 1.6L9.5 8.8L2.9 16.6" /></svg></button>
               <span id="region"></span>
             </p>
+            <button type="button" id="closer">The whole mountain</button>
             <button type="button" data-do="above">From above</button>
             <button type="button" id="over">Settings and keys</button>
+            <button type="button" id="tune"><span>Radio</span></button>
             <p id="how"></p>
           </div>
         </div>
-        <!-- On the back of the sheet: how you ski, and with which keys. -->
-        <form id="back">
-          <div>
-          <fieldset>
-            <legend>Hands</legend>
-            <label><input type="radio" name="help" value="cruise" /><b>Cruise</b> one stick for both skis, most help with landings</label>
-            <label><input type="radio" name="help" value="session" /><b>Session</b> one stick on the ground, two in the air</label>
-            <label><input type="radio" name="help" value="feet" /><b>Both Feet</b> a stick for each ski, no help at all</label>
-          </fieldset>
-          <fieldset>
-            <legend>Legs</legend>
-            <label><input type="radio" name="limit" value="real" /><b>Real</b> a pro on the best day of their life</label>
-            <label><input type="radio" name="limit" value="pushed" /><b>Pushed</b> a pro with springs</label>
-            <label><input type="radio" name="limit" value="unreal" /><b>Unreal</b> somebody else’s legs entirely</label>
-          </fieldset>
-          <fieldset id="switches">
-            <legend>Also</legend>
-            <label><input type="checkbox" name="autoCrouch" /><b>Auto crouch</b> knees bend when you wind up</label>
-            <label><input type="checkbox" name="points" /><b>Points</b> combinations and what they bring</label>
-            <label><input type="checkbox" name="numbers" /><b>Numbers</b> speed, air time, spin</label>
-            <label><input type="checkbox" name="steady" /><b>Steady horizon</b> no lean, no sway</label>
-            <label><input type="checkbox" name="sound" /><b>Sound</b></label>
-          </fieldset>
+        <!-- On the back of the sheet, three pages: the radio, how you ski, and with which keys. -->
+        <form id="back" data-page="radio">
+          <p id="pages"><button type="button" data-page="radio">Radio</button><button type="button" data-page="skiing">How you ski</button><button type="button" data-page="keys">Keys</button></p>
+
+          <!-- Filled in by src/ui/radio.js. -->
+          <div class="page" data-page="radio">
+            <div>
+              <fieldset id="stations">
+                <legend>Station</legend>
+                <label><input type="radio" name="station" value="hollis" /><b>Hollis AM</b> six pieces of our own, and they grow with your combination</label>
+                <label><input type="radio" name="station" value="yours" /><b>Yours</b> your own songs. They never leave this computer</label>
+                <label><input type="radio" name="station" value="off" /><b>Off</b> skis, wind and nothing else</label>
+              </fieldset>
+              <fieldset id="loud">
+                <legend>How loud</legend>
+                <label>Music<input type="range" name="music" min="0" max="1" step="0.05" /></label>
+                <label>The game<input type="range" name="game" min="0" max="1" step="0.05" /></label>
+              </fieldset>
+            </div>
+            <div id="air">
+              <p id="playing"></p>
+              <p id="coming"><span></span> <button type="button" id="skip">Next song</button></p>
+              <ol id="songs"></ol>
+              <p id="bring"><button type="button" id="add">Add songs</button> <span>or drop them anywhere on this page. Music files, and films with sound.</span></p>
+              <p id="word" role="status"></p>
+              <input type="file" id="files" multiple hidden />
+            </div>
           </div>
-          <table id="keys">
-            <caption>Your body</caption>
-            <thead><tr><th></th><th>Keys</th><th>Pad</th></tr></thead>
-            <tbody>
-              <tr><th>Feet</th><td>W A S D, arrows</td><td>Sticks</td></tr>
-              <tr><th>Get small, let go to pop</th><td>Space</td><td>Both triggers</td></tr>
-              <tr><th>One hand</th><td>Z, X</td><td>One trigger</td></tr>
-              <tr><th>Shoulders</th><td>Q, E</td><td>Bumpers</td></tr>
-              <tr><th>Push</th><td>Shift</td><td>A or Cross</td></tr>
-              <tr><th>Bail</th><td>B</td><td>B or Circle</td></tr>
-              <tr><th>Marker, hold to keep your speed</th><td>1</td><td>D-pad up</td></tr>
-              <tr><th>Back to it</th><td>2</td><td>D-pad down</td></tr>
-              <tr><th>The map</th><td>M</td><td>Menu, then Map</td></tr>
-            </tbody>
-            <tbody>
-              <tr><th>On a rail: balance</th><td>A, D</td><td>Stick sideways</td></tr>
-              <tr><th>Turn on it</th><td>Q, E</td><td>Bumpers</td></tr>
-              <tr><th>Pop off it</th><td>Let go of Space</td><td>Let go of the triggers</td></tr>
-              <tr><th>Hold on, and at the foot of a lift it takes you up</th><td>F</td><td>Y or Triangle</td></tr>
-            </tbody>
-          </table>
-          <p id="foot"><button type="button" id="front">Back to the map</button> <button type="button" id="test">Run the 60-second speed test</button></p>
+
+          <div class="page" data-page="skiing">
+            <div>
+              <fieldset>
+                <legend>Hands</legend>
+                <label><input type="radio" name="help" value="cruise" /><b>Cruise</b> one stick for both skis, most help with landings</label>
+                <label><input type="radio" name="help" value="session" /><b>Session</b> one stick on the ground, two in the air</label>
+                <label><input type="radio" name="help" value="feet" /><b>Both Feet</b> a stick for each ski, no help at all</label>
+              </fieldset>
+              <fieldset>
+                <legend>Legs</legend>
+                <label><input type="radio" name="limit" value="real" /><b>Real</b> a pro on the best day of their life</label>
+                <label><input type="radio" name="limit" value="pushed" /><b>Pushed</b> a pro with springs</label>
+                <label><input type="radio" name="limit" value="unreal" /><b>Unreal</b> somebody else’s legs entirely</label>
+              </fieldset>
+            </div>
+            <div>
+              <fieldset id="switches">
+                <legend>Also</legend>
+                <label><input type="checkbox" name="points" /><b>Points</b> combinations, and what they bring</label>
+                <label><input type="checkbox" name="hints" /><b>Hints</b> one short sentence when something is new</label>
+                <label><input type="checkbox" name="autoCrouch" /><b>Auto crouch</b> knees bend when you wind up</label>
+                <label><input type="checkbox" name="poles" /><b>Poles</b> in your hands, if you miss them</label>
+                <label><input type="checkbox" name="numbers" /><b>Numbers</b> speed, air time, spin</label>
+                <label><input type="checkbox" name="steady" /><b>Steady horizon</b> no lean, no sway</label>
+                <label><input type="checkbox" name="sound" /><b>Sound</b></label>
+              </fieldset>
+              <p><button type="button" id="test">Run the 60-second speed test</button></p>
+            </div>
+          </div>
+
+          <div class="page" data-page="keys">
+            <table class="keys">
+              <caption>On the snow</caption>
+              <thead><tr><th></th><th>Keys</th><th>Pad</th></tr></thead>
+              <tbody>
+                <tr><th>Steer, lean</th><td>W A S D, arrows</td><td>Sticks</td></tr>
+                <tr><th>Get small, let go at the edge to pop</th><td>Space</td><td>Both triggers</td></tr>
+                <tr><th>Wind up, let go to spin</th><td>Q, E</td><td>Bumpers</td></tr>
+                <tr><th>Tail press</th><td>S + Down</td><td>Both sticks back</td></tr>
+                <tr><th>Nose press</th><td>W + Up</td><td>Both sticks forward</td></tr>
+                <tr><th>Butter</th><td>Press, then Q or E</td><td>Press, then a bumper</td></tr>
+                <tr><th>Slash</th><td>S with A or D, short</td><td>Stick back and sideways</td></tr>
+                <tr><th>Hand on the snow</th><td>A + Z, D + X</td><td>Stick and that trigger</td></tr>
+                <tr><th>Push</th><td>Shift</td><td>A or Cross</td></tr>
+              </tbody>
+            </table>
+            <div>
+              <table class="keys">
+                <caption>In the air and on steel</caption>
+                <tbody>
+                  <tr><th>Flip</th><td>Lean W or S as you pop</td><td>Stick as you pop</td></tr>
+                  <tr><th>Cork</th><td>Lean and wind up</td><td>Stick and a bumper</td></tr>
+                  <tr><th>Grab, left or right hand</th><td>Z, X</td><td>One trigger</td></tr>
+                  <tr><th>Tweak the grab</th><td>W A S D</td><td>Sticks</td></tr>
+                  <tr><th>Turn on a rail, pop off it</th><td>Q, E, and Space</td><td>Bumpers, triggers</td></tr>
+                </tbody>
+              </table>
+              <table class="keys">
+                <caption>And</caption>
+                <tbody>
+                  <tr><th>Marker, and back to it</th><td>1, and 2 or R</td><td>D-pad up, down</td></tr>
+                  <tr><th>Hold on to a lift</th><td>F</td><td>Y or Triangle</td></tr>
+                  <tr><th>Bail</th><td>B</td><td>B or Circle</td></tr>
+                  <tr><th>Next song</th><td>N</td><td></td></tr>
+                  <tr><th>Map, pause</th><td>M, Esc or P</td><td>Menu</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p id="foot"><button type="button" id="front">Back to the map</button></p>
         </form>
       </div>
     </section>
@@ -116,6 +181,8 @@
       <pre id="report"></pre>
       <p><button id="copy">Copy</button> <button id="done">Done</button></p>
     </section>
+
+    <p id="letgo">Let go and it plays.</p>
 
     <script type="module" src="/src/main.js"></script>
   </body>

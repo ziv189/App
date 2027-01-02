@@ -21,18 +21,18 @@ import { saltEdge } from '../sim/world.js';
 const TOPS = {
   groomed: 0xc9ced4, salted: 0xd2d5d8, powder: 0xadb7c3, hardpack: 0xbcc1c7, slab: 0xb7bfc8, ice: 0x83aac6,
   loose: 0xb59c80, rippled: 0xbba387, salt: 0xd5cfc6, saltflat: 0xc6bcae, rock: 0x5b6067, tin: 0x77818b, steel: 0x4d565f,
-  wood: 0x92795c, concrete: 0x9b9c98, brine: 0xb08c98, water: 0x5c7080, bag: 0x8e7f8e,
+  wood: 0x92795c, concrete: 0x9b9c98, brine: 0xb08c98, water: 0x5c7080, bag: 0x8e7f8e, sugar: 0xc4cad1, stairs: 0x9b9c98,
 };
 /** Their sides, where something was cut, stacked or built. Houses have darker walls than roofs. */
 const SIDES = {
-  tin: 0x59636e, steel: 0x3f474f, wood: 0x705c46, concrete: 0x7b7c79, rock: 0x53585f, loose: 0xa98f73, rippled: 0xa98f73,
+  tin: 0x59636e, steel: 0x3f474f, wood: 0x705c46, concrete: 0x7b7c79, stairs: 0x7b7c79, rock: 0x53585f, loose: 0xa98f73, rippled: 0xa98f73,
   salt: 0xb0aaa1, saltflat: 0xa59f96, bag: 0x716471,
 };
 const CUT_SNOW = 0x8a97a7;
 /** The kinds. Up to POWDER it is snow. Rock, water and trees seen from far away get a faint grid, what was built a clear one. */
 export const KIND = { groomed: 0, hard: 14, powder: 32, plain: 56, built: 72, salt: 98, sand: 127 };
 const KINDS = {
-  groomed: KIND.groomed, salted: KIND.groomed, hardpack: KIND.hard, ice: KIND.hard, slab: 22, powder: KIND.powder,
+  groomed: KIND.groomed, salted: KIND.groomed, sugar: KIND.groomed, hardpack: KIND.hard, ice: KIND.hard, slab: 22, powder: KIND.powder,
   rock: KIND.plain, water: KIND.plain, brine: KIND.plain, salt: KIND.salt, saltflat: KIND.salt, loose: KIND.sand, rippled: KIND.sand,
 };
 /** What a forest looks like from so far away that nobody sees trees any more. */
@@ -126,7 +126,7 @@ export function groundTone(x, z, dx, dz, wide, soft) {
   const list = near(x, z);
   if (list) {
     for (let i = list.length - 1; i >= 0; i--) {
-      if (!list[i].made || (list[i].net && !(soft && list[i].net.soft))) continue;
+      if (!list[i].made || list[i].unseen || (list[i].net && !(soft && list[i].net.soft))) continue;
       const s = list[i].made(x, z, dx, dz);
       if (s) return TOP[s.id];
     }

@@ -50,7 +50,7 @@ export function bare(x, z, order = 0, out = null) {
   if (list) {
     for (let i = 0; i < list.length; i++) {
       const p = list[i];
-      if (p.net && (order < 0 ? !p.net.soft : p.order > order)) continue;
+      if (p.unseen || (p.net && (order < 0 ? !p.net.soft : p.order > order))) continue;
       const before = y;
       y = p.at(x, z, y);
       if (out !== null && p.order === order) out.rise = y - before;

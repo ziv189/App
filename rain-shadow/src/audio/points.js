@@ -14,7 +14,7 @@ const pitch = (note) => 2 ** ((note - PING) / 12);
 /** How far the music should open: nothing, the first trick, x2, x3 and x4, x5 and up, flow. */
 export function stepOf(score) {
   const { combo, flow } = score;
-  if (flow.on) return 5;
+  if (flow.on && !flow.waits) return 5; // it waits for a good moment to dive, and the floor comes in after that
   if (!combo.on) return 0;
   return combo.times >= 5 ? 4 : combo.times >= 3 ? 3 : combo.times >= 2 ? 2 : 1;
 }

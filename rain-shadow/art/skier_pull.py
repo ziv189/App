@@ -1,9 +1,16 @@
-# Pulls the clothes on. They start on a body with arms and legs held away, as they were cut, and go along into a pose, while
-# they grow from tight to their real size. This is a simple cloth of our own: a few thousand lengths that want to stay as
-# they are, over a body that is exact, so nothing ever slips through. The folds come after it, in Blender (skier_drape.py).
-import time
+# Hangs cloth on the body. A cloth of our own (skier_pull.c): some ten thousand lengths that want to stay as they are, over a body
+# that is exact, and cloth that can't go through cloth. It starts as the clothes hang on somebody who stands upright, with all
+# their folds, and goes along into a pose. Where it is pulled the folds open, where it is squeezed they get deeper.
+import ctypes, os, subprocess, tempfile, time
 import numpy as np
-import skier_body as body, skier_bones as bones, skier_fit as fit, skier_hold as hold
+import skier_body as body, skier_bones as bones, skier_fit as fit
+
+class Setup(ctypes.Structure): _fields_ = [(k, ctypes.c_int) for k in ('n', 'm', 'bars', 'frames', 'steps', 'layers')] + [(k, ctypes.c_double) for k in ('h', 'gravity', 'damp', 'rub', 'gap', 'apart', 'over', 'most')]
+
+def library():
+    code = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'skier_pull.c'); out = os.path.join(tempfile.gettempdir(), f'skier_pull_{os.getuid()}_{int(os.path.getmtime(code))}.so')
+    if not os.path.exists(out): subprocess.run(['cc', '-O3', '-march=native', '-ffast-math', '-fno-finite-math-only', '-shared', '-fPIC', '-o', out + '.new', code, '-lm'], check=True); os.replace(out + '.new', out)
+    return ctypes.CDLL(out)
 
 def ties(net):
     """All pairs of points with a length between them: along the squares, across them, and two squares further on."""
@@ -16,41 +23,21 @@ def ties(net):
     far = [(a, b) for i in range(net['n']) if len(near[i]) == 4 for a in near[i] for b in near[i] if a < b and (a, b) not in side[i]]
     return np.concatenate([e, cross, np.array(far)]), np.repeat([0, 1, 2], [len(e), len(cross), len(far)])
 
-def rounds(pairs, n):
-    """Sorts the pairs into groups in which every point comes up only once, so a whole group can be done in one go."""
-    used = [0] * n; out = []
-    for k, (a, b) in enumerate(pairs):
-        free = ~(used[a] | used[b]); g = (free & -free).bit_length() - 1; used[a] |= 1 << g; used[b] |= 1 << g
-        while len(out) <= g: out.append([])
-        out[g].append(k)
-    return [np.array(g) for g in out]
+LEGS, TRUNK, ARMS, HANDS = 1, 2, 4, 8     # which bars of the body a point can touch
 
-def pull(b, net, p, start, goal, tight, loose, index, share, pin, move=1.2, rest=.8, legs=0., firm=(1., .35, .12), rate=240, damp=2.5, rub=.25, gap=.004, ring=None, low=False, solid=None):
-    """`tight` and `loose`: the cloth as it lies at first, and as large as it is. `ring`: points that are drawn toward a place on
-    a bone without being tied to it, as (points, bones, places standing straight). `solid`: a shape the cloth lies on as soon as the pose
-    is reached (skier_drape.Near). Answers where the cloth ends up."""
-    t0 = time.time(); pairs, kind = ties(net); groups = rounds(pairs, net['n']); skin_ = body.Body(b, 0., legs, low=low); k = np.array(firm)[kind]
-    l = lambda q: np.linalg.norm(q[pairs[:, 0]] - q[pairs[:, 1]], axis=1); l0, l1 = l(tight), l(loose); held = pin > .99; free = (~held).astype(float)
-    straight = bones.unskin(start, p, index, share); x = p.copy(); v = np.zeros_like(x); h = 1 / rate; n = int((move + rest) * rate); was = None
-    todo = [(g, pairs[g, 0], pairs[g, 1]) for g in groups]; still = start is goal
-    for s in range(n):
-        u = 1. if still else min(1, s * h / move); e = u * u * (3 - 2 * u)
-        if s % 4 == 0 and (was is None or not still):
-            m = goal if e >= 1 else b.between(start, goal, e); new = skin_.put(m); body_now = new
-            hold_at = bones.skin(m, straight[held], index[held], share[held])
-            if ring is not None: drawn = np.einsum('pij,pj->pi', m[ring[1], :3, :3], ring[2]) + m[ring[1], :3, 3]
-        if not still and u < 1: x += (bones.skin(m, straight, index, share) - x) * (.2 * (1 - u) * free[:, None]) if s % 4 == 0 else 0
-        v[:, 1] -= 9.81 * h; v *= np.exp(-damp * h); old = x; x = x + v * h; x[held] += (hold_at - x[held]) * .3
-        if ring is not None: x[ring[0]] += (drawn - x[ring[0]]) * .015
-        want = l0 + (l1 - l0) * e
-        for g, i, j in todo:
-            d = x[j] - x[i]; q = np.sqrt((d * d).sum(1)) + 1e-9; w = free[i] + free[j]; c = (q - want[g]) / (q * np.maximum(w, 1)) * k[g]; d *= c[:, None]; x[i] += d * free[i][:, None]; x[j] -= d * free[j][:, None]
-        far, out = body.outside(body_now, x); inside = np.maximum(0, gap - far); x += out * inside[:, None]
-        if solid is not None and e >= 1: more = solid.lift(x, gap); m_ = np.linalg.norm(more, axis=1); x += more; on = m_ > 1e-9; out[on] = more[on] / m_[on][:, None]; inside = np.maximum(inside, m_)
-        v = (x - old) / h; touch = inside > 0
-        along = v[touch] - out[touch] * (v[touch] * out[touch]).sum(1, keepdims=True); v[touch] -= along * rub
-        fast = np.linalg.norm(v, axis=1, keepdims=True); v *= np.minimum(1, 4 / (fast + 1e-9))
-    # Only what can move counts. Collar and cuffs are held, and would hide everything else.
-    some = (kind == 0) & (free[pairs[:, 0]] + free[pairs[:, 1]] > 0); long_ = l(x)[some] / l1[some]; fixed = (kind == 0) & ~some
-    print(f'  longer than cut: {np.percentile(long_, [1, 50, 99]).round(4)}, held edges {np.percentile((l(x) / l1)[fixed], [1, 99]).round(3)} ({fixed.sum()} of {(kind == 0).sum()})', end='')
-    print(f'  pulled {net["n"]} points, {len(groups)} groups, {time.time() - t0:.0f} s', flush=True); return x
+def pull(b, nets, x, lies, goals, draw, poses, free, kinds, firm, seconds, tug=None, rate=600, damp=3., rub=.3, gap=.004, apart=.011, over=.035, gravity=9.81, sides=None, v=None, spread=None, say=''):
+    """`nets`: the garments, the lowest first. `x`: where the cloth is, `lies`: the shape its lengths are taken from. `goals`: for each of the
+    `poses` on the way where the bones alone would put every point, `draw`: for each of them how strongly each point is drawn there (1/s). `firm`:
+    for each kind of tie how hard it holds, when it gets longer and when it gets shorter, a list for each garment.
+    `spread`: the clothes with arms and legs held away from the body. Answers the new places."""
+    t0 = time.time(); start = np.cumsum([0] + [d['n'] for d in nets]); pairs, hold_ = [], []
+    for k, d in enumerate(nets):
+        if 'ties' not in d: d['ties'] = ties(d)
+        p, kind = d['ties']; pairs.append(p + start[k]); q = np.array(firm[k], np.float32)[kind]; q[d['stiff'][p].all(1) & (kind == 2)] = .7; hold_.append(q)      # a hem is folded over and sewn, so it stays round
+    pairs, hold_ = np.concatenate(pairs).astype(np.int32), np.concatenate(hold_).astype(np.float32); order = np.random.default_rng(3).permutation(len(pairs)); pairs, hold_ = pairs[order], hold_[order]; rest = np.linalg.norm(lies[pairs[:, 0]] - lies[pairs[:, 1]], axis=1)
+    shape = body.Body(b); bars = np.stack([np.concatenate([q[0], q[1], q[2][:, None], q[3][:, None]], 1) for q in (shape.put(m) for m in poses)]); n = start[-1]; x = np.ascontiguousarray(x, float).copy(); v = np.zeros_like(x) if v is None else v
+    s = Setup(n, len(pairs), bars.shape[1], len(poses), int(seconds * rate), len(nets), 1 / rate, gravity, damp, rub, gap, apart, over, 5.)
+    layer = np.repeat(np.arange(len(nets)), [d['n'] for d in nets]).astype(np.int32); sides = np.concatenate([d['around'] + start[k] for k, d in enumerate(nets)]).astype(np.int32); c = lambda a, t: np.ascontiguousarray(a, t).ctypes.data_as(ctypes.c_void_p)
+    keep = [np.ascontiguousarray(a, t) for a, t in ((free, float), (rest, float), (bars, float), (np.stack(goals), float), (np.stack(draw) / rate, np.float32), (spread, float), (np.zeros_like(x) if tug is None else tug, float), (kinds, np.int32), (shape.kinds, np.int32))]; free, rest, bars, goals, draw, spread, tug, kinds, bk = keep
+    library().cloth(ctypes.byref(s), c(x, float), c(v, float), c(free, float), c(pairs, np.int32), c(rest, float), c(hold_, np.float32), c(bars, float), c(goals, float), c(draw, np.float32), c(layer.astype(np.int32), np.int32), c(spread, float), c(sides, np.int32), c(tug, float), c(kinds, np.int32), c(bk, np.int32))
+    l = np.linalg.norm(x[pairs[:, 0]] - x[pairs[:, 1]], axis=1) / rest; print(f'  {say}: {n} points, {s.steps} steps, longer than cut: {np.percentile(l[hold_[:, 0] > .8], [1, 50, 99]).round(3)}, still moving {np.percentile(np.linalg.norm(v, axis=1), 95):.3f} m/s, {time.time() - t0:.0f} s', flush=True); return x, v

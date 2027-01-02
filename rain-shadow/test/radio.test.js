@@ -18,10 +18,11 @@ import { Ears, makeAudio, makeHand, makeStore, Sound, standing, wait } from './e
 const SONG = { bpm: 120, first: 0.5, sure: 0.8, drop: 30.5, loud: [[30.5, 62.5], [94.5, 150]], level: -20, peak: 0.9, loop: null, notes: [9, 0, 4] };
 
 /** A file whose sound lasts so many seconds. */
-function file(name, seconds, { type = 'audio/mpeg', size = 0, broken = false } = {}) {
-  const f = new File([`song ${seconds}`.padEnd(Math.max(size, 12))], name, { type, lastModified: 5 });
+/** `broken`: nobody can play it. `barred`: the page may not, but the sound machine can take it apart. */
+function file(name, seconds, { type = 'audio/mpeg', size = 0, broken = false, barred = false } = {}) {
+  const f = new File([`${broken ? 'noise' : 'song'} ${seconds}`.padEnd(Math.max(size, 12))], name, { type, lastModified: 5 });
   f.seconds = seconds;
-  f.broken = broken;
+  f.broken = broken || barred;
   f.slice = undefined;
   return f;
 }
@@ -201,6 +202,17 @@ test('a song that can’t be played is skipped, with one line', async () => {
   assert.equal(only.radio.now, '');
   only.radio.next();
   only.go(1);
+});
+
+test('where the page’s home forbids it to play files, long songs are taken apart, and play to their end', async () => {
+  const { radio, until, ctx, go } = await stand();
+  await radio.add([file('one.mp3', 100, { barred: true }), file('two.mp3', 200, { barred: true })]);
+  await until(() => radio.now === 'one' && radio.list()[0].state === 'ready' && ctx.sources.some((s) => s.buffer?.duration === 100), 'it plays');
+  assert.equal(radio.word, '');
+  go(90);
+  assert.equal(radio.now, 'one');
+  go(12);
+  await until(() => radio.now === 'two', 'the next one');
 });
 
 test('without <audio> in the sound machine long songs are taken apart as well', async () => {

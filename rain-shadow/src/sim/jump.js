@@ -10,13 +10,13 @@ import { popThatLands } from './care.js';
 import { judge, KEEPS, measureLanding, SHAKES } from './land.js';
 import { AIR, FOLDED, GROUND, LEG_MOST } from './legs.js';
 import { judgedPop, popLate, popWindow } from './lip.js';
-import { HELP, LIMITS, RAD, SURFACES } from './numbers.js';
+import { HELP, LIMITS, popOf, RAD, SURFACES } from './numbers.js';
 import { forgetRail, railsInTheAir } from './rail.js';
 import { aimAtRail, giveBack } from './railaim.js';
 import { nameSlide } from './railname.js';
 import { comesRound } from './railoff.js';
 import { hitTree, kickSlab } from './ride.js';
-import { loft, lofts } from './rush.js';
+import { higher, loft, lofts } from './rush.js';
 import { setUp } from './setup.js';
 import { STEEP } from './steep.js';
 import { takeOff } from './throw.js';
@@ -62,11 +62,12 @@ export function leave(s, popped) {
       v.z *= k;
       a.drift = Math.min(help.landing === 25 ? 4 : 9, early * 90) * RAD; // tips come up
     }
-    if (!lofts(s, a)) v.y += lim.pop * (a.wall ? popped : popThatLands(s, popped));
+    if (!lofts(s, a)) v.y += a.wall ? lim.pop * popped : lim.pop * popThatLands(s, popped);
   } else if (!a.popped) {
     a.popError = s.popError < 0 ? s.popError : NaN;
   }
   s.popReady = s.popError = 0;
+  if (a.wall) higher(s);
   copy(a.came, v);
   a.lofted = lofts(s, a) && (s.popped || !a.popped) && !s.butter && !a.trip;
   if (a.lofted) loft(s, a, s.popped ? popped : 0);

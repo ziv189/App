@@ -8,7 +8,7 @@ import { ride } from './yard.js';
 import { makeScore } from '../src/sim/score.js';
 
 /** Everything that scored, and what the combination was worth. */
-function scored({ at = [1525, 3800], speed = 15, seconds = 4, help = 'cruise', hands }) {
+function scored({ at, speed = 15, seconds = 4, help = 'cruise', hands }) {
   const said = [];
   let score = null;
   const r = ride({

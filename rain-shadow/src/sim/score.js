@@ -4,6 +4,7 @@
 //   const score = makeScore(skier);
 //   score.tell(type, a, b, c);      everything the skier says (skier.on)
 //   score.step();                   after every step of the skiing
+//   score.by = 3;                   everything counts three times for a while (secrets.js)
 //   score.on = (type, item) => {}   'scored', 'bank', 'lost', 'flow', 'flowend'
 //
 // What you do one after another is a combination. Everything new in it raises the number that all of it is multiplied
@@ -20,11 +21,17 @@ import { STEP } from './numbers.js';
 export const CLOCK = 5; // seconds on the snow until a combination is over
 export const FLOW_AT = 25000; // points in one combination
 export const FLOW_TIMES = 3;
+const PROUD = 20000; // points in one combination after which both hands go to the helmet
 export const FLOW_LASTS = 24; // seconds, if nothing else happens
 const FLOW_MORE = 0.3; // how much of that a landed trick gives back
 const RUSH_IN = 2.5; // seconds until you have all of the speed
 const RUSH_OUT = 4;
 const SEEN = 48; // things of one combination that are remembered by name
+const FADES = 0.9; // how much of having done a thing is still there after each other thing...
+const TIRED = 0.6; // ...and how much that counts, next to having done it in this same combination
+const LEAST = 4; // times half: the same again is never worth less than a sixteenth
+const PROPER = 600; // points of its own. A trick worth less than that lifts the number less...
+const SMALL = 0.35; // ...but never less than this. Otherwise ten little hops in a row would be as good as ten big jumps
 export const LANDING = { stomped: 1.2, clean: 1, 'hand drag': 0.7, sketchy: 0.5, '': 0.5, crash: 0 };
 
 /** "10 for every 180 degrees. 25 for the first flip, 35 for the second, 45 for the third, and 10 more each time after that." */
@@ -50,6 +57,8 @@ export function makeScore(s) {
     left: 0, // of the clock, 1 to 0
     count: 0, began: 0, items,
   };
+  const known = new Map(); // how often you have done each thing since you came here, and which one it was when you did it last
+  let told = 0;
   const flow = { on: false, left: 0, began: -9, due: FLOW_AT, times: 1, level: 0 };
   let held = 0; // seconds of this flight with a hand on a ski...
   let tweaked = 0; // ...and with the feet somewhere they have to be held
@@ -57,10 +66,26 @@ export function makeScore(s) {
   let lastDir = 0;
   let fell = false;
 
-  const score = { total: 0, best: 0, biggest: null, combo, flow, links, on: () => {}, tell, step, reset, bank };
+  const score = { total: 0, best: 0, biggest: null, by: 1, combo, flow, links, on: () => {}, tell, step, reset, bank };
 
-  /** One more thing done. `hard` is its worth before anything is multiplied, `clock` how much of the time it gives back. */
-  function add(kind, name, key, hard, grade = '', clock = 1) {
+  /**
+   * How often have you done this lately? Whoever goes back to the same jump for the same trick again and again gets less and
+   * less for it, and after a dozen other things it is nearly new.
+   */
+  function lately(key) {
+    let k = known.get(key);
+    if (!k) known.set(key, (k = { often: 0, last: 0 }));
+    const often = k.often * FADES ** (told - k.last);
+    k.often = often + 1;
+    k.last = told++;
+    return often;
+  }
+
+  /**
+   * One more thing done. `hard` is its worth before anything is multiplied, `clock` how much of the time it gives back, and
+   * `raise` how much a new link lifts the number that everything is multiplied with.
+   */
+  function add(kind, name, key, hard, grade = '', clock = 1, raise = 1) {
     if (!(hard > 0)) return null;
     if (!combo.on) {
       combo.on = true;
@@ -79,15 +104,15 @@ export function makeScore(s) {
     item.grade = grade;
     item.at = s.time;
     item.fresh = before === 0;
-    item.base = Math.round((hard * 0.5 ** Math.min(before, 4)) / 10) * 10; // the same again is worth half
-    if (item.fresh) combo.kinds += kind === 'link' ? 0.5 : 1;
+    item.base = Math.round((hard * score.by * 0.5 ** Math.min(LEAST, Math.max(before, lately(key) * TIRED))) / 10) * 10; // the same again is worth half
+    if (item.fresh) combo.kinds += kind === 'link' ? raise : Math.max(SMALL, Math.min(1, hard / PROPER));
     combo.sum += item.base;
-    combo.left = Math.min(1, combo.left + clock);
+    combo.left = Math.min(1, combo.left + clock * Math.max(0.4, 0.75 ** before));
     count();
     item.times = combo.times * flow.times;
     item.points = item.base * item.times;
     score.on('scored', item);
-    if (flow.on) flow.left = Math.min(1, flow.left + (kind === 'link' ? FLOW_MORE * 0.25 : FLOW_MORE));
+    if (flow.on) flow.left = Math.min(1, flow.left + FLOW_MORE * (kind === 'link' ? 0.25 : 1) * 0.5 ** before);
     else if (combo.sum * combo.times >= flow.due) begin();
     return item;
   }
@@ -95,7 +120,7 @@ export function makeScore(s) {
   /** The last link went on for a while. That is more points, but not one more thing. */
   function longer(points) {
     if (!combo.on) return;
-    combo.sum += Math.round(points / 10) * 10;
+    combo.sum += Math.round((points * score.by) / 10) * 10;
     count();
   }
 
@@ -131,6 +156,7 @@ export function makeScore(s) {
     combo.left = 0;
     score.total += points;
     if (points > score.best) score.best = points;
+    if (points >= PROUD) s.wonAt = s.time;
     combo.points = points;
     links.fresh();
     score.on('bank', combo);
@@ -158,6 +184,8 @@ export function makeScore(s) {
     combo.on = false;
     combo.sum = combo.kinds = combo.count = combo.points = combo.left = score.total = 0;
     combo.times = 1;
+    known.clear();
+    told = 0;
     end();
     flow.due = FLOW_AT;
     s.rush = 0;
@@ -199,7 +227,9 @@ export function makeScore(s) {
       bank();
       reset();
     } else if (type === 'back') {
-      if (!fell) bank(); // what you had before you went back is still yours
+      // What you had before you went back is still yours. But nobody gets out of a landing that way.
+      if (s.mode === AIR) lose();
+      else if (!fell) bank();
       fell = false;
     }
     links.tell(type, a, b, c);
@@ -219,7 +249,7 @@ export function makeScore(s) {
 
     const link = links.step(dt);
     if (link && link.more) longer(link.worth);
-    else if (link) add(link.kind, link.name, link.key, link.worth, link.grade, link.clock);
+    else if (link) add(link.kind, link.name, link.key, link.worth, link.grade, link.clock, link.raise);
     if (link && link.ends && combo.on) {
       combo.sum *= 1.1; // stopped on purpose, in a cloud of your own, and that is a tenth more
       count();

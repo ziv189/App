@@ -1,5 +1,5 @@
 // The clothes on their way from the skeleton to the screen, all of it on the graphics chip. Every picture each point of the
-// cloth is worked out once: the shape it had in Blender, mixed from three poses, and carried by up to four bones. Shadows
+// cloth is worked out once: the shape it had in Blender, mixed from four poses, and carried by up to four bones. Shadows
 // and the picture itself only look up where it is.
 
 import * as THREE from 'three/webgpu';
@@ -30,10 +30,11 @@ export function makeCloth(c, bones) {
   const at = storage(places, 'vec4'); // where the points are, written here and read by everything that draws
 
   // How far each part of the body is on its way into a pose: left leg, right leg, left arm, right arm, and the trunk.
-  const limbs = { deep: uniform(new THREE.Vector4()), long: uniform(new THREE.Vector4()) };
-  const trunk = { deep: uniform(0), long: uniform(0) };
+  // What is left of 1 stands upright.
+  const limbs = { ride: uniform(new THREE.Vector4()), deep: uniform(new THREE.Vector4()), long: uniform(new THREE.Vector4()) };
+  const trunk = { ride: uniform(0), deep: uniform(0), long: uniform(0) };
 
-  /** One point of one of the three shapes, carried by its bones. */
+  /** One point of one of the four shapes, carried by its bones. */
   const carried = (i) => {
     const p = place.element(i).xyz.toVar();
     const ids = hold.element(i).toVar();
@@ -54,12 +55,11 @@ export function makeCloth(c, bones) {
     const i = instanceIndex;
     const of = unpackUnorm4x8(part.element(i)).toVar();
     const rest = of.x.add(of.y).add(of.z).add(of.w).oneMinus().max(0).toVar();
-    const deep = of.dot(limbs.deep).add(rest.mul(trunk.deep)).toVar();
-    const long = of.dot(limbs.long).add(rest.mul(trunk.long)).toVar();
-    const all = deep.add(long).max(1).toVar();
-    const out = carried(i).mul(deep.add(long).oneMinus().max(0)).toVar();
-    out.addAssign(carried(i.add(uint(n))).mul(deep.div(all)));
-    out.addAssign(carried(i.add(uint(2 * n))).mul(long.div(all)));
+    // In the order of art/skier_hang.py: standing, folded up, arms held out, rolling.
+    const much = ['deep', 'long', 'ride'].map((k) => of.dot(limbs[k]).add(rest.mul(trunk[k])).toVar());
+    const all = much[0].add(much[1]).add(much[2]).toVar();
+    const out = carried(i).mul(all.oneMinus().max(0)).toVar();
+    much.forEach((k, j) => out.addAssign(carried(i.add(uint((j + 1) * n))).mul(k.div(all.max(1)))));
     aim.element(i).assign(vec4(out, 1));
   })().compute(n, [WIDE]);
 
@@ -91,9 +91,13 @@ export function makeCloth(c, bones) {
   geometry.setAttribute('around', new THREE.BufferAttribute(around, 4));
   geometry.setAttribute('sides', new THREE.BufferAttribute(sides, 4));
   geometry.setAttribute('part', new THREE.BufferAttribute(parts, 4, true));
-  const ahead = new Uint8Array(c.corners * 4); // 255 in front, 0 behind: for snow that sticks to one side
-  for (let i = 0; i < c.corners; i++) ahead[i * 4] = 255 * Math.min(1, Math.max(0, 0.5 - c.place[c.point[i] * 4 + 2] * 12));
+  const ahead = new Uint8Array(c.corners * 4); // 255 in front, 0 behind: for snow that sticks to one side. Then what it is made of
+  for (let i = 0; i < c.corners; i++) {
+    ahead[i * 4] = 255 * Math.min(1, Math.max(0, 0.5 - c.place[c.point[i] * 4 + 2] * 12));
+    if (c.kind[i]) ahead[i * 4 + c.kind[i]] = 255;
+  }
   geometry.setAttribute('ahead', new THREE.BufferAttribute(ahead, 4, true));
+  geometry.setAttribute('mm', new THREE.BufferAttribute(c.mm, 2));
   geometry.setIndex(new THREE.BufferAttribute(c.index, 1));
 
   const read = storage(places, 'vec4').toReadOnly();
@@ -109,12 +113,6 @@ export function makeCloth(c, bones) {
     geometry, position, out, along, limbs, trunk,
     steps: [flow.before, shape, ...flow.steps, spread, ...makeSmooth(n, c.around, places)],
     places, posed,
-    /** Hood behind the helmet on snow, over the head on sand (p.24). */
-    hood(up) {
-      const [down, rest] = c.draw; // triangles of the first hood, and where the second one begins
-      if (up) geometry.setDrawRange(down * 3, Infinity);
-      else geometry.setDrawRange(0, rest * 3);
-    },
     still: false, // for the picture tools: only what the pose does
     update(shot, dt) {
       flow.update(shot, this.still ? 0 : dt);

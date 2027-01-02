@@ -3,6 +3,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeHints } from '../src/ui/hints.js';
+import { pieces } from '../src/sim/world.js';
 import { over, under } from './coach.js';
 
 /** Plays a list of [seconds, speed, event] to the hints and returns what they said, and when. */
@@ -47,5 +48,48 @@ describe('The few words', () => {
     assert.equal(said.length, 3);
     over(said[1][0] - said[0][0], 55, 'seconds between the lines');
     assert.match(said[2][1], /back to your marker/);
+  });
+});
+
+describe('Lessons', () => {
+  /** Rolls west toward Pour's lip and tells what is said on the way, and what has been learned. */
+  function toward(known = []) {
+    const lip = pieces.find((p) => p.name === 'Pour').lip.x;
+    const skier = { speed: 12, mode: 0, lipIn: Infinity, p: { x: lip + 90, z: 0 }, v: { x: -12, y: 0, z: 0 }, marker: { x: 0, z: 0 } };
+    const set = new Set(known);
+    const hints = makeHints(skier, { using: 'keys' }, { known: set });
+    const said = [];
+    for (let t = 0; t < 6; t += 1 / 60) {
+      skier.p.x -= 12 / 60;
+      const line = hints.text(1 / 60);
+      if (line) said.push([(skier.p.x - lip) / 12, line]);
+    }
+    return { said, set };
+  }
+
+  test('the pop is taught with time to read it and to do it', () => {
+    const { said } = toward();
+    assert.equal(said.length, 1);
+    assert.match(said[0][1], /Hold Space/);
+    over(said[0][0], 1.6, 'seconds before the lip');
+    under(said[0][0], 5.6, 'seconds before the lip');
+  });
+
+  test('then the spin, the grab and the flip, one for every jump, and then nothing more', () => {
+    assert.match((toward(['pop'])).said[0][1], /spin/);
+    assert.match((toward(['pop', 'spin'])).said[0][1], /grab/);
+    assert.match((toward(['pop', 'spin', 'grab'])).said[0][1], /backflip/);
+    assert.deepEqual((toward(['pop', 'spin', 'grab', 'flip', 'rail'])).said, []);
+  });
+
+  test('nobody is taught what they have done by themselves', () => {
+    const known = new Set();
+    const skier = { speed: 9, mode: 0, lipIn: Infinity, p: { x: -400, z: 0 }, marker: { x: 0, z: 0 }, last: { degrees: 360 }, flight: { dipsSeen: 1 } };
+    const hints = makeHints(skier, { using: 'keys' }, { known });
+    hints.tell('pop', 0.9, 0.02);
+    hints.tell('grab');
+    hints.tell('rail');
+    hints.tell('land', 1, 'clean', 'Cork 360');
+    assert.deepEqual([...known].sort(), ['flip', 'grab', 'pop', 'rail', 'spin']);
   });
 });

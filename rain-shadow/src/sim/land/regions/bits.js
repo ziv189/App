@@ -76,3 +76,16 @@ export function onRun(run, s, t = 0) {
 /** A bank on the outside of a turn, or a quarter of snow along an edge. Walk along `path` with the wall on your right. */
 export const wall = (k, name, path, { r = 5, steep = 60, top = 1.6, fade = 9, step = 1, made = 'groomed' } = {}) =>
   k.sweep({ name, path, step, fade, made, from: 0, section: (p) => p.arc(steep, r).mark('top').arc(0, 0.8).line(top).lineToHeight(0, -38) });
+
+/** What a flag of each color is made of: [sheet, red, green, blue] (view/things/pile.js). */
+const FLAGS = { green: ['weave', 0.06, 0.34, 0.12], blue: ['weave', 0.05, 0.17, 0.55], red: ['weave', 0.55, 0.05, 0.04], black: ['weave', 0.02, 0.02, 0.025] };
+
+/** Two masts with flags where a lane begins, in the color of how hard it is. `f` is where the lane starts, `s` and `t` as always. */
+export function gate(k, f, s, t, level) {
+  for (const side of [-1, 1]) {
+    const p = k.from(f.x, f.z, f.faces, s, side * t);
+    k.post({ name: `the ${level} gate`, x: p.x, z: p.z, high: 6, trunk: 0.07, tone: 'wood' });
+    const q = k.from(f.x, f.z, f.faces, s, side * (t - 0.55));
+    Object.assign(k.box({ x: q.x, z: q.z, faces: f.faces, long: 0.04, wide: 1, high: 2.6, on: 3.1, tone: FLAGS[level] }), { name: `the flag of the ${level} gate` });
+  }
+}

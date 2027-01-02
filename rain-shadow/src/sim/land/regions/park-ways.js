@@ -13,7 +13,7 @@ const MEDIUM = [[2094, 3164], [2062, 3156], [2030, 3138], [2000, 3130], [1972, 3
 /** Three banked turns from Pinch to the first rail of Cutlery. */
 export const NOODLE = [[1606, 3020], [1586, 3036], [1572, 3066], [1558, 3092], [1538, 3102], [1521, 3088], [1514, 3058], [1508, 3018], [1499, 2984], [1482, 2962], [1462, 2960], [1450, 2976]];
 /** From the run-out of Second Helping around the corner into the pipe. */
-export const CORNER = [[1764, 3390], [1705, 3389], [1650, 3378], [1600, 3346], [1562, 3314], [1532, 3301]];
+export const CORNER = [[1764, 3390], [1712, 3389], [1660, 3377], [1616, 3345], [1584, 3309], [1558, 3290]];
 
 /** The runs as they came out, for everything that stands beside them or on them. */
 export const made = {};
@@ -40,19 +40,26 @@ export function shape(k) {
   // In from The Front: from the foot of Clothesline through the forest to the top of Pinch.
   made.door = k.run({ name: 'the back door', path: [[1934, 2476], [1912, 2600], [1880, 2710], [1872, 2800], [1856, 2890], [1832, 2962], [1808, 3000]], half: 9, blend: 16, calm: 50, rolls: doorstep });
   made.noodle = k.run({ name: 'Spaghetti', path: NOODLE, half: 9, blend: 20, calm: 26 });
-  made.fromshake = k.run({ name: 'from Shake to the pipe', path: [[1652, 3160], [1628, 3176], [1606, 3212], [1584, 3254], [1560, 3288], [1534, 3300]], half: 11, blend: 16, calm: 20 });
-  made.frompour = k.run({ name: 'from Pour to the pipe', path: [[1630, 3240], [1596, 3256], [1562, 3288], [1534, 3300]], half: 12, blend: 16, calm: 20 });
-  made.corner = k.run({ name: 'the corner into the pipe', path: CORNER, half: 15, blend: 18, calm: 20 });
+  made.corner = k.run({ name: 'the corner into the pipe', path: CORNER, half: 15, blend: 12, calm: 20 });
+  made.fromshake = k.run({ name: 'from Shake to the pipe', path: [[1652, 3160], [1628, 3176], [1611, 3208], [1598, 3240], [1582, 3268], [1558, 3287]], half: 11, blend: 16, calm: 30, even: 0.7 });
+  made.frompour = k.run({ name: 'from Pour to the pipe', path: [[1632, 3240], [1610, 3243], [1590, 3255], [1574, 3274], [1556, 3287]], half: 12, blend: 16, calm: 30, even: 1 });
   // Everything ends at the foot of Button.
-  made.outpipe = k.run({ name: 'out of the pipe', path: [[1338, 3300], [1290, 3296], [1230, 3276], [1170, 3250], [1122, 3240]], half: 15, blend: 20, calm: 30 });
   made.outsteel = k.run({ name: 'out of Cutlery', path: [[1402, 3175], [1388, 3184], [1362, 3182], [1322, 3160], [1284, 3138], [1262, 3130]], half: 9, blend: 14, calm: 24 });
   made.outcellar = k.run({ name: 'out of The Cellar', path: [[1206, 3130], [1176, 3146], [1148, 3184], [1124, 3226]], half: 9, blend: 14, calm: 20 });
   made.tosteps = k.run({ name: 'from The Bag to the steps', path: [[1596, 3452], [1560, 3448], [1524, 3432], [1492, 3414]], half: 12, blend: 18, calm: 20 });
-  made.outgrind = k.run({ name: 'out of The Grinder', path: [[1262, 3408], [1222, 3392], [1184, 3340], [1152, 3282], [1120, 3250]], half: 10, blend: 16, calm: 24 });
+  made.outgrind = k.run({ name: 'out of The Grinder', path: [[1262, 3408], [1222, 3401], [1184, 3393], [1150, 3381], [1122, 3358]], half: 10, blend: 16, calm: 24 });
   // The road the salt comes up on. Downhill it goes to Hollis.
   made.road = k.run({ name: 'the park road', path: [[1062, 3240], [1040, 3180], [1004, 3090], [927, 2897], [879, 2704], [840, 2472], [801, 2260]], half: 13, blend: 16, calm: 120, bank: 1 });
-  // All of them run into the yard, and it has to stay as level as it was.
-  k.level({ name: 'Button’s yard again', x: 1085, z: 3240, faces: 270, long: 80, wide: 44, blend: 24, groomed: true });
+  yard(k);
+}
+
+/** All of them run into the yard, and it has to stay as level as it was. */
+const yard = (k) => k.level({ name: 'Button’s yard again', x: 1085, z: 3240, faces: 270, long: 80, wide: 44, blend: 24, groomed: true });
+
+/** This one has to wait for the stadium. Who wants out of the finish turns right into the yard. */
+export function home(k) {
+  made.outpipe = k.run({ name: 'out of the Bake-Off', path: [[1146, 3282], [1126, 3274], [1106, 3258], [1090, 3244]], half: 13, blend: 16, calm: 30 });
+  yard(k);
 }
 
 /** These have to wait until the big jump they start from is there. */
@@ -72,7 +79,6 @@ export function build(k) {
   for (const [s, side] of [[250, 1], [290, -1], [330, 1]]) sideHit(k, 'small', s, side);
   for (const [s, side] of [[185, 1], [250, -1]]) sideHit(k, 'medium', s, side);
   for (const [s, side] of [[60, -1], [180, 1], [275, -1], [325, 1], [372, -1], [480, 1]]) sideHit(k, 'door', s, side);
-  for (const [s, side] of [[50, 1], [100, -1], [150, 1]]) sideHit(k, 'outpipe', s, side, 1.5);
   for (const [s, side] of [[60, -1], [100, 1]]) sideHit(k, 'outsteel', s, side);
   for (const [s, side] of [[50, 1], [100, -1]]) sideHit(k, 'tosteps', s, side);
   for (const [s, side] of [[60, -1], [110, 1]]) sideHit(k, 'outgrind', s, side);

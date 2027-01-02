@@ -1,4 +1,4 @@
-# The pattern of the clothes: which point is sewn to which. Jacket and pants are nets of squares about three centimeters
+# The pattern of the clothes: which point is sewn to which. Jersey and jeans are nets of squares three to four centimeters
 # wide. The same net is used three times: as it is for the cloth the graphics chip moves, cut in half for what you see, and
 # cut twice more for the folds that Blender works out. So a fold is always found again at the same place.
 #
@@ -28,13 +28,14 @@ class Net:
         f = np.array(self.faces); used, f = np.unique(f, return_inverse=True); self.old = used
         return dict(n=len(used), faces=f.reshape(-1, 4), spots=np.array(self.spots, float), piece=np.array(self.piece), names=self.names, sizes=self.sizes, new={int(o): i for i, o in enumerate(used)})
 
-FRONT, SIDE, HOLE, NECK, COLLAR = 18, 14, 7, 6, 3    # jacket: squares across the front, up to the armpit, from there to the shoulder, neck
+FRONT, SIDE, HOLE, NECK, COLLAR = 20, 16, 7, 6, 2    # jersey: squares across the front, up to the armpit, from there to the shoulder, neck
+GAP = 2                                   # squares from front and back each that the armhole takes at the armpit
 SLEEVE = 19                               # squares from the shoulder to the wrist
-WAIST, RISE, STEP, LEG = 32, 5, 4, 27     # pants: squares round the waist, down to the step, through it, and down the leg
+WAIST, RISE, STEP, LEG = 40, 8, 6, 34     # jeans: squares round the waist, down to the step, through it, and down the leg
 
 def jacket(net):
     """Front and back with sleeves set in, and a collar. Left and right are the wearer's. Answers the rows of every part."""
-    f, gap = FRONT, 2                                         # the armhole takes two squares from front and back at the armpit
+    f, gap = FRONT, GAP
     low = net.points(SIDE + 1, 2 * f)                         # round the body, from the right side over the front to the left, and the back
     wide = f - 2 * gap; up = net.points(2, HOLE, wide + 1)    # above the armpits: front, back. Row 0 is the shoulder
     front = np.vstack([up[0], low[:1, gap:gap + wide + 1]]); back = np.vstack([up[1], low[:1, f + gap:f + gap + wide + 1]])

@@ -248,7 +248,7 @@ export function makeMarks(group) {
       const high = 2.1 + 1.6 * big;
       const top = bamboo(...at(lip + 0.35, side * Math.min(t, Math.max(t, p.halfAt(lip + 0.6)) - 0.1)), high, { thick: 0.03 });
       cloth.add([top[0], top[1] - 0.05, top[2]], 0.7 + 0.45 * big, 0.46 + 0.26 * big, 0.7, 0, across(side), ORANGE);
-      if (p.gap < 15 || p.long < p.marks.landing.s + 4) continue;
+      if (p.gap < 15 || !p.marks.landing || p.long < p.marks.landing.s + 4) continue;
       const k = p.marks.landing.s;
       bamboo(...at(k, side * (p.halfAt(k) - 0.35)), 1.3 + 0.7 * big, { tape: 1 });
       bamboo(...at(k + 10 + 6 * big, side * (p.halfAt(k + 10 + 6 * big) - 0.35)), 1.1 + 0.5 * big, { tape: 1 });
