@@ -1,11 +1,11 @@
-// How the ground looks. Snow is real snow (real/snow.js). Everything else still wears the gray paint of the first round, with
-// lines on it that make speed readable. And how the graphics chip gets from the numbers of the rings (rings.js) to points in
+// How the ground looks. Snow is real snow (real/snow.js) and sand real sand (real/sand.js). Everything else, like rock, tin and
+// concrete, has one color with spots. And how the graphics chip gets from the numbers of the rings (rings.js) to points in
 // the world.
 
 import * as THREE from 'three/webgpu';
 import {
-  Fn, If, abs, attribute, clamp, dFdx, dFdy, float, fract, instanceIndex, int, length, max, min, mix, normalLocal, normalWorldGeometry,
-  modelWorldMatrix, positionGeometry, positionLocal, positionView, saturate, sin, smoothstep, sqrt, storage, texture, uint, uintBitsToFloat, uniform,
+  Fn, If, abs, attribute, cameraProjectionMatrix, clamp, float, instanceIndex, int, length, max, min, mix, modelWorldMatrix, mx_noise_float, normalLocal,
+  normalWorldGeometry, positionGeometry, positionView, positionWorld, saturate, smoothstep, sqrt, storage, texture, uint, uintBitsToFloat, uniform,
   uniformArray, unpackSnorm2x16, unpackUnorm4x8, varyingProperty, vec2, vec3, vec4,
 } from 'three/tsl';
 import { FADE, RINGS, SIDE, stepOf } from './rings.js';
@@ -19,48 +19,24 @@ import { field, WIDE as DUG } from './real/snowdig.js';
  * of a few centimeters that are kilometers away from zero. Every pattern below repeats after 80 m, so it never shows.
  */
 export const ORIGIN = 80;
-const turn = (Math.PI * 2) / ORIGIN;
 
 // ------------------------------------------------------------------------------------------ paint
 
-/** Lines that never get thinner than a pixel. They fade instead, so nothing sparkles far away. */
-const lines = /*@__PURE__*/ Fn(
-  ([at, width]) => {
-    const spread = max(length(vec2(dFdx(at), dFdy(at))), float(1e-6)).toVar();
-    const drawn = clamp(width, spread, float(0.5)).toVar();
-    const soft = spread.mul(1.5).toVar();
-    const saw = fract(at).mul(2).sub(1).abs().oneMinus();
-    const line = smoothstep(drawn.add(soft), drawn.sub(soft), saw).mul(saturate(width.div(drawn)));
-    return mix(line, width, saturate(spread.mul(2).sub(1)));
-  },
-  { at: 'float', width: 'float', return: 'float' },
-);
-
 /**
- * For everything that isn't snow. `tone` is color and kind (tones.js). What people built gets a grid of 1 m and 5 m, rock
- * and water only a trace of it. Walls get a line for every meter of height instead, and one every 5 m across. Sand gets
- * ripples across the wind, which blows from the east, and where it is steep a line every 2.5 m up the face.
+ * For everything that isn't snow. `tone` is color and kind (tones.js). Nothing in the world is one even color: it is a little
+ * lighter here and darker there, and where something stands upright water has run down it. Sand does the rest itself
+ * (real/sand.js).
  */
-export function paint(tone) {
-  const p = positionLocal;
-  const n = normalWorldGeometry;
-  const far = length(positionView).toVar();
-  const z = p.z.add(2.5); // no line straight down the middle of Pour
-  const wall = smoothstep(0.5, 0.25, n.y).toVar();
-  const meter = max(max(lines(p.x, float(0.03)), lines(z, float(0.03))).mul(wall.oneMinus()), lines(p.y, float(0.03)).mul(wall));
-  // On a wall only the lines that run across it, or a house would get two kinds of them at odd distances.
-  const faces = smoothstep(-0.1, 0.1, abs(n.x).sub(abs(n.z)));
-  const five = max(lines(p.x.div(5), float(0.016)).mul(faces.mul(wall).oneMinus()), lines(z.div(5), float(0.016)).mul(faces.oneMinus().mul(wall).oneMinus()));
-  const pressed = smoothstep(0.46, 0.55, tone.w).toVar();
-  const grid = max(meter.mul(smoothstep(42, 12, far)).mul(mix(0.12, 0.36, pressed)), five.mul(smoothstep(260, 80, far)).mul(mix(0.26, 0.62, pressed)).mul(wall.mul(0.5).oneMinus()));
-
-  const wobble = sin(p.z.mul(turn * 7)).mul(0.5).add(sin(p.z.mul(turn * 22).add(p.x.mul(turn * 4))).mul(0.16));
-  const ripple = lines(p.x.add(wobble).mul(2.1), float(0.13)).mul(smoothstep(60, 12, far)).mul(smoothstep(0.82, 0.88, n.y)).mul(0.3);
-  const height = lines(p.y.add(1.1).div(2.5), float(0.022)).mul(smoothstep(320, 60, far)).mul(smoothstep(0.955, 0.9, n.y)).mul(0.5);
-
-  const line = mix(grid, max(ripple, height), smoothstep(0.6, 0.95, tone.w));
-  return tone.xyz.mul(tone.xyz).mul(line.mul(0.65).oneMinus());
-}
+export const paint = (tone) => Fn(() => {
+  const plain = tone.xyz.mul(tone.xyz).toVar();
+  If(tone.w.greaterThan(38 / 127), () => {
+    const p = positionWorld;
+    const wall = smoothstep(0.6, 0.3, normalWorldGeometry.y).toVar();
+    const spots = mx_noise_float(p.mul(0.45)).mul(0.5).add(mx_noise_float(p.mul(vec3(2.3, mix(float(2.3), 0.35, wall), 2.3))).mul(0.5));
+    plain.mulAssign(spots.mul(0.28).add(1));
+  });
+  return plain;
+})();
 
 // ---------------------------------------------------------------------------------------- materials
 
@@ -189,9 +165,13 @@ export function ringLook(rings) {
     const dug = texture(field).sample(vec2(x, z).div(DUG)).level(level).w.mul(smoothstep(6.6, 5.2, off));
     return vec3(x, y.add(dug).sub(hollow(vec3(x.add(origin.x), 0, z.add(origin.y))).y), z);
   })();
-  // Everything that was built on the ground wins against it where both are at the same place, and so do skis.
-  look.polygonOffset = true;
-  look.polygonOffsetFactor = 2;
-  look.polygonOffsetUnits = 16000;
+  // Everything that was built on the ground wins against it where both are at the same place, and so do skis: the ground hides
+  // things as if it were a hundredth further away. The chip's own offset (polygonOffset) grows with the slope of a triangle.
+  // On a crest, seen along its surface, that put the ground behind the sky, and the sky shone through in rows of dots.
+  look.vertexNode = Fn(() => {
+    const at = cameraProjectionMatrix.mul(vec4(positionView, 1)).toVar();
+    const far = max(at.w, 0.1);
+    return vec4(at.xy, at.z.mul(max(far.div(far.add(0.4)), 1 / 1.01)), at.w);
+  })();
   return { look, list, at: nets.array, first, origin, middle };
 }

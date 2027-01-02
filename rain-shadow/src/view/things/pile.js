@@ -20,7 +20,7 @@ const GRAIN = new Set(['wood', 'bark', 'slide', 'plastic']);
 export const MADE = {
   wall: ['boards', 0.5, 0.46, 0.43], roof: ['tin', 0.5, 0.52, 0.55], wood: ['wood', 0.92, 0.88, 0.84], steel: ['zinc', 1, 1, 1],
   dark: ['paint', 0.014, 0.016, 0.019, 0.17], snow: ['snow', 1, 1, 1], rock: ['stone', 1, 1, 1],
-  orange: ['bits', 1, 0.3, 0.055, 0, 0.3], pink: ['weave', 0.78, 0.1, 0.27],
+  orange: ['plastic', 1, 0.3, 0.055, 0, 0.3], pink: ['weave', 0.78, 0.1, 0.27],
   rail: ['slide', 0.011, 0.012, 0.015, 0.34], leg: ['paint', 0.013, 0.014, 0.017, 0.24], plastic: ['plastic', 0.036, 0.039, 0.046], panel: ['paint', 0.013, 0.014, 0.018, 0.13],
   slid: ['wood', 1, 0.9, 0.78],
   end: ['wood', 1, 0.92, 0.8], board: ['wood', 1, 0.94, 0.86], skin: ['plastic', 0.42, 0.33, 0.27], bark: ['bark', 1, 1, 1],
@@ -65,7 +65,6 @@ export const unit = (a) => {
   const l = Math.hypot(a[0], a[1], a[2]) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
 };
-const NOWHERE = 32767;
 const away = (a) => [-a[0], -a[1], -a[2]];
 /** A number from 0 to 1 that belongs to this place, so that no two planks look the same. */
 export const luck = (p, k = 0) => {
@@ -102,8 +101,8 @@ export class Pile {
 
   /** Remembers the small square of the last corner. Only piles that need it keep such a list. */
   settle() {
-    while (this.homes.length < (this.corners - 1) * 2) this.homes.push(NOWHERE, NOWHERE);
-    this.homes.push(this.home[0], this.home[1]);
+    while (this.homes.length < (this.corners - 1) * 4) this.homes.push(0, 0, 0, 0);
+    this.homes.push(this.home[0], this.home[1], 127, 0);
   }
 
   /** A triangle between three corners, turned so that it is seen from the side its corners are lit on. */
@@ -307,6 +306,17 @@ export class Pile {
     }
   }
 
+  /** Forget everything. All piles of the mountain together are 300 MB of numbers that nobody needs once they are meshes. */
+  clear() {
+    this.places = [];
+    this.ways = [];
+    this.shades = [];
+    this.spots = [];
+    this.whats = [];
+    this.index = [];
+    this.homes = [];
+  }
+
   /** One mesh out of everything in here, its corners measured from (x, y, z). */
   geometry(x = 0, y = 0, z = 0) {
     const n = this.corners;
@@ -324,9 +334,9 @@ export class Pile {
     g.setAttribute('color', new THREE.BufferAttribute(Uint8Array.from(this.shades), 4, true));
     g.setAttribute('uv', new THREE.BufferAttribute(Float32Array.from(this.spots), 2));
     g.setAttribute('what', new THREE.BufferAttribute(Uint8Array.from(this.whats), 4, true));
-    const home = new Int16Array(n * 2).fill(NOWHERE);
+    const home = new Int8Array(n * 4); // the square, and whether there is one at all
     home.set(this.homes);
-    g.setAttribute('home', new THREE.BufferAttribute(home, 2));
+    g.setAttribute('home', new THREE.BufferAttribute(home, 4, true));
     g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(this.index) : new Uint16Array(this.index), 1));
     g.computeBoundingSphere();
     return g;

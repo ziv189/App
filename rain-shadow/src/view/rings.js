@@ -19,7 +19,12 @@ export const RINGS = 10;
 export const FINEST = 0.25; // meters between the points of the first net
 export const SIDE = 128; // points kept along each side of a net
 export const CELLS = 124; // squares drawn along each side. The points just outside are there for the slopes
-export const HOLE = [32, 92]; // from and to: these squares of a net are always covered by the next finer one
+/**
+ * From and to: these squares of a net are always covered by the next finer one, and one more around them. Two nets that only
+ * touched would let the sky through in tiny dots along their edge, because the finer one has a point in the middle of every
+ * side of the other.
+ */
+export const HOLE = [33, 91];
 export const FADE = [43, 56.5]; // squares from the middle: from here to there a net turns into the next coarser one
 
 const COUNT = SIDE * SIDE;

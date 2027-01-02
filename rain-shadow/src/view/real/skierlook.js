@@ -5,6 +5,7 @@ import * as THREE from 'three/webgpu';
 import {
   attribute, cross, dot, faceDirection, float, max, mix, normalize, positionViewDirection, saturate, select, smoothstep, sqrt, texture, transformNormalToView, uniform, uv, varying, vec2, vec3, Fn,
 } from 'three/tsl';
+import { edged } from './skieredge.js';
 
 const TILE = 24; // millimeters of cloth on one tile of the weave
 const SHEET = 2048; // millimeters, and pixels, across the sheet of everything sewn
@@ -79,12 +80,14 @@ export function clothLook(cloth, folds, sewn, snow) {
     const inside = dot(transformNormalToView(n), positionViewDirection).lessThan(-0.12).and(faceDirection.lessThan(0));
     return transformNormalToView(normalize(a.mul(t.x).add(up.mul(t.y)).add(n.mul(z)))).mul(select(inside, -1, 1));
   })();
-  const cloth_ = mix(vec3(0.0072, 0.0078, 0.0098), vec3(0.62, 0.61, 0.59), white).mul(stitch.w.mul(mix(1.6, 0.5, white)).add(1).max(0.2));
+  const cloth_ = mix(vec3(0.0085, 0.0104, 0.0132), vec3(0.62, 0.61, 0.59), white).mul(stitch.w.mul(mix(1.6, 0.5, white)).add(1).max(0.2));
   m.colorNode = mix(cloth_, SNOW, snowy);
   m.roughnessNode = mix(stitch.z.mul(0.9).add(0.72).clamp(0.3, 1), 0.95, snowy);
   m.aoNode = mix(0.22, 1, fold.z); // some light always finds its way through cloth
   m.specularIntensityNode = mix(0.34, 0.6, white); // woven, not leather: hardly any mirror in it
   m.sheenNode = mix(vec3(0.040, 0.038, 0.042), vec3(0.1), white).mul(snowy.oneMinus());
   m.sheenRoughnessNode = float(0.42);
+  const bare = snowy.mul(0.5).oneMinus();
+  edged(m, fold.z, { sky: mix(0.34, 0.1, white).mul(bare), sun: mix(1.9, 2, white).mul(bare), thin: float(2.4), shiny: 0.35 });
   return { material: m, white };
 }

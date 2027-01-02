@@ -80,6 +80,7 @@ export function makeSpeedTest(play, short = {}) {
       step: Object.hasOwn(skier, 'step') ? skier.step : null,
       tell: skier.on,
       scale: play.scale,
+      calmed: play.calmed,
       size: [canvas.width, canvas.height],
       window: `${innerWidth} ${innerHeight}`,
     };
@@ -111,18 +112,16 @@ export function makeSpeedTest(play, short = {}) {
       if (!silent || type === 'place') saved.tell(type, a, b, c);
     };
     play.scale = 1;
+    play.calm(0);
     play.fit();
     play.clear(); // no tracks from before, so there is the same to draw every time
     end = last;
     fromTheTop();
     stage.draw();
 
-    // Fetch now what is needed later, or it would arrive in the middle of the run.
+    // Ask now, or the answers would arrive in the middle of the run.
     let ready = false;
-    const small = import('./small.js').then((m) => { facts.makeSmall = m.makeSmall; }, () => {
-      facts.notes.push('The part that rebuilds a small picture did not load.');
-    });
-    Promise.all([small, meetMachine(renderer, facts.machine)]).then(() => { ready = true; });
+    meetMachine(renderer, facts.machine).then(() => { ready = true; }, () => { ready = true; });
     requestAnimationFrame(listen);
     work = () => {
       if (ready && beats.length >= 60) work = skiing;
@@ -199,7 +198,7 @@ export function makeSpeedTest(play, short = {}) {
     skip(RUN / STEP); // a short check still wants pictures from the whole run
     const ticksAt = pilot.moments;
 
-    stills = makeStills({ play, chip, draws, shrink, makeSmall: facts.makeSmall });
+    stills = makeStills({ play, chip, draws, shrink });
     for (const [name, key] of PLACES.slice(PLACES.length - moments)) {
       const still = { name, parts: {}, sizes: [], often: 0, rounds: 0, draws: 0, shapes: 0 };
       facts.stills.push(still);
@@ -250,8 +249,8 @@ export function makeSpeedTest(play, short = {}) {
     if (!saved) return;
     document.removeEventListener('visibilitychange', sawHidden);
     removeEventListener('resize', sawResize);
-    stills?.dispose();
     play.scale = saved.scale;
+    play.calm(saved.calmed);
     play.fit();
     if (saved.window === `${innerWidth} ${innerHeight}`) renderer.setDrawingBufferSize(...saved.size, 1);
 

@@ -52,6 +52,8 @@ export class Skier {
     this.had = 0; // ...and how fast you were, in m/s
     this.brushed = -9; // when you last touched the branches of a tree
     this.gust = 0; // how hard the wind blows, 0 to 1
+    this.rush = 0; // in flow (score.js): everything goes a fifth faster, 0 to 1...
+    this.quick = 1; // ...and how much faster you are going because of it right now (rush.js)
     this.ski = SKIS.no4;
 
     this.leg = STAND;
@@ -79,6 +81,14 @@ export class Skier {
     this.slipL = this.slipR = 0;
     this.looseL = this.looseR = 0;
     this.plow = this.spread = this.hard = this.dig = 0;
+    this.pressing = 0; // up on one end of your skis (press.js): 1 on the tips, -1 on the tails...
+    this.pressed = 0; // ...for so many seconds...
+    this.pressFor = 0; // ...and for so long both sticks have been asking for it
+    this.pressOld = 0; // they are still held from before a landing (1), or from a press that is over (2)
+    this.slashed = 0; // seconds of this slash, and for a third of a second more after it...
+    this.slashAt = -9; // ...and when the skis last lay across
+    this.halves = this.pivotWay = 0; // half turns on the snow, one right after the other, and which way...
+    this.pivotAt = -9; // ...and when the last of them was still going on
     this.splits = 0;
     this.switched = false;
     this.speed = 0;
@@ -88,7 +98,7 @@ export class Skier {
     this.heels = 0; // how far down on your heels you are, or were a moment ago, 0 to 1
     this.heelsAt = -9;
     this.tired = 0; // edges slipping because the wind-up went on too long
-    this.butter = 0; // spinning on your tips on the crest of a dune: 1 to the left, -1 to the right
+    this.butter = 0; // spinning on one end of your skis, on the crest of a dune or out of a press: 1 to the left, -1 to the right
     this.buttered = 0; // for how long
     this.round = 0; // and how far, in radians
     this.combed = 0; // seconds that one hand has been on the ground
@@ -201,6 +211,10 @@ export class Skier {
     this.plow = this.spread = this.splits = this.hard = this.dig = this.dragL = this.dragR = 0;
     this.pivot = this.slab = this.ahead = this.tired = this.shove = this.heels = this.kick = 0;
     this.heelsAt = -9;
+    this.pressing = this.pressed = this.pressFor = 0;
+    this.pressOld = 0;
+    this.slashed = this.halves = 0;
+    this.slashAt = this.pivotAt = -9;
     this.butter = this.buttered = this.round = this.combed = this.wet = 0;
     this.flight.hand = 0; // whatever was going on up there is over
     this.flight.trip = false;
@@ -209,6 +223,7 @@ export class Skier {
     this.carpet = false;
     this.switched = false;
     this.speed = 0;
+    this.quick = 1;
     set(this.footing, 0, 0, 0);
     this.wind = this.windTime = this.setting = 0;
     this.windOld = false;

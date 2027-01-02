@@ -4,6 +4,7 @@
 
 import * as THREE from 'three/webgpu';
 import { attribute, cameraViewMatrix, mix, normalize, saturate, smoothstep, texture, uv, vec2, vec3, vec4 } from 'three/tsl';
+import { letGo } from '../real/files.js';
 import { put } from '../real/things-kit.js';
 import { sheet } from '../real/things-look.js';
 import { point, stand } from './pile.js';
@@ -134,4 +135,5 @@ async function write(signs, ink, width, height) {
   const { data } = pen.getImageData(0, 0, width, height);
   for (let i = 0; i < ink.image.data.length; i++) ink.image.data[i] = data[i * 4];
   ink.needsUpdate = true;
+  letGo(ink);
 }

@@ -235,7 +235,7 @@ def leaf(shape, b, wide, roof, tall, both=True):
     """A branch in three triangles, for shadows: its needles from above, and with `both` also what hangs from it."""
     p, d, side, up = b.frame(np.array([0, .5, 1.])); W = width(b, wide) * .62; H = b.long * tall * .26
     P = np.stack([p[0], p[1] + side[1] * W - up[1] * drop(W, .62, roof), p[2], p[1] - side[1] * W - up[1] * drop(W, .62, roof), p[1] - np.array([0, 0, H])])
-    shape.add(P, np.broadcast_to([0, 0, 1.], P.shape), np.zeros((5, 2)), np.zeros((5, 2)), NEEDLES, np.array([[0, 1, 2], [0, 2, 3], [0, 4, 2]][:3 if both else 2]))
+    shape.add(P, np.broadcast_to([0, 0, 1.], P.shape), np.zeros((5, 2)), np.zeros((5, 2)), NEEDLES, shape.count + np.array([[0, 1, 2], [0, 2, 3], [0, 4, 2]][:3 if both else 2]))
 
 
 def grow(kind, outline, fine=True, slim=False):

@@ -88,7 +88,9 @@ const TIMES = ['', '', 'double', 'triple', 'quad', 'quint', 'sextuple', 'septupl
  * @param t.dips degrees of tumbling   @param t.turns degrees of twisting about the long axis
  * @param t.dipsSeen times the feet really went over the head
  * @param t.trip a flip that came from burying the tips   @param t.vault went up on a pole
- * @param t.butter spun off the crest of a dune on the tips   @param t.plant over an arm in it
+ * @param t.flat hopped off the snow with no lip anywhere near
+ * @param t.butter spun off one end of the skis   @param t.tips which: 1 the tips, -1 the tails, 0 on the crest of a dune
+ * @param t.plant over an arm in that crest
  * @param t.hand over one hand on the snow
  * @param t.wall up over the edge of a wall   @param t.natural the half turn that comes by itself there, 180 left or -180 right
  * @param t.fakie straight up and down again   @param t.deck came down next to the pipe, not in it
@@ -108,7 +110,7 @@ export function nameTrick(t, grabs, shape) {
 
   if (t.hand) said.push('hand plant');
   else if (t.plant && tumbled) said.push('elbow plant');
-  else if (t.butter) said.push('brink butter', t.dir > 0 ? 'left' : 'right', String(total));
+  else if (t.butter) said.push(t.tips > 0 ? 'nose butter' : t.tips < 0 ? 'tail butter' : 'brink butter', t.dir > 0 ? 'left' : 'right', String(total));
   else if (tumbled && Math.abs(t.turns) < 90) {
     const sideways = Math.abs(t.leanX) > Math.abs(t.leanY) * 1.6;
     const kind = t.trip ? 'trip flip' : sideways ? 'lincoln loop' : t.leanY < 0 ? 'back flip' : 'front flip';
@@ -138,7 +140,7 @@ export function nameTrick(t, grabs, shape) {
   const held = grabs.join(' to ');
   if (plain && t.wall) said.push(held ? `${held} air` : 'air', ...(t.deck ? ['onto the deck'] : t.fakie || own ? ['to fakie'] : []));
   else if (held) said.push(held);
-  else if (plain) said.push(t.vault ? 'pole vault' : feetName(shape));
+  else if (plain) said.push(t.vault ? 'pole vault' : feetName(shape) || (t.flat ? 'hop' : 'straight air'));
   const line = said.join(' ');
   return line.charAt(0).toUpperCase() + line.slice(1);
 }
@@ -152,5 +154,5 @@ function feetName(shape) {
     const most = Math.max(shifty, spread, daffy);
     if (most >= LONG_ENOUGH) return most === spread ? 'spread eagle' : most === daffy ? 'daffy' : 'shifty';
   }
-  return 'straight air';
+  return '';
 }

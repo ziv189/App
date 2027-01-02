@@ -1,6 +1,7 @@
 // The game itself, without any menus: one skier, stepped 240 times a second and drawn between
 // the last two steps, with everything that watches them.
 
+import { makeScore } from './sim/score.js';
 import { Skier } from './sim/skier.js';
 import { STEP } from './sim/numbers.js';
 import { makePad } from './sim/hands.js';
@@ -9,6 +10,7 @@ import { toward } from './sim/vec.js';
 import { isSand, PARTS, prepare } from './sim/world.js';
 import { makeGround } from './view/ground.js';
 import { makeForest } from './view/forest.js';
+import { FINE, NEAR } from './view/woods.js';
 import { makeThings } from './view/things.js';
 import { makeMovers } from './view/movers.js';
 import { makeBody } from './view/body.js';
@@ -38,14 +40,17 @@ export function makePlay(stage) {
   const marks = scene.children.filter((o) => !others.has(o));
   const body = makeBody(scene, stage.renderer);
   stage.keepSharp(body.group);
+  const known = new Set(scene.children);
   const glide = makeGlide(camera);
 
   const skier = new Skier();
+  const score = makeScore(skier);
   const pad = makePad();
   const before = makeShot();
   const after = makeShot();
   const now = makeShot();
   const watchers = [];
+  const counters = [];
   let left = 0;
   let sandy = 0; // 0 dressed and lit for snow, 1 for sand
 
@@ -63,8 +68,13 @@ export function makePlay(stage) {
 
   weather.letsGo = (x, y, z) => forest.tell('brush', x, y, z, null); // a branch that got too heavy
 
+  score.on = (type, item) => {
+    for (let i = 0; i < counters.length; i++) counters[i](type, item, score);
+  };
+
   skier.on = (type, a, b, c) => {
     if (type === 'place') dress(0);
+    score.tell(type, a, b, c);
     spray.tell(type, a, b, c);
     weather.tell(type, a);
     marker.tell(type);
@@ -82,14 +92,21 @@ export function makePlay(stage) {
   ];
 
   const play = {
-    skier, pad, now, stage, body, glide, scale: 1, side: 'snow', ground, forest, things,
+    skier, score, pad, now, stage, body, glide, scale: 1, calmed: 0, side: 'snow', ground, forest, things,
     /** What belongs to what, for the speed test. */
     parts: { ground: ground.group, trees: [forest.group, things.group, movers.group], skier: body.group, marks },
 
-    /** Build the whole mountain behind the opening photo (p.22). `tell` hears now and then how far it is, 0 to 1. */
+    /**
+     * Build the whole mountain behind the opening photo (p.22), while everything that was made in Blender comes in over the
+     * net. `tell` hears now and then how far the building is, 0 to 1.
+     */
     async build(tell = () => {}) {
       const all = works.reduce((sum, [much]) => sum + much, 0);
       let sum = 0;
+      // What the snow looks like from close up, the clouds of snow, the surfaces of things. Without one of them you can ski.
+      const extras = [ground.load(), spray.load(), weather.load(), things.words()].map(spare);
+      const clothes = body.load();
+      clothes.catch(() => {}); // it is told below
       for (const [much, work] of works) {
         let until = performance.now() + SLICE;
         while (!work()) {
@@ -102,13 +119,15 @@ export function makePlay(stage) {
         tell(sum / all);
         await breathe();
       }
-      await things.words(); // what is written on the signs
-      // What the snow looks like from close up, the clothes, the clouds of snow.
-      await Promise.all([ground.load(), body.load(), spray.load(), weather.load()]);
+      await Promise.all([clothes, ...extras, spare(things.words())]); // now there are signs to write on
+      marks.push(...scene.children.filter((o) => !known.has(o))); // what came over the net: loose snow in the wind
     },
 
     /** Hear about everything that happens. */
     watch: (fn) => watchers.push(fn),
+
+    /** Hear about the points: 'scored', 'bank', 'lost', 'flow', 'flowend' (score.js). */
+    count: (fn) => counters.push(fn),
 
     place(name) {
       skier.goTo(name, true);
@@ -138,6 +157,7 @@ export function makePlay(stage) {
       for (let i = 0; i < steps; i++) {
         if (i === steps - 1) takeShot(before, skier);
         skier.step(pad);
+        score.step();
       }
       if (steps > 0) takeShot(after, skier);
       left -= steps * STEP;
@@ -185,6 +205,24 @@ export function makePlay(stage) {
       movers.update(skier.time, camera.position);
     },
 
+    /**
+     * For a machine that is too slow (perf/pace.js): what nobody misses much is taken away in three steps, 0 to 3. Every one
+     * only sets numbers, leaves things out or draws them less often. So nothing has to be prepared in the middle of a run.
+     *   1  the shadows of trees are drawn in every second picture, and grooves lose their finest net
+     *   2  no crystals in the air, no snow drifting along the ground, and trees turn into pictures sooner
+     *   3  nothing blurs with speed any more, and grooves are only painted
+     */
+    calm(level) {
+      play.calmed = level;
+      stage.shadows.every = [1, 2, 2, 3][level];
+      ground.coarser = [0, 1, 1, 2][level];
+      weather.still = level >= 2;
+      const { most } = forest.woods;
+      most.near = level >= 2 ? NEAR * 0.6 : NEAR;
+      most.fine = level >= 2 ? FINE * 0.5 : FINE;
+      stage.film.shutter.off = level >= 3;
+    },
+
     fit() {
       const w = Math.max(1, innerWidth);
       const h = Math.max(1, innerHeight);
@@ -195,6 +233,9 @@ export function makePlay(stage) {
   };
   return play;
 }
+
+/** Something that is nice to have: without it the game goes on. */
+const spare = (coming) => coming.catch((e) => console.warn('Going on without:', e));
 
 /** Let the page do what it has to do, also in a tab in the background, where timers sleep. */
 const breathe = () => new Promise((done) => {

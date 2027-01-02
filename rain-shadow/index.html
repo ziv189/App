@@ -13,6 +13,8 @@
     <div id="veil"></div>
     <!-- The only words shown while skiing (p.7): one line on the left, gone in 1.5 seconds. -->
     <p id="line" role="status"></p>
+    <!-- The points (src/ui/points.js). -->
+    <div id="points" aria-hidden="true"></div>
     <!-- Off unless you ask for it (p.71): speed, air time and spin. -->
     <p id="numbers"></p>
 
@@ -72,6 +74,7 @@
           <fieldset id="switches">
             <legend>Also</legend>
             <label><input type="checkbox" name="autoCrouch" /><b>Auto crouch</b> knees bend when you wind up</label>
+            <label><input type="checkbox" name="points" /><b>Points</b> combinations and what they bring</label>
             <label><input type="checkbox" name="numbers" /><b>Numbers</b> speed, air time, spin</label>
             <label><input type="checkbox" name="steady" /><b>Steady horizon</b> no lean, no sway</label>
             <label><input type="checkbox" name="sound" /><b>Sound</b></label>

@@ -3,10 +3,11 @@
 
 import { GRAVITY, LIMITS, POP_EARLY, POP_LATE, POP_PERFECT, POP_REACH, RAD } from './numbers.js';
 import { PUSH } from './railoff.js';
+import { loft } from './rush.js';
 import { climb, wallAhead } from './steep.js';
 import { lateThrow } from './throw.js';
 import * as W from './world.js';
-import { ramp } from './vec.js';
+import { copy, ramp } from './vec.js';
 
 const UP_A_WALL = 0.5; // seconds before the edge of a wall from which standing up still pops you, a little
 
@@ -111,7 +112,12 @@ export function popLate(s) {
   const late = t - a.window;
   if (a.popped || a.trip || a.butter || a.plant || late > POP_LATE) return;
   const strength = popStrength(s) * worthLate(late);
-  s.v.y += (LIMITS[s.limit].pop + (a.fromRail ? PUSH : 0)) * strength;
+  if (a.lofted) {
+    // Count again from how you came over the edge, now that the legs have pushed after all.
+    copy(s.v, a.came);
+    s.v.y -= GRAVITY * s.airTime;
+    loft(s, a, strength);
+  } else s.v.y += (LIMITS[s.limit].pop + (a.fromRail ? PUSH : 0)) * strength;
   a.popped = true;
   if (a.leant) s.tuck = 0; // legs that push are long
   a.popError = t;

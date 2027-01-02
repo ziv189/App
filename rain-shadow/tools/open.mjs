@@ -57,7 +57,7 @@ export async function withGame({ width, height, sharp = 1, flags = [], early }, 
     });
     await early?.(page);
     await page.goto(`http://localhost:${server.httpServer.address().port}/#lab`);
-    await page.waitForFunction(() => window.lab?.ready, null, { timeout: 90000 });
+    await page.waitForFunction(() => window.lab?.ready, null, { timeout: 300000 });
     await page.evaluate(putBotOn, {
       bot: args.bot ?? 'straight',
       options: args.options ? JSON.parse(args.options) : {},

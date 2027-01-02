@@ -29,10 +29,16 @@ export const TUCK = 2.4; // p.46: a full tuck turns a flip more than twice as fa
 export const SLIM = 3;
 const DROP_TILT = 26 * RAD; // how far a dropped shoulder tips the body in a flip
 const SNAP_TIME = 0.14; // how soon a wind-up is all the way out
-const ARMS = 0.22; // how much faster or slower your arms can make a twist
+const ARMS = 0.22; // how much faster or slower your arms can make a twist...
+const WIDE = { cruise: 0.5, session: 0.36, feet: 0 }; // ...once they have nothing else to hold
 const FOLD = 5.5; // how fast you get small...
 const UNFOLD = 4.4; // ...and how fast you open up again, in tucks a second
 const FOLDS = 0.22; // how small you get by yourself after a throw
+const FIND = { cruise: 170, session: 110, feet: 0 }; // degrees of a turn that a body finds by itself once the hands have let go
+const TAIL = 0.2; // seconds before the snow in which the legs are long again
+const REACT = 0.3; // seconds from seeing something to doing something about it
+const SOON = 0.45; // seconds after the lip before anybody looks for the snow
+const HANG = 0.45; // how much longer you are with the head up than in the middle of a flip, and how much smaller with it down
 const FOLLOW = 5; // rad/s: how fast a body follows the curve of its flight, at most
 
 const UP = vec(0, 1, 0);
@@ -99,11 +105,19 @@ export function flyStep(s, a, h, dt) {
   const total = length(a.L);
   const soft = left < 0.3 && h.squeeze < 0.6;
   let small = clamp(h.squeeze * 1.12, 0, 1);
+  // Nobody turns evenly. Head up you grow and hang there for a moment, head down you fold and whip through. That is how
+  // somebody watching can count a double. With both hands all the way in you stay a ball.
+  if (a.leant && small > 0.35 && left > 0.3 && t > 0.3) {
+    const upright = 1 - 2 * (a.trick.x * a.trick.x + a.trick.z * a.trick.z);
+    small = clamp(small - HANG * (1 - ramp(h.squeeze, 0.7, 0.84)) * upright, 0.1, 1);
+  }
   if (left < 0.3) small = clamp((h.squeeze - 0.6) * 2.5, 0, 1);
   if (soft && h.squeeze > 0.15 && Math.abs(a.L.y) > total * 0.9) small = s.tuck;
   if (a.leant) small = Math.max(small, FOLDS * ramp(t, 0.12, 0.3) * ramp(t, 0.7, 0.45)); // stretch, fold, stretch (p.12)
-  if (a.hand === 0) s.tuck = toward(s.tuck, small, dt * (small > s.tuck ? FOLD : UNFOLD));
   if (small > 0.4 && t > 0.3) a.smallAt = t; // what is left of the run-in crouch doesn't count
+  if (a.thrown && a.hand === 0 && !a.half && !a.planned && !a.hop && a.smallAt >= 0 && left > 0.02) small = finish(s, a, h, small, left);
+  else a.ready = a.finding = false;
+  if (a.hand === 0) s.tuck = toward(s.tuck, small, dt * (small > s.tuck ? FOLD : UNFOLD));
   const quick = a.half ? 1 : 1 + (TUCK - 1) * s.tuck; // the half turn of a hop is exact, whatever your size
 
   if (a.hand !== 0) rollOver(s, a, dt);
@@ -148,6 +162,54 @@ export function flyStep(s, a, h, dt) {
   s.leg = toward(s.leg, a.rail === null ? reach : Math.min(reach, a.fits), dt * 3.4);
 }
 
+/**
+ * Where does this turn end if the hands let go now? While they still hold on, that is what the head looks for: `a.ready`
+ * says that opening up now lands it, and everybody hears 'spot' once for every landing there could be.
+ * After that the body opens just as fast as the rest of the turn needs: long at once if it is nearly done, knees up a
+ * moment longer if it isn't. It adds no spin. Only the shape decides, as it always does.
+ */
+function finish(s, a, h, small, left) {
+  const total = length(a.L);
+  const flat = Math.abs(a.L.y) > total * 0.8; // an upright spin lands every half turn, anything else once a dip
+  const rate = flat ? total * a.slim : total; // rad/s stretched out
+  const done = (flat ? Math.abs(a.turns) + a.dips : a.dips) * RAD;
+  const unit = flat ? Math.PI : 2 * Math.PI;
+  const opening = ((TUCK - 1) * s.tuck * s.tuck) / (2 * UNFOLD); // seconds of turning that are still in the opening legs
+  const ahead = FIND[s.help] === 0 && h.squeeze > 0.3 ? rate * (TUCK - 1) * s.tuck * 0.2 : 0; // on Both Feet the moment is over at once, so you hear of it early
+  const ends = done + rate * (left + opening) + ahead;
+  const past = LIMITS[s.limit].save * 0.5 * RAD; // a little too far is still a landing
+  const goal = Math.ceil((ends - past) / unit);
+  const short = goal * unit - ends;
+  const size = ((goal * unit - done) / rate - left) / (Math.max(0.05, left - TAIL) * (TUCK - 1)); // how small you have to stay to get there
+  let finds = goal > 0 && (short <= past || (short <= FIND[s.help] * RAD && size < 0.85));
+  if (finds && !flat && HELP[s.help].landing === 0) {
+    // Nobody brings the twist home for you either, so it has to come out even by itself.
+    const twist = a.turns * RAD + (goal * unit - done) * (dot(a.L, qrotate(_a, a.trick, UP)) / total) * (a.slim - 1);
+    finds = Math.abs(Math.sin(twist)) < Math.sin(LIMITS[s.limit].save * RAD);
+  }
+  if (h.squeeze > (left < 0.3 ? 0.6 : 0.3)) {
+    a.finding = false;
+    a.ready = finds && left > TAIL;
+    // Nobody is told about a chance that is over before he can take it.
+    const lasts = FIND[s.help] === 0 || short > rate * (TUCK - 1) * s.tuck * REACT;
+    if (a.ready && lasts && goal !== a.spotted && s.airTime > SOON) {
+      a.spotted = goal;
+      s.on('spot', goal);
+    }
+    return small;
+  }
+  a.ready = false;
+  a.finding = FIND[s.help] > 0 && goal > 0 && short > -past && short <= FIND[s.help] * RAD;
+  if (flat && FIND[s.help] > 0) {
+    // A little past the last half turn, and no time for another one? Arms wide, and the spin slows down.
+    const before = (goal - 1) * unit;
+    const slower = size > 0.9 && before > done ? clamp((before - done) / (ends - done), 1 - ARMS, 1) : 1;
+    a.slim = slower > 1 - ARMS ? a.slim0 * slower : a.slim0;
+    if (a.slim < a.slim0) return small;
+  }
+  return a.finding ? Math.max(small, clamp(size, 0, 0.95)) : small;
+}
+
 /** The shoulders swing back, and the skis come round to meet them. */
 function unwind(a, t, dt) {
   const by = a.snap * (smooth(t / SNAP_TIME) - smooth((t - dt) / SNAP_TIME));
@@ -161,20 +223,21 @@ function unwind(a, t, dt) {
  * turn there, pull the arms in or spread them to make it fit.
  */
 function useArms(s, a, total, left) {
-  a.slim = SLIM;
+  a.slim = a.slim0;
   if (Math.abs(a.L.y) > total * 0.8) return; // an upright spin is up to you
   const opening = s.tuck / UNFOLD;
   const done = a.dips / 360;
   const now = done + (total * (left + (opening * (TUCK - 1) * s.tuck) / 2)) / (2 * Math.PI);
   const dips = Math.max(1, Math.ceil(now - 0.15));
   const rest = dips - done;
-  const perDip = (dot(a.L, qrotate(_a, a.trick, UP)) / total) * (SLIM - 1);
+  const perDip = (dot(a.L, qrotate(_a, a.trick, UP)) / total) * (a.slim0 - 1);
   if (rest < 0.05 || Math.abs(perDip) < 0.02) return;
   const so = a.turns / 360;
   const ends = so + rest * perDip;
   const goal = Math.sign(ends) * (Math.round((dips + Math.abs(ends)) * 2) / 2 - dips);
-  const faster = clamp((goal - so) / (rest * perDip), 1 - ARMS, 1 + ARMS);
-  a.slim = 1 + (SLIM - 1) * faster;
+  const arms = a.finding ? WIDE[s.help] : ARMS;
+  const faster = clamp((goal - so) / (rest * perDip), 1 - arms, 1 + arms);
+  a.slim = 1 + (a.slim0 - 1) * faster;
 }
 
 /** Pop early and your tips slowly come up, pop late and they sink. Feet back or forward fix it. */

@@ -158,6 +158,7 @@ export function makeForest(scene, plant) {
     else shown.skier.value.set(1e6, 0, 1e6);
     shown.near.value = woods.near;
     shown.fine.value = woods.fine;
+    shown.sharp.value = woods.sharp;
     if (now && dt > 0) {
       fast = Math.hypot(now.v.x, now.v.z);
       if (fast > 3) woods.passing(now.p, REACH, stir);

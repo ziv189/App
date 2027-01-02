@@ -13,6 +13,7 @@ import { eye, fetchSheets, NEAR, thingsLook } from './real/things-look.js';
 import { makeNets } from './real/things-net.js';
 import { drawBox, drawPost } from './things/boxes.js';
 import { makeDye } from './things/dye.js';
+import { drawHouse, houses } from './things/houses.js';
 import { makeLifts } from './things/lifts.js';
 import { Lines } from './things/lines.js';
 import { findModels } from './things/models.js';
@@ -74,6 +75,7 @@ export function makeThings(scene) {
     for (const p of T.posts) yield plain(p, p.height > 5 && p.trunk >= 0.15 ? large : small, (pile) => drawPost(pile, p));
     for (const b of T.boxes) yield plain(b, Math.max(b.long, b.wide, b.high) > 4 ? large : small, (pile) => drawBox(pile, b));
     for (const m of list) yield m.draw(near(m.x, m.z));
+    for (const p of houses()) yield drawHouse(p, large(p.frame.x, p.frame.z), rich ? near(p.frame.x, p.frame.z) : null);
     for (const w of T.wires) yield line(w.points, w.thick, w.tone, HANGS);
     for (const r of W.rails) yield both(r.x[0], r.z[0], small, (pile) => drawRail(pile, r, line), (pile) => drawRailNear(pile, r, nothing));
     for (const t of T.tracks) yield drawTrack(t, small);
@@ -86,6 +88,7 @@ export function makeThings(scene) {
       if (!pile.corners) continue;
       const y = pile.places[1];
       const mesh = new THREE.Mesh(pile.geometry(x, y, z), look);
+      pile.clear();
       mesh.position.set(x, y, z);
       mesh.castShadow = mesh.receiveShadow = true;
       if (kind === NEAR) close.push({ mesh, x, z });
@@ -118,9 +121,10 @@ export function makeThings(scene) {
   else work = build(false);
   /** Work on it for about this many milliseconds. True when everything stands. */
   function grow(ms) {
-    if (!work) return false; // the models are still on their way
+    if (!work) return done; // false: the models are still on their way
     const until = performance.now() + ms;
     while (!done && performance.now() < until) done = work.next().done;
+    if (done) work = null; // and with it everything it remembers
     return done;
   }
 

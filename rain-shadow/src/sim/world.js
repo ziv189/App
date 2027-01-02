@@ -5,6 +5,7 @@
 // land/mountain.js, what has been built on it in land/pieces.js, and who builds what where in land/regions/.
 
 import * as Dune from './shortshift.js';
+import * as Floor from './land/floor.js';
 import * as Forest from './land/forest.js';
 import * as Pour from './pour.js';
 import { hitAt, inTheWay, letThemBe, raise } from './land/hits.js';
@@ -195,6 +196,7 @@ export { prepare };
  * `end` is how many meters further on the only way to another try is back up.
  */
 export const PLACES = {};
+let keepClear = null; // (x, z) => true where nature must not put anything
 for (const p of [...spots, ...stops, ...extras, ...lifts]) {
   if (!p.start) continue;
   const [fx, fz] = arrow(p.start.faces);
@@ -203,7 +205,7 @@ for (const p of [...spots, ...stops, ...extras, ...lifts]) {
 }
 
 // Now that everything stands and everybody knows where they arrive, nature may have the rest.
-letThemBe((x, z) => {
+keepClear = (x, z) => {
   for (const key in PLACES) {
     // Around a start, and for the first meters of the way down from it.
     const p = PLACES[key];
@@ -212,7 +214,8 @@ letThemBe((x, z) => {
     if (on > -20 && on < 70 && Math.abs(aside) < 16) return true;
   }
   return Forest.cleared(x, z); // where a builder keeps trees away, something is going on already
-});
+};
+letThemBe(keepClear);
 
 /** Past the lip of the place you came for, or down off its dune: from here the only way to another try is back up. */
 export function below(x, z, home) {
@@ -331,9 +334,19 @@ export const WOODS = Forest.PATCH;
 /** The ones somebody planted by hand. */
 export const TREES = Forest.single;
 
+/** Nothing hard lies on a run, in front of a small kicker, where somebody arrives or where a builder wants it clear. */
+const laying = {
+  free: (x, z) => groomed(x, z) <= -2 && !inTheWay(x, z) && !(keepClear && keepClear(x, z)) && !standsAt(x, z),
+  look: (x, z) => (sample(x, z, _g).surface.kind === 'water' || _g.ny < 0.7 ? null : _g),
+};
+/** Boulders, stumps and logs of one square of 64 m (land/floor.js), twelve numbers for each. */
+export const lying = (i, j) => Floor.lying(i, j, trees(i, j), laying);
+
 const _tree = { x: 0, y: 0, z: 0, height: 0, trunk: 0, name: 'tree' };
 
-/** The first thing standing within `reach` of this point, a tree, a lamp, a lift tower, or null. */
+const _lies = { ..._tree };
+
+/** The first thing standing within `reach` of this point, a tree, a lamp, a lift tower, a boulder, or null. */
 export function treeAt(x, z, reach) {
   const near = postAt(x, z, reach);
   if (near) return near;
@@ -357,6 +370,16 @@ export function treeAt(x, z, reach) {
         _tree.trunk = list[k + 4];
         return _tree;
       }
+    }
+  }
+  // They lie up to 4 m away from the tree they belong to, and now and then in the square beside it.
+  const a1 = Math.floor((x + 4) / WOODS);
+  const b0 = Math.floor((z - 4) / WOODS);
+  const b1 = Math.floor((z + 4) / WOODS);
+  for (let a = Math.floor((x - 4) / WOODS); a <= a1; a++) {
+    for (let b = b0; b <= b1; b++) {
+      const found = Floor.lyingAt(lying(a, b), x, z, reach, _lies);
+      if (found) return found;
     }
   }
   return null;

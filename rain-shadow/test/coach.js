@@ -370,7 +370,7 @@ export function checkWords(t) {
   }
   // p.58: takeoff, direction, flips, axis, degrees, grab.
   const word = '(double|triple|quad|quint|sextuple|septuple|octuple|\\d+x)';
-  const takeoff = '(brink butter |elbow plant )?';
+  const takeoff = '((brink|nose|tail) butter |elbow plant )?';
   const axis = '(cork|bio|misty|rodeo|flatspin|front flip|back flip|lincoln loop)';
   const order = new RegExp(`^(switch )?${takeoff}((left|right) )?(${word} )?(${axis})?( ?\\d+)?.*$`, 'i');
   const spin = new RegExp(`^(switch )?${takeoff}(left|right) (${word} )?((cork|bio|misty|rodeo|flatspin) )?\\d+( .+)?$`, 'i');

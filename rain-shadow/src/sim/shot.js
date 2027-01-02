@@ -13,14 +13,16 @@ const NUMS = [
   'edgeL', 'edgeR', 'loadL', 'loadR', 'slipL', 'slipR', 'looseL', 'looseR',
   'plow', 'spread', 'hard', 'dig', 'dragL', 'dragR',
   'wind', 'windDir', 'windTime', 'setting', 'airTime', 'landIn', 'downTime', 'veil', 'pivot', 'slab', 'shaky', 'tired',
-  'buttered', 'ahead', 'gust',
+  'buttered', 'ahead', 'gust', 'pressing', 'pressed', 'slashed',
 ];
-const LATEST = ['mode', 'switched', 'sand', 'tick', 'lipIn', 'stroke', 'off', 'butter', 'going', 'cuts'];
+const LATEST = ['mode', 'switched', 'sand', 'tick', 'lipIn', 'stroke', 'off', 'butter', 'halves', 'going', 'cuts'];
 const FEET = ['lx', 'ly', 'rx', 'ry'];
 // On a rail: how far the skis are turned from the way you slide (left positive, in radians), balance (-1 about to fall off
 // the left side, 1 off the right), seconds on it, and meters along it.
-const RAILS = ['railTurn', 'railTip', 'railTime', 'railAt'];
-const SLIDE = ['turn', 'tip', 'time', 'at'];
+// railTap is 1 while only the tips are down on something short, and -1 for the tails. railWheel is 1 while the skis keep
+// turning to the left because the bumper is held, and -1 to the right.
+const RAILS = ['railTurn', 'railTip', 'railTime', 'railAt', 'railTap', 'railWheel'];
+const SLIDE = ['turn', 'tip', 'time', 'at', 'tap', 'wheel'];
 
 export function makeShot() {
   const s = { q: quat(), feet: { lx: 0, ly: 0, rx: 0, ry: 0 }, shoulder: 0, grabL: null, grabR: null, holdL: 0, holdR: 0, slideL: 0, slideR: 0 };
@@ -34,13 +36,13 @@ export function makeShot() {
   s.stroke = -9;
   s.off = 0;
   s.butter = 0;
-  s.plant = s.hand = s.kick = s.leans = 0;
-  s.vault = false;
+  s.plant = s.hand = s.kick = s.leans = s.tips = s.halves = 0; // tips: in the air out of a butter, 1 off the tips and -1 off the tails
+  s.vault = s.flat = false; // flat: a hop off the snow, no jump
   s.going = 0;
   s.cuts = 0;
   s.surface = 0;
   for (const k of RAILS) s[k] = 0;
-  s.railKind = 0; // 0 none, 1 round, 2 flat, 3 box, 4 log, 5 wire, 6 edge
+  s.railKind = 0; // 0 none, 1 round, 2 flat, 3 box, 4 log, 5 wire, 6 edge, 7 a tube as thick as a body
   s.railMade = ''; // 'steel', 'plastic', 'wood'
   s.rail = null; // the rail itself (land/rails.js), while you slide on it and already on your way down to it
   s.railSide = 1; // the way the skis lie across it, or will if nothing else says so: 1 turned to the left
@@ -67,6 +69,8 @@ export function takeShot(shot, skier) {
   shot.kick = skier.kick * Math.min(1, (skier.time - skier.kickedAt) / KICK);
   shot.leans = skier.mode === GROUND && skier.time - skier.said.at < 0.2 ? skier.said.size : 0;
   shot.vault = skier.mode === AIR && skier.flight.vault;
+  shot.flat = skier.mode === AIR && skier.flight.flat;
+  shot.tips = skier.mode === AIR && skier.flight.butter !== 0 ? skier.flight.tips : 0;
   shot.grabL = skier.grab[0].what;
   shot.holdL = skier.grab[0].hold;
   shot.slideL = skier.grab[0].slide;
@@ -75,7 +79,7 @@ export function takeShot(shot, skier) {
   shot.slideR = skier.grab[1].slide;
   const { slide } = skier;
   const on = skier.mode === RAIL;
-  for (let i = 0; i < 4; i++) shot[RAILS[i]] = on ? slide[SLIDE[i]] : 0;
+  for (let i = 0; i < RAILS.length; i++) shot[RAILS[i]] = on ? slide[SLIDE[i]] : 0;
   shot.railKind = on ? railKind(slide.rail) : 0;
   shot.railMade = on ? slide.rail.made : '';
   shot.rail = on ? slide.rail : skier.mode === AIR ? skier.flight.rail : null;
@@ -110,11 +114,13 @@ export function blendShots(out, a, b, k) {
   out.kick = b.kick;
   out.leans = b.leans;
   out.vault = b.vault;
+  out.flat = b.flat;
+  out.tips = b.tips;
   out.grabL = b.grabL;
   out.grabR = b.grabR;
   // Getting on and off is a cut in these, and so is a turn that passes straight backward.
   const same = a.railKind !== 0 && b.railKind !== 0 && Math.abs(a.railTurn - b.railTurn) < 3 ? k : 1;
-  for (let i = 0; i < 4; i++) out[RAILS[i]] = mix(a[RAILS[i]], b[RAILS[i]], same);
+  for (let i = 0; i < RAILS.length; i++) out[RAILS[i]] = mix(a[RAILS[i]], b[RAILS[i]], same);
   out.railKind = b.railKind;
   out.railMade = b.railMade;
   out.rail = b.rail;

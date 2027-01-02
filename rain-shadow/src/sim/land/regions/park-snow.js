@@ -41,6 +41,8 @@ function berms(k) {
   });
   // Whoever comes out of the pipe at full speed is turned onto the road, and not into the forest.
   wall(k, 'the doormat', [[1029, 3190], [1027, 3226], [1034, 3254], [1056, 3274], [1086, 3280]], { r: 7, steep: 62, top: 2, fade: 14 });
+  // Behind the Ladle the lift is not far. This one brings you around the corner.
+  wall(k, 'the crook of the Ladle', [[1350, 3186], [1368, 3188.5], [1386, 3187], [1400, 3181], [1410, 3172]], { r: 5, steep: 50, top: 0.4, fade: 7 });
   wall(k, 'the turn to Pour', [[1846, 3292], [1855, 3326], [1867, 3354], [1879, 3369]], { r: 7, steep: 45 });
 }
 

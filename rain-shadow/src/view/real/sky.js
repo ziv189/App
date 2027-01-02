@@ -117,6 +117,13 @@ export async function makeSky() {
   backdrop.renderOrder = 1000;
   backdrop.name = 'sky';
 
+  /** The sky on that side without any detail: what air between you and things looks like. Two looks half a dot apart, or the dots would show as edges. */
+  const soft = (d) => {
+    const at = allRound(normalize(vec3(d.x, max(d.y, 0.05), d.z))).toVar();
+    const half = vec2(1 / 32, 0);
+    return base.sample(at.add(half)).level(5).rgb.add(base.sample(at.sub(half)).level(5).rgb).mul(0.5);
+  };
+
   /**
    * Air between you and things. Clear evening air takes little away: it is the fog in the valley that swallows the lower
    * forest. Where the map ends there is only the picture behind it, so nobody sees the edge.
@@ -134,8 +141,10 @@ export async function makeSky() {
     const part = sink.greaterThan(0).select(fromInside, fromAbove);
     const clears = smoothstep(-10, 30, sink); // ski down into it and it opens up around you
     const fog = exp(far.mul(part).mul(smoothstep(-8, 40, max(deep, sink))).div(mix(float(FOG.thick), FOG.inside, clears).negate())).oneMinus();
-    const haze = exp(far.mul(dust.mul(7).add(1)).div(-26000)).oneMinus().mul(plan.mul(-0.7).add(1));
-    const c = mix(output.rgb, base.sample(allRound(normalize(vec3(d.x, max(d.y, 0.05), d.z)))).level(5).rgb, haze).toVar();
+    // Over the sand hangs dust, and most of it low down: a mountain behind it loses its foot before its top.
+    const low = smoothstep(420, -160, p.y).mul(11).add(7);
+    const haze = exp(far.mul(dust.mul(low).add(1)).div(-26000)).oneMinus().mul(plan.mul(-0.7).add(1));
+    const c = mix(output.rgb, soft(d), haze).toVar();
     // Nothing is real beyond the edge of the map.
     const over = max(max(float(EDGE.x0).sub(p.x), p.x.sub(EDGE.x1)), max(float(EDGE.z0).sub(p.z), p.z.sub(EDGE.z1)));
     const gone = smoothstep(0, 1500, over).mul(dust.oneMinus());

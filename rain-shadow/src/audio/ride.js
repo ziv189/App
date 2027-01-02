@@ -55,11 +55,13 @@ export function makeRide(rig, random) {
     sheet: 0.5, // sand still sliding
     scrappy: 0.5, // skis still fighting after a sketchy landing
     crumbling: 0.5, // how fast the brink is going
+    spot: 0.5, // seconds that the wind still holds its breath with you
   };
   const snow = makeSnow(rig, r);
   const sand = makeSand(rig, r);
   const hard = makeHard(rig, r);
   const air = makeAir(rig, r);
+  r.spot = 0;
   let cuts = -1;
 
   // Nothing outdoors stays the same for long. Each of these drifts to a new place now and then.
@@ -129,6 +131,7 @@ export function makeRide(rig, random) {
 
     r.scrappy *= 1 - share(dt, 0.22);
     r.crumbling *= 1 - share(dt, 0.2);
+    r.spot = Math.max(0, r.spot - dt);
     snow.update(s);
     sand.update(s);
     hard.update(s);

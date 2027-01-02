@@ -11,6 +11,7 @@ export function makeAir(rig, r) {
   const m = {
     arc: 1.5, // how much the wind blows, from the rise and the fall
     hush: 0.5, // how much of it is swallowed
+    gone: 0.5, // and how much of it is gone for the moment in which you see where you land
     sliding: 0.5, // on your jacket, after a fall
     cloth: 0.5, // nylon on nylon
     crouch: 0.5, wind: 0.5, tuck: 0.5, // one frame ago
@@ -48,7 +49,8 @@ export function makeAir(rig, r) {
     m.arc += (blows - m.arc) * share(dt, r.flying ? 0.08 : 0.05);
     // Powder swallows the wind as well, and just before a lip you hold your breath.
     m.hush += ((riding ? 0.5 * r.on[2] + 0.22 * s.setting : 0) - m.hush) * share(dt, 0.2);
-    const still = m.arc * (1 - m.hush) * seen;
+    m.gone += ((r.spot > 0 ? 0.85 : 0) - m.gone) * share(dt, r.spot > 0 ? 0.012 : 0.05);
+    const still = m.arc * (1 - m.hush) * (1 - m.gone) * seen;
 
     // Turning in the air, the jacket makes its own wind: one soft beat for every half turn, so
     // you can count them.
@@ -88,7 +90,7 @@ export function makeAir(rig, r) {
 
   function forget(s) {
     m.arc = 1;
-    m.hush = m.sliding = m.cloth = 0;
+    m.hush = m.sliding = m.cloth = m.gone = 0;
     m.crouch = s.crouch;
     m.wind = s.wind;
     m.tuck = s.tuck;

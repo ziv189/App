@@ -8,6 +8,7 @@ import { ramp } from '../sim/vec.js';
 import { makePopping } from './popping.js';
 import { makeLanding } from './landing.js';
 import { makeRailing } from './railing.js';
+import { makeMarks } from './marks.js';
 import { ANY, under } from './recipes.js';
 
 export function makeMoments(rig, ride, random) {
@@ -33,6 +34,7 @@ export function makeMoments(rig, ride, random) {
   const popping = makePopping(rig, ride, play);
   const landing = makeLanding(rig, ride, play);
   const railing = makeRailing(rig, ride, play);
+  const marks = makeMarks(rig, ride, play);
 
   /** A tick from the poles once they are in the snow, then the shove that comes with it. */
   function push(gain, pressed, s) {
@@ -137,6 +139,8 @@ export function makeMoments(rig, ride, random) {
         case 'crumble': return ride.crumble(a);
         case 'kick': return burst(under(s).shove, now, 0.05, -a * 0.2, 1.4);
         case 'plant': return plant(now, a, s);
+        case 'spot': return marks.spot(now);
+        case 'tap': return marks.tap(now, s, a);
         case 'marker': return marker(a, now, s);
         case 'back': return back(now);
         case 'arrive':
@@ -150,6 +154,7 @@ export function makeMoments(rig, ride, random) {
       landing.settle(s, now);
       popping.settle(s, now);
       railing.settle(s, now);
+      marks.settle(s, now);
     },
   };
 }

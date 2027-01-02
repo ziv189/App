@@ -1,13 +1,14 @@
 // The second half of the speed test: a moment of the run, held still and drawn many times.
 //
 // With one part missing each time, the difference is what that part costs (the table on p.22). At
-// three sizes, it shows which one this machine can afford (the table on p.21).
+// three sizes, it shows which one this machine can afford (the table on p.21), and then what play.calm() saves.
+// Smaller pictures are drawn the way the game does it when it has to (pace.js): smaller, and stretched by the screen.
 
 import { GPUTimer } from 'three/webgpu';
 import { typical } from './report.js';
 
 export const SHOWN = { w: 1920, h: 1200 }; // p.21
-const WIDTHS = [1920, 1280, 960];
+const SIZES = [[1920, 0], [1440, 0], [960, 0], [1920, 3]]; // how wide, and which step of play.calm()
 const PARTS = ['ground', 'trees', 'skier', 'marks'];
 
 // Left alone with one small picture per frame, a graphics chip slows down to save power, and then
@@ -55,13 +56,12 @@ export function makeChip(renderer) {
 }
 
 /** `draws`: draw everything at least this often. `shrink`: divide the sizes, for a quick check. */
-export function makeStills({ play, chip, draws, shrink, makeSmall }) {
+export function makeStills({ play, chip, draws, shrink }) {
   const { stage } = play;
   const { renderer } = stage;
   const canvas = renderer.domElement;
   const parts = findParts(play);
   const nobody = { hear() {} };
-  let small = null;
   let often = 1; // drawings in a group. findPace() sets these two for what comes after it
   let rounds = draws; // groups for each number
 
@@ -153,13 +153,15 @@ export function makeStills({ play, chip, draws, shrink, makeSmall }) {
     });
   }
 
-  /** The picture at one of the sizes on p.21, always shown at the largest. */
-  function drawAt(still, wide) {
-    const share = wide / SHOWN.w;
-    const w = Math.round(SHOWN.w / shrink);
-    const h = Math.round(SHOWN.h / shrink);
+  /** The picture at one of the sizes on p.21, and with so many things taken away. */
+  function drawAt(still, wide, calm) {
+    const w = Math.round(wide / shrink);
+    const h = Math.round((wide / shrink / SHOWN.w) * SHOWN.h);
     const taken = newSample();
-    const draw = () => (share === 1 ? stage.draw() : small.draw());
+    const draw = () => {
+      if (calm) stage.follow(play.now.p); // some things are only drawn in every second or third picture
+      stage.draw();
+    };
     const setSize = () => {
       if (canvas.width !== w || canvas.height !== h) renderer.setDrawingBufferSize(w, h, 1);
     };
@@ -169,20 +171,18 @@ export function makeStills({ play, chip, draws, shrink, makeSmall }) {
     };
     return [
       () => {
-        if (share < 1) {
-          small ??= makeSmall(stage);
-          small.setShare(share);
-        }
         setSize();
+        if (calm) {
+          play.calm(calm);
+          play.show(0);
+        }
         return true;
       },
       settle(draw),
       findPace(draw),
       groups(() => rounds, one, () => {
-        still.sizes.push({
-          wide: Math.floor(w * share + 1e-6), high: Math.floor(h * share + 1e-6), direct: share === 1,
-          chip: typical(taken.chip, 0.1 / often), call: typical(taken.call),
-        });
+        still.sizes.push({ wide: w, high: h, calm, chip: typical(taken.chip, 0.1 / often), call: typical(taken.call) });
+        if (calm) play.calm(0);
       }),
     ];
   }
@@ -191,16 +191,12 @@ export function makeStills({ play, chip, draws, shrink, makeSmall }) {
     /** Everything to do with one still picture. Each step runs once a frame until it returns true. */
     steps(still) {
       const steps = [settle(stage.draw), findPace(stage.draw), takeApart(still)];
-      for (const wide of WIDTHS) if (wide === SHOWN.w || makeSmall) steps.push(...drawAt(still, wide));
+      for (const [wide, calm] of SIZES) steps.push(...drawAt(still, wide, calm));
       steps.push(() => {
         play.fit();
         return true;
       });
       return steps;
-    },
-    dispose() {
-      small?.dispose();
-      small = null;
     },
   };
 }

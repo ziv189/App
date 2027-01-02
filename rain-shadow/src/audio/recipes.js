@@ -63,6 +63,10 @@ export const ANY = {
   sheet: row('lowpass', 900, 300, 0.4, 0.6, 0.06, 0.06, 0.22), // a slab of sand lets go
   slide: row('bandpass', 2000, 3000, 0.4, 0.5, 0.2, 0.05, 0.25), // and starts to run
   lump: row('lowpass', 1450, 350, 0.12, 0.6, 0.01, 0.01, 0.07), // and breaks up
+  bend: row('bandpass', 620, 300, 0.16, 1.1, 0.04, 0.04, 0.09), // a ski bends under you
+  slash: row('bandpass', 1100, 3000, 0.16, 0.45, 0.06, 0.07, 0.16), // skis across the hill, all at once
+  falls: row('highpass', 3600, 2200, 0.4, 0.6, 0.05, 0.08, 0.2), // and what they threw up comes down
+  breath: row('bandpass', 1350, 2500, 0.14, 1.3, 0.08, 0.02, 0.03), // in, through the mouth, and held
   rushIn: row('bandpass', 380, 1400, 0.24, 0.7, 0.17, 0.02, 0.07), // on the way to the marker
   rushOut: row('bandpass', 1300, 480, 0.24, 0.7, 0.07, 0.02, 0.08),
 };

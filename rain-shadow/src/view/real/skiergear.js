@@ -4,6 +4,7 @@
 import * as THREE from 'three/webgpu';
 import { dot, float, mix, normalMap, saturate, sqrt, texture, uniform, uv, vec3, vec4, Fn } from 'three/tsl';
 import { BONES } from '../body/skeleton.js';
+import { edged } from './skieredge.js';
 import { SNOW, covered } from './skierlook.js';
 
 const FISTS = 2; // two bones more than the pose has, see skierbends.js
@@ -30,9 +31,10 @@ export function makeGear(g, { black, white, sheets, snow }) {
     const t = a.xy.mul(2).sub(1).toVar();
     return normalMap(vec3(t, sqrt(saturate(dot(t, t).oneMinus()))).mul(0.5).add(0.5));
   })();
-  material.roughnessNode = mix(a.z, 0.95, snowy);
+  material.roughnessNode = mix(a.z.mul(0.72), 0.95, snowy);
   material.metalnessNode = a.w.mul(snowy.oneMinus());
   material.aoNode = b.x;
+  edged(material, b.x, { sky: snowy.mul(0.05).oneMinus().mul(0.2), sun: snowy.mul(0.5).oneMinus().mul(0.9), thin: float(3), shiny: 1.1 });
 
   // The pose hands over finished matrices, so the bones here are only the shelf three.js reads from.
   const bones = Array.from({ length: BONES.length + FISTS }, () => new THREE.Bone());

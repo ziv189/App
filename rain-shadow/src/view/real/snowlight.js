@@ -45,11 +45,12 @@ export class SnowLight extends THREE.PhysicalLightingModel {
     const { s } = this;
     const V = positionViewDirection;
     const light = lightColor.mul(s.sun).toVar();
-    const facing = max(dot(normalView, lightDirection), 0).toVar();
+    const facing = max(dot(normalView, lightDirection), 0).mul(s.dry ? s.dry.oneMinus() : 1).toVar(); // sand has a light of its own
     const calm = max(dot(s.calm, lightDirection), 0).toVar();
     const seen = max(dot(normalView, V), 0).toVar();
     const soft = mix(facing, calm, s.is.mul(SOFT)).toVar();
     reflectedLight.directDiffuse.addAssign(light.mul(soft).mul(BRDF_Lambert({ diffuseColor: diffuseColor.rgb })));
+    if (s.dry) reflectedLight.directDiffuse.addAssign(light.mul(s.glow).mul(s.dry).mul(BRDF_Lambert({ diffuseColor: diffuseColor.rgb })));
 
     // Light that met only one crystal on its way: nearly straight on, toward whoever looks at the sun.
     const c = dot(V.negate(), lightDirection);

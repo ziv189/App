@@ -25,7 +25,7 @@ export const FINE = 20;
 /** Every tree turns into a simple shape a little earlier or later than the next one, or a whole square would change at once. */
 export const SWAY = 0.1;
 /** Over so many meters one kind dissolves into the next. */
-export const BLEND = { fine: 4, near: 7, middle: 40 };
+export const BLEND = { fine: 4, near: 7, middle: 40, sharp: 2.5 };
 
 export const MIDDLE_KIND = 2;
 export const FAR_KIND = 3;
@@ -55,8 +55,10 @@ const CLIMB = 0.03322;
 const BEHIND = 46; // meters away from the sun
 const BEFORE = 62; // toward it
 const ASIDE = 26;
-const SHARP = 9; // meters from the skier, up to where a shadow shows its needles
-const DEAD = 4; // the sort without needles: nothing soft looks like it
+/** Meters from the skier, up to where a shadow shows its needles, and over how many of them it turns into a soft one. */
+export const SHARP = 9;
+const DEADS = 2; // places among the sharp ones that are kept for dead trees
+export const DEAD = 4; // the sort without needles: nothing soft looks like it
 const CROWN = 0.125; // of a tree's height: half of its crown, where it is widest
 
 const _at = { i: 0, j: 0 };
@@ -128,8 +130,8 @@ export function makeWoods(plant = treesOf) {
   const around = { n: 0, tree: new Uint32Array(MOST), away: new Float32Array(MOST) };
   const last = { x: 1e9, y: 0, z: 0 };
   const counts = new Uint16Array(DRAWS);
-  const close = { n: 0, tree: new Uint32Array(ROOM[SHADOWS]) }; // what throws a shadow with needles,
-  const wide = { n: 0, tree: new Uint32Array(ROOM[SOFT]) }; // and a soft one
+  const close = { n: 0, tree: new Uint32Array(ROOM[SHADOWS]), away: new Float32Array(ROOM[SHADOWS] + 1) }; // what throws a shadow with needles,
+  const wide = { n: 0, tree: new Uint32Array(ROOM[SOFT]), away: new Float32Array(ROOM[SOFT]) }; // and a soft one
 
   const woods = {
     ready: false,
@@ -145,6 +147,9 @@ export function makeWoods(plant = treesOf) {
     /** From here on trees are the light model, and from there on pictures. Less than FINE and NEAR where they stand close. */
     fine: FINE,
     near: NEAR,
+    most: { near: NEAR, fine: FINE }, // and never further than this. Less of it saves time
+    /** Shadows up to here show their needles. Less than SHARP where many trees stand around the skier. */
+    sharp: SHARP,
     /** For each model in use: the number of its tree, and three that treelife.js writes. */
     slots: new Float32Array(SLOTS * 4),
     /** For each level and sort, and for SOFT: the first slot, and how many. */
@@ -233,8 +238,8 @@ export function makeWoods(plant = treesOf) {
       last.y = eye.y;
       last.z = eye.z;
       const room = (k, blend, most) => Math.min(most, k < n ? away[k] - blend / 2 - 0.1 : most);
-      const near = Math.max(8, room(MANY[LIGHT] + MANY[FINEST], BLEND.near, NEAR));
-      const fine = Math.min(near - 3, room(MANY[FINEST], BLEND.fine, FINE));
+      const near = Math.max(8, room(MANY[LIGHT] + MANY[FINEST], BLEND.near, woods.most.near));
+      const fine = Math.min(near - 3, room(MANY[FINEST], BLEND.fine, woods.most.fine));
       woods.near = Math.min(jumped ? near : toward(woods.near, near, 0.25), Math.max(4, room(ROOM[LIGHT] + 2, BLEND.near, NEAR)));
       woods.fine = Math.min(jumped ? fine : toward(woods.fine, fine, 0.2), woods.near - 2, room(ROOM[FINEST], BLEND.fine, FINE));
 
@@ -285,7 +290,9 @@ export function makeWoods(plant = treesOf) {
           const q = where[i * ROWS + j];
           if (q < 0) continue;
           for (let t = first[q]; t < first[q + 1]; t++) {
-            const far = Math.hypot(woods.trees[t * 4] - x, woods.trees[t * 4 + 2] - z);
+            const dx = woods.trees[t * 4] - x;
+            const dz = woods.trees[t * 4 + 2] - z;
+            const far = Math.sqrt(dx * dx + dz * dz);
             if (far < reach && y < woods.trees[t * 4 + 1] + woods.trees[t * 4 + 3]) each(t, 1 - far / reach);
           }
         }
@@ -333,7 +340,9 @@ export function makeWoods(plant = treesOf) {
         for (let k = first[q]; k < first[q + 1]; k++) {
           const dx = t[k * 4] - eye.x;
           const dz = t[k * 4 + 2] - eye.z;
-          const a = Math.hypot(dx, dz, Math.max(0, t[k * 4 + 1] - eye.y, eye.y - t[k * 4 + 1] - t[k * 4 + 3]));
+          const low = t[k * 4 + 1];
+          const dy = Math.max(0, low - eye.y, eye.y - low - t[k * 4 + 3]);
+          const a = Math.sqrt(dx * dx + dy * dy + dz * dz);
           if (a >= reach) continue;
           const half = t[k * 4 + 3] / 2;
           let seen = true;
@@ -359,12 +368,20 @@ export function makeWoods(plant = treesOf) {
     around.n = n;
   }
 
-  /** The trees whose shadow falls on the snow around the skier. Nobody there, no shadows. */
+  /**
+   * The trees whose shadow falls on the snow around the skier. Nobody there, no shadows. The closest ones show their needles,
+   * and on the last meters up to `sharp` a tree is in both lists: one shadow dissolves into the other (real/treelook.js).
+   */
   function throwers(p) {
     close.n = wide.n = 0;
     if (p === null) return;
     const t = woods.trees;
+    const { tree, away } = close;
+    const most = ROOM[SHADOWS] - DEADS;
     const reach = BEFORE;
+    let n = 0; // living trees among the close ones
+    let dead = 0;
+    let next = SHARP; // how far away the first one is that finds no place
     const i1 = Math.min(COLS - 1, Math.floor((p.x + reach) / WOODS) - I0);
     const j1 = Math.min(ROWS - 1, Math.floor((p.z + reach) / WOODS) - J0);
     for (let i = Math.max(0, Math.floor((p.x - reach) / WOODS) - I0); i <= i1; i++) {
@@ -376,12 +393,36 @@ export function makeWoods(plant = treesOf) {
           const dz = t[k * 4 + 2] - p.z;
           const on = dx * SUN_X + dz * SUN_Z;
           if (on < -BEHIND || on > BEFORE || Math.abs(dx * SUN_Z - dz * SUN_X) > ASIDE) continue;
-          const needles = Math.hypot(dx, dz) < SHARP || (woods.habits[k * 2 + 1] & 7) === DEAD;
-          if (needles && close.n < ROOM[SHADOWS]) close.tree[close.n++] = k;
-          else if (wide.n < ROOM[SOFT]) wide.tree[wide.n++] = k;
+          if ((woods.habits[k * 2 + 1] & 7) === DEAD) {
+            if (dead < DEADS) tree[most + dead++] = k;
+            continue;
+          }
+          const far = Math.hypot(dx, dz);
+          if (wide.n < ROOM[SOFT]) {
+            wide.away[wide.n] = far;
+            wide.tree[wide.n++] = k;
+          }
+          if (far >= next) continue;
+          // Sort it in. The last one may have to go.
+          if (n === most) next = Math.max(far, away[n - 1]);
+          let at = n < most ? n++ : far < away[n - 1] ? n - 1 : -1;
+          if (at < 0) continue;
+          for (; at > 0 && away[at - 1] > far; at--) {
+            away[at] = away[at - 1];
+            tree[at] = tree[at - 1];
+          }
+          away[at] = far;
+          tree[at] = k;
         }
       }
     }
+    woods.sharp = next;
+    while (n > 0 && away[n - 1] >= next) n--;
+    let all = 0;
+    for (let k = 0; k < wide.n; k++) if (wide.away[k] > next - BLEND.sharp) wide.tree[all++] = wide.tree[k];
+    wide.n = all;
+    for (let k = 0; k < dead; k++) tree[n + k] = tree[most + k];
+    close.n = n + dead;
   }
 
   /** All squares are planted: put the trees into one list, and note where each square begins. */

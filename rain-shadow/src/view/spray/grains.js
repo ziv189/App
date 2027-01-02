@@ -10,7 +10,7 @@ import * as W from '../../sim/world.js';
 import { clamp } from '../../sim/vec.js';
 import { wind } from '../real/wind.js';
 import { makeRing, square } from './bits.js';
-import { beforeSkier, besideSkier, clearOf, lobe, roomFor, skyFrom, SUNLIT, sunAt, TOWARD } from './light.js';
+import { beforeSkier, besideSkier, clearOf, lobe, roomFor, skyFrom, snowSeen, SUNGLOW, SUNLIT, sunAt, TOWARD } from './light.js';
 
 const MANY = 9000;
 const WIDE = 20; // numbers that describe one grain
@@ -152,7 +152,12 @@ function look(air, tint) {
     const paint = mix(vec3(...tint.snow), vec3(...tint.sand), step(fate.w, 0));
     const sun = SUNLIT.mul(shape.w).mul(sunAt(at)).toVar();
     const through = lobe(way.dot(TOWARD), 0.6).mul(Math.PI).toVar();
-    vLight.assign(paint.mul(sun.mul(through.mul(0.35).add(0.35)).add(sun.mul(flash.mul(through.mul(2).add(1.5)))).add(skyFrom(vec3(0, 1, 0)).add(skyFrom(way.negate())).mul(0.5))));
+    // Toward the sun it glows like the clouds do, and it is never a dark speck in front of the snow it came from.
+    const sandy = step(fate.w, 0);
+    const lit = sun.mul(through.mul(0.35).add(0.35)).add(SUNGLOW.mul(shape.w).mul(sunAt(at)).mul(lobe(way.dot(TOWARD), 0.6)).mul(1.1).mul(sandy.oneMinus()))
+      .add(skyFrom(vec3(0, 1, 0)).add(skyFrom(way.negate())).mul(0.5));
+    const least = snowSeen(vec2(ground.y, ground.z), sunAt(at), way).mul(2.2).mul(sandy.oneMinus());
+    vLight.assign(paint.mul(max(lit, least).add(mix(vec3(1, 0.62, 0.36), SUNLIT, sandy).mul(shape.w).mul(sunAt(at)).mul(flash).mul(through.mul(2).add(1.5)))));
     vAt.assign(positionGeometry.xy);
     vSolid.assign(solid);
     vEdge.assign(smoothstep(0.02, 0.008, size).mul(silk.oneMinus()));

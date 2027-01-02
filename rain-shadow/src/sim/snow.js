@@ -4,12 +4,19 @@
 // Each ski is worked out on its own, so two feet doing different things do different things.
 
 import { RAD, WIND_SLIP } from './numbers.js';
-import { clamp, dot, ramp } from './vec.js';
+import { pressHeld } from './press.js';
+import { clamp, dot, mix, ramp } from './vec.js';
 
 export const EDGE_MAX = 62 * RAD;
 const TIGHTEST = 6.8; // meters of turn radius with the ski all the way over
 const GRIP = 0.195; // sideways hold, in g, for each point on the bible's ten-point grip scale
 const WEDGE = 22 * RAD;
+// A slash: thrown across, the skis scrape over the snow before they bite. So a short one costs little and looks like a lot,
+// and a long one still stops you.
+const SCRAPES = 0.5; // what is left of the bite at first...
+const BITES = 0.72; // ...and after a second of it
+const HOME = 0.35; // seconds after one in which the skis come straight again...
+const QUICKLY = 7; // ...this much faster than loose skis do, so that it doesn't bend your line
 
 const curve = (edge) => (edge < 0 ? -1 : 1) * Math.pow(Math.abs(edge), 1.2) / TIGHTEST;
 
@@ -30,7 +37,7 @@ export function onSnow(s, h, help, dt, out) {
   // already busy choosing the axis of the next trick.
   const upright = 1 - ramp(s.crouch, 0.25, 0.6);
   const steer = (h.rollL + h.rollR) / 2;
-  const slow = h.slow * upright;
+  const slow = pressHeld(s, h) ? 0 : h.slow * upright; // up on the tails nobody brakes
   const sideways = ramp(Math.abs(steer), 0.25, 0.7);
   const hard = slow * sideways;
   let plow = slow * (1 - sideways);
@@ -40,6 +47,13 @@ export function onSnow(s, h, help, dt, out) {
   s.plow += (plow - s.plow) * Math.min(1, dt / 0.12);
   s.spread += (spread - s.spread) * Math.min(1, dt / 0.25);
   s.hard = hard * ramp(speed, 0.3, 2);
+  if (s.hard > 0.5) {
+    s.slashed += dt;
+    s.slashAt = s.time;
+  } else if (s.time - s.slashAt > HOME) s.slashed = 0;
+  const home = s.slashed > 0 && s.hard < 0.5 ? QUICKLY : 2.2;
+  // Braking in a turn is no slash yet, and there they bite as they always did.
+  const scrape = mix(1, mix(SCRAPES, BITES, ramp(s.slashed, 0.5, 1.1)), s.slashed > 0 ? 1 : ramp(s.hard, 0.15, 0.5));
 
   // On the last meters of a kicker the feet go quiet, so leaning for a trick can't steer you off.
   const quiet = 1 - 0.85 * s.setting;
@@ -58,7 +72,7 @@ export function onSnow(s, h, help, dt, out) {
   // Wound up for longer than 1.2 seconds, the edges give up and the tails wash out (p.44).
   s.tired = ramp(s.windTime, WIND_SLIP, WIND_SLIP + 0.7);
   // Swinging the skis round, they are flat and free.
-  const loose = s.pivot !== 0 || s.ahead !== 0 ? 0.12 : 1 - 0.85 * s.tired;
+  const loose = s.pivot !== 0 || s.ahead !== 0 || s.butter !== 0 ? 0.12 : 1 - 0.85 * s.tired;
   // Tin, wood, concrete and steel take no edge: a ski only rubs on them, however far you roll it over.
   const plain = s.surface.kind === 'hard';
   const gripScale = (GRIP * s.surface.grip * (plain ? 0.5 : 1) + (s.surface.bank || 0)) * loose;
@@ -76,7 +90,7 @@ export function onSnow(s, h, help, dt, out) {
   // How fast the skis want to swing round. Turning right is negative.
   let swing = -bend * Math.max(0, along);
   // Loose skis line up with where they are going, more so with weight on the tails.
-  swing -= 2.2 * (1 + 0.5 * tails - 0.4 * tips) * slipAngle * ramp(speed, 0.4, 3) * (1 - hard);
+  swing -= home * (1 + 0.5 * tails - 0.4 * tips) * slipAngle * ramp(speed, 0.4, 3) * (1 - hard);
   // Shoulders wound one way pull tired skis round the other, they catch, and it starts again.
   if (s.tired > 0) {
     const wag = s.windDir * way * 8 * RAD * s.tired * Math.sin((s.windTime - WIND_SLIP) * 4.4);
@@ -97,8 +111,8 @@ export function onSnow(s, h, help, dt, out) {
 
   // Each ski: friction along it, edge across it.
   out.x = out.y = out.z = 0;
-  s.slipL = ski(s, out, -1, plain ? 1 : s.edgeL, s.loadL, press, gripScale, flat);
-  s.slipR = ski(s, out, 1, plain ? 1 : s.edgeR, s.loadR, press, gripScale, flat);
+  s.slipL = ski(s, out, -1, plain ? 1 : s.edgeL, s.loadL, press * scrape, gripScale, flat, press);
+  s.slipR = ski(s, out, 1, plain ? 1 : s.edgeR, s.loadR, press * scrape, gripScale, flat, press);
 
   // Sideways push asked for, against what there is. At 1 the ski is about to go.
   const asked = Math.abs(bend) * along * along;
@@ -115,7 +129,7 @@ export function onSnow(s, h, help, dt, out) {
   out.leanSpeed = 11;
 }
 
-function ski(s, out, side, edge, load, press, gripScale, flat) {
+function ski(s, out, side, edge, load, bites, gripScale, flat, press) {
   const { v, f, r } = s;
   // In a plow the left ski points right and the right ski points left.
   const toe = -side * s.plow * WEDGE;
@@ -128,7 +142,7 @@ function ski(s, out, side, edge, load, press, gripScale, flat) {
 
   // Even a flat ski is stood on a little edge, enough to track where it points.
   const e = Math.abs(edge);
-  const bite = press * load * (flat + gripScale * clamp(0.4 + e / 0.35, 0, 1));
+  const bite = bites * load * (flat + gripScale * clamp(0.4 + e / 0.35, 0, 1));
   const slide = Math.abs(across);
   const broken = 1 - 0.38 * ramp(slide, 0.9, 2.8); // once it goes, it holds less
   const sideways = -bite * broken * Math.tanh(across / 0.35);

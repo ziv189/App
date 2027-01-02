@@ -8,10 +8,9 @@
 //   what   the number of its sheet, how worn the paint is, how much it glows, and one number that is free
 
 import * as THREE from 'three/webgpu';
-import { abs, attribute, float, max, mix, normalMap, positionGeometry, saturate, smoothstep, sqrt, texture, uniform, uniformArray, uv, vec3 } from 'three/tsl';
+import { abs, attribute, cameraPosition, float, max, mix, normalMap, positionGeometry, positionWorld, saturate, smoothstep, sqrt, texture, uniform, uniformArray, uv, vec3 } from 'three/tsl';
+import { picture } from './files.js';
 
-const BASE = `${import.meta.env?.BASE_URL ?? './'}real/`;
-const SIDE = 1024; // pixels
 
 /** The sheets in the order they lie, and for each of them: how much it is a metal with paint on it and without, how rough it is where the paint is gone, and whether the color only belongs to the paint. */
 export const SHEETS = {
@@ -50,36 +49,11 @@ let asked = null;
 /** Fetch both pictures, once. Without a browser there are none, and everything stays gray. */
 export function fetchSheets() {
   if (typeof document === 'undefined') return Promise.resolve();
-  asked ||= Promise.all([stack('things_color', true), stack('things_shape', false)]).then(([c, s]) => {
+  asked ||= Promise.all([picture('things_color', { deep: NAMES.length }), picture('things_shape', { deep: NAMES.length, seen: false })]).then(([c, s]) => {
     colors.value = c;
     shapes.value = s;
   });
   return asked;
-}
-
-async function stack(name, seen) {
-  const r = await fetch(`${BASE}${name}.webp`);
-  if (!r.ok) throw new Error(`${name}: ${r.status}`);
-  const image = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-  const deep = image.height / SIDE;
-  const data = new Uint8Array(SIDE * SIDE * 4 * deep);
-  const canvas = new OffscreenCanvas(SIDE, SIDE);
-  const pen = canvas.getContext('2d', { willReadFrequently: true });
-  for (let i = 0; i < deep; i++) {
-    pen.clearRect(0, 0, SIDE, SIDE);
-    pen.drawImage(image, 0, i * SIDE, SIDE, SIDE, 0, 0, SIDE, SIDE);
-    data.set(pen.getImageData(0, 0, SIDE, SIDE).data, i * SIDE * SIDE * 4);
-  }
-  image.close();
-  const t = new THREE.DataArrayTexture(data, SIDE, SIDE, deep);
-  t.colorSpace = seen ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.magFilter = THREE.LinearFilter;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true;
-  t.anisotropy = 8;
-  t.needsUpdate = true;
-  return t;
 }
 
 /** One sheet as it lies there: its color, and its shape. */
@@ -91,6 +65,9 @@ export function surface({ at = uv(), what = attribute('what', 'vec4'), paint = a
   const c = colors.sample(at).depth(number).toVar();
   const s = shapes.sample(at).depth(number).toVar();
   const kind = uniformArray(NAMES.map((n) => new THREE.Vector4(...SHEETS[n])), 'vec4').element(number).toVar();
+  // Seen along its surface, a triangle can hit a pixel without its middle, and there its colors run on past its corners: far
+  // over white, for one single picture.
+  paint = saturate(paint).toVar();
   const tint = paint.xyz.mul(paint.xyz).toVar();
   const hold = c.a.mul(2).sub(1).toVar();
   const painted = smoothstep(what.y.sub(0.05), what.y.add(0.05), hold.add(0.0001)).toVar(); // 1 where paint is left
@@ -99,10 +76,12 @@ export function surface({ at = uv(), what = attribute('what', 'vec4'), paint = a
   const color = mix(c.rgb.mul(tint), over, kind.w);
   const tip = s.xy.mul(2).sub(1);
   const normal = normalMap(vec3(s.xy, sqrt(saturate(tip.dot(tip).oneMinus())).mul(0.5).add(0.5)));
+  // Further away one pixel holds many little bumps, and the sun would flash out of one of them for a single picture.
+  const even = smoothstep(4, 30, positionWorld.distance(cameraPosition)).mul(0.55);
   return {
     color,
     normal,
-    roughness: mix(mix(kind.z, s.z, 0.35), s.z, mix(float(1), painted, kind.w)),
+    roughness: max(mix(mix(kind.z, s.z, 0.35), s.z, mix(float(1), painted, kind.w)), even),
     metalness: mix(kind.y, kind.x, painted),
     shade: paint.w,
     hold: saturate(hold), // on the sheet of small parts: where a net is, and where its holes are
@@ -112,9 +91,9 @@ export function surface({ at = uv(), what = attribute('what', 'vec4'), paint = a
 
 /** The simple version of something folds up into one point while the better one is drawn (things.js: both). */
 function unlessNear() {
-  const home = attribute('home', 'vec2');
-  const off = abs(home.add(0.5).mul(NEAR.size).sub(eye.xz));
-  return max(off.x, off.y).lessThan(NEAR.far).select(vec3(0, 0, 0), positionGeometry);
+  const home = attribute('home', 'vec4').mul(127).round();
+  const off = abs(home.xy.add(0.5).mul(NEAR.size).sub(eye.xz));
+  return max(off.x, off.y).lessThan(NEAR.far).and(home.z.greaterThan(0)).select(vec3(0, 0, 0), positionGeometry);
 }
 
 let shared = null;

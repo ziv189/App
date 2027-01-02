@@ -28,7 +28,11 @@ const PLAYERS = {
 };
 const PUFFS = 8;
 
-export function makeShorts(ctx, drawings, noises, to) {
+/**
+ * Players for curves that were drawn: `table` is like PLAYERS, `to` is where they go. Answers { play, stop } and one entry
+ * for every name in the table.
+ */
+export function makeNeedles(ctx, drawings, table, to) {
   const start = ctx.currentTime;
   const open = Math.min(18000, ctx.sampleRate * 0.45); // a headset may play nothing higher than 8 kHz
 
@@ -50,31 +54,20 @@ export function makeShorts(ctx, drawings, noises, to) {
     return { needle: needle.offset, loud: loud.gain, hz: filter.frequency, free: 0 };
   }
 
-  const shorts = {};
-  for (const name in PLAYERS) {
-    const { of, side } = PLAYERS[name];
+  const needles = {};
+  for (const name in table) {
+    const { of, side } = table[name];
     const curve = drawings.get(name);
     const list = [];
     for (let i = 0; i < of; i++) list.push(player(curve, i % 2 ? side : -side));
-    shorts[name] = { list, next: 0, seconds: curve.length / RATE };
+    needles[name] = { list, next: 0, seconds: curve.length / RATE };
   }
-
-  const puffs = [];
-  for (let i = 0; i < PUFFS; i++) {
-    const loud = ctx.createGain();
-    loud.gain.value = 0;
-    const filter = makeFilter(ctx, 'bandpass', 1000, 0.7);
-    const pan = ctx.createStereoPanner();
-    noises[i % 2].connect(loud).connect(filter).connect(pan).connect(to);
-    puffs.push({ filter, loud: loud.gain, hz: filter.frequency, q: filter.Q, pan: pan.pan });
-  }
-  let nextPuff = 0;
 
   /**
    * Play a short sound at a moment. `speed` makes it shorter and higher, `bright` is where its
    * filter closes (Hz). `side` picks a left (0) or right (1) one, -1 whichever is next.
    */
-  shorts.play = (kind, when, level, speed, bright, side) => {
+  needles.play = (kind, when, level, speed = 1, bright = 18000, side = -1) => {
     const { list } = kind;
     const first = side < 0 ? kind.next : side;
     for (let i = 0; i < list.length; i += side < 0 ? 1 : 2) {
@@ -91,6 +84,32 @@ export function makeShorts(ctx, drawings, noises, to) {
     }
     // All of them busy: three at once hide a fourth.
   };
+
+  /** Whatever of this kind is sounding dies away now. */
+  needles.stop = (kind, when) => {
+    for (const p of kind.list) {
+      if (p.free <= when) continue;
+      p.loud.cancelScheduledValues(when);
+      p.loud.setTargetAtTime(0, when, 0.01);
+      p.free = when + 0.06;
+    }
+  };
+  return needles;
+}
+
+export function makeShorts(ctx, drawings, noises, to) {
+  const shorts = makeNeedles(ctx, drawings, PLAYERS, to);
+
+  const puffs = [];
+  for (let i = 0; i < PUFFS; i++) {
+    const loud = ctx.createGain();
+    loud.gain.value = 0;
+    const filter = makeFilter(ctx, 'bandpass', 1000, 0.7);
+    const pan = ctx.createStereoPanner();
+    noises[i % 2].connect(loud).connect(filter).connect(pan).connect(to);
+    puffs.push({ filter, loud: loud.gain, hz: filter.frequency, q: filter.Q, pan: pan.pan });
+  }
+  let nextPuff = 0;
 
   /** A burst of noise: a row of recipes.js. `side` is left -1 to right 1. */
   shorts.puff = (row, when, level, side, longer, higher) => {

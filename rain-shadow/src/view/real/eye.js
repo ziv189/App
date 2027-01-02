@@ -3,31 +3,48 @@
 // the skier comes from the same picture that shades the ground, kept small in memory, so nothing has to be fetched back
 // from the graphics chip.
 
-import { EXPOSURE, FOG_TOP, WIDE as MAP } from './light.js';
+import { EXPOSURE, FAR as ALL, FOG_TOP, WIDE as MAP } from './light.js';
 
-const FAR = 4; // meters for each number
-const LONG = MAP.long / FAR;
-const WIDE = MAP.wide / FAR;
+const FAR = 4; // meters for each number around Pour
+const COARSE = 16; // and for the whole mountain
 const MOST = 1 / 3; // stops up or down
 const QUICK = 7; // it has done 97% of the way after half a second
 
 /** The light on the ground, one number for every few meters: 255 in the sun, 0 in the shade. */
-export function smallLight(image) {
-  const c = new OffscreenCanvas(LONG, WIDE).getContext('2d', { willReadFrequently: true });
+function small(image, map, far) {
+  const [long, wide] = [map.long / far, map.wide / far];
+  const c = new OffscreenCanvas(long, wide).getContext('2d', { willReadFrequently: true });
   c.imageSmoothingQuality = 'high';
-  c.drawImage(image, ...MAP.at, MAP.long * MAP.px, MAP.wide * MAP.px, 0, 0, LONG, WIDE);
-  const all = c.getImageData(0, 0, LONG, WIDE).data;
-  return Uint8Array.from({ length: LONG * WIDE }, (_, i) => all[i * 4]);
+  c.drawImage(image, ...(map.at ?? [0, 0]), map.long * map.px, map.wide * map.px, 0, 0, long, wide);
+  const all = c.getImageData(0, 0, long, wide).data;
+  return Uint8Array.from({ length: long * wide }, (_, i) => all[i * 4]);
 }
+/** From the two pictures of light.js: around Pour, and the whole mountain. */
+export const smallLight = (image) => small(image, MAP, FAR);
+export const wholeLight = (image) => small(image, ALL, COARSE);
 
-export function makeEye(light, exposure) {
+export function makeEye(light, exposure, whole = null) {
   let at = 0;
 
+  /** Between four of its numbers, or -1 outside of the map. In steps of a few meters the picture would pump as you ski. */
+  function read(list, map, far, x, z) {
+    const long = map.long / far;
+    const wide = map.wide / far;
+    const u = (x - map.x0) / far - 0.5;
+    const v = (z - map.z0) / far - 0.5;
+    const i = Math.floor(u);
+    const j = Math.floor(v);
+    if (i < 0 || j < 0 || i + 1 >= long || j + 1 >= wide) return -1;
+    const a = u - i;
+    const b = v - j;
+    const o = j * long + i;
+    return ((list[o] * (1 - a) + list[o + 1] * a) * (1 - b) + (list[o + long] * (1 - a) + list[o + long + 1] * a) * b) / 255;
+  }
   /** 1 in the sun, 0 in the shade. */
   function sun(x, z) {
-    const i = Math.round((x - MAP.x0) / FAR - 0.5);
-    const j = Math.round((z - MAP.z0) / FAR - 0.5);
-    return i < 0 || j < 0 || i >= LONG || j >= WIDE ? 1 : light[j * LONG + i] / 255;
+    let v = read(light, MAP, FAR, x, z);
+    if (v < 0 && whole) v = read(whole, ALL, COARSE, x, z);
+    return v < 0 ? 1 : v;
   }
 
   /**

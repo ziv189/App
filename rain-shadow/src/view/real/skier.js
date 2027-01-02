@@ -1,16 +1,8 @@
 // Brings in the skier that was made in Blender (art/skier.py): lists of numbers and a few pictures, still without any look.
 
 import * as THREE from 'three/webgpu';
-
-const BASE = `${import.meta.env?.BASE_URL ?? './'}real/`;
-
-/** A packed list as the numbers it was. */
-function list(text, Kind) {
-  const s = atob(text);
-  const b = new Uint8Array(s.length);
-  for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
-  return new Kind(b.buffer);
-}
+import { json, letGo, pixels } from './files.js';
+import { list } from './loose.js';
 
 /** Places as three numbers each, with room for a fourth, because the graphics chip reads them in fours. */
 function places({ low, size, place }) {
@@ -31,9 +23,7 @@ function nearby(near, full) {
 }
 
 export async function loadSkier() {
-  const r = await fetch(`${BASE}skier.json`);
-  if (!r.ok) throw new Error(`skier: ${r.status}`);
-  const { cloth: c, gear: g } = await r.json();
+  const { cloth: c, gear: g } = await json('skier');
   return {
     cloth: {
       points: c.points, corners: c.corners,
@@ -56,9 +46,7 @@ export async function loadSkier() {
  * picture would keep only half of them. Four go into one texture.
  */
 export async function loadSheet(name, across, down) {
-  const r = await fetch(`${BASE}${name}.webp`);
-  if (!r.ok) throw new Error(`${name}: ${r.status}`);
-  const image = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  const image = await pixels(name);
   const wide = image.width / across;
   const high = image.height / down;
   const canvas = new OffscreenCanvas(wide, high);
@@ -74,7 +62,7 @@ export async function loadSheet(name, across, down) {
       t.generateMipmaps = true;
       t.anisotropy = 4;
       t.needsUpdate = true;
-      textures.push(t);
+      textures.push(letGo(t));
     }
     to.drawImage(image, (n % across) * wide, Math.floor(n / across) * high, wide, high, 0, 0, wide, high);
     const from = to.getImageData(0, 0, wide, high).data;

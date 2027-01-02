@@ -2,13 +2,13 @@
 // times if coming down can go wrong, so everything you leave undone up there counts here: a
 // hand still on a ski, feet still sideways, legs still folded, knees you forgot to bend.
 
-import { GRAVITY, HELP, LIMITS, RAD } from './numbers.js';
+import { GRAVITY, HELP, legsOf, LIMITS, RAD } from './numbers.js';
 import { clamp, copy, cross, dot, flatten, length, normalize, qrotate, ramp, set, vec } from './vec.js';
 import * as W from './world.js';
 
 // How much of the drop your legs can take without soft knees. Bend them as you touch and they
 // take all of it. The more help, the more your knees do by themselves.
-const STIFF = { cruise: 0.92, session: 0.85, feet: 0.78 };
+export const STIFF = { cruise: 0.92, session: 0.85, feet: 0.78 };
 const KNEES_BEFORE = 0.26; // a squeeze that starts this long before touchdown is soft knees
 const SWIVEL = 40; // degrees both skis can point aside
 const TIP = 18; // degrees the tips lift when both feet go forward
@@ -124,7 +124,7 @@ export function judge(s, m, surface) {
   out.folded = !out.knees && s.leg < 0.72 && !s.flight.hop;
   let give = out.knees ? 1 : STIFF[s.help];
   if (out.folded) give = help.landing === 25 ? 0.75 : 0.6;
-  out.takes = surface.absorbs * lim.legs * give;
+  out.takes = surface.absorbs * legsOf(s) * give;
   out.load = m.drop / out.takes;
 
   // Sand has nothing to catch an edge on, so it forgives skis that land crooked. A drift you took

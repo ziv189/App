@@ -19,7 +19,9 @@ const SKI_WEIGHT = 0.13; // how much a kilo more on each foot slows you down (p.
 const SNAP = 50 * RAD; // what is left of a full wind-up after the lip. air.js lets it out
 const STANDS = 0.97; // meters from the skis to your middle as they touch down
 const ROOM = 0.55; // seconds of air it takes before leaning means a flip. Less is just a hop
-const LONG = 0.95; // seconds on the way to a rail. With more than that there is time to steer the spin with your size
+const ONE_UP = 0.56; // how upright the axis of a cork with a single dip stands
+const ONE_ROOM = 2.4; // and how many seconds of air it takes
+const LONG = 0.7; // seconds on the way to a rail. With more than that there is time to go over, and to steer the spin with your size
 
 const UP = vec(0, 1, 0);
 const _a = vec();
@@ -47,13 +49,16 @@ export function makeFlight() {
     smallAt: -1, dropAt: -1, // when you were last small, and last dropped a shoulder
     waiting: false, // no room for a trick yet, but the pop is still to come
     ahead: 0, snap: 0, since: 0, // the skis' head start, what is left to unwind, and since when
-    slim: SLIM, // SLIM, with whatever the arms are doing
+    slim0: SLIM, slim: SLIM, // how slim this throw is, and that with whatever the arms are doing
+    finding: false, // the hands have let go and the body is bringing the turn home
+    ready: false, spotted: 0, // whether opening up now lands it, and the last landing that was announced
     dipsSeen: 0, under: false, // times you really went upside down, and whether you are now
     window: 0.05, // seconds around the lip that counted as perfect
     throw: { wind: 0, x: 0, y: 0, set: 0 }, // what the hands did at the lip
     dir: 1, wind: 0, leanX: 0, leanY: 0,
-    bailed: false, trip: false, vault: false, half: false, butter: 0, plant: 0, hand: 0, switched: false,
+    bailed: false, trip: false, vault: false, flat: false, half: false, butter: 0, tips: 0, plant: 0, hand: 0, switched: false,
     from: 0, over: 0, slant: 1, held: false, lean: quat(), // on one hand: how high it began, how far round you are, how steep the snow is, and how you stood before
+    came: vec(), lofted: false, // how you came over the edge, and whether flow has turned that upward (rush.js)
     popError: 0, popped: false, lipSpeed: 0, x: 0, z: 0, high: 0,
     // Rails (railaim.js, railoff.js). The one this flight comes down on, where, which way along it, how far off its line it
     // would be, and how long the legs may be as they get there.
@@ -148,7 +153,9 @@ export function takeOff(s, a) {
   a.loose = a.under = a.reaching = false;
   a.smallAt = a.dropAt = -1;
   a.dipsSeen = 0;
-  a.slim = SLIM;
+  a.slim = a.slim0 = SLIM;
+  a.ready = a.finding = false;
+  a.spotted = 0;
   a.x = s.p.x;
   a.z = s.p.z;
   a.high = s.p.y;
@@ -159,7 +166,15 @@ export function takeOff(s, a) {
   forecast(s, a);
   if (!a.fromRail) softLip(s, a);
   a.hop = (a.lands < 0.5 && !a.wall) || a.vault || a.hand !== 0; // on a pole the skis just hang there
-  if (!a.hop) a.stands = STANDS;
+  if (!a.hop) {
+    a.stands = STANDS;
+    forecast(s, a);
+    if (a.popped && !a.wall && a.lands < 0.42) {
+      // Jumped off the flat right out of a deep crouch: with long legs you would touch again on the way up. So they stay bent.
+      a.hop = true;
+      a.stands = Math.min(STANDS, s.leg + 0.01);
+    }
+  }
   if (a.hand !== 0) a.room = a.lands = handTime(a, s.leg);
   else if (!a.popped && s.primed) {
     s.v.y += LIMITS[s.limit].pop;
@@ -196,7 +211,7 @@ function throwTrick(s, a) {
   const flipMost = (top * FLIP_SHARE) / TUCK;
   const way = s.switched ? -1 : 1;
   const time = Math.max(0.24, a.lands - s.airTime); // a half turn takes legs at least that long
-  const hop = time < ROOM && !a.trip;
+  const hop = (time < ROOM || (a.hop && a.popped && !a.vault)) && !a.trip;
   a.since = s.airTime;
   a.snap = 0;
   a.half = false;
@@ -221,6 +236,7 @@ function throwTrick(s, a) {
     return;
   }
 
+  a.slim0 = SLIM; // a late pop throws again
   const size = Math.hypot(leanX, leanY);
   const l = size || 1;
   const toRail = a.rail !== null && help.landing > 0 && time < LONG; // nobody means a flip with a rail in front of them
@@ -248,7 +264,7 @@ function throwTrick(s, a) {
       planTurn(s, a, wind, a.dir, false, a.ahead);
       return;
     }
-    if (hop && help.landing > 0) {
+    if (hop && (help.landing > 0 || a.flat)) {
       // A little hop on the flat has room for exactly one half turn, if you wound up for it.
       y = wind > 0.45 ? (a.dir * Math.PI) / (SLIM * time) : 0;
       a.thrown = a.half = y !== 0;
@@ -266,9 +282,18 @@ function throwTrick(s, a) {
       // With room for three dips and too much speed for one, less than a full wind-up can stay
       // less. That is the triple cork 1440. The arms make it come out even.
       if (raw < 1.45 && stretched > 1.2 && folded > 2.8) perDip = 4 / 3;
-      const up = (perDip - 1) / (SLIM - 1);
-      y = a.dir * total * up;
-      flat = total * Math.sqrt(1 - up * up);
+      if (wind > 0.85 && lean < 0.62 && a.room > ONE_ROOM) {
+        // Wound right up and only a little over: one slow dip, and everything else round the long axis. Cork 1260 or 1440.
+        const around = clamp(Math.round(0.95 * a.room * 2) / 2, 2, 3); // turns about the long axis
+        const slow = (2 * Math.PI) / (1.72 * a.room - 0.5); // one dip, with a hand on a ski
+        a.slim0 = 1 + around / ONE_UP;
+        y = a.dir * slow * ONE_UP;
+        flat = slow * Math.sqrt(1 - ONE_UP * ONE_UP);
+      } else {
+        const up = (perDip - 1) / (SLIM - 1);
+        y = a.dir * total * up;
+        flat = total * Math.sqrt(1 - up * up);
+      }
     }
   }
   if (a.thrown) a.turns += a.ahead / RAD;

@@ -5,6 +5,8 @@
 // to get down to it, and alpha is how much of the sky it sees.
 
 import * as THREE from 'three/webgpu';
+import { letGo, pixels } from './files.js';
+import { STRIP } from './snowlanes.js';
 
 export const LAYERS = ['corduroy', 'skied', 'powder', 'cut', 'worn', 'drift', 'crumbs'];
 export const LAYER = Object.fromEntries(LAYERS.map((name, i) => [name, i]));
@@ -31,9 +33,11 @@ tiles.anisotropy = 8;
  */
 export const RUN = { x0: -548, z0: -36, long: 580, wide: 72, steep: 0.5, high: 0.5 };
 const [LONG, TALL] = [2048, 1024];
-const day = new Uint8Array(LONG * TALL * 4);
+/** Below it in the same texture lie the lanes of the south side as strips (snowlanes.js). This much of it is Pour. */
+export const POUR = TALL / (TALL + STRIP.picture[1]);
+const day = new Uint8Array(LONG * (TALL + STRIP.picture[1]) * 4);
 for (let i = 0; i < day.length; i += 4) day[i] = day[i + 1] = 128;
-export const run = new THREE.DataTexture(day, LONG, TALL, THREE.RGBAFormat);
+export const run = new THREE.DataTexture(day, LONG, TALL + STRIP.picture[1], THREE.RGBAFormat);
 run.minFilter = THREE.LinearMipmapLinearFilter;
 run.magFilter = THREE.LinearFilter;
 run.generateMipmaps = true;
@@ -52,13 +56,9 @@ kicker.magFilter = THREE.LinearFilter;
 kicker.generateMipmaps = true;
 kicker.anisotropy = 8;
 
-const BASE = `${import.meta.env?.BASE_URL ?? './'}real/`;
-
 /** Four gray pictures below each other become the four numbers of each point in `to`, from number `start` on. */
 async function unpack(name, wide, tall, to, start) {
-  const r = await fetch(`${BASE}snow_${name}.webp`);
-  if (!r.ok) throw new Error(`snow_${name}: ${r.status}`);
-  const picture = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  const picture = await pixels(`snow_${name}`);
   const pen = new OffscreenCanvas(wide, tall).getContext('2d', { willReadFrequently: true });
   for (let part = 0; part < 4; part++) {
     pen.drawImage(picture, 0, part * tall, wide, tall, 0, 0, wide, tall);
@@ -70,6 +70,9 @@ async function unpack(name, wide, tall, to, start) {
 
 /** Fetch all of them. Done once, behind the opening photo. */
 export async function loadTiles() {
-  await Promise.all([...LAYERS.map((name, layer) => unpack(name, SIZE, SIZE, data, layer * PLANE * 4)), unpack('run', LONG, TALL, day, 0), unpack('kicker', LONG, TALL, cuts, 0)]);
+  const got = await Promise.allSettled([...LAYERS.map((name, layer) => unpack(name, SIZE, SIZE, data, layer * PLANE * 4)), unpack('run', LONG, TALL, day, 0), unpack('south', ...STRIP.picture, day, LONG * TALL * 4), unpack('kicker', LONG, TALL, cuts, 0)]);
   tiles.needsUpdate = run.needsUpdate = kicker.needsUpdate = true;
+  for (const t of [tiles, run, kicker]) letGo(t);
+  const lost = got.find((g) => g.reason);
+  if (lost) throw lost.reason; // the others are there all the same
 }

@@ -11,7 +11,7 @@ import * as W from '../../sim/world.js';
 import { numbers, picture } from '../real/files.js';
 import { wind } from '../real/wind.js';
 import { counted, makeRing, round } from './bits.js';
-import { adds, beforeSkier, besideSkier, clearOf, FREE, glows, onward, roomFor, skyFrom, snowLight, SUNGLOW, SUNLIT, sunAt, TOWARD } from './light.js';
+import { adds, beforeSkier, besideSkier, clearOf, FREE, glows, onward, roomFor, skyFrom, snowLight, snowSeen, SUNGLOW, SUNLIT, sunAt, TOWARD, WHITE } from './light.js';
 
 const WIDE = 20; // numbers that describe one puff
 const PARTS = ['born', 'thrown', 'shape', 'below', 'drift'];
@@ -162,6 +162,7 @@ function look(film, air, a, b, notes, tint) {
   const vMore = varyingProperty('vec4', 'vMore'); // how much of the next, how thick, meters above the ground, over how many it melts into it
   const vSides = ['Right', 'Left', 'Above', 'Front', 'Below', 'Behind'].map((n) => varyingProperty('vec3', `v${n}`));
   const vSun = varyingProperty('vec3', 'vSun');
+  const vLeast = varyingProperty('vec3', 'vLeast'); // the snow below it. No snow in the air is darker than that
   const vBody = varyingProperty('vec4', 'vBody'); // where the skier is,
   const vBefore = varyingProperty('float', 'vBefore'); // and if this is in front of them
   const vOn = varyingProperty('vec4', 'vOn'); // how much of the sun goes on toward you after it was sent on once, twice, three times, and often
@@ -222,29 +223,37 @@ function look(film, air, a, b, notes, tint) {
     const reaches = sunAt(at).toVar();
     const sun = SUNLIT.mul(reaches).mul(paint).toVar();
     const ground = mix(snowLight(puff.slope, reaches), skyFrom(vec3(0, -1, 0)), puff.sand).toVar();
-    const spread = sun.mul(mix(0.7, 1, shape.w)).mul(1.15).toVar(); // light that wanders finds its way around
-    const deep = paint.mul(mix(0.85, 1, shape.w).div(1.4)).toVar();
+    const spread = sun.mul(mix(0.8, 1, shape.w)).mul(mix(1.5, 0.75, puff.sand)).toVar(); // light that wanders finds its way around
+    const deep = paint.mul(mix(0.9, 1.05, shape.w)).mul(mix(1, 0.46, puff.sand)).toVar(); // sand swallows light, snow doesn't
     [X, X.negate(), Y, Z, Y.negate(), way].forEach((d, i) => {
       const s = max(d.dot(TOWARD), 0);
       vSides[i].assign(spread.mul(s.mul(s)).add(skyFrom(d, ground).mul(deep)));
     });
-    vSun.assign(SUNGLOW.mul(reaches).mul(shape.w).mul(paint));
+    vLeast.assign(snowSeen(puff.slope, reaches, way).mul(mix(1.22, 0.3, puff.sand)));
+    vSun.assign(SUNGLOW.mul(mix(1, 0.33, puff.sand)).mul(reaches).mul(shape.w).mul(paint));
     vOn.assign(onward(way.dot(TOWARD)));
     return mix(eye, here, step(0.02, thick)); // what nobody can see shrinks to a point
   })();
 
   const shown = Fn(() => {
+    // One moment reaches further than the next. Beyond its own border a picture has nothing, or that border would be drawn out
+    // into straight lines.
+    const within = (place) => smoothstep(0.99, 0.85, max(place.x.abs(), place.y.abs()));
     const uv = (place, cells) => clamp(place, -0.985, 0.985).mul(vec2(0.5, -0.5)).add(0.5).add(cells).div(SIDE);
     const uv0 = uv(vPlace.xy, vCells.xy).toVar();
     const uv1 = uv(vPlace.zw, vCells.zw).toVar();
-    const A = mix(a.sample(uv0), a.sample(uv1), vMore.x).toVar();
+    const in0 = vec4(1, 1, 1, within(vPlace.xy));
+    const in1 = vec4(1, 1, 1, within(vPlace.zw));
+    const A = mix(a.sample(uv0).mul(in0), a.sample(uv1).mul(in1), vMore.x).toVar();
     const B = mix(b.sample(uv0), b.sample(uv1), vMore.x).toVar();
     // How much snow you look through. Near the ground it melts away, so no edge ever shows where it meets the snow.
     const snow = log(min(A.a, 0.996).oneMinus()).div(-FREE).mul(vMore.y).mul(saturate(vMore.z.div(vMore.w))).mul(clearOf(vBody, vBefore)).toVar();
     const hides = exp(snow.mul(-FREE)).oneMinus().toVar();
+    const white = exp(snow.mul(-WHITE)).oneMinus();
     const [right, left, above, front, below, behind] = vSides;
-    const light = right.mul(A.r).add(left.mul(A.g)).add(above.mul(A.b)).add(front.mul(B.r)).add(below.mul(B.g)).add(behind.mul(B.b));
-    return vec4(light.mul(hides).add(vSun.mul(glows(snow, vOn))), hides);
+    const light = max(right.mul(A.r).add(left.mul(A.g)).add(above.mul(A.b)).add(front.mul(B.r)).add(below.mul(B.g)).add(behind.mul(B.b)), vLeast);
+    // The thickest spots get darker toward violet, but never so quickly that they look like holes.
+    return vec4(light.mul(white).add(vSun.mul(glows(snow.div(snow.mul(0.14).add(1)), vOn))), hides);
   })();
   m.colorNode = shown.rgb;
   m.opacityNode = shown.a;

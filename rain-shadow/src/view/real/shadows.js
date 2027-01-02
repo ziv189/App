@@ -80,6 +80,8 @@ export class Shadows extends THREE.ShadowBaseNode {
     this.skier = new Spot(SKIER);
     this.around = new Spot(AROUND);
     this.middle = uniform(new THREE.Vector3());
+    this.every = 1; // the second map is drawn anew in every picture, every second one, and so on
+    this.old = 0; // how many pictures old it is
 
     // You stand at the same depth of your own map all the time, so how far your shadow has fallen is known.
     const own = vec2(1 / (2 * SKIER.wide), 1 / (2 * SKIER.high));
@@ -128,6 +130,10 @@ export class Shadows extends THREE.ShadowBaseNode {
   /** `p` is where the skier is. */
   follow(p) {
     this.skier.follow(p);
+    // What stands around hardly moves. Its map can be a picture or two old without anybody seeing it.
+    this.old = (this.old + 1) % this.every;
+    this.around.shadow.autoUpdate = this.old === 0;
+    if (this.old > 0) return;
     this.around.follow(p);
     this.middle.value.copy(this.around.target.position);
   }

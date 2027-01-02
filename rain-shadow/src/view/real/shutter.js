@@ -22,13 +22,15 @@ export function makeShutter() {
     gone: new Vector3(),
     /** How much of the way between two pictures the shutter sees. */
     open: 0,
+    /** Nothing is blurred at all, to save time. */
+    off: false,
 
     /** Once for every picture. `dt` is how long ago the last one was. After a cut nothing is blurred. */
     roll(camera, dt) {
       now.setFromMatrixPosition(camera.matrixWorld);
       way.copy(now).sub(seat);
       const cut = !known || dt <= 0 || way.lengthSq() > (80 * dt + 0.2) ** 2;
-      shutter.open = cut ? 0 : Math.min(3, SECONDS / dt);
+      shutter.open = cut || shutter.off ? 0 : Math.min(3, SECONDS / dt);
       face.copy(camera.matrixWorld).setPosition(0, 0, 0);
       const p = camera.projectionMatrix.elements;
       const m = face.elements;

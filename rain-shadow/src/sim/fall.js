@@ -12,6 +12,9 @@ import { COME_ROUND } from './setup.js';
 import { length } from './vec.js';
 import { PLANES } from './water.js';
 
+/** What you can run into that is no tree. */
+const STANDS = { 'a boulder': 'Boulder', 'a stump': 'Stump', 'a log': 'Fallen log', 'the groomer': 'Groomer' };
+
 const ms = (seconds) => Math.round(Math.abs(seconds) * 100) * 10;
 const deg = (d) => Math.min(180, Math.round(Math.abs(d) / 5) * 5);
 const kmh = (v) => Math.round(v * 3.6);
@@ -169,7 +172,7 @@ export function whyYouFell(kind, s, a, m) {
       return landing.folded ? line : wrongPlace(s, a, line);
     }
     case 'tree':
-      return `Tree, at ${kmh(s.speed)} km/h.`;
+      return `${STANDS[s.met] || 'Tree'}, at ${kmh(s.speed)} km/h.`;
     case 'edge':
       return onTheEdge(s, a);
     case 'hit':

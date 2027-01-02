@@ -41,6 +41,7 @@ export function brinkButter(s, h, dt) {
     return true;
   }
   // Down you go, still turning.
+  s.flight.tips = 0;
   set(s.v, -3, 1.7, s.v.z * 0.3);
   leave(s, 0);
   return true;
@@ -62,6 +63,6 @@ export function armSpin(a, up, time) {
 /** The turn of a butter goes on until the skis point down the hill or up it: the next one that has time. */
 export function butterSpin(a, time) {
   const turned = Math.abs(a.ahead);
-  const goal = Math.ceil((turned + 0.9) / Math.PI) * Math.PI;
+  const goal = a.tips !== 0 ? 2 * Math.PI : Math.ceil((turned + 0.9) / Math.PI) * Math.PI; // out of a press it is always once round
   return (a.butter * (goal - turned)) / (SLIM * time);
 }

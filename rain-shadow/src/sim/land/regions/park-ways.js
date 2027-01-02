@@ -36,17 +36,17 @@ const cutting = (s) => 4.6 * smooth(s / 34) * smooth((96 - s) / 46);
 export function shape(k) {
   made.small = k.run({ name: 'the small line', path: SMALL, half: 12, blend: 18, calm: 20, rolls: (s) => crumbs(s) - cutting(s) });
   made.medium = k.run({ name: 'the medium line', path: MEDIUM, half: 13, blend: 14, calm: 20 });
-  k.run({ name: 'to The Spill', path: [[2137, 3258], [2138, 3292], [2133, 3332], [2120, 3368], [2096, 3388]], half: 11, blend: 14, calm: 24 });
+  made.tospill = k.run({ name: 'to The Spill', path: [[2137, 3258], [2138, 3292], [2133, 3332], [2120, 3368], [2096, 3388]], half: 11, blend: 14, calm: 24, even: 1 });
   // In from The Front: from the foot of Clothesline through the forest to the top of Pinch.
   made.door = k.run({ name: 'the back door', path: [[1934, 2476], [1912, 2600], [1880, 2710], [1872, 2800], [1856, 2890], [1832, 2962], [1808, 3000]], half: 9, blend: 16, calm: 50, rolls: doorstep });
-  k.run({ name: 'Spaghetti', path: NOODLE, half: 9, blend: 20, calm: 26 });
-  k.run({ name: 'from Shake to the pipe', path: [[1652, 3160], [1628, 3176], [1606, 3212], [1584, 3254], [1560, 3288], [1534, 3300]], half: 11, blend: 16, calm: 20 });
-  k.run({ name: 'from Pour to the pipe', path: [[1630, 3240], [1596, 3256], [1562, 3288], [1534, 3300]], half: 12, blend: 16, calm: 20 });
+  made.noodle = k.run({ name: 'Spaghetti', path: NOODLE, half: 9, blend: 20, calm: 26 });
+  made.fromshake = k.run({ name: 'from Shake to the pipe', path: [[1652, 3160], [1628, 3176], [1606, 3212], [1584, 3254], [1560, 3288], [1534, 3300]], half: 11, blend: 16, calm: 20 });
+  made.frompour = k.run({ name: 'from Pour to the pipe', path: [[1630, 3240], [1596, 3256], [1562, 3288], [1534, 3300]], half: 12, blend: 16, calm: 20 });
   made.corner = k.run({ name: 'the corner into the pipe', path: CORNER, half: 15, blend: 18, calm: 20 });
   // Everything ends at the foot of Button.
   made.outpipe = k.run({ name: 'out of the pipe', path: [[1338, 3300], [1290, 3296], [1230, 3276], [1170, 3250], [1122, 3240]], half: 15, blend: 20, calm: 30 });
-  made.outsteel = k.run({ name: 'out of Cutlery', path: [[1404, 3160], [1392, 3176], [1362, 3180], [1322, 3160], [1284, 3138], [1262, 3130]], half: 9, blend: 14, calm: 24 });
-  k.run({ name: 'out of The Cellar', path: [[1206, 3130], [1176, 3146], [1148, 3184], [1124, 3226]], half: 9, blend: 14, calm: 20 });
+  made.outsteel = k.run({ name: 'out of Cutlery', path: [[1402, 3175], [1388, 3184], [1362, 3182], [1322, 3160], [1284, 3138], [1262, 3130]], half: 9, blend: 14, calm: 24 });
+  made.outcellar = k.run({ name: 'out of The Cellar', path: [[1206, 3130], [1176, 3146], [1148, 3184], [1124, 3226]], half: 9, blend: 14, calm: 20 });
   made.tosteps = k.run({ name: 'from The Bag to the steps', path: [[1596, 3452], [1560, 3448], [1524, 3432], [1492, 3414]], half: 12, blend: 18, calm: 20 });
   made.outgrind = k.run({ name: 'out of The Grinder', path: [[1262, 3408], [1222, 3392], [1184, 3340], [1152, 3282], [1120, 3250]], half: 10, blend: 16, calm: 24 });
   // The road the salt comes up on. Downhill it goes to Hollis.
@@ -57,14 +57,14 @@ export function shape(k) {
 
 /** These have to wait until the big jump they start from is there. */
 export function after(k) {
-  k.run({ name: 'past Second Helping', path: [[1908, 3396], [1880, 3410], [1862, 3440], [1846, 3472], [1820, 3486], [1794, 3476], [1776, 3456], [1758, 3446], [1734, 3452]], half: 9, blend: 16, calm: 30 });
-  k.run({ name: 'from The Spill to Pour', path: [[1926, 3389], [1902, 3383], [1883, 3362], [1868, 3326], [1858, 3290], [1854, 3268]], half: 12, blend: 14, calm: 120 });
+  made.past = k.run({ name: 'past Second Helping', path: [[1908, 3396], [1880, 3410], [1862, 3440], [1846, 3472], [1820, 3486], [1794, 3476], [1776, 3456], [1758, 3446], [1734, 3452]], half: 9, blend: 16, calm: 30 });
+  made.topour = k.run({ name: 'from The Spill to Pour', path: [[1926, 3389], [1902, 3383], [1883, 3362], [1868, 3326], [1858, 3290], [1854, 3268]], half: 12, blend: 14, calm: 120 });
 }
 
-/** A soft bump at the edge of a run, to pop off without thinking about it. `side` is -1 left, 1 right. */
+/** A soft bump at the edge of a run, to pop off without thinking about it, long enough for 80 km/h. `side` is -1 left, 1 right. */
 function sideHit(k, run, s, side, high = 1.2) {
   const at = on(run, s, side * (made[run].half - 1.5));
-  k.lump({ name: 'side hit', ...at, long: 5, wide: 3.4, high, kind: 'hill', made: 'groomed' });
+  k.lump({ name: 'side hit', ...at, long: 7 * high, wide: 3.6, high, kind: 'hill', made: 'groomed', drawn: false });
 }
 
 export function build(k) {

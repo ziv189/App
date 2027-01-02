@@ -34,6 +34,8 @@ export function build(k) {
   k.house({ name: 'Wen’s shed', x: 1730, z: 3090, faces: 0, long: 7, wide: 5, high: 2.8, gable: 30 });
   k.box({ x: 1722, z: 3098, faces: 300, long: 5.4, wide: 2.8, high: 1.4, on: 0.3, tone: 'dark' });
   k.box({ x: 1721, z: 3097.4, faces: 300, long: 2.2, wide: 2.4, high: 1.3, on: 1.7, tone: 'roof' });
+  // Both are only drawn. What you run into are four round things in a row, as long and wide as the whole machine with its blade.
+  for (const s of [-2.6, -0.85, 0.85, 2.6]) k.post({ name: 'the groomer', ...k.from(1722, 3098, 300, s), high: 3, trunk: 1.5, seen: false });
   k.lump({ name: 'the salt', x: 1740, z: 3076, wide: 5, high: 3.2, kind: 'cone', made: 'salt' });
   // The judges sit beside the lip of The Spill. They have been giving sevens since 1974.
   k.block({ name: 'the judges’ box', x: 1966, z: 3417, faces: 0, long: 5, wide: 3.4, high: 4.4, made: 'wood' });

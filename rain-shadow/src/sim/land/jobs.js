@@ -30,20 +30,24 @@ function calmer(list, far) {
 /**
  * A groomed run or a road along a path of map points: level from side to side, calm along its way.
  * `half` its half width, `blend` the meters beside it that lead back to the hill, `calm` how long the bumps are that
- * disappear, `bank` how high the snow is piled up along both edges, `rolls` a function of s with meters to add.
+ * disappear, `bank` how high the snow is piled up along both edges, `rolls` a function of s with meters to add. `even` from
+ * 0 to 1 makes it fall the same all the way from its start to its end, so nobody has to push in the middle of it.
  */
-export function run({ name, path, half = 12, blend = 14, calm = 24, bank = 0, rolls = null, groomed = true }) {
+export function run({ name, path, half = 12, blend = 14, calm = 24, bank = 0, even = 0, rolls = null, groomed = true }) {
   const c = curve(path, 5);
   const index = shaping.length;
   const reach = half + blend + 2;
   let high = null;
   const ready = () => {
     high = calmer(c.x.map((x, i) => rough(x, c.z[i], index)), calm / c.step);
+    const [first, last] = [high[0], high.at(-1)];
+    if (even) high = high.map((y, i) => y + even * (first + ((last - first) * i) / (c.count - 1) - y));
     if (rolls) high = high.map((y, i) => y + rolls(c.s[i], c.length));
   };
   const height = (o) => high[o.i] + (high[Math.min(o.i + 1, c.count - 1)] - high[o.i]) * o.u;
   const job = {
     name, ...boxOf(c, reach),
+    way: groomed ? { half, curve: c } : null, // for the picture of the corduroy (view/real/snowways.js)
     over(box) {
       const part = stretch(c, box, reach);
       if (!part) return null;
@@ -103,6 +107,7 @@ export function line({ name, x, z, faces, half = 14, blend = 22, draw, fit = tru
   };
   shaping.push({
     name, ...around(f, -blend, long + blend, -reach, reach),
+    way: groomed ? { half, frame: f, long } : null,
     over() {
       if (y0 === null) ready();
       return (px, pz, y, out) => {

@@ -3,18 +3,20 @@
 
 import * as THREE from 'three/webgpu';
 import {
-  Fn, abs, attribute, cameraPosition, cameraProjectionMatrix, cameraWorldMatrix, dot, float, fract, max, mix, positionGeometry, saturate, screenSize,
+  Fn, abs, attribute, cameraPosition, cameraProjectionMatrix, cameraWorldMatrix, dot, float, fract, max, min, mix, positionGeometry, saturate, screenSize,
   select, sin, smoothstep, uniform, varyingProperty, vec2, vec3,
 } from 'three/tsl';
-import { lobe, SUNGLOW, TOWARD } from '../spray/light.js';
+import { lobe, TOWARD } from '../spray/light.js';
 import { reaches } from './light.js';
 import { wind } from './wind.js';
 
-const MANY = 560;
+const MANY = 300;
 const BOX = [13, 6.5, 13]; // meters
 const AHEAD = 4.5; // how far in front of the camera its middle is
 const SINKS = 0.22; // m/s
 const SHUTTER = 1 / 50;
+const DOT = 2.2; // never drawn out longer than so many times its width. A flash is over long before the shutter closes
+const LIGHT = [3.1, 2.35, 1.75]; // the sun as a mirror shows it. Much whiter than what snow makes of it
 
 export function makeCrystals(scene, random) {
   const blown = uniform(new THREE.Vector3()); // how far the air has come since the beginning
@@ -34,6 +36,7 @@ export function makeCrystals(scene, random) {
   scene.add(mesh);
 
   return {
+    mesh,
     update(dt, blow, v) {
       const at = blown.value;
       at.x += blow.x * dt;
@@ -69,21 +72,21 @@ function look(blown, speed) {
     const room = smoothstep(0.5, 1.4, far);
 
     const pixel = far.mul(2).div(cameraProjectionMatrix.element(1).y.mul(screenSize.y));
-    const size = own.mul(0.0011).add(0.0009);
-    const wide = max(size, pixel.mul(0.8)).toVar();
+    const size = own.mul(0.0008).add(0.0007);
+    const wide = max(size, pixel.mul(0.6)).toVar();
     const flow = vec2(speed.dot(right), speed.dot(up)).negate().toVar();
     const fast = flow.length().toVar();
     const along = select(fast.greaterThan(0.01), flow.div(max(fast, 0.01)), vec2(1, 0)).toVar();
-    const long = wide.add(fast.mul(SHUTTER * 0.5)).toVar();
+    const long = min(wide.add(fast.mul(SHUTTER * 0.5)), wide.mul(DOT)).toVar();
     const o = along.mul(positionGeometry.x.mul(long)).add(vec2(along.y.negate(), along.x).mul(positionGeometry.y.mul(wide))).toVar();
 
     // Most of the time you don't see one. Then for a moment the sun is in it.
     const turning = own.mul(61).add(wind.clock.mul(fract(own.mul(17)).mul(5).add(1.5)));
-    const flash = smoothstep(0.8, 1, sin(turning)).add(0.04);
+    const flash = smoothstep(0.9, 1, sin(turning)).add(0.015);
     const sun = reaches(at).x.mul(reaches(cameraPosition).x.mul(0.6).add(0.4));
     const way = at.sub(cameraPosition).normalize();
     const much = flash.mul(sun).mul(edge).mul(room).mul(size.div(wide)).mul(wide.div(long)).mul(lobe(way.dot(TOWARD), 0.5).mul(3).add(0.25)).toVar();
-    vLight.assign(SUNGLOW.mul(much).mul(4.5));
+    vLight.assign(vec3(...LIGHT).mul(much));
     vAt.assign(positionGeometry.xy);
     return mix(cameraPosition, at.add(right.mul(o.x)).add(up.mul(o.y)), much.greaterThan(0.002).select(1, 0));
   })();

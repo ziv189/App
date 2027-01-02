@@ -15,9 +15,18 @@ export const DRAG_CROUCHED = 0.0015;
 // p.46, "Three physics limits". The mountain never changes, only the legs do.
 export const LIMITS = {
   real: { name: 'Real', pop: 1.5, spin: 760, save: 15, legs: 1.0 },
-  pushed: { name: 'Pushed', pop: 3.0, spin: 850, save: 25, legs: 1.7 },
+  pushed: { name: 'Pushed', pop: 3.0, spin: 850, save: 25, legs: 2.4 },
   unreal: { name: 'Unreal', pop: 5.5, spin: 950, save: 35, legs: 3.2 },
 };
+
+// In flow (score.js) everything on the snow goes a fifth faster, and the legs push harder and take more.
+export const FLOW = { speed: 1.2, pop: 1.5, legs: 2.4 };
+
+/** What legs take and push now, next to what they do on Real. `s.rush` is how much of the flow you have, 0 to 1. */
+export const legsOf = (s) => LIMITS[s.limit].legs * (1 + (FLOW.legs - 1) * s.rush);
+
+/** How many m/s the best pop is worth now. */
+export const popOf = (s) => LIMITS[s.limit].pop + FLOW.pop * s.rush;
 
 // p.45, "Control help". About thumbs, separate from the physics limit.
 export const HELP = {

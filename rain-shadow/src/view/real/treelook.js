@@ -6,17 +6,16 @@
 
 import * as THREE from 'three/webgpu';
 import {
-  Fn, abs, attribute, cameraPosition, cameraWorldMatrix, clamp, cos, cross, dot, exp, float, floor, fract, fwidth, hash, instanceIndex,
+  Fn, abs, attribute, cameraPosition, clamp, cos, cross, dot, exp, float, floor, fract, fwidth, hash, instanceIndex,
   length, log2, max, min, mix, mx_noise_vec3, normalize, positionGeometry, positionPrevious, positionWorld, pow, renderGroup, saturate, screenCoordinate,
-  select, sin, smoothstep, storage, texture, uniform, uniformArray, uint, varying, vec2, vec3, vec4, atan, dFdx, dFdy, step,
+  interleavedGradientNoise, select, sin, smoothstep, storage, texture, uniform, uniformArray, uint, varying, vec2, vec3, vec4, atan, dFdx, dFdy, step,
 } from 'three/tsl';
 import { cover } from './treecover.js';
 import { numbers } from './files.js';
 import { reaches, SKY, SUN, TO_SUN } from './light.js';
 import { gustAt, WAY, wind } from './wind.js';
-import { BLEND, MIDDLE, SWAY } from '../woods.js';
+import { BLEND, DEAD, MIDDLE, SHARP, SWAY } from '../woods.js';
 
-const SKIER_AT = 3.4; // meters ahead of the camera, a little less than where you are
 export const BUNCH = 32; // flat trees in one go: a chip draws a few large things faster than many tiny ones
 const SPARSE = 1400; // meters from where on trees are left out
 const FEWEST = 0.25; // and the smallest share of them that is always there
@@ -39,6 +38,7 @@ export const now = {
   eye: /*@__PURE__*/ uniform(new THREE.Vector3()).setGroup(renderGroup),
   near: /*@__PURE__*/ uniform(45).setGroup(renderGroup),
   fine: /*@__PURE__*/ uniform(20).setGroup(renderGroup),
+  sharp: /*@__PURE__*/ uniform(SHARP).setGroup(renderGroup), // up to here a shadow shows needles
   skier: /*@__PURE__*/ uniform(new THREE.Vector3(1e6, 0, 1e6)).setGroup(renderGroup),
   follows: /*@__PURE__*/ uniform(1).setGroup(renderGroup), // 1 while the camera follows a skier, 0 when it stands somewhere by itself
 };
@@ -90,14 +90,19 @@ const ambient = (box, n, up, down) => {
 };
 
 /**
- * "You can always see yourself" (p.24). The camera follows your track, so no trunk is ever in its way, but a wide crown
- * can be. A tree that hangs between the lens and the skier dissolves down to its trunk. Answers how much of it is left.
+ * "You can always see yourself" (p.24). The camera goes around trunks, but a wide crown can still hang between the lens and
+ * the skier. Such a tree dissolves down to its trunk. It begins a little ahead of you: a crown you are about to brush would
+ * hide you for half a second, and one that is gone from one picture to the next would be a jump. Answers how much is left.
  */
 const thinOut = Fn(([at]) => {
-  const ahead = normalize(cameraWorldMatrix.element(2).xz.negate());
+  const way = now.skier.xz.sub(cameraPosition.xz).toVar();
+  const long = max(length(way), 0.1).toVar();
+  way.divAssign(long);
   const away = at.sub(cameraPosition.xz).toVar();
-  const beside = length(away.sub(ahead.mul(clamp(dot(away, ahead), 0, SKIER_AT))));
-  return mix(1, smoothstep(1.1, 2.1, beside), now.follows);
+  const on = dot(away, way).toVar();
+  const beside = dot(away, vec2(way.y.negate(), way.x));
+  const past = max(on.negate(), on.sub(long).add(0.4).mul(0.4)).max(0);
+  return mix(1, smoothstep(1.1, 2.1, length(vec2(beside, past))), now.follows);
 });
 
 /** How far a tree is for deciding what it is drawn as: to the closest point of its trunk (`gatherAround` in woods.js). */
@@ -138,6 +143,13 @@ const breath = (t, phase) => {
   return vec3(lean.mul(WAY.x).sub(aside.mul(WAY.z)), lean.mul(WAY.z).add(aside.mul(WAY.x)), hard);
 };
 
+// In the shadow map one tree is made of spots as large as that map has them (shadows.js): some of them belong to the shadow
+// with needles and the others to the soft one. They stay where they are in the world, and the soft edge of a shadow hides them.
+const SPOT = 48 / 2048;
+const across = vec3(0, 1, 0).cross(sunDir).normalize();
+const upwards = sunDir.cross(across);
+const spots = interleavedGradientNoise(vec2(dot(positionWorld, across), dot(positionWorld, upwards)).div(SPOT).floor().add(40000));
+
 // ------------------------------------------------------------------------------------------------ models
 
 const uv = /*@__PURE__*/ attribute('uv', 'vec2');
@@ -151,7 +163,7 @@ const swayAt = /*@__PURE__*/ attribute('uv1', 'vec2');
  * is told how much of a pixel is covered and decides which samples are drawn. `flat` is for snow that lies on the ground.
  */
 const paintTree = ({ sheets, box, light: vLight, normal: vNormal, snow: vSnow, share, flat = false }) => Fn(() => {
-  const light = vLight.toVar();
+  const light = saturate(vLight).toVar(); // a card seen from its edge would run on past its corners and flash
   const snow = smoothstep(0.65, 0.75, light.w).toVar();
   const wood = smoothstep(0.3, 0.2, abs(light.w.sub(0.5))).toVar();
   const strip = step(1792 / 2048, uv.x); // the bark, and whatever is solid
@@ -219,6 +231,7 @@ export function nearLook({ trees, habits, slots, box }, sheets, kind) {
   const normal = varying(vec3(0), 'vTreeNormal');
   const share = varying(vec3(0), 'vTreeShare'); // which part of it is drawn fine, which near, and how much is left at all
   const snow = varying(float(0), 'vTreeSnow');
+  const needles = varying(float(1), 'vTreeNeedles'); // how much of its shadow is drawn with needles
 
   look.positionNode = Fn((_, builder) => {
     const t = trees.element(tree).toVar();
@@ -251,12 +264,14 @@ export function nearLook({ trees, habits, slots, box }, sheets, kind) {
       const gone = left.oneMinus().mul(0.9);
       snow.assign(smoothstep(gone.sub(0.1), gone.add(0.1), high.add(swayAt.y.sub(0.5).mul(0.25)).add(left.mul(0.2))));
     }
+    else needles.assign(max(smoothstep(now.sharp, now.sharp.sub(BLEND.sharp), length(t.xz.sub(now.skier.xz))), step(DEAD, h.y.bitAnd(7).toFloat())));
     return still(t.xyz.add(off), builder);
   })();
 
   if (kind <= 0) {
     const a = sheets.color.sample(uv).a;
-    if (kind === 0) look.maskShadowNode = mix(a, a.mul(2.2), step(0.75, own.w)).greaterThan(0.33);
+    if (kind === 0) look.maskShadowNode = mix(a, a.mul(2.2), step(0.75, own.w)).greaterThan(0.33).and(spots.lessThan(needles));
+    else look.maskShadowNode = spots.greaterThanEqual(needles);
     look.colorNode = vec4(0, 0, 0, 1);
     return look;
   }
@@ -376,7 +391,7 @@ export function pictureLook({ trees, habits }, sheets) {
     const id = min(tree, last).toVar();
     const t = trees.element(id).toVar();
     const h = habits.element(id).toVar();
-    const { ahead, distance } = facing(t);
+    const { ahead, steep, distance } = facing(t);
     const d = distance.toVar();
     const near = awayFrom(t);
     const own = edge(id);
@@ -392,7 +407,9 @@ export function pictureLook({ trees, habits }, sheets) {
     const lean = b.xy.mul(pow(max(high, 0), 1.7));
     const right = vec2(ahead.y.negate(), ahead.x);
     vMore.assign(vec4(smoothstep(now.near.add(BLEND.near / 2), now.near.sub(BLEND.near / 2), near), side.mul(dot(right, vec2(TO.y.negate(), TO.x))), high, smoothstep(own.add(BLEND.middle / 2), own.sub(BLEND.middle / 2), d)));
-    vShade.assign(vec3(float(h.x.bitAnd(0xffff)), float(h.x.shiftRight(16)), openTo(h.y, high)));
+    // From above you see more of the snow on the branches. A picture doesn't know that, and the simple shapes further off do:
+    // without this the forest would get darker in a ring around the camera.
+    vShade.assign(vec3(float(h.x.bitAnd(0xffff)), float(h.x.shiftRight(16)), openTo(h.y, high).mul(steep.mul(2).mul(smoothstep(160, MIDDLE * (1 - SWAY), d)).add(1))));
     const off = vec3(right.x.mul(side).mul(wide).add(lean.x), high, right.y.mul(side).mul(wide).add(lean.y)).mul(t.w);
     return still(t.xyz.add(off.mul(here.select(1, 0))), builder);
   })();

@@ -7,7 +7,7 @@
 // An air like that turns half round by itself, up the wall forward and down the wall forward. At the edge the body lies
 // out from the wall, high up it stands nearly upright, and it comes down matching the wall again.
 
-import { DRAG_STANDING, GRAVITY, HELP, LIMITS, RAD } from './numbers.js';
+import { DRAG_STANDING, GRAVITY, HELP, legsOf, RAD } from './numbers.js';
 import { rising, standUp, STEEP, WALL } from './steep.js';
 import {
   clamp, copy, dot, length, mix, qaxis, qmul, qrotate, qslerp, quat, ramp, set, smooth, vec,
@@ -163,7 +163,7 @@ function stepOver(s, a) {
   const high = Math.max(0, up) ** 2 / (2 * GRAVITY) + p.y - LONG - W.height(p.x - a.inX * 2.2, p.z - a.inZ * 2.2);
   const time = up / GRAVITY + Math.sqrt((2 * Math.max(0.1, high)) / GRAVITY);
   const most = HELP[s.help].pickGrab ? 2 : s.help === 'feet' ? Infinity : 2.5; // with help on nobody lets you break your legs out there
-  if (time < 0.5 || high > most * LIMITS[s.limit].legs) return false;
+  if (time < 0.5 || high > most * legsOf(s)) return false;
   inward(s, a, Math.min(a.own, -2.3 / time)); // your middle hangs a meter inside the edge
   a.natural = 0;
   a.fakie = false;
@@ -174,7 +174,7 @@ function stepOver(s, a) {
 /** No wall where you would come down, or more than legs take? `_g` is still what fallBack found under the skis. */
 function bad(s, a) {
   const into = dot(_v, a.spotN);
-  return a.deck || (into * into) / (2 * GRAVITY) > 0.6 * _g.surface.absorbs * LIMITS[s.limit].legs;
+  return a.deck || (into * into) / (2 * GRAVITY) > 0.6 * _g.surface.absorbs * legsOf(s);
 }
 
 /** So this is the end of the pipe, and the legs swallow the edge instead of pushing off it. */

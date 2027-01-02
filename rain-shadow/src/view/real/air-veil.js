@@ -14,7 +14,7 @@ const KICKER = { x0: -404, x1: -330, z: 12 };
 const HIGH = 0.1; // meters over the snow
 const SEEN = 130; // meters. Further away the haze has it
 const FAST = 7.5; // m/s
-const MUCH = 0.8; // how much snow is in it, looking straight down
+const MUCH = 1.3; // how much snow is in it, looking straight down
 
 export async function makeVeil(scene) {
   const mesh = new THREE.Mesh(skin(), look(await picture('streaks', { seen: false, sharp: 8 })));
@@ -70,7 +70,7 @@ function look(threads) {
     const much = smoothstep(0.08, 0.7, gustAt(p).mul(wind.power)).mul(loose.x).mul(smoothstep(SEEN, SEEN * 0.5, far)).mul(smoothstep(1.5, 6, far)).toVar();
     const sun = sunAt(p).toVar();
     vMuch.assign(much);
-    vAround.assign(veilLight(loose.yz, sun));
+    vAround.assign(veilLight(loose.yz, sun, p.sub(cameraPosition).normalize()));
     vSun.assign(SUNGLOW.mul(sun));
     // Where nothing flies, all corners fall into one point, and nothing has to be painted.
     return mix(cameraPosition, p, much.greaterThan(0.004).select(1, 0));

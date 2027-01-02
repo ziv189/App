@@ -1,7 +1,5 @@
-// Everything people built, put together so that the graphics chip gets few and large things to draw. There are two of
-// everything (weave.js). Close to you, what stands within the same square of 240 m is one mesh, whatever it is made of. A
-// section of something very large, like a dune, is one of its own. And all of that once more with few triangles, sixteen
-// squares in one mesh, for what is far away. The graphics chip leaves out the squares in there that you are close to.
+// Everything people built, put together so that the graphics chip gets few and large things to draw. Close to you, what stands within the same square of 240 m is one mesh, whatever it is made of. A
+// section of something very large, like a dune, is one of its own. What is too far away to be seen is left out (ground.js).
 
 import * as THREE from 'three/webgpu';
 import { near, pieces } from '../sim/land/pieces.js';
@@ -9,7 +7,6 @@ import { isSoft, onCrest } from './soft.js';
 import { weave } from './weave.js';
 
 const SQUARE = 240; // meters. Three times ORIGIN in look.js, so patterns run on from one square to the next
-const WIDE = 960; // meters, for far away
 const LARGE = 220; // meters
 const SEEN = 240; // something is drawn up to this many times its own height away. By then it is four pixels tall
 const LAYERS = 15; // what lies on top of each other in one place, counted
@@ -23,7 +20,6 @@ function makeHeap(x0, z0, size) {
   let place = new Float32Array(3 * size);
   let slope = new Int8Array(4 * size);
   let tone = new Uint32Array(size);
-  let owner = new Uint16Array(2 * size);
   let index = new Uint32Array(6 * size);
   const more = (list) => {
     const bigger = new list.constructor(list.length * 2);
@@ -32,8 +28,8 @@ function makeHeap(x0, z0, size) {
   };
   return {
     x0, z0, tall: 0,
-    corner(x, y, z, nx, ny, nz, color, layer, of) {
-      if (corners === tone.length) [place, slope, tone, owner] = [more(place), more(slope), more(tone), more(owner)];
+    corner(x, y, z, nx, ny, nz, color, layer) {
+      if (corners === tone.length) [place, slope, tone] = [more(place), more(slope), more(tone)];
       const k = corners++;
       place[k * 3] = x - x0;
       place[k * 3 + 1] = y;
@@ -44,7 +40,6 @@ function makeHeap(x0, z0, size) {
       slope[k * 4 + 2] = Math.round(nz * l);
       slope[k * 4 + 3] = layer;
       tone[k] = color;
-      owner[k * 2] = of;
       return k;
     },
     face(a, b, c) {
@@ -63,7 +58,6 @@ function makeHeap(x0, z0, size) {
     /** What came together, as it goes to the graphics chip. */
     lists: () => ({
       place: place.slice(0, corners * 3), slope: slope.slice(0, corners * 4), tone: new Uint8Array(tone.slice(0, corners).buffer),
-      owner: owner.slice(0, corners * 2),
       index: corners < 65536 ? new Uint16Array(index.subarray(0, faces * 3)) : index.slice(0, faces * 3),
     }),
   };
@@ -76,26 +70,19 @@ function makeHeap(x0, z0, size) {
 export function makeNets(covers, only = null) {
   const wanted = pieces.map((piece) => Boolean(piece.net?.place) && (!only || only(piece)));
   const heaps = new Map(); // for when you are close
-  const wide = new Map(); // and for far away
   const layers = new Uint8Array(pieces.length + 1);
   let judged = 0;
   let left = pieces.length;
   let marks = new Float64Array(6 * 4096); // triangles that hide the ground, until their piece is done
   let marked = 0; // numbers in there
 
-  /** The close heap for a section of a piece around this place, and the wide one. */
+  /** The heap for a section of a piece around this place. */
   function open(x, z, size) {
     const [i, j] = [Math.round(x / SQUARE), Math.round(z / SQUARE)];
     const key = size > LARGE ? `large ${heaps.size}` : `${i},${j}`;
     let heap = heaps.get(key);
     if (!heap) {
       heaps.set(key, (heap = makeHeap(i * SQUARE, j * SQUARE, size > LARGE ? 4096 : 2048)));
-      heap.number = heaps.size - 1;
-      const [a, b] = [Math.round(x / WIDE), Math.round(z / WIDE)];
-      const far = `${a},${b}`;
-      if (!wide.has(far)) wide.set(far, Object.assign(makeHeap(a * WIDE, b * WIDE, 4096), { parts: [] }));
-      heap.wide = wide.get(far);
-      heap.wide.parts.push(heap.number);
     }
     return heap;
   }
@@ -126,7 +113,7 @@ export function makeNets(covers, only = null) {
       corner(x, y, z, nx, ny, nz, tone) {
         low = Math.min(low, y);
         high = Math.max(high, y);
-        return heap.corner(x, y, z, nx, ny, nz, soft && !(sharp && onCrest(x, z, order)) ? tone | SOFT : tone, layer, heap.number);
+        return heap.corner(x, y, z, nx, ny, nz, soft && !(sharp && onCrest(x, z, order)) ? tone | SOFT : tone, layer);
       },
       face: (a, b, c) => heap.face(a, b, c),
       covers(a, b, c) {
@@ -143,24 +130,17 @@ export function makeNets(covers, only = null) {
         marks[marked++] = c.z;
       },
     };
-    const simple = {
-      section(x, z, size) {
-        heap = open(x, z, size);
-      },
-      corner: (x, y, z, nx, ny, nz, tone) => heap.wide.corner(x, y, z, nx, ny, nz, tone, layer, heap.number),
-      face: (a, b, c) => heap.wide.face(a, b, c),
-    };
-    weave(piece, order, close, simple, covers[0].hides);
+    weave(piece, order, close, null, covers[0].hides);
     for (let k = 0; k < marked; k += 6) {
       covers[0].mark(marks[k], marks[k + 1], marks[k + 2], marks[k + 3], marks[k + 4], marks[k + 5]);
       if (!soft) covers[1].mark(marks[k], marks[k + 1], marks[k + 2], marks[k + 3], marks[k + 4], marks[k + 5]);
     }
     const tall = Math.min(high - low, 40);
-    if (heap) heap.tall = Math.max(heap.tall, tall), heap.wide.tall = Math.max(heap.wide.tall, tall);
+    if (heap) heap.tall = Math.max(heap.tall, tall);
   }
 
   return {
-    heaps, wide,
+    heaps,
     /** Work on it until this moment (performance.now()). True when everything is done. */
     work(until) {
       // First find out what is soft, from the first to the last, because each one stands on those before it.
@@ -184,12 +164,11 @@ export function makeNets(covers, only = null) {
 
 /** A heap as a mesh, standing where it belongs. `look` is the paint. */
 export function netMesh(heap, look) {
-  const { place, slope, tone, owner, index } = heap.lists();
+  const { place, slope, tone, index } = heap.lists();
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(place, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(slope, 4, true));
   g.setAttribute('tone', new THREE.BufferAttribute(tone, 4, true));
-  if (heap.parts) g.setAttribute('owner', new THREE.BufferAttribute(owner, 2));
   g.setIndex(new THREE.BufferAttribute(index, 1));
   g.computeBoundingSphere();
   const mesh = new THREE.Mesh(g, look);

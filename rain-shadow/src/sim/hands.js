@@ -6,6 +6,8 @@
 
 import { HELP } from './numbers.js';
 
+const PRESS = 0.6; // how far both sticks have to go for it. Two keys on one stick still get there, so you can steer in it
+
 /** One moment of a controller. Sticks are -1 to 1 with forward positive, triggers 0 to 1. */
 export function makePad() {
   return {
@@ -38,6 +40,7 @@ export function makeHands() {
     grip: 0, // how hard you are holding on to a crouch, in the air or not. Letting go of it pops
     comb: 0, // one hand on the snow through a turn: -1 left, 1 right
     sitBack: false, // everything back and both hands down (p.55)
+    press: 0, // both sticks forward 1, both back -1: up on the tips or the tails (press.js)
     own: false, // crouched by hand during this wind-up, not only by winding up
     wind: 0, // 1 winds up to spin left, -1 to spin right
     slow: 0, // how hard you are asking to slow down (with help on)
@@ -48,7 +51,9 @@ export function makeHands() {
 export function readHands(out, pad, helpName, autoCrouch, flying) {
   const help = HELP[helpName];
   const useLeft = pad.lx * pad.lx + pad.ly * pad.ly >= pad.rx * pad.rx + pad.ry * pad.ry;
-  const mainX = useLeft ? pad.lx : pad.rx;
+  out.press = Math.min(pad.ly, pad.ry) > PRESS ? 1 : Math.max(pad.ly, pad.ry) < -PRESS ? -1 : 0;
+  // Up on the tips or the tails both sticks are busy, and whichever also points to a side steers.
+  const mainX = (out.press !== 0 ? Math.abs(pad.lx) >= Math.abs(pad.rx) : useLeft) ? pad.lx : pad.rx;
   const mainY = useLeft ? pad.ly : pad.ry;
   // Left foot left and right foot right at once: not "nothing", but feet apart.
   const apart = Math.max(0, Math.min(-pad.lx, pad.rx));

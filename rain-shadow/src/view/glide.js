@@ -34,6 +34,11 @@ const FEEL = {
   knees: 0.1, kneesMost: 0.22, // how far the camera sinks on your landings, per meter of drop
 };
 
+// Meters to the side that are tried when a wall or a trunk is where the camera wants to go, the best one first.
+const ASIDE = [0, -0.2, -0.4, 0.35, -0.6, -0.8, 0.7, -1.05];
+const ROOM = 0.45; // meters it keeps from them
+const JUMP = 0.06; // meters in one picture that nobody skis: a jump
+const WALL = 1; // meters over your own way: what is higher than that is a wall, not a slope
 const TRAIL = 200; // points of path to remember
 const SPACING = 0.12; // meters between them
 
@@ -60,6 +65,10 @@ export function makeGlide(camera) {
   const roll = { x: 0, v: 0 };
   const knees = { x: 0, v: 0 };
   const aside = { x: 0, v: 0 };
+  const dodge = { x: 0, v: 0 }; // to the side, around walls and trunks
+  const slipX = { x: 0, v: 0 }; // what is left of a sudden jump of the place behind you
+  const slipZ = { x: 0, v: 0 };
+  const want = { x: 0, z: 0, vx: 0, vz: 0 };
   let wantY = 0;
   let wantRise = 0;
   let y = 0;
@@ -109,11 +118,35 @@ export function makeGlide(camera) {
     at.z = z - dir.z * left;
   }
 
-  /** The snow under the camera, averaged over its own width so ruts don't shake the picture. */
+  /**
+   * The snow under the camera, averaged over its own width so ruts don't shake the picture. The side of a kicker next to it
+   * is not the floor.
+   */
   function floor(x, z) {
+    const most = W.height(x, z) + WALL;
     let sum = 0;
-    for (let i = -1.5; i <= 1.5; i++) sum += W.height(x - dir.z * i * 0.8, z + dir.x * i * 0.8);
+    for (let i = -1.5; i <= 1.5; i++) sum += Math.min(most, W.height(x - dir.z * i * 0.8, z + dir.x * i * 0.8));
     return sum / 4;
+  }
+
+  /** Is there a wall or a trunk this far to the side of your way, so many meters behind you? */
+  function blocked(x, z, side) {
+    const way = Math.max(W.height(x, z) + WALL, y - ROOM);
+    for (let i = -1; i <= 1; i += 2) if (W.height(x - dir.z * (side + i * ROOM), z + dir.x * (side + i * ROOM)) > way) return true;
+    return W.treeAt(x - dir.z * side, z + dir.x * side, ROOM) !== null;
+  }
+
+  /** How far the camera has to go to the side, seen early: it looks along the way it is going to take, and a little past you. */
+  function around(s, distance, side) {
+    for (let k = 0; k < ASIDE.length; k++) {
+      let free = !blocked(s.p.x + s.v.x * 0.25, s.p.z + s.v.z * 0.25, side + ASIDE[k]);
+      for (let i = 0; i < 4 && free; i++) {
+        behind(s.p.x, s.p.z, distance * (1 - i * 0.25));
+        free = !blocked(at.x, at.z, side + ASIDE[k]);
+      }
+      if (free) return ASIDE[k];
+    }
+    return 0;
   }
 
   /** A rail is ground too, for whoever films somebody on it: a camera under its top edge would see nothing but the rail. */
@@ -147,6 +180,7 @@ export function makeGlide(camera) {
     rail = null;
     onRail.x = onRail.v = 0;
     back.v = above.x = above.v = pitch.v = roll.x = roll.v = knees.x = knees.v = aside.x = aside.v = settle = airTime = 0;
+    dodge.x = dodge.v = slipX.x = slipX.v = slipZ.x = slipZ.v = 0;
     cuts = s.cuts;
     mode = s.mode;
   }
@@ -173,7 +207,7 @@ export function makeGlide(camera) {
     remember(px, pz);
     const flat = Math.hypot(s.v.x, s.v.z);
     if (flat > 1.2) {
-      const k = share(dt, flying ? 0.5 : 0.2);
+      const k = share(dt, flying ? 0.5 : s.mode === 2 ? 0.9 : 0.2); // whoever tumbles is thrown this way and that
       dir.x += (s.v.x / flat - dir.x) * k;
       dir.z += (s.v.z / flat - dir.z) * k;
       const l = 1 / (Math.hypot(dir.x, dir.z) || 1);
@@ -192,7 +226,6 @@ export function makeGlide(camera) {
     const distance = (FEEL.behind + FEEL.fast * ramp(s.speed, 8, 17) + FEEL.crouched * s.crouch + FEEL.landed * ramp(settle, 0, 0.5)) * level + jump;
     pull(back, distance, settle > 0 ? 5.5 : 3.4, dt);
 
-    behind(px, pz, back.x);
     const calm = glide.steady ? 0 : ramp(s.speed, 1, 12);
     const w1 = Math.sin(clock * 2.7) * calm;
     const w2 = Math.sin(clock * 4.46 + 1.3) * calm;
@@ -200,8 +233,10 @@ export function makeGlide(camera) {
     pull(aside, glide.steady ? 0 : FEEL.aside * way * big * ramp(part, 0.3, 0.75), flying ? 3.2 : 2, dt);
     pull(onRail, rail !== null ? 1 : 0, 4, dt);
     const side = FEEL.side + FEEL.railSide * onRail.x + aside.x + 0.07 * w1 + 0.03 * w2;
-    let cx = at.x - dir.z * side;
-    let cz = at.z + dir.x * side;
+    pull(dodge, around(s, back.x, side), 7, dt);
+    behind(px, pz, back.x);
+    let cx = at.x - dir.z * (side + dodge.x);
+    let cz = at.z + dir.x * (side + dodge.x);
     const fell = s.mode === 2 ? ramp(s.downTime, 0, 0.4) : 0;
     // Turn back up the hill, or get thrown back by a tree, and the camera waits. It never skis into you.
     const away = Math.hypot(cx - px, cz - pz) || 1;
@@ -209,6 +244,33 @@ export function makeGlide(camera) {
     if (away < room) {
       cx = px + ((cx - px) / away) * room;
       cz = pz + ((cz - pz) / away) * room;
+    }
+    // Thrown back by a wall you are suddenly somewhere else on your own way. The camera comes after you, it doesn't jump.
+    const offX = cx - want.x - want.vx * dt;
+    const offZ = cz - want.z - want.vz * dt;
+    if (fresh || dt <= 0) want.vx = want.vz = 0;
+    else {
+      const jumps = offX * offX + offZ * offZ > JUMP * JUMP;
+      if (jumps) {
+        slipX.x -= offX;
+        slipZ.x -= offZ;
+      }
+      const vx = (cx - want.x) / dt;
+      const vz = (cz - want.z) / dt;
+      const k = jumps ? 0.25 * Math.min(1, (flat + 3) / Math.hypot(vx, vz)) : 1;
+      want.vx += (vx - want.vx) * k;
+      want.vz += (vz - want.vz) * k;
+    }
+    want.x = cx;
+    want.z = cz;
+    cx += pull(slipX, 0, 7, dt);
+    cz += pull(slipZ, 0, 7, dt);
+    const trunk = W.treeAt(cx, cz, ROOM);
+    if (trunk) {
+      const l = Math.hypot(cx - trunk.x, cz - trunk.z) || 1;
+      const out = Math.max(0, ROOM + 0.2 - l);
+      cx += ((cx - trunk.x) / l) * out;
+      cz += ((cz - trunk.z) / l) * out;
     }
 
     // How high. Low over the snow, a share of the jump, and at the end whatever it takes to see
@@ -239,7 +301,7 @@ export function makeGlide(camera) {
     above.x = y - yT + wantRise * dt;
     pull(above, 0, flying ? 4.6 : settle > 0 ? 5.5 : 9, dt);
     y = yT + above.x;
-    const lowest = Math.max(f, W.height(cx, cz)) + 0.42;
+    const lowest = W.height(cx, cz) + 0.42;
     if (y < lowest) y = lowest;
     pull(knees, 0, 9, dt);
     const eyeY = Math.max(lowest - 0.05, y + knees.x + 0.02 * w2);

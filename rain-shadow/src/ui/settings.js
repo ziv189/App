@@ -12,6 +12,7 @@ export function loadSettings() {
     helpChosen: false,
     limit: 'real',
     autoCrouch: false,
+    points: true,
     numbers: false,
     steady: matchMedia('(prefers-reduced-motion: reduce)').matches,
     sound: true,

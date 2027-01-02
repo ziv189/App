@@ -1,8 +1,11 @@
 # Writes the skier for the game: one JSON file with its numbers packed inside (src/view/real/skier.js reads it).
-import base64, json, os
+import os
 import numpy as np
 
-def pack(a, kind): return base64.b64encode(np.ascontiguousarray(a).astype(kind).tobytes()).decode()
+from tight import Numbers, tight
+
+def pack(a, kind):
+    a = np.ascontiguousarray(a); return Numbers(a, kind[-2:], a.shape[-1] if a.ndim > 1 else 1)
 
 def places(p):
     lo = p.min(0); size = float((p.max(0) - lo).max()); return dict(low=lo.tolist(), size=size, place=pack(np.round((p - lo) / size * 65535), '<u2'))
@@ -47,4 +50,4 @@ def colors(path, a, quality):
     Image.fromarray(np.clip(a * 255 + .5, 0, 255).astype(np.uint8), 'RGB').save(path, quality=quality, method=5); print(path, os.path.getsize(path) // 1024, 'kB')
 
 def save(path, parts):
-    os.makedirs(os.path.dirname(path), exist_ok=True); json.dump(parts, open(path, 'w'), separators=(',', ':')); print(path, os.path.getsize(path) // 1024, 'kB')
+    os.makedirs(os.path.dirname(path), exist_ok=True); tight(parts, path)

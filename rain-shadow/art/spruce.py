@@ -125,8 +125,9 @@ def paint(scratch, part=None):
 
 def real_sky(scratch):
     """The sky of the game (sky_base.json), all the way round, with snow below the horizon, as a picture for Blender."""
-    import base64, cv2
-    d = json.load(open(os.path.join(GAME, 'public/real/sky_base.json'))); a = np.frombuffer(base64.b64decode(d['half']), np.float16).reshape(d['shape']).astype(np.float32).copy()
+    import cv2
+    from tight import loose
+    d = loose(os.path.join(GAME, 'public/real/sky_base.json')); a = d['half'].view(np.float16).reshape(d['shape']).astype(np.float32).copy()
     if 'ground' in d: a[:len(a) // 2] = d['ground']
     path = os.path.join(scratch, 'sky.hdr'); cv2.imwrite(path, a[::-1, :, ::-1]); return path
 

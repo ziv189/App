@@ -4,8 +4,10 @@
 //   sound.start();                    from a click or a key: browsers are silent until then (p.23)
 //   sound.update(shot, dt);           once per frame
 //   sound.tell(type, a, b, c, shot);  the moment something happens
-//   sound.hush(on);                   paused, or the tab is hidden
+//   sound.points(type, item, score);  everything the score says. It also moves the music
+//   sound.hush(on);                   paused: the game is silent, the music stays, quiet and a little dark
 //   sound.setVolume(v);               0 to 1
+//   sound.music, sound.radio          see music/music.js and music/radio.js
 //
 // The parts: loops.js and hits.js draw the sounds, drawings.js decides when. rig.js wires them up.
 // ride.js moves what you hear all the time, moments.js plays what you hear once.
@@ -18,25 +20,40 @@ import { makeDrawings } from './drawings.js';
 import { makeRig } from './rig.js';
 import { makeRide } from './ride.js';
 import { makeMoments } from './moments.js';
+import { countTime, makePoints, stepOf } from './points.js';
+import { makeMixer } from './music/mixer.js';
+import { makeMusic } from './music/music.js';
+import { makeRadio } from './music/radio.js';
+import { makeShelf } from './music/shelf.js';
+import { makeTapes } from './music/tapes.js';
 
 const SLEEP = 4000; // ms of silence before the sound machine is switched off altogether
 const TOUCHES = ['pointerdown', 'pointerup', 'keydown']; // what a browser takes for a person
+const DIVE = 0.1; // how much of the game is left while the music dives: 20 dB less
 
 const nothing = () => {};
 
-/** `given` is for tests: a context of their own, for example one that renders to a file. */
-export function makeSound(given = null) {
+/**
+ * `given` is for tests: a context of their own, for example one that renders to a file. So is `parts`: tapes or a radio
+ * that were made elsewhere.
+ */
+export function makeSound(given = null, parts = {}) {
   const drawings = makeDrawings(!given);
+  const music = makeMusic();
+  const radio = parts.radio?.(music) || makeRadio({ music, tapes: parts.tapes || makeTapes(), shelf: makeShelf() });
   let ctx = null;
   let rig = null;
   let ride = null;
   let moments = null;
+  let points = null;
   let volume = 1;
+  let told = 1; // the last multiplier anybody heard of
   let paused = false;
   let sleeping = 0;
   let waiting = false; // for a click or a key, because the browser said no
 
-  const silent = () => paused || volume === 0;
+  const hidden = () => globalThis.document?.hidden === true;
+  const silent = () => volume === 0 || hidden() || (paused && radio.station === 'off');
   const live = () => rig !== null && (given !== null || ctx.state === 'running');
 
   function build() {
@@ -46,13 +63,19 @@ export function makeSound(given = null) {
     rig = makeRig(ctx, drawings, random);
     ride = makeRide(rig, random);
     moments = makeMoments(rig, ride, random);
+    points = makePoints(ctx, drawings, music, rig.hits);
+    const mixer = makeMixer(ctx, drawings, rig.half);
+    music.wire(mixer);
+    radio.wire(mixer);
     ctx.addEventListener('statechange', changed);
     settle();
   }
 
   function giveUp() {
     if (ctx && !given && ctx.state !== 'closed') ctx.close().then(nothing, nothing);
-    ctx = rig = ride = moments = null; // the next start() tries again
+    ctx = rig = ride = moments = points = null; // the next start() tries again
+    music.wire(null);
+    radio.wire(null);
   }
 
   /** Make it as loud as it should be right now, awake or asleep. */
@@ -60,6 +83,8 @@ export function makeSound(given = null) {
     rig.at(ctx.currentTime);
     rig.volume.to(volume * volume); // squared, so that half sounds like half
     rig.mute.to(silent() ? 0 : 1); // gone in about 80 ms
+    rig.game.to(paused ? 0 : 1);
+    music.away(paused);
     if (given) return;
     clearTimeout(sleeping);
     if (silent()) sleeping = setTimeout(sleep, SLEEP);
@@ -95,7 +120,15 @@ export function makeSound(given = null) {
     else if (!given) settle();
   }
 
+  const again = () => {
+    if (rig) settle();
+  };
+  if (!given) globalThis.document?.addEventListener?.('visibilitychange', again);
+  radio.on(again); // switched off, there is nothing left to hear in a pause
+
   return {
+    music, radio,
+
     start() {
       try {
         if (!ctx) build();
@@ -107,17 +140,39 @@ export function makeSound(given = null) {
     },
 
     update(shot, dt) {
+      music.update(shot, dt); // it counts and the heart beats, even if nobody can hear it
+      radio.update();
       if (!live()) return;
       moments.settle(shot, ctx.currentTime);
       ride.update(shot, dt, ctx.currentTime);
+      if (!paused) rig.game.to(music.state.dive ? DIVE : 1);
     },
 
     tell(type, a, b, c, shot) {
+      music.tell(type, a, b);
       if (live()) moments.tell(type, a, b, c, ctx.currentTime, shot);
+    },
+
+    /** From score.on. Answers how long the number on the screen should take to count, in seconds, after a 'bank'. */
+    points(type, item, score) {
+      if (type === 'lost') {
+        music.step(0);
+        if (live()) points.lost();
+        return 0;
+      }
+      music.step(stepOf(score));
+      if (type === 'bank') {
+        if (live()) points.count(item.points);
+        return countTime(item.points);
+      }
+      if (type === 'scored' && live() && score.combo.times > 1 && score.combo.times > told) points.up(score.combo.times);
+      told = score.combo.times;
+      return 0;
     },
 
     hush(on) {
       paused = Boolean(on);
+      radio.calm(paused);
       if (rig) settle();
     },
 

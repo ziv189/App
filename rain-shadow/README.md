@@ -22,6 +22,8 @@ Click **Ski**. You are already rolling at Pour.
 | Feet | WASD, arrows | Sticks |
 | Get small, let go at the edge to pop | Space | Both triggers |
 | One hand: on the snow, or on a ski | Z, X | One trigger |
+| Tail press, nose press | S and Down, W and Up | Both sticks back, both forward |
+| Slash | S and A or D, short | Stick back and to the side |
 | Wind up your shoulders, let go to spin | Q, E | Bumpers |
 | Push | Shift | A or Cross |
 | Bail | B | B or Circle |
@@ -33,7 +35,9 @@ Click **Ski**. You are already rolling at Pour.
 
 **Getting around.** The map has every place on it. Point at one and the margin says what there is to do, click it and you are there. `From above` shows the same places on the mountain itself. Ink is from the bible, pencil stars are ideas of ours.
 
-**Rails.** Ski at one, hold Space and let go at the edge before it. You slide by yourself. Sideways keeps your balance (Cruise does that for you), the shoulders turn you around on it, and letting go of a crouch pops you off.
+**Rails.** Ski at one, hold Space and let go at the edge before it. You slide by yourself. Sideways keeps your balance (Cruise does that for you), the shoulders turn you around on it, and letting go of a crouch pops you off. Hold a shoulder and you keep turning until you let go, or until the end comes and the turn carries you off. Lean back or forward as you pop and you go over, if there is air behind it, and on a long tube you can come back down on the same one. Both sticks forward as you come down on something short is a tip tap, and back a tail tap.
+
+**Between two jumps.** A combination lives five seconds on plain snow, and everything you do on purpose winds its clock up again. Press one end of the skis and wind up in it: a short wind-up is a butter 180, a full one throws you off the snow for a whole turn. Wind up and let go for half a turn, and tap the same shoulder while the skis come round for a 360, a 540, a 720. Slash for a moment and ride on. Crouch and let go for a hop. Drag a hand, lay back, go over your hand, ride backward, ski close to the trees. The same again helps only half as much, until the next jump. Slash until you stand still and what you have is yours, with a tenth on top.
 
 **Walls and pipes.** Hold one side to carve up that wall, hold the other to come back down.
 
@@ -63,7 +67,8 @@ src/sim/                   the skiing. No three.js, no browser: it runs in Node 
   jump.js, feet.js, land.js   leaving the ground, two feet and two hands up there, and what a landing costs
   tumble.js, marker.js     falling over, being back for another try, or getting up where you fell
   tricks.js, fall.js       names for what you did, reasons for what went wrong
-  brink.js, handplant.js   tricks for a dune's crest and for flat snow
+  press.js, brink.js, handplant.js   up on one end of the skis and round on it, a dune's crest, and over one hand
+  links.js                 what you do between two jumps and on steel, and what it is worth to a combination (score.js)
   lift.js, traffic.js      holding on to a lift, and meeting something that moves
   world.js                 one height for everything: what the skis ride on and what you see
 src/sim/land/              the mountain
@@ -85,21 +90,23 @@ src/view/                  everything you see
 src/audio/                 every sound, made on the spot from noise and waves
 src/input/                 keys, controller, rumble
 src/ui/                    the few words, Odile's map (sheet.js, paper.js), settings
-src/perf/                  the 60-second run, its four numbers, and drawing smaller when frames run late
+src/perf/                  the 60-second run, its four numbers, and what happens when frames run late: a smaller picture, then
+                           fewer things (`calm` in play.js)
 test/                      the bible as tests, one file for each topic, and one for each region (land.*.test.js).
                            coach.js tells the skier what to do, bots.js plays
 tools/                     chart.mjs    a gray picture of any place from above, in a second, without a browser
                            try.mjs      a test rider skis any line and says what happened
+                           links.mjs    riders who never stop doing something: how long does a combination live, and who falls
                            check.mjs    every start, every rail, and tourists all over the mountain
                            see.mjs      a picture from any camera. shoot.mjs films a bot, speed.mjs runs the speed test
 ```
 
 `skier.on(type, a, b, c)` hears everything the moment it happens:
-`push(gain)`, `pop(strength, error)`, `takeoff(popped, error)`, `land(drop, grade, name)`, `knees`, `fall(impact, kind, skis that came off)`, `thump(speed)`, `grab`, `trip`, `pivot`, `slab(1 or 0)`, `crumble(amount)`, `kick(1 right hand, -1 left: pushing off to go over it)`, `plant(1 right arm, -1 left)`, `rail(drop, material, name)`, `swap(1 or -1)`, `offrail(popped)`, `brush(x, y, z)` a tree, `shed(speed)` a roof or a cornice, `gust(strength)`, `marker(1 if it keeps your speed)`, `back(1 if nobody asked for it)`, `arrive`, `place(name)`. A pop error under 0.05 is perfect, late is positive.
+`push(gain)`, `pop(strength, error)`, `takeoff(popped, error)`, `land(drop, grade, name)`, `knees`, `fall(impact, kind, skis that came off)`, `thump(speed)`, `grab`, `trip`, `pivot`, `slab(1 or 0)`, `crumble(amount)`, `kick(1 right hand, -1 left: pushing off to go over it)`, `plant(1 right arm, -1 left)`, `rail(drop, material, name)`, `swap(1 or -1, what it is called)`, `offrail(popped)`, `spot(how many turns)` opening up now lands the trick, `brush(x, y, z)` a tree, `shed(speed)` a roof or a cornice, `gust(strength)`, `marker(1 if it keeps your speed)`, `back(1 if nobody asked for it)`, `arrive`, `place(name)`. A pop error under 0.05 is perfect, late is positive.
 
 ## How it looks, and how to make it again
 
-It is the last light of the day. The sun stands still, so most of the light is worked out ahead of time. Everything in `public/real/` comes out of a script in `art/`, run with Blender as a Python module (`pip install bpy`): the sky and the light (`sky.py`, `light_up.py`, `light.py`), the color of the film (`grade.py`), the snow (`snow*.py`), the spruces (`spruce*.py`), the park (`things_*.py`), the skier (`skier*.py`) and the clouds of snow (`powder*.py`). The first lines of each file say what it needs. `art/SOURCES.md` lists the free photos behind it. What the game does with them is in `src/view/real/`.
+It is the last light of the day. The sun stands still, so most of the light is worked out ahead of time. Everything in `public/real/` comes out of a script in `art/`, run with Blender as a Python module (`pip install bpy`): the sky and the light (`sky.py`, `light_up.py`, `light.py`), the color of the film (`grade.py`), the snow (`snow*.py`), the spruces (`spruce*.py`), the park (`things_*.py`), the skier (`skier*.py`) and the clouds of snow (`powder*.py`). The first lines of each file say what it needs. `art/SOURCES.md` lists the free photos behind it. What the game does with them is in `src/view/real/`. Their numbers are packed (`tight.py`), and `python art/tight.py public/real/*.json` does that for files written by an older script. Everything in the folder is fetched as soon as the page is open, while the mountain is being built (`files.js`), and large pictures are packed once more on the graphics chip, to a quarter of their size there (`press.js`).
 
 If you change the ground, trees or poles in Salt Lick Park, run `node tools/place.mjs`, then `art/light_up.py` and `art/light.py`, or the shadows stay where they were.
 

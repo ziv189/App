@@ -8,7 +8,7 @@
 // something that stands on the hill: on a chute, a dune or a boulder, however steep, you ski like on any slope.
 
 import { FOLDED, LEG_B, LEG_K, LEG_MOST } from './legs.js';
-import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, HELP, LIMITS, RAD } from './numbers.js';
+import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, HELP, legsOf, RAD } from './numbers.js';
 import {
   addScaled, clamp, copy, cross, dot, flatten, length, mix, ramp, scale, set, share, tilt, toward, vec,
 } from './vec.js';
@@ -222,7 +222,7 @@ export function alongWall(s, out, dt) {
   if (up < 0 && s.steep > 0) s.popReady = s.popError = 0;
 
   const own = GRAVITY * n.y;
-  const press = clamp(own + LEG_K * (s.legGoal - s.leg) - LEG_B * rise, 0, LEG_MOST * LIMITS[s.limit].legs);
+  const press = clamp(own + LEG_K * (s.legGoal - s.leg) - LEG_B * rise, 0, LEG_MOST * legsOf(s));
   rise += (press - own - s.bend) * dt;
   s.leg += rise * dt;
   s.press = press;

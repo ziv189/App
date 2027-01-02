@@ -5,19 +5,21 @@
 import * as Loops from './loops.js';
 import * as Hard from './hardloops.js';
 import * as Hits from './hits.js';
+import * as Strikes from './music/strikes.js';
 import { makeRandom } from '../sim/random.js';
 
 const LOOPS = ['hiss', 'wind', 'zip', 'rain', 'grains', 'flap', 'rattle', 'hum'];
 const HITS = ['thump', 'slap', 'crisp', 'dull', 'clack', 'ring', 'knock', 'tick', 'plant', 'pat'];
 const HARD = ['steel', 'plastic', 'timber', 'tin', 'stone', 'clang', 'thunk']; // rails, roofs and roads
-const NAMES = [...LOOPS, ...HITS, ...HARD];
+const STRIKES = ['heart', 'sub', 'boot', 'boom', 'crackle', 'climb', 'crash', 'ping', 'sag']; // what belongs to the music
+const NAMES = [...LOOPS, ...HITS, ...HARD, ...STRIKES];
 
 export function makeDrawings(ahead) {
   const done = {};
 
   function get(name) {
     // Every sound has a seed of its own, so it comes out the same whenever it is drawn.
-    if (!done[name]) done[name] = (Loops[name] || Hits[name] || Hard[name])(makeRandom(100 + NAMES.indexOf(name)));
+    if (!done[name]) done[name] = (Loops[name] || Hits[name] || Hard[name] || Strikes[name])(makeRandom(100 + NAMES.indexOf(name)));
     return done[name];
   }
 

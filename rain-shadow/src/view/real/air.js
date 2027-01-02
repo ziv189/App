@@ -59,6 +59,8 @@ export function makeWeather(scene, spray) {
   const weather = {
     /** Called with the place of a tree that lets go by itself, so that the forest can move its branches. */
     letsGo: null,
+    /** No loose snow along the ground and no crystals, to save time. */
+    still: false,
 
     async load() {
       drifts = await Promise.all([makeDrift(scene), makeVeil(scene)]);
@@ -70,8 +72,9 @@ export function makeWeather(scene, spray) {
 
     update(s, dt, camera) {
       const gust = gusty(camera.position);
-      for (let i = 0; i < drifts.length; i++) drifts[i].visible = gust;
+      for (let i = 0; i < drifts.length; i++) drifts[i].visible = gust && !weather.still;
       wind.at(camera.position.x, camera.position.z, blow);
+      crystals.mesh.visible = !weather.still;
       crystals.update(dt, blow, s.v);
       lens.update(s, dt);
       // Snow lies on the trees on this side of the mountain only.

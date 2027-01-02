@@ -21,11 +21,11 @@ const SIZE = 8;
 const squares = new Map();
 const key = (x, z) => Math.floor(x / SIZE) * 8192 + Math.floor(z / SIZE);
 
-/** Something upright you can hit. `trunk` is its radius. */
-export function post({ name = 'post', x, z, high, trunk = 0.1, tone = 'steel', on = 0 }, height) {
+/** Something upright you can hit. `trunk` is its radius. With `seen` false it is only there to be hit, because something else shows it. */
+export function post({ name = 'post', x, z, high, trunk = 0.1, tone = 'steel', on = 0, seen = true }, height) {
   const p = { name, x: gx(x), z: gz(z), y: 0, height: high, trunk, tone };
   p.y = height(p.x, p.z) + on;
-  posts.push(p);
+  if (seen) posts.push(p);
   const k = key(p.x, p.z);
   squares.has(k) ? squares.get(k).push(p) : squares.set(k, [p]);
   return p;

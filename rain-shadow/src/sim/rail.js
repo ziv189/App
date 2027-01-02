@@ -8,17 +8,18 @@ import { measureLanding } from './land.js';
 import { railsNear } from './land/rails.js';
 import { AIR, FOLDED, RAIL } from './legs.js';
 import { popStrength } from './lip.js';
-import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, LIMITS, RAD, SURFACES } from './numbers.js';
+import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, legsOf, LIMITS, RAD, SURFACES } from './numbers.js';
 import { RISING } from './railaim.js';
+import { pressOnSteel } from './press.js';
 import { balance, crouch, lightFeet, LOCK, shoulders, turnBy, turnSkis } from './railhands.js';
 import { makePlace, nearestOn, placeAt, upOn, wayAt } from './railline.js';
 import { gotOn } from './railname.js';
-import { leaveRail, lookPast, stepOff, wide, wrap } from './railoff.js';
+import { leaveRail, lookPast, stepOff, tapOff, wide, wrap } from './railoff.js';
 import { runsIntoRail, startsHere } from './railside.js';
 import { hitTree } from './ride.js';
 import { fall } from './tumble.js';
 import {
-  addScaled, clamp, copy, cross, dot, flatten, mix, normalize, qaxis, qbasis, qmul, qnormalize, qrotate, quat, scale, set, share, turn, vec,
+  addScaled, clamp, copy, cross, dot, flatten, mix, normalize, qaxis, qbasis, qmul, qnormalize, qrotate, quat, ramp, scale, set, share, turn, vec,
 } from './vec.js';
 import * as W from './world.js';
 
@@ -30,6 +31,7 @@ const MADE = {
 };
 const madeOf = (r) => MADE[r.made] || SURFACES[r.made] || MADE.steel;
 const KIND = { round: 1, flat: 2, box: 3, log: 4, wire: 5, edge: 6 };
+const TUBE = 7; // something round and as thick as a body: the skis may lie along it, one boot before the other
 
 const STIFF = { cruise: 0.95, session: 0.85, feet: 0.78 }; // how much of a drop straight legs take, as in land.js
 const KNEES_BEFORE = 0.26;
@@ -38,7 +40,11 @@ const CROOKED = 12; // degrees further over than a landing on snow lets you be
 
 const LEANS = 0.34; // radians the whole body is over when you are about to fall off
 
-const STANDS = 0.74; // meters from the rail to your middle: knees bent all the time
+const SHORT = 3.5; // meters: on something as short as that you can put down only your tips or your tails, and go over them...
+const TAP = 0.25; // ...after so many seconds of leaning on it
+
+const STANDS = 0.84; // meters from the rail to your middle: tall, in all four clips, and bent at the hips...
+const SINKS = 0.7; // ...until you sink once, in the last third of a second before its end
 const SITS = 0.5;
 const SOFT = 7.5; // rad/s: how softly the legs carry you over a kink, and...
 const DAMP = 1.8; // ...how soon they are calm again
@@ -61,6 +67,8 @@ export function makeSlide() {
     turn: 0, side1: 1, // radians the skis are turned from the way you go, left positive, and the side they were last on
     rest: 0, whole: 0, clock: 0, long: 1, // the turn that is going on: what is left of it, all of it, for how long already, how long it takes
     again: 0, // a swap asked for while another one was going on
+    wheel: 0, spins: 0, counted: 0, light: 0, // turning on and on: which way, the radians since the bumper went down, how many halves of that were told, and how light the feet are
+    buried: null, buriedAt: -9, // the one that ran into the snow, and when
     tip: 0, tips: 0, lastTip: 0, // balance: -1 is off the left side, 1 off the right, and how fast that changes
     bank: 0, // leaning into a curve
     rise: 0, // m/s that the body comes up from the rail
@@ -69,13 +77,14 @@ export function makeSlide() {
     spent: false, // this squeeze softened the landing and is not the start of a pop
     past: 0, next: null, looked: false, // seconds of air after its end, and the rail that they lead to
     leaving: false, already: 0, // turning the skis straight on the last meters, and how far
+    tap: 0, lasted: 0, // only the tips on it (1) or the tails (-1), and how long you were on the one before
     steps: 0, // m/s that the feet step over on the snow, onto its line
-    line: false, said: [], spoke: false, spun: 0, from: 0, // what has been done since you left the snow (railname.js)
+    line: false, said: [], word: '', spoke: false, spun: 0, from: 0, // what has been done since you left the snow (railname.js), and the last of it, if it was more than sliding
     up: 0, across: 0, front: false, made: 'steel', takes: 0, // what went wrong: how high it caught you, how far across it, whether too soon, and what it takes
   };
 }
 
-export const railKind = (r) => (r ? KIND[r.kind] || 2 : 0);
+export const railKind = (r) => (r ? (r.kind === 'round' && wide(r) ? TUBE : KIND[r.kind] || 2) : 0);
 
 /** Stood up somewhere else, or fell: nothing of it is left. */
 export function forgetRail(s) {
@@ -130,7 +139,7 @@ function getOn(s, h, r, at, way, flew) {
     drop = m.drop;
     const lim = LIMITS[s.limit];
     const knees = s.crouch > 0.06 && s.time - s.kneesAt < KNEES_BEFORE;
-    o.takes = madeOf(r).absorbs * lim.legs * (knees ? 1 : STIFF[s.help]);
+    o.takes = madeOf(r).absorbs * legsOf(s) * (knees ? 1 : STIFF[s.help]);
     s.last.drop = drop;
     o.made = r.made;
     if (drop > o.takes || Math.hypot(m.pitch, m.roll) > lim.save + CROOKED) {
@@ -151,7 +160,9 @@ function getOn(s, h, r, at, way, flew) {
   // Across it, to the side the skis are turned to already. On a wide box you may stay as straight as you came.
   const aside = Math.sin(o.turn);
   let goal = Math.abs(o.turn) < Math.PI / 2 ? 0 : Math.PI;
-  if (!wide(r) || Math.abs(aside) >= 0.64) {
+  o.tap = flew && r.length < SHORT && Math.min(h.left, h.right) < 0.5 ? h.press : 0;
+  if (o.tap !== 0) s.pressing = o.tap;
+  else if (!wide(r) || Math.abs(aside) >= 0.64) {
     if (Math.abs(aside) > NEARLY) o.side1 = Math.sign(aside);
     else if (Math.abs(h.leanX) > 0.25) o.side1 = -Math.sign(h.leanX);
     goal = (o.side1 * Math.PI) / 2;
@@ -165,7 +176,7 @@ function getOn(s, h, r, at, way, flew) {
   o.way = way;
   o.speed = Math.max(0, dot(v, o.dir));
   o.time = 0;
-  o.again = o.past = o.already = o.steps = o.bank = 0;
+  o.again = o.past = o.already = o.steps = o.bank = o.wheel = o.spins = o.counted = 0;
   o.looked = o.leaving = false;
   // The body is where it is. Whatever is missing to stand over the rail, it finds in the next tenth of a second.
   upOn(_up, o.dir);
@@ -189,8 +200,11 @@ function getOn(s, h, r, at, way, flew) {
   s.gripTop = 0;
   s.wind = s.windTime = s.setting = s.popReady = s.popError = 0;
   s.primed = s.spent = s.byHand = s.windOld = false;
+  s.pressing = o.tap;
+  s.pressed = s.pressFor = 0;
+  s.pressOld = h.press !== 0 ? 1 : 0;
   s.lipIn = Infinity;
-  s.airTime = s.landIn = 0;
+  s.airTime = s.landIn = s.said.size = 0;
   s.lean = s.leanRate = s.swing = s.pivot = s.ahead = s.shaky = s.give = 0;
   s.edgeL = s.edgeR = s.slipL = s.slipR = s.looseL = s.looseR = s.plow = s.spread = s.hard = s.dig = s.slab = s.shove = 0;
   s.press = GRAVITY;
@@ -211,8 +225,9 @@ export function railStep(s, h, dt) {
   const ends = (o.way > 0 ? r.length - o.at : o.at) / Math.max(0.5, o.speed); // seconds to its end
   if (ends < 0.7 && (s.tick & 15) === 0) lookPast(s);
 
-  const letGo = crouch(s, o, h, dt);
-  shoulders(s, o, h, ends, dt);
+  if (o.tap === 0) pressOnSteel(s, h, dt);
+  const letGo = crouch(s, o, h, dt) && o.tap === 0;
+  if (o.tap === 0) shoulders(s, o, h, ends, dt);
   turnSkis(s, o, h, ends, dt);
   balance(s, o, h, dt);
 
@@ -230,7 +245,8 @@ export function railStep(s, h, dt) {
   o.rise += (dir.x * n.x + dir.y * n.y + dir.z * n.z - (_next.x * n.x + _next.y * n.y + _next.z * n.z)) * o.speed;
   const curve = ((_next.x * side.x + _next.y * side.y + _next.z * side.z) * o.speed) / dt; // m/s² to the right
   o.bank += (clamp(Math.atan2(curve, GRAVITY), -0.6, 0.6) - o.bank) * share(dt, 0.1);
-  const want = mix(STANDS, SITS, s.crouch) + lightFeet(o);
+  const tall = mix(SINKS, STANDS, ramp(ends, 0.08, 0.34));
+  const want = Math.min(0.97, mix(tall, SITS, s.crouch) + lightFeet(o));
   const push = SOFT * SOFT * (want - s.leg) - 2 * SOFT * DAMP * 0.5 * o.rise;
   o.rise += push * dt;
   s.leg += o.rise * dt;
@@ -249,14 +265,19 @@ export function railStep(s, h, dt) {
   placeAt(r, o.at, s.base);
   stand(s, o, dt);
 
-  if (letGo) leaveRail(s, h, popStrength(s));
+  if (o.tap !== 0 && (o.time > TAP || ends < 2 * dt)) tapOff(s, h);
+  else if (letGo) leaveRail(s, h, popStrength(s));
   else if (o.way > 0 ? o.at >= r.length : o.at <= 0) leaveRail(s, h, 0);
   else if (Math.abs(o.tip) >= 1) stepOff(s, h, Math.sign(o.tip));
   else if (o.speed < 0.5 && pull <= slows) stepOff(s, h, Math.sign(o.tip) || 1); // out of speed: one step down beside it
   else {
     const ground = W.height(s.base.x, s.base.z) - s.base.y;
     if (ground > 0.8) fall(s, 'wall');
-    else if (ground > (r.kind === 'edge' ? 0.25 : 0.03)) leaveRail(s, h, 0); // it runs into the snow
+    else if (ground > (r.kind === 'edge' ? 0.25 : 0.03)) {
+      leaveRail(s, h, 0); // it runs into the snow
+      o.buried = r;
+      o.buriedAt = s.time;
+    }
     else {
       const tree = W.treeAt(s.p.x, s.p.z, 0.24);
       if (tree && s.base.y < tree.y + tree.height) hitTree(s, tree);

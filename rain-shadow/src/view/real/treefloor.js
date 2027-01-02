@@ -1,21 +1,18 @@
 // The edge of a forest is never a row of trunks on a clean floor. Young spruces look out of the snow, there are stumps and
 // boulders under their caps, a log somebody never fetched, dead twigs, and around every trunk the hollow the wind leaves.
 //
-// Where they stand follows from the trees (woods.js) and a few rules: close to a trunk, never on a run, and small or deep in
-// the snow, because the skiing knows nothing of them. A square of the forest is set out the first time somebody gets near
+// Where they stand follows from the trees (woods.js) and a few rules: close to a trunk and never on a run. What is hard
+// enough to hit comes from the skiing itself (sim/land/floor.js). The rest gives way, so only this file knows it. A square of the forest is set out the first time somebody gets near
 // it. All lists are as long as they will ever be from the start.
 
 import { groomed } from '../../sim/land/mountain.js';
-import { makeSample, sample, standsAt } from '../../sim/world.js';
+import { EACH, LOG } from '../../sim/land/floor.js';
+import { lying, makeSample, sample, standsAt, WOODS } from '../../sim/world.js';
 import { diceAt } from '../woods.js';
 
 /** The same order as in art/rocks.py. */
 const YOUNG = 0;
 const YOUNGER = 1;
-const STUMP = 2;
-const LOG = 3;
-const ROCK = 4;
-const SLAB = 5;
 const TWIGS = 6;
 export const WELL = 7;
 const KINDS = 8;
@@ -92,18 +89,18 @@ export function makeFloor(woods) {
       if (dice(1) < (edge ? 0.7 : 0.3)) put(k, dice(2) < 0.45 ? YOUNG : YOUNGER, 0.7 + 0.6 * dice(3), 1.1 + 1.9 * dice(4), dice(5) * 6.283, dice(6) * 6.283, 0.7);
       if (edge && dice(7) < 0.55) put(k, YOUNGER, 0.6 + 0.8 * dice(8), 1.3 + 2.4 * dice(9), dice(10) * 6.283, dice(11) * 6.283, 0.7);
       const d = dice(12);
-      if (d < 0.05) put(k, STUMP, 0.75 + 0.45 * dice(13), 1.3 + 0.9 * dice(14), dice(15) * 6.283, dice(16) * 6.283, 1);
-      else if (d < 0.16) put(k, d < 0.11 ? ROCK : SLAB, 0.6 + 0.55 * dice(13), 1.1 + 0.5 * dice(14), dice(15) * 6.283, dice(16) * 6.283, 1);
-      else if (d < 0.19) put(k, LOG, 0.85 + 0.3 * dice(13), 1.2 + 0.5 * dice(14), dice(15) * 6.283, dice(15) * 6.283 + 1.57 + 0.5 * dice(16), 0.6);
-      else if (d < 0.5) put(k, TWIGS, 0.7 + 0.6 * dice(13), 0.7 + 2.2 * dice(14), dice(15) * 6.283, dice(16) * 6.283, 0.3);
+      if (d >= 0.19 && d < 0.5) put(k, TWIGS, 0.7 + 0.6 * dice(13), 0.7 + 2.2 * dice(14), dice(15) * 6.283, dice(16) * 6.283, 0.3);
+    }
+    // Stumps, boulders and logs. There is at most one for every tree.
+    if (end > first) {
+      const hard = lying(Math.floor(t[first * 4] / WOODS), Math.floor(t[first * 4 + 2] / WOODS));
+      for (let o = 0; o < hard.length; o += EACH) for (let c = 0, to = start + n++ * PER; c < PER; c++) list[to + c] = hard[o + c];
     }
     many[q] = n;
   }
 
   let found = 0;
-  let eyeX = 0;
-  let eyeY = 0;
-  let eyeZ = 0;
+  const from = new Float64Array(3); // where the camera is. Kept in a list, or every new number would be a thing of its own
   let sides = null;
 
   function pick(q) {
@@ -112,8 +109,10 @@ export function makeFloor(woods) {
     for (let i = 0; i < many[q]; i++) {
       const o = start + i * PER;
       const what = list[o + 5];
-      const far = Math.hypot(list[o] - eyeX, list[o + 1] - eyeY, list[o + 2] - eyeZ);
-      if (far > SEEN[what] || found === PLACES) continue;
+      const dx = list[o] - from[0];
+      const dy = list[o + 1] - from[1];
+      const dz = list[o + 2] - from[2];
+      if (dx * dx + dy * dy + dz * dz > SEEN[what] * SEEN[what] || found === PLACES) continue;
       const r = list[o + 3] * (what === LOG ? 2.6 : what === WELL ? 1.9 : 1.3);
       let seen = true;
       for (let s = 0; s < 4 && seen; s++) {
@@ -129,9 +128,9 @@ export function makeFloor(woods) {
   function update(eye, planes) {
     counts.fill(0);
     found = 0;
-    eyeX = eye.x;
-    eyeY = eye.y;
-    eyeZ = eye.z;
+    from[0] = eye.x;
+    from[1] = eye.y;
+    from[2] = eye.z;
     sides = planes;
     woods.squaresNear(eye.x, eye.z, 64, pick);
     let slot = 0;

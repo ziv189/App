@@ -11,7 +11,7 @@
 
 import sys, math, time, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import cv2, numpy as np, random
+import cv2, numpy as np
 
 src, keep, out = sys.argv[1:4]
 AZ, EL = 254, 1.9
@@ -33,24 +33,25 @@ def scene():
     x0, z0, long, wide, _ = MAPS['near']; g = dict(p['ground']); i, j = int((x0 - g['x0']) * 4), int((z0 - g['z0']) * 4); g['y'] = g['y'][j:j + wide * 4 + 1, i:i + long * 4 + 1]; g['x0'], g['z0'] = x0, z0
     grounds = [P.grid('near', g), P.grid('ground', p['ground'], 3, (x0, x0 + long, z0, z0 + wide)), P.grid('wide', p['wide'], 1, (pl['x0'] + 1, pl['x1'] - 1, pl['z0'] + 1, pl['z1'] - 1)), P.grid('far', p['mountain'], 1, (ar['x0'] + 8, ar['x1'] - 8, ar['z0'] + 8, ar['z1'] - 8))]
     dark = bpy.data.materials.new('spruce'); dark.diffuse_color = (.01, .014, .01, 1)
-    random.seed(3)
-    P.scatter('t', cone(), [(t[0], t[1] - .1, t[2], random.random() * 6.28, t[3]) for t in p['trees'] if -1260 < t[0] < 330 and -450 < t[2] < 900])
-    for k, t in enumerate(t for t in p['posts'] if t['height'] > 2):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=t['trunk'], depth=t['height'], location=(t['x'], -t['z'], t['y'] + t['height'] / 2)); o = bpy.context.object; o.name = f'post{k}'; o.data.materials.append(dark); o.visible_camera = False
+    # The very spruces of the game, each of its own kind, so a shadow fits the tree that throws it.
+    import spruce
+    for o in spruce.plant_shadows([t for t in p['trees'] if -1260 < t[0] < 330 and -450 < t[2] < 900], dark): o.visible_camera = False
+    for t in p['posts']:
+        if t['height'] > 2: upright('post', t, t['trunk'] * 2, t['trunk'] * 2, t['height'])
+    for t in p['boxes']: upright('box', t, t['long'], t['wide'], t['high'], t['faces'])
+    for t in p['stops']:
+        if t['kind'] == 'stove': upright('hut', t, 5, 4, 3.3, t['faces'])
     cd = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.type = 'ORTHO'; cd.clip_end = 3000
-    for o in bpy.data.objects:                                # trees must not stand in the picture, only throw their shadows into it
-        if o.type == 'MESH' and o.name.startswith('t') and o.data.name == 'cone': o.visible_camera = False
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']
     sd = bpy.data.lights.new('sun', 'SUN'); so = bpy.data.objects.new('sun', sd); sc.collection.objects.link(so); sd.energy = math.pi; sd.angle = math.radians(.62)
     import mathutils; so.rotation_euler = mathutils.Vector([-v for v in P.sun(AZ, EL)]).to_track_quat('-Z', 'Y').to_euler()
 
-def cone():
-    v, f = [], []
-    for k in range(14):
-        y0 = .04 + k * .067; r = .16 * (1 - k / 15); n = 13; b = len(v)
-        for i in range(n): a = i / n * 6.283 + k; rr = r * (1 if i % 2 else .45); v.append((rr * math.cos(a), rr * math.sin(a), y0))
-        v.append((0, 0, y0 + .12)); f += [(b + i, b + (i + 1) % n, b + n) for i in range(n)]
-    m = bpy.data.meshes.new('cone'); m.from_pydata(v, [], f); m.materials.append(dark); return m
+def upright(name, at, long, wide, high, faces=0):
+    """Something that stands there and throws a shadow. Made by hand: Blender's own button for it takes a second each among so many trees."""
+    a = math.radians(faces); f, r = (math.sin(a), math.cos(a)), (math.cos(a), -math.sin(a))
+    v = [(at['x'] + f[0] * i * long / 2 + r[0] * j * wide / 2, -at['z'] + f[1] * i * long / 2 + r[1] * j * wide / 2, at['y'] + k * high) for k in (0, 1) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    m = bpy.data.meshes.new(name); m.from_pydata(v, [], [(0, 1, 2, 3), (7, 6, 5, 4)] + [(i, (i + 1) % 4, (i + 1) % 4 + 4, i + 4) for i in range(4)]); m.materials.append(dark)
+    o = bpy.data.objects.new(name, m); o.visible_camera = False; sc.collection.objects.link(o)
 
 def material(m, toward=None, skip=0):
     """White that faces the sun wherever it lies. With `skip`, whatever is closer than that lets the light through."""

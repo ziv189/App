@@ -7,7 +7,7 @@ const MANY = 72; // the last ones. Older ones have thinned out
 const WIDE = 6; // where it will be, how far it reaches, how much snow it is, when it was born
 const SOON = 0.25; // seconds
 const OLD = 0.9;
-const LEAST = 0.17; // light finds its way around
+const LEAST = 0.4; // light finds its way around, and snow swallows none of it
 
 export function makeShelter() {
   const list = new Float64Array(MANY * WIDE);

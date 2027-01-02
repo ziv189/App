@@ -16,6 +16,7 @@ import { aimAtRail, giveBack } from './railaim.js';
 import { nameSlide } from './railname.js';
 import { comesRound } from './railoff.js';
 import { hitTree, kickSlab } from './ride.js';
+import { loft, lofts } from './rush.js';
 import { setUp } from './setup.js';
 import { STEEP } from './steep.js';
 import { takeOff } from './throw.js';
@@ -46,6 +47,7 @@ export function leave(s, popped) {
   a.rail = a.leaves = null;
   a.planned = a.beside = a.fromRail = a.quiet = false;
   a.wall = overTheEdge(s);
+  a.flat = a.popped && s.lipIn > 0.9; // a hop with nothing ahead
   s.popped = !a.popped && s.popReady > 0; // the pop that waited for this lip
   if (s.popped) {
     popped = s.popReady;
@@ -60,11 +62,14 @@ export function leave(s, popped) {
       v.z *= k;
       a.drift = Math.min(help.landing === 25 ? 4 : 9, early * 90) * RAD; // tips come up
     }
-    v.y += lim.pop * (a.wall ? popped : popThatLands(s, popped));
+    if (!lofts(s, a)) v.y += lim.pop * (a.wall ? popped : popThatLands(s, popped));
   } else if (!a.popped) {
     a.popError = s.popError < 0 ? s.popError : NaN;
   }
   s.popReady = s.popError = 0;
+  copy(a.came, v);
+  a.lofted = lofts(s, a) && (s.popped || !a.popped) && !s.butter && !a.trip;
+  if (a.lofted) loft(s, a, s.popped ? popped : 0);
 
   a.butter = s.butter;
   a.plant = a.butter || a.trip ? 0 : a.hand || armInCrest(s);

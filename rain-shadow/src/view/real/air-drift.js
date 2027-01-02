@@ -114,7 +114,7 @@ function thin(material, snow, { vAround, vSun, vOn }) {
 const light = () => ({ vAround: varyingProperty('vec3', 'vAround'), vSun: varyingProperty('vec3', 'vSun'), vOn: varyingProperty('vec4', 'vOn') });
 function shine({ vAround, vSun, vOn }, p, way, slope) {
   const sun = sunAt(p).toVar();
-  vAround.assign(veilLight(slope, sun));
+  vAround.assign(veilLight(slope, sun, way));
   vSun.assign(SUNGLOW.mul(sun));
   vOn.assign(onward(way.dot(TOWARD)));
 }

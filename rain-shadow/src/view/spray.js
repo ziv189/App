@@ -143,8 +143,8 @@ export function makeSpray(scene) {
     const which = random();
     const film = jet.curtain ? puffs.curtain : which < jet.hangs ? puffs.drift : which < jet.hangs + jet.feather ? puffs.sheet : puffs.burst;
     const lasts = kind.life * jet.lasts * (0.6 + 0.7 * random()) * (film === puffs.drift ? 1.6 : jet.curtain ? 1.35 : 1);
-    const size = (0.7 + 0.5 * random()) * jet.big;
-    const thick = jet.thick * (0.7 + 0.6 * random());
+    const size = (0.78 + 0.54 * random()) * jet.big;
+    const thick = jet.thick * (0.85 + 0.7 * random());
     const drag = V.mix(kind.drag, 0.9, jet.heavy);
     const falls = V.mix(kind.falls, 3.4, jet.heavy * random());
     const open = shelter.enter(at, go, drag, falls, size * 0.7, thick * 2.2, air.clock.value - ago);
@@ -281,7 +281,7 @@ export function makeSpray(scene) {
       const turn = (random() - 0.5) * 2.2; // each spurt finds its own way out
       sum(way, s.r, Math.cos(turn) * side, s.f, Math.sin(turn));
       sum(jet.from, s.base, 1, s.r, side * 0.2);
-      sum(jet.go, way, hit * 0.75, s.n, hit * (sand ? 0.45 : 0.6), s.v, 0.55);
+      sum(jet.go, way, hit * 0.75, s.n, hit * (sand ? 0.45 : 0.68), s.v, sand ? 0.55 : 0.72);
       nozzle(0.2 * hit, sand ? 0.4 : 0.2, 0.75, 0.8 + 0.4 * k, 0.1, 0.5 + 0.5 * k);
       along(s.f, 0.8, s.v, 0);
       const more = 1 + side * V.clamp(s.sway * 3, -0.6, 0.6); // come down crooked and one side gets more

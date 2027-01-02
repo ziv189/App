@@ -7,6 +7,7 @@
 // them. One layer of cloud over the whole picture is about 2.3 million samples at 1920 by 1200. Up to 3 on average and 5 in
 // the worst frame are fine.
 
+import { list, loosen } from '../src/view/real/loose.js';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three/webgpu';
 import { makePlay } from '../src/play.js';
@@ -32,8 +33,8 @@ const SIDES = Array.from({ length: 8 }, (_, k) => [Math.cos((k * Math.PI) / 4), 
 
 const notes = {};
 for (const name in FILMS) {
-  const b = Buffer.from(JSON.parse(readFileSync(new URL(`../public/real/puff_${name}.json`, import.meta.url), 'utf8')).half, 'base64');
-  notes[name] = Array.from({ length: b.length / 2 }, (_, i) => THREE.DataUtils.fromHalfFloat(b.readUInt16LE(i * 2)));
+  const { half } = await loosen(JSON.parse(readFileSync(new URL(`../public/real/puff_${name}.json`, import.meta.url), 'utf8')));
+  notes[name] = Array.from(list(half, Uint16Array), (v) => THREE.DataUtils.fromHalfFloat(v));
 }
 
 globalThis.innerWidth = 1920;

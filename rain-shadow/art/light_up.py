@@ -29,8 +29,19 @@ def ground(p, x, z):
         y = v if y is None else np.where(inside, v, y)
     return y
 
+def shapes():
+    """For each kind of spruce, as tall as one meter: how high it reaches at every distance from its trunk, in 32 steps up to CROWN."""
+    import spruce, spruce_grow as G
+    out = []
+    for kind in G.ORDER:
+        s = G.grow(kind, None, False, slim=1); p = s.p / s.tall; r = np.hypot(p[:, 0], p[:, 1]) / CROWN * 32; high = np.array([p[r >= k, 2].max() if (r >= k).any() else -1 for k in range(32)]); out.append(high)
+    return spruce.kind_of, out
+
+CROWN = .3                                           # no branch reaches further than this part of its height
+
 def main(src, out):
     from export import save_numbers
+    kind_of, shape = shapes()
     p = read(src); flat = np.hypot(TO_SUN[0], TO_SUN[2]); a = np.array([TO_SUN[0], TO_SUN[2]]) / flat; b = np.array([-a[1], a[0]]); fall = TO_SUN[1] / flat
     # A net turned to the sun: s runs toward it, t across.
     cx, cz = X0 + LONG / 2, Z0 + WIDE / 2; res = .5; S = np.arange(-800, 1500, res); T = np.arange(-720, 720, res)
@@ -38,10 +49,10 @@ def main(src, out):
     land = ground(p, x, z); top = land.copy()
     for tx, ty, tz, high, turn in p['trees']:
         i = ((tx - cx) * a[0] + (tz - cz) * a[1] - S[0]) / res; j = ((tx - cx) * b[0] + (tz - cz) * b[1] - T[0]) / res
-        r = .165 * high / res; i0, i1, j0, j1 = int(i - r), int(i + r) + 2, int(j - r), int(j + r) + 2
+        r = CROWN * high / res; up = shape[kind_of(tx, tz, high)[0]]; i0, i1, j0, j1 = int(i - r), int(i + r) + 2, int(j - r), int(j + r) + 2
         if i1 < 1 or j1 < 1 or i0 >= len(S) - 1 or j0 >= len(T) - 1: continue
         i0, j0, i1, j1 = max(i0, 0), max(j0, 0), min(i1, len(S)), min(j1, len(T)); J, I = np.mgrid[j0:j1, i0:i1]; d = np.hypot(I - i, J - j) / r
-        top[j0:j1, i0:i1] = np.maximum(top[j0:j1, i0:i1], np.where(d < 1, ty + high * (1 - d), -1e9))
+        top[j0:j1, i0:i1] = np.maximum(top[j0:j1, i0:i1], np.where(d < 1, ty + high * up[np.minimum(d * 32, 31).astype(int)], -1e9))
     # From far away to near: what comes over the last spot has sunk a little here, unless something here is higher.
     line = np.full_like(top, -1e9); off = np.zeros_like(top); k = int(NEAR / res)
     edge, way = top[:, -1].copy(), np.zeros(len(T))

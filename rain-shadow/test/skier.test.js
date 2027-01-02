@@ -4,10 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BONES } from '../src/view/body/skeleton.js';
+import { list, loosen } from '../src/view/real/loose.js';
 import { makeSnow } from '../src/view/real/skiersnow.js';
 
-const { cloth, gear } = JSON.parse(readFileSync(new URL('../public/real/skier.json', import.meta.url)));
-const list = (t, Kind) => { const b = Buffer.from(t, 'base64'); return new Kind(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const { cloth, gear } = await loosen(JSON.parse(readFileSync(new URL('../public/real/skier.json', import.meta.url))));
 
 test('every corner, neighbor and bone of the skier exists, and shares add up', () => {
   const below = (a, n, what) => assert.ok(a.every((v) => v < n), what);

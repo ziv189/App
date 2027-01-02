@@ -9,12 +9,12 @@ const SPARE = 4; // ms to keep free in every frame (p.75)
 
 const PARTS = [
   // name in the numbers, name in the text, goal in ms (p.22)
-  ['ground', 'Ground', 3],
-  ['trees', 'Trees, rocks and buildings', 2],
+  ['ground', 'Snow and sand, with their grooves', 3],
+  ['trees', 'Trees and everything people built', 2],
   ['shadows', 'Shadows', 1.5],
   ['skier', 'The skier', 1.5],
-  ['marks', 'Tracks, spray and dust', 1.5],
-  ['rest', 'The rest: sky, smooth edges, putting it on the screen', 2.5],
+  ['marks', 'Powder, loose snow in the air, and old tracks', 1.5],
+  ['rest', 'Sky and film: the sky, smooth edges, glow, blur and colors', 2],
   ['all', 'All of it together', 12],
 ];
 
@@ -71,7 +71,7 @@ function fourNumbers(f, { screen, work, chip, late, answers, slowest }) {
     `2. The slowest 1 in 100: ${ms(screen.slow)} ms on the screen. ${took('slow')} ${tooLate} came too late for 60 a second.`, '',
     ...eachPart(f, answers, slowest), '',
     `4. The memory in use: ${heap ? `${mb(heap)} MB for the game’s own data and ` : ''}`
-      + `at least ${mb(f.graphics)} MB for the graphics chip. The goal for the graphics chip is under 1,000.`, '',
+      + `at least ${mb(f.graphics)} MB for the graphics chip. The goal for the graphics chip is under 600.`, '',
   ];
 }
 
@@ -93,17 +93,18 @@ function eachPart({ stills }, answers, slowest) {
 function howBig(f, { sizes, answers }) {
   if (!answers || !sizes.length) return [];
   return [
-    `How big a picture can it draw? On the screen it is always ${by(f.shown)}. In the slowest moment that takes:`,
-    ...sizes.map((s) => {
-      const how = s.direct ? 'straight to the screen' : 'made bigger by three.js';
-      return `${s.wide} by ${s.high}, ${how}: ${ms(s.worst, 2)} ms, give or take ${ms(s.sure, 2)}.`;
-    }),
+    'How big a picture can it draw? In the slowest moment that takes:',
+    ...sizes.map((s) => `${sizeName(s)}: ${ms(s.worst, 2)} ms, give or take ${ms(s.sure, 2)}.`),
     '',
   ];
 }
 
+/** What one of the sizes was. */
+const sizeName = (s) => `${by({ w: s.wide, h: s.high })}${s.calm ? ', with what nobody misses much taken away' : ''}`;
+
 /** One plain sentence: which size, and does it hold 60? */
-function verdict({ hz }, { sizes, answers, holds, work }) {
+function verdict({ hz }, { sizes: all, answers, holds, work }) {
+  const sizes = all.filter((s) => !s.calm);
   const room = FRAME - SPARE;
   const fits = sizes.find((s) => s.worst + (s.sure || 0) <= room);
   const least = sizes.at(-1);
@@ -159,7 +160,7 @@ function detail(f, { chip, answers, slowest, sizes }) {
       `between ${mb(Math.min(...memory))} and ${mb(Math.max(...memory))}.`);
   }
   say(`Graphics memory: three.js counts ${mb(f.graphics)} MB of pictures and shapes. It leaves out the screen itself and the samples`,
-    'for smooth edges, which an Apple chip never writes to memory.');
+    `for smooth edges. ${'TRANSIENT_ATTACHMENT' in (globalThis.GPUTextureUsage ?? {}) ? 'This browser can leave those on the chip, so they need no memory.' : `They may need ${mb(f.size.w * f.size.h * 48)} MB more in this browser.`}`);
 
   if (stills.length) {
     const list = (values) => values.map((x) => ms(x, 2)).join(', ');
@@ -172,12 +173,12 @@ function detail(f, { chip, answers, slowest, sizes }) {
       if (has.length) say(`${name.split(':')[0]}: ${times}; ${has.map((p) => cost(p.call)).join(', ')}`);
     }
     for (const s of sizes) {
-      say(`${s.wide} by ${s.high}${s.direct ? '' : ' rebuilt'}: ${answers ? list(s.chips) : '?'}; ${list(s.calls)}`);
+      say(`${sizeName(s)}: ${answers ? list(s.chips) : '?'}; ${list(s.calls)}`);
     }
     say(`Draw calls: ${stills.map((s) => big(s.draws)).join(', ')}.`, `Triangles: ${stills.map((s) => big(s.shapes)).join(', ')}.`);
     say(`Every number comes from ${stills.map((s) => `${s.rounds} groups of ${s.often}`).join(', ')} drawings in a row.`,
       'A part is the difference between the picture with it and without it.',
-      'Shadows are the time to draw the scene as the sun sees it. Looking them up is counted with the ground.');
+      'Shadows are the time to draw the scene as the sun sees it. Looking them up is counted with the snow.');
     if (answers) say(rounding(f.chip), '“Give or take” is right about 19 times out of 20.');
     if (answers && chip.usual > slowest.parts.all.chip * 1.15) {
       say('During the run the graphics chip took longer for a frame than for the same kind of picture held still.',
@@ -194,8 +195,8 @@ function sizesOf(stills) {
   const out = [];
   for (const { sizes } of stills) {
     sizes.forEach((s, i) => {
-      const { wide, high, direct } = s;
-      const size = (out[i] ??= { wide, high, direct, worst: 0, sure: 0, chips: [], calls: [] });
+      const { wide, high, calm } = s;
+      const size = (out[i] ??= { wide, high, calm, worst: 0, sure: 0, chips: [], calls: [] });
       if (!(s.chip.ms <= size.worst)) Object.assign(size, { worst: s.chip.ms, sure: s.chip.sure });
       size.chips.push(s.chip.ms);
       size.calls.push(s.call.ms);

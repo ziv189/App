@@ -6,7 +6,7 @@
 // the picture follows from these two.
 
 import * as THREE from 'three/webgpu';
-import { Fn, float, max, min, mix, positionWorld, saturate, smoothstep, texture, uniform, vec2, vec3 } from 'three/tsl';
+import { Fn, If, cameraPosition, float, length, log2, max, min, mix, positionWorld, saturate, smoothstep, texture, uniform, vec2, vec3 } from 'three/tsl';
 
 /** The arrow to the sun. West is -x, south is +z. */
 export const TO_SUN = new THREE.Vector3(-0.9607, 0.0332, 0.2755);
@@ -30,20 +30,34 @@ export const EXPOSURE = 0.42;
 export const SHEET = { wide: 3872, high: 3528 };
 export const NEAR = { x0: -420, z0: -60, long: 460, wide: 120, px: 8, at: [0, 0] };
 export const WIDE = { x0: -960, z0: -256, long: 1280, wide: 832, px: 3, at: [0, 1000] };
+/** And a third picture, shade_far.webp, for the whole mountain: art/light_far.py. */
+export const FAR = { x0: -2140, z0: -3240, long: 6000, wide: 4000, px: 0.25 };
 
 const nothing = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
 const shade = texture(nothing);
 const above = texture(nothing);
+const shadeFar = texture(nothing);
+const aboveFar = texture(nothing);
 
-/** The light on the ground (a picture), and how far up the shadows reach (numbers, for the same place as WIDE). */
-export function setShade(ground, { shape: [high, wide], list }) {
+/**
+ * The light on the ground (a picture), and how far up the shadows reach (numbers, for the same place as WIDE). Then both again
+ * for the whole mountain.
+ */
+export function setShade(ground, up, groundFar, upFar) {
   shade.value = ground;
+  above.value = heights(up);
+  shadeFar.value = groundFar;
+  aboveFar.value = heights(upFar);
+}
+
+/** Two or three numbers for each place, as a picture the graphics chip can read. */
+function heights({ shape: [high, wide, each], list }) {
   const rgba = new Uint16Array(wide * high * 4);
-  for (let i = 0, k = 0; i < list.length; i += 3, k += 4) rgba.set(list.subarray(i, i + 3), k);
+  for (let i = 0, k = 0; i < list.length; i += each, k += 4) rgba.set(list.subarray(i, i + each), k);
   const t = new THREE.DataTexture(rgba, wide, high, THREE.RGBAFormat, THREE.HalfFloatType);
   t.minFilter = t.magFilter = THREE.LinearFilter;
   t.needsUpdate = true;
-  above.value = t;
+  return t;
 }
 
 /** What one of the two maps says about a place, and how far inside of it the place is: 0 at its edge, 1 from `soft` meters on. */
@@ -54,18 +68,33 @@ const ask = (map, p, soft) => {
   return { light: shade.sample(uv).rgb, inside: smoothstep(0, soft, edge), uv: m.div(vec2(map.long, map.wide)) };
 };
 
+/** Everywhere else, coarse. The heights are a point every 20 m, so there is no telling how high something is over a dent. */
+const askFar = (p) => {
+  const uv = vec2(p.x.sub(FAR.x0).div(FAR.long), p.z.sub(FAR.z0).div(FAR.wide)).toVar();
+  const small = log2(max(length(p.sub(cameraPosition)).mul(0.003 * FAR.px), 1)); // seen from far away, one pixel holds many of these
+  const ground = shadeFar.sample(uv).level(small).toVar();
+  const a = aboveFar.sample(uv.mul(vec2(300, 200)).add(0.5).div(vec2(301, 201))).level(0).toVar();
+  const up = smoothstep(4, 14, p.y.sub(a.x)).toVar(); // over the trees only the mountain counts
+  const free = smoothstep(a.y.sub(6), a.y.add(6), p.y);
+  const sun = mix(ground.x, free, up).toVar();
+  return vec3(sun, mix(ground.y, 1, up), sun);
+};
+
 /** The sun, the sky, and the sun without what stands close by: for any place in the world, 0 to 1. */
 const look = /*@__PURE__*/ Fn(([p]) => {
-  const wide = ask(WIDE, p, 24);
+  const wide = ask(WIDE, p, 70);
   const near = ask(NEAR, p, 6);
   const ground = mix(wide.light, near.light, near.inside).toVar();
   const a = above.sample(wide.uv).level(0).toVar(); // how high the ground is, where the sun begins, and how soft that is
   const up = p.y.sub(a.x).toVar();
   const free = smoothstep(a.y.sub(a.z), a.y.add(a.z), p.y);
   const away = smoothstep(0.7, 2.2, up);
-  const all = vec3(mix(ground.x, free, away), mix(ground.y, 1, smoothstep(0, 12, up)), mix(ground.z, free, away));
+  const all = vec3(mix(ground.x, free, away), mix(ground.y, 1, smoothstep(0, 12, up)), mix(ground.z, free, away)).toVar();
+  If(wide.inside.lessThan(1), () => {
+    all.assign(mix(askFar(p), all, wide.inside));
+  });
   const dry = smoothstep(FOG_TOP - 14, FOG_TOP + 12, p.y);
-  return mix(vec3(1), all, wide.inside).mul(vec3(dry, 1, dry));
+  return all.mul(vec3(dry, 1, dry));
 });
 
 /** The same for the spot that is being drawn. Several parts of a material ask for it, and it is looked up only once. */
@@ -74,7 +103,7 @@ const at = (p) => (p === positionWorld ? here : look(p));
 
 /**
  * At a place in the world: how much of the sun gets there, and how much of the sky. It knows the ground and everything
- * above it: a tree top, a skier in the air, a cloud of snow. Outside of Pour it is all of both.
+ * above it: a tree top, a skier in the air, a cloud of snow. Around Pour in every detail, and further away coarsely.
  */
 export const reaches = (p) => at(p).xy;
 

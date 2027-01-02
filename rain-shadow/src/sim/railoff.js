@@ -7,6 +7,8 @@ import { popWindow } from './lip.js';
 import { LIMITS, RAD } from './numbers.js';
 import { placeAt, wayAt } from './railline.js';
 import { forecast, takeOff } from './throw.js';
+import { pressHeld } from './press.js';
+import { justGoing } from './setup.js';
 import { addScaled, clamp, copy, qaxis, qconj, qmul, qnormalize, qslerp, quat, scale, set, share, vec } from './vec.js';
 
 export const PUSH = 0.9; // m/s more than off snow: steel doesn't give under your skis
@@ -17,6 +19,11 @@ const FARTHEST = 5; // ...and up to this much if another rail is waiting on that
 const QUICKEST = 14; // rad/s: nobody turns faster than that, however little time there is
 const BIG = 0.5; // wound up this far, it is more than the nearest quarter turn
 const FULL = 0.97;
+const FLIPS = 0.75; // seconds of air it takes to go once over off steel...
+const AIRY = 0.95; // ...and with that much you don't have to be exact about it, so the legs push as hard as it takes...
+const PART = 0.1; // ...in steps of this many m/s
+const VAULT = 1.9; // m/s up from the tips of your skis, as much as from a pole...
+const KEPT = 0.85; // ...and what is left of your speed
 
 const STRAIGHT = quat();
 const _p = vec();
@@ -38,12 +45,19 @@ export function leaveRail(s, h, popped) {
   flyOff(s, h, popped, lift, aside * ASIDE, wound);
 }
 
+/** Tips or tails down on something short, and the skis that have bent throw you over them. */
+export function tapOff(s, h) {
+  const o = s.slide;
+  o.speed *= KEPT;
+  flyOff(s, h, 1, VAULT, 0, 0, o.tap * (s.switched ? -1 : 1));
+}
+
 /** Lost your balance, or stood still: down beside it, and on you ride. */
 export function stepOff(s, h, side) {
   flyOff(s, h, 0, 0.3, side * 1.2, 0);
 }
 
-function flyOff(s, h, popped, lift, aside, wound) {
+function flyOff(s, h, popped, lift, aside, wound, tapped = 0) {
   const o = s.slide;
   const a = s.flight;
   const { v, n } = s;
@@ -56,7 +70,7 @@ function flyOff(s, h, popped, lift, aside, wound) {
   a.popped = popped > 0;
   a.popError = NaN;
   a.drift = a.butter = a.plant = a.hand = a.ahead = 0;
-  a.trip = a.vault = false;
+  a.trip = a.vault = a.flat = false;
   a.switched = s.switched;
   a.throw.wind = a.throw.x = a.throw.y = a.throw.set = a.throw.time = 0;
   a.stands = Math.min(0.97, s.leg + 0.01);
@@ -75,20 +89,50 @@ function flyOff(s, h, popped, lift, aside, wound) {
   o.lastTip = o.tip;
   o.rail = null;
   o.from = o.turn;
+  o.lasted = o.time;
   o.time = 0;
   s.press = s.swing = s.setting = s.lean = s.leanRate = 0;
   s.popReady = s.popError = 0;
   clearHands(s);
+  const over = popped > 0.5 && !a.beside && goesOver(s, a, popped, wound, tapped);
   takeOff(s, a);
   a.waiting = false;
   // You leave it exactly as you were standing on it.
   qmul(a.trick, qconj(_q, a.path0), s.q);
   qnormalize(a.trick);
-  planTurn(s, a, wound, s.windDir, h.leanY < -0.5, o.already);
-  a.turns = o.already / RAD;
+  // Over it is momentum from here on (air.js), and everything else is a turn that ends when the skis touch.
+  if (!over || !a.leant) {
+    a.ahead = a.snap = 0;
+    planTurn(s, a, wound, s.windDir, h.leanY < -0.5 && !pressHeld(s, h), o.already);
+    a.turns = o.already / RAD;
+  }
   s.pitch = s.sway = s.wind = s.windTime = 0;
   set(s.footing, 0, 0, 0);
   s.on('offrail', popped);
+}
+
+/**
+ * A flip or a cork off steel: the same hands as at a lip, both the pop and the lean. It needs the air to come round, so off
+ * a low rail over flat snow there is none. Sideways is not in it, because that means jumping over to the next rail.
+ */
+function goesOver(s, a, popped, wound, tapped) {
+  const { said } = s; // the strongest lean of the last moments, because thumbs leave the stick before the trigger
+  const y = tapped || (s.time - said.at > 0.14 + s.lag || (said.y > 0 && justGoing(s)) ? 0 : said.y);
+  if (Math.abs(y) < 0.6) return false;
+  a.stands = 0.97; // legs are long by then
+  forecast(s, a);
+  if (a.lands < FLIPS) return false;
+  for (let more = 0; more < 1.5 && a.lands < AIRY; more += PART) {
+    addScaled(s.v, s.n, PART);
+    forecast(s, a);
+  }
+  a.throw.wind = wound * s.windDir;
+  a.throw.x = tapped ? 0 : said.x;
+  a.throw.y = y;
+  a.throw.set = popped;
+  // The skis lie across it, and nobody goes over like that: they come round straight as you leave, while the shoulders go.
+  a.ahead = wrap(s.slide.turn - (a.switched ? Math.PI : 0));
+  return true;
 }
 
 /** Lean to a side as you pop, and if there is another rail on that side, you jump just as far as it takes. */

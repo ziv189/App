@@ -8,6 +8,7 @@
 import { RAD } from '../../numbers.js';
 import { mapX, mapZ } from '../map.js';
 import { kicker } from './park-jumps.js';
+import { head, lip } from './bits.js';
 import { steel, step } from './park-rails.js';
 
 const WEST = 270;
@@ -74,28 +75,36 @@ const DOT = { starters: 2, mains: 0, flambe: 1, lastcall: 0 };
 
 /** What the drawing says about each jump: meters from the start of the lane to its lip. */
 const lips = {};
+/** And how long all of it is. */
+const ends = {};
 
 /** Groomed ways in and out. Nobody should have to look for the next thing, or meet a tree behind a landing. */
 const WAYS = [
-  // From Button Shack along the top, and in long bends down to the two smaller lines.
-  { name: 'the long table', path: [[2138, 3300], [2158, 3370], [2180, 3460], [2196, 3560], [2204, 3630], [2196, 3658]], half: 11, blend: 16, calm: 60 },
-  { name: 'the back stairs', path: [[2184, 3500], [2150, 3540], [2106, 3566], [2050, 3586], [1996, 3572], [1952, 3546], [1900, 3540], [1866, 3566], [1832, 3590], [1794, 3600]], half: 10, blend: 15, calm: 24 },
+  // From Button Shack along the top. It can't fall much, because Flambé begins only 11 m lower, so it falls evenly.
+  { name: 'the long table', path: [[2138, 3300], [2143, 3370], [2150, 3440], [2155, 3510], [2166, 3570], [2182, 3625], [2192, 3658]], half: 11, blend: 18, calm: 60, even: 1 },
+  // Whoever starts at the shack without any speed takes this one: down beside The Spill, and no poling.
+  { name: 'the dumbwaiter', path: [[2096, 3402], [2086, 3440], [2066, 3486], [2036, 3532], [1998, 3570]], half: 10, blend: 16, calm: 40, even: 0.6 },
+  // In long bends down to the two smaller lines.
+  { name: 'the back stairs', path: [[2176, 3528], [2146, 3546], [2106, 3566], [2050, 3586], [1996, 3572], [1952, 3546], [1900, 3540], [1866, 3566], [1832, 3590], [1794, 3600]], half: 10, blend: 15, calm: 24 },
   { name: 'the side door', path: [[1870, 3556], [1820, 3540], [1760, 3532], [1690, 3534], [1620, 3544], [1560, 3554], [1506, 3556]], half: 9, blend: 14, calm: 24 },
   // And out: everything comes together at the foot of Button.
   { name: 'out of Last Call', path: [[1700, 3740], [1620, 3738], [1550, 3722], [1490, 3700], [1430, 3682]], half: 15, blend: 20, calm: 30 },
   { name: 'out of Flambé', path: [[1560, 3664], [1490, 3668], [1430, 3676], [1360, 3678], [1296, 3662], [1244, 3632], [1200, 3594]], half: 15, blend: 20, calm: 30 },
   { name: 'out of Main Course', path: [[1400, 3600], [1350, 3600], [1290, 3596], [1230, 3584], [1196, 3574]], half: 15, blend: 16, calm: 30 },
-  { name: 'the way to Button', path: [[1262, 3582], [1200, 3572], [1154, 3536], [1128, 3470], [1116, 3390], [1110, 3310], [1108, 3262]], half: 14, blend: 18, calm: 50 },
 ];
 
-/** The runs as they came out. */
-const made = {};
+/** The last way home. It is drawn when the lanes are there, because it starts as deep as they end, and falls evenly from there. */
+const HOME = { name: 'the way to Button', path: [[1214, 3577], [1190, 3566], [1154, 3536], [1128, 3470], [1116, 3390], [1110, 3310], [1108, 3262]], half: 14, blend: 18, calm: 50, even: 1 };
+
+/** The runs as they came out, for whatever stands beside them (park-beside.js). */
+export const made = {};
 
 export function shape(k) {
-  for (const w of WAYS) {
+  const way = (w) => {
     made[w.name] = k.run(w);
-    k.clear({ path: w.path, half: w.half + 9 });
-  }
+    k.clear({ path: w.path, half: w.half + 13 });
+  };
+  WAYS.forEach(way);
   for (const key in LANES) {
     const l = LANES[key];
     const drawn = k.line({
@@ -111,8 +120,10 @@ export function shape(k) {
       },
     });
     lips[key] = l.jumps.map((_, i) => drawn.marks[`lip${i}`].s);
+    ends[key] = drawn.length;
     k.clear({ path: [[l.x + 20, l.z], [l.x - drawn.length - 60, l.z]], half: l.half + 12 });
   }
+  way(HOME);
 }
 
 /** Steel beside the first jumps of the two smaller lines: [lane, meters from its start, meters to the right, what]. */
@@ -142,17 +153,53 @@ function divider(k) {
   ] });
 }
 
+/**
+ * A second thing at every jump of the two smaller lines, for whoever wants it smaller: steel in Starters that ends where the
+ * landing begins, and a low kicker in Main Course over the same landing. [lane, jump, meters to the right]
+ */
+const CHOICE = [['starters', 1, -10.5], ['starters', 2, 10.5], ['starters', 3, -10.5], ['mains', 0, 12], ['mains', 1, -12.5], ['mains', 2, 12.5]];
+
+function choice(k) {
+  for (const [key, i, t] of CHOICE) {
+    const l = { ...LANES[key], faces: WEST };
+    const j = l.jumps[i];
+    const edge = lips[key][i] + j.gap * 0.62; // here the snow falls away
+    if (key === 'starters') {
+      const long = i === 2 ? 9 : 7.5;
+      step(k, l, { s: edge + 1 - long, t, half: 1.5, lip: 3 });
+      if (i === 2) steel(k, l, { name: 'the rolling stick', flush: true, kind: 'round', s: edge + 1 - long, t, points: [[0, 0, 0.42], [long, 0, 0.6]] });
+      else steel(k, l, { name: 'a butter board', flush: true, kind: 'box', wide: 0.6, s: edge + 1 - long, t, points: [[0, 0, 0.35], [long, 0, 0.55]] });
+    } else {
+      const at = k.from(l.x, l.z, WEST, edge - j.gap * 0.16, t);
+      lip(k, { name: 'a side order', ...at, faces: WEST, half: 2.4, soft: 1.6, up: 9, high: 0.75, out: 1.4, ragged: 0, size: 0.6, made: 'salted' });
+    }
+  }
+}
+
+/** Soft bumps along both edges of the lanes: on the first run-in, and where the last landing has let go of you. */
+function edges(k) {
+  for (const key in LANES) {
+    const l = LANES[key];
+    const first = lips[key][0];
+    const last = l.jumps.at(-1);
+    const list = [];
+    for (let s = 14; s < first - 34; s += 24) list.push(s);
+    for (let s = lips[key].at(-1) + last.gap + last.land + 26; s < ends[key] - 8; s += 24) list.push(s);
+    list.forEach((s, i) => head(k, { name: 'side hit', ...k.from(l.x, l.z, WEST, s, (i % 2 ? -1 : 1) * (l.half - 3)), faces: WEST, high: 1.1, long: 11, wide: 3.6, made: 'groomed' }));
+  }
+}
+
 /** Soft bumps at the edges of the ways in and out: [run, meters along it, side]. */
 const BUMPS = [
-  ['the long table', 140, 1], ['the long table', 230, -1], ['the back stairs', 90, 1], ['the back stairs', 170, -1], ['the back stairs', 250, 1], ['the back stairs', 330, -1],
+  ['the back stairs', 90, 1], ['the back stairs', 170, -1], ['the back stairs', 250, 1], ['the back stairs', 330, -1],
   ['the side door', 90, 1], ['the side door', 180, -1], ['the side door', 270, 1],
-  ['out of Flambé', 170, -1], ['out of Flambé', 260, 1], ['the way to Button', 130, -1], ['the way to Button', 210, 1], ['the way to Button', 280, -1],
+  ['out of Flambé', 170, -1], ['out of Flambé', 260, 1],
 ];
 
 function bumps(k) {
   for (const [run, s, side] of BUMPS) {
     const p = made[run].point(s, side * (made[run].half - 1.5));
-    k.lump({ name: 'side hit', x: mapX(p.x), z: mapZ(p.z), faces: (Math.atan2(p.fx, -p.fz) / RAD + 360) % 360, long: 5, wide: 3.4, high: 1.3, kind: 'hill', made: 'groomed' });
+    k.lump({ name: 'side hit', x: mapX(p.x), z: mapZ(p.z), faces: (Math.atan2(p.fx, -p.fz) / RAD + 360) % 360, long: 8.5, wide: 3.6, high: 1.2, kind: 'hill', made: 'groomed', drawn: false });
   }
 }
 
@@ -164,6 +211,7 @@ export function build(k) {
   k.clear({ path: [[1600, 3664], [1240, 3664]], half: 30 });
   divider(k);
   steelBeside(k);
+  edges(k);
   for (const key in LANES) {
     const l = LANES[key];
     l.jumps.forEach((j, i) => {
@@ -180,4 +228,5 @@ export function build(k) {
     const sign = k.from(l.x, l.z, WEST, 4, l.half - 3);
     k.sign({ ...sign, faces: 90, text: l.name, number: 0 });
   }
+  choice(k);
 }

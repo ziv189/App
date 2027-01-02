@@ -9,6 +9,7 @@ import {
 
 import { makeBoots } from './skierboots.js';
 import { makeFlow } from './skierflow.js';
+import { makeSmooth } from './skiersmooth.js';
 
 const WIDE = 64; // points the chip does in one go
 
@@ -106,7 +107,7 @@ export function makeCloth(c, bones) {
 
   return {
     geometry, position, out, along, limbs, trunk,
-    steps: [flow.before, shape, ...flow.steps, spread],
+    steps: [flow.before, shape, ...flow.steps, spread, ...makeSmooth(n, c.around, places)],
     places, posed,
     /** Hood behind the helmet on snow, over the head on sand (p.24). */
     hood(up) {

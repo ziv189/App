@@ -22,9 +22,9 @@ process.exit();
 // ------------------------------------------------------------------------------------- the browser
 
 async function runInBrowser() {
-  // What the made-up chip takes for each part at 1920 by 1200, in ms, and for rebuilding a small picture.
+  // What the made-up chip takes for each part at 1920 by 1200, in ms.
   const slow = number('slow', 1);
-  const costs = { ground: 1.24, trees: 0.83, shadows: 0.31, skier: 0.06, marks: 0.17, rest: 0.64, rebuild: 0.9 };
+  const costs = { ground: 1.24, trees: 0.83, shadows: 0.31, skier: 0.06, marks: 0.17, rest: 0.64 };
   for (const part in costs) costs[part] *= slow;
   const [width, height, dpr] = args.pretend ? [1512, 861, 2] : [320, 200, 1];
   const failed = await withGame({
@@ -41,7 +41,16 @@ async function runInBrowser() {
     for (const name of ['run', 'moments', 'draws', 'shrink']) {
       if (args[name] || quick[name]) short[name] = number(name, quick[name]);
     }
+    // Without a graphics chip this takes long. Say now and then how far it is.
+    const beat = setInterval(async () => {
+      const at = await page.evaluate(() => {
+        const { facts } = window.test ?? {};
+        return facts && `${facts.frames ?? 'still skiing, no'} frames, ${facts.stills.length} still pictures, ${facts.stills.reduce((n, s) => n + s.sizes.length, 0)} sizes`;
+      }).catch(() => null);
+      if (at) console.error(`  ${new Date().toTimeString().slice(0, 8)} ${at}`);
+    }, 20000);
     const { text, wrong, stills } = await page.evaluate(theTest, short);
+    clearInterval(beat);
     console.log(text);
     if (args.pretend) checkSums(costs, stills, text);
     if (wrong.length) {
@@ -86,8 +95,10 @@ async function theTest(short) {
       visible: '',
       shadows: '',
     };
+    let n = 0;
     scene.traverse((o) => {
-      out.visible += o.visible ? 1 : 0;
+      n++;
+      if (o.visible) out.visible += `${o.name || o.type} ${n}, `;
       if (o.isLight && o.shadow) out.shadows += o.shadow.autoUpdate;
     });
     return out;
@@ -115,7 +126,8 @@ async function theTest(short) {
   test.stop();
   const after = look();
   const wrong = [];
-  for (const k in before) if (before[k] !== after[k]) wrong.push(`${k}: ${before[k].slice(0, 200)} is now ${after[k].slice(0, 200)}`);
+  const apart = (a, b) => a.split(', ').filter((v) => !b.split(', ').includes(v)).join(', ').slice(0, 200);
+  for (const k in before) if (before[k] !== after[k]) wrong.push(`${k}: ${apart(before[k], after[k])} is now ${apart(after[k], before[k])}`);
   return { text: test.report(), wrong, stills: test.facts.stills };
 }
 
@@ -169,8 +181,8 @@ function pretendChip(costs) {
     }
   };
   const seen = (part) => [lab.parts[part]].flat().some((o) => o.visible);
-  /** One picture: this share of the pixels, and what it costs to make it bigger again. */
-  const picture = (share, more) => {
+  /** One picture. What is taken away by play.calm() costs nothing any more: a tenth for each step. */
+  const picture = () => {
     const a = performance.now();
     while (performance.now() - a < 0.6); // what it takes the processor
     renderer.info.render.drawCalls += 70;
@@ -178,13 +190,9 @@ function pretendChip(costs) {
     let ms = costs.rest;
     for (const part of ['ground', 'trees', 'skier', 'marks']) if (seen(part)) ms += costs[part];
     const pixels = (renderer.domElement.width * renderer.domElement.height) / (1920 * 1200);
-    work(ms * pixels * share * share + (sun.shadow.autoUpdate ? costs.shadows : 0) + more);
+    work(ms * pixels * (1 - lab.calmed / 10) + (sun.shadow.autoUpdate || lab.calmed ? costs.shadows : 0));
   };
-  stage.draw = () => picture(1, 0);
-  renderer.render = () => { // only the rebuilt pictures still come this way
-    const { sizes } = window.test.facts.stills.find((s) => s.sizes.length < 3);
-    picture([1, 2 / 3, 1 / 2][sizes.length], costs.rebuild);
-  };
+  stage.draw = picture;
   const round = (ms) => Math.floor(ms * 10) / 10;
   const when = (t) => new Promise((done) => {
     const look = () => (performance.now() > t() ? done() : setTimeout(look, 4));
@@ -213,7 +221,7 @@ function checkSums(costs, stills, text) {
     for (const part of ['ground', 'trees', 'skier', 'marks', 'rest']) check(parts[part].chip, really[part] * scale);
     check(parts.shadows.chip, costs.shadows);
     check(parts.all.chip, sum * scale + costs.shadows);
-    sizes.forEach((s, i) => check(s.chip.ms, sum * [1, 4 / 9, 1 / 4][i] + costs.shadows + (i ? costs.rebuild : 0)));
+    sizes.forEach((s, i) => check(s.chip.ms, sum * [1, 9 / 16, 1 / 4, 0.7][i] + costs.shadows));
   }
   const most = 0.03 + 0.03 * (costs.ground + costs.trees + costs.rest);
   const good = worst < most;

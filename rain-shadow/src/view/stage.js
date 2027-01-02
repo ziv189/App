@@ -3,12 +3,15 @@
 
 import * as THREE from 'three/webgpu';
 import { Fn, float, pass, positionWorld, uniform } from 'three/tsl';
-import { makeEye, smallLight } from './real/eye.js';
+import { makeEye, smallLight, wholeLight } from './real/eye.js';
 import { numbers, picture } from './real/files.js';
+import { usePress } from './real/press.js';
 import { makeFilm } from './real/film.js';
 import { setShade, SUN, sunAt, TO_SUN } from './real/light.js';
 import { Shadows } from './real/shadows.js';
 import { makeSky } from './real/sky.js';
+
+const ENOUGH = 60; // ms of preparing in one go
 
 /** `onLost` hears it when the graphics chip gives up for good. */
 export async function makeStage(canvas, onLost) {
@@ -23,6 +26,7 @@ export async function makeStage(canvas, onLost) {
     onLost?.(info);
   };
   await renderer.init();
+  await usePress(renderer.backend.device); // before the first picture comes
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.NoToneMapping;
@@ -30,9 +34,14 @@ export async function makeStage(canvas, onLost) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(88, 1.6, 0.08, 12000);
 
-  const [sky, film, shade, above] = await Promise.all([makeSky(), makeFilm(), picture('shade', { seen: false, repeat: false, sharp: 4 }), numbers('shade_up')]);
-  setShade(shade, above);
-  const eye = makeEye(smallLight(shade.image), film.exposure);
+  let small = null; // how light it is everywhere, for the eyes
+  let whole = null; // the same for the rest of the map
+  const [sky, film, shade, above, ...far] = await Promise.all([
+    makeSky(), makeFilm(), picture('shade', { seen: false, repeat: false, sharp: 4, first: (image) => (small = smallLight(image)) }), numbers('shade_up'),
+    picture('shade_far', { seen: false, repeat: false, sharp: 1, first: (image) => (whole = wholeLight(image)) }), numbers('shade_far'),
+  ]);
+  setShade(shade, above, ...far);
+  const eye = makeEye(small, film.exposure, whole);
   scene.add(sky.backdrop);
   scene.fogNode = sky.air;
   scene.environment = sky.texture; // the whole sky and the snow below it light whatever stands between them
@@ -94,29 +103,49 @@ export async function makeStage(canvas, onLost) {
   }
 
   /**
-   * Draw everything once, hidden and far away things too, and wait until the graphics chip has
-   * really finished, or the game would freeze the first time each thing appears (p.22, p.75).
+   * Draw everything once, hidden and far away things too, and wait until the graphics chip has really finished, or the game
+   * would freeze the first time each thing appears (p.22, p.75). Only a few things at a time and into a tiny picture, because
+   * it is the preparing that takes long and not the drawing. So the page stays awake, and `tell` hears how far it is.
    */
-  async function warmUp() {
+  async function warmUp(tell = () => {}) {
+    const { queue } = renderer.backend.device;
     const undo = [];
+    const drawn = [];
     keepSharp(own); // the clothes have come since
     shadows.sort(scene, own);
     scene.traverse((o) => {
       if (o.material) keepFar(o.material);
       if (o === scene) return;
       undo.push([o, o.visible, o.frustumCulled]);
-      o.visible = true;
+      o.visible = !o.material;
       o.frustumCulled = false;
+      if (o.material) drawn.push(o);
     });
-    for (let i = 0; i < 3; i++) {
-      await new Promise((done) => requestAnimationFrame(done));
+    // The shadow maps are only drawn when something in the picture asks for them. So the smallest thing that does is always in it.
+    const corners = (o) => o.geometry.index?.count ?? o.geometry.attributes.position.count;
+    const asks = drawn.filter((o) => o.receiveShadow).reduce((a, b) => (a && corners(a) <= corners(b) ? a : b), null);
+    if (asks) asks.visible = true;
+    const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+    renderer.setDrawingBufferSize(64, 40, 1);
+    let many = 1;
+    for (let i = 0; i < drawn.length;) {
+      const few = drawn.slice(i, i + many);
+      for (const o of few) o.visible = true;
+      const start = performance.now();
       draw();
+      await queue.onSubmittedWorkDone();
+      for (const o of few) o.visible = o === asks;
+      i += few.length;
+      tell(i / drawn.length);
+      many = Math.min(64, Math.max(1, Math.round((many * ENOUGH) / (performance.now() - start + 1))));
     }
-    await renderer.backend.device.queue.onSubmittedWorkDone();
     for (const [o, visible, culled] of undo) {
       o.visible = visible;
       o.frustumCulled = culled;
     }
+    renderer.setDrawingBufferSize(size.x, size.y, 1);
+    for (let i = 0; i < 2; i++) draw();
+    await queue.onSubmittedWorkDone();
   }
 
   return { renderer, scene, camera, sun, toSun, sky, film, shadows, eye, follow, asMap, setMood, draw, warmUp, keepSharp };

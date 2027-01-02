@@ -64,6 +64,11 @@ export const snowLight = (slope, sun) => {
 const ALONG = 0.62; // how nearly straight snow dust sends light on: 0 to all sides, 1 straight
 /** So only this share of it gets lost for whoever looks through a cloud. The same number is in art/powder.py. */
 export const FREE = 1 - ALONG;
+/**
+ * Light from the sky comes from everywhere, so what was sent on is not lost but replaced by more of it. A cloud shows that much
+ * more of its own light, or in front of black trees it would look like fire and not like snow.
+ */
+export const WHITE = 0.62;
 /** What comes this way of light that was sent on once. `toward` is the cosine to the sun. */
 export const lobe = (toward, g) => {
   const k = float(1).add(g * g).sub(toward.mul(2 * g));
@@ -72,10 +77,21 @@ export const lobe = (toward, g) => {
 /** The same for light that was sent on once, twice, three times, and often. */
 export const onward = (toward) => vec4(lobe(toward, ALONG), lobe(toward, ALONG ** 2), lobe(toward, ALONG ** 3), lobe(toward, ALONG ** 7));
 /**
- * The sun that comes through a cloud, for `glows`. The bright haze around the sun comes through with it, and that is yellower
- * than the sun itself. And not quite all of it is shown. Redder and stronger, powder looks like fire.
+ * The sun that comes through a cloud, for `glows`. Measured in the sunset video, where powder in front of the sun is coral
+ * and gold (#ff864b), and pink further away from it (#f19490): a lot more red than the snow below it, and always some blue,
+ * which comes from the haze around the sun and from light that has met snow more than once.
  */
-export const SUNGLOW = vec3(...SUN).mul(0.82).add(vec3(1, 0.66, 0.3).mul(SUN[0] * 0.15)).mul(0.5);
+export const SUNGLOW = vec3(...SUN).mul(1.3).add(vec3(0.5, 0.5, 0.56));
+/**
+ * The light of the snow on the ground around here, on its way to you. Snow passes light on toward whoever looks at the sun
+ * (snowlight.js), so against the sun it is a lot brighter than paper. Snow in the air is the same snow with light from all
+ * sides: it is never darker than this, or it would look like smoke.
+ */
+export const snowSeen = (slope, sun, way) => {
+  const facing = max(TOWARD.y.sub(slope.dot(TOWARD.xz)), 0).div(vec3(slope.x, 1, slope.y).length()).toVar();
+  const shine = facing.div(facing.add(way.y.abs()).add(0.08)).mul(lobe(way.dot(TOWARD), 0.7)).mul(0.75);
+  return skyFrom(vec3(0, 1, 0)).mul(0.9).add(SUNLIT.mul(sun).mul(facing.add(shine.mul(Math.PI))));
+};
 /**
  * How much of the sun comes through so much snow and on to you. Thin snow sends it on once, still nearly straight, and
  * glows. What is thick spreads it out to all sides.
@@ -85,12 +101,12 @@ export const glows = /*@__PURE__*/ Fn(([snow, on]) => {
   const one = snow.mul(left).toVar();
   const two = one.mul(snow).div(2).toVar();
   const three = two.mul(snow).div(3).toVar();
-  const often = max(left.oneMinus().sub(one).sub(two).sub(three), 0).div(snow.mul(0.3).add(1));
+  const often = max(left.oneMinus().sub(one).sub(two).sub(three), 0).mul(3.2).div(snow.mul(0.2).add(1));
   return on.dot(vec4(one, two, three, often));
 });
 
 /** The light in a thin veil that hangs low over the ground: from the sky, from the snow right below, and from the sun. */
-export const veilLight = (slope, sun) => skyFrom(vec3(0, 1, 0)).add(snowLight(slope, sun)).mul(0.5).add(SUNLIT.mul(sun).mul(0.25));
+export const veilLight = (slope, sun, way) => max(skyFrom(vec3(0, 1, 0)).add(snowLight(slope, sun)).mul(0.5).add(SUNLIT.mul(sun).mul(0.25)), snowSeen(slope, sun, way).mul(1.08));
 
 /**
  * For a cloud: it adds its own light and takes away a little of what is behind it. The film keeps one number more for every
@@ -105,7 +121,7 @@ export function adds(material) {
 }
 
 /** Gone before it could fill the lens: `far` is meters in front of the camera, `size` how far it reaches. */
-export const roomFor = (far, size, early = 1) => smoothstep(early * 0.3, early * 1.1, far).mul(smoothstep(0.75, 0.3, size.div(max(far, 0.01))));
+export const roomFor = (far, size, early = 1) => smoothstep(early * 0.3, early * 1.1, far).mul(smoothstep(0.64, 0.24, size.div(max(far, 0.01))));
 
 /**
  * "You can always see yourself" (p.24). So a cloud in front of the skier has a soft opening from head to knees, that leans the
@@ -133,5 +149,5 @@ export const beforeSkier = (air, { at, eye, ahead }) => {
 /** And how much of it may be there. Over the body only a trace: toward the sun even the thinnest snow shines. */
 export const clearOf = (body, before) => {
   const along = clamp(body.xy.dot(body.zw).div(max(body.zw.dot(body.zw), 0.0001)), 0, 1);
-  return mix(1, smoothstep(0.14, 0.62, body.xy.sub(body.zw.mul(along)).length()).mul(0.975).add(0.025), before);
+  return mix(1, smoothstep(0.1, 1, body.xy.sub(body.zw.mul(along)).length()).mul(0.975).add(0.025), before);
 };

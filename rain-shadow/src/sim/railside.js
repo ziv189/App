@@ -2,7 +2,7 @@
 
 import { railsNear } from './land/rails.js';
 import { AIR } from './legs.js';
-import { ALONG, away, curve, EARLIER, EARLY, LEAST, MOST, RISING, WIDTH } from './railaim.js';
+import { ALONG, away, curve, EARLIER, EARLY, LEAST, MOST, RISING, underSnow, WIDTH } from './railaim.js';
 import { makePlace, nearestOn, wayAt } from './railline.js';
 import { fall } from './tumble.js';
 import { addScaled, clamp, flatten, mix, ramp, set, vec } from './vec.js';
@@ -107,7 +107,7 @@ export function startsHere(s, dt, place) {
   let steps = false;
   for (let i = 0; i < list.length; i++) {
     const r = list[i];
-    if (away(r, base.x, base.z, 9)) continue;
+    if (away(r, base.x, base.z, 9) || underSnow(s, r)) continue;
     for (let way = 1; way >= -1; way -= 2) {
       if (!comesTo(s, r, way)) continue;
       const { fx, fz, ahead, left, off, drifts, high } = end;
@@ -169,7 +169,7 @@ export function runsIntoRail(s, dt, place) {
   if (!flying && Math.hypot(v.x, v.z) < WALKS) return null;
   for (let i = 0; i < list.length; i++) {
     const r = list[i];
-    if ((flying && r === s.flight.leaves) || away(r, base.x, base.z, 1.5)) continue;
+    if ((flying && r === s.flight.leaves) || underSnow(s, r) || away(r, base.x, base.z, 1.5)) continue;
     nearestOn(r, base.x, base.z, _now);
     if (_now.past !== 0) continue;
     nearestOn(r, base.x - v.x * dt, base.z - v.z * dt, _was);

@@ -5,8 +5,15 @@ import { on } from './park-ways.js';
 
 /** The line Cutlery lies on. It crosses the hill instead of falling down it, or you would be much too fast for steel. */
 export const DRAWER = { x: 1447, z: 2980, faces: 193, fall: 7.5 };
-const FIRST = 9; // meters from there to the Knife
-const APART = 20; // from one rail to the next
+const FIRST = 8; // meters from there to the Knife
+const APART = 19.5; // from one rail to the next, for the six easy ones
+const EASY = 6;
+/**
+ * The last three end on top of a knoll, with a landing behind it: nearly level up to the crest, 24 degrees down for a few
+ * meters, and out. That is the second in the air that somebody needs who wants to do more than get off.
+ */
+const KNOLLS = 121; // meters from the start to the first of them
+const crest = [];
 export const GRINDER = { x: 1386, z: 3408, faces: 270 };
 
 /**
@@ -44,8 +51,17 @@ export function step(k, f, { s, t = 0, half = 1.3, lip = 8, r = 9 }) {
 }
 
 export function shape(k) {
-  k.line({ name: 'the drawer', ...DRAWER, half: 9, blend: 16, fit: false, draw: (p) => p.line(188, -DRAWER.fall) });
-  k.line({ name: 'under The Grinder', x: 1412, z: 3408, faces: 270, half: 13, blend: 20, draw: (p) => p.line(12, -14).arc(-10, 60).line(62, -10).arc(-14, 60).line(76) });
+  const drawn = k.line({
+    name: 'the drawer', ...DRAWER, half: 9, blend: 16, fit: false,
+    draw(p) {
+      p.lineTo(KNOLLS, -DRAWER.fall);
+      for (let i = 0; i < 3; i++) p.arc(-1, 20).line(7.5).mark(`crest${i}`).arc(-24, 9).line(6.5).arc(-6, 12).line(2);
+      return p;
+    },
+  });
+  for (let i = 0; i < 3; i++) crest[i] = drawn.marks[`crest${i}`].s;
+  // The tray lies on a knoll as well.
+  k.line({ name: 'under The Grinder', x: 1412, z: 3408, faces: 270, half: 13, blend: 20, draw: (p) => p.line(12, -14).arc(-10, 60).lineTo(56, -10).arc(-2, 24).lineTo(76).arc(-24, 11).line(10).arc(-13, 24).lineTo(150) });
 }
 
 export function build(k) {
@@ -56,8 +72,10 @@ export function build(k) {
 
 function cutlery(k) {
   const f = DRAWER;
-  const s = (i) => FIRST + APART * i;
-  for (let i = 0; i < 9; i++) step(k, f, { s: s(i) });
+  /** Where a rail begins. The last three are `long` meters, and their last meter hangs over the crest. */
+  const s = (i, long = 0) => (i < EASY ? FIRST + APART * i : crest[i - EASY] + 1 - long);
+  for (let i = 0; i < EASY; i++) step(k, f, { s: s(i) });
+  for (const [i, long] of [[6, 8], [7, 10.8], [8, 10.6]]) step(k, f, { s: s(i, long), lip: 6 });
   steel(k, f, { name: 'the Knife', flush: true, kind: 'flat', wide: 0.06, s: s(0), points: [[0, 0, 0.42], [10, 0, 0.5]] });
   steel(k, f, { name: 'the Fork', flush: true, kind: 'box', wide: 0.3, s: s(1), points: [[0, 0, 0.42], [5, 0, 0.5]] });
   for (const side of [-1, 1]) steel(k, f, { name: 'a prong', kind: 'round', s: s(1), points: [[5, side * 0.1, 0.5], [6.2, side * 0.42, 0.5], [10, side * 0.42, 0.55]] });
@@ -65,17 +83,18 @@ function cutlery(k) {
   steel(k, f, { name: 'the Bread Knife', flush: true, kind: 'box', s: s(3), up: 0.55, tone: 'dark', kinks: [[2.6, 0], [2.6, -18], [2.6, 0], [2.6, -18], [2, 0]] });
   steel(k, f, { name: 'the Butter Knife', flush: true, kind: 'box', wide: 0.9, s: s(4), points: [[0, 0, 0.35], [8, 0, 0.4]] });
   steel(k, f, { name: 'the Whisk', flush: true, kind: 'round', soft: true, s: s(5), points: [[0, 0, 0.42], [2.2, 0, 1.2], [4.8, 0, 1.55], [7.4, 0, 1.15], [9.6, 0, 0.3]] });
-  steel(k, f, { name: 'a Chopstick', flush: true, kind: 'round', s: s(6), points: [[0, 0, 0.42], [8, 0.3, 0.5]] });
-  steel(k, f, { name: 'the other Chopstick', kind: 'round', s: s(6), points: [[1.6, 2.2, 0.12], [3.4, 2.1, 0.42], [11, 1.7, 0.5]] });
-  steel(k, f, { name: 'the Corkscrew', flush: true, kind: 'round', soft: true, s: s(7), points: [[0, 0, 0.42], [2.6, 0.7, 0.5], [5.4, -0.4, 0.55], [8.2, -0.8, 0.5], [10.8, -0.5, 0.45]] });
+  steel(k, f, { name: 'a Chopstick', flush: true, kind: 'round', s: s(6, 8), points: [[0, 0, 0.42], [8, 0.3, 0.6]] });
+  steel(k, f, { name: 'the other Chopstick', kind: 'round', s: s(6, 8), points: [[-1.6, 2.2, 0.08], [0.6, 2.1, 0.42], [8.4, 1.7, 0.6]] });
+  steel(k, f, { name: 'the Corkscrew', flush: true, kind: 'round', soft: true, s: s(7, 10.8), points: [[0, 0, 0.42], [2.6, 0.7, 0.5], [5.4, -0.4, 0.55], [8.2, -0.8, 0.5], [10.8, -0.5, 0.45]] });
   // 12 m of steel (p.56), and at the end it turns away from the hill and up, like the real one.
-  steel(k, f, { name: 'the Ladle', flush: true, kind: 'flat', wide: 0.12, soft: true, s: s(8), points: [[0, 0, 0.42], [3.5, 0, 0.5], [6.3, 0, 0.42], [8.3, 0.3, 0.27], [9.8, 1.1, 0.5], [10.6, 2.2, 1.1]] });
+  steel(k, f, { name: 'the Ladle', flush: true, kind: 'flat', wide: 0.12, soft: true, s: s(8, 10.6), points: [[0, 0, 0.42], [3.5, 0, 0.5], [6.3, 0, 0.42], [8.3, 0.3, 0.32], [9.8, 1.1, 0.6], [10.6, 2.2, 1.2]] });
   k.start('cutlery', {
-    ...k.from(f.x, f.z, f.faces, -14), faces: f.faces, speed: 7, end: FIRST + 9 * APART + 14, lines: [
+    ...k.from(f.x, f.z, f.faces, -14), faces: f.faces, speed: 7, end: 210, lines: [
       'All nine, in order, without a break.',
       'Only the wide ones: the Fork, the Bread Knife, the Butter Knife.',
       'Alongside, popping off every little kicker.',
       'Nine rails, nine tricks, no repeats.',
+      'The last three end on a knoll: pop, and there is a second in the air for whatever you like.',
       '450 on to the Ladle, front swap, 630 off.',
     ],
   });

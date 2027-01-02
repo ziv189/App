@@ -8,8 +8,10 @@ import { settleFeet } from './feet.js';
 import { leave } from './jump.js';
 import { FOLDED, GROUND, LANDED, LEG_B, LEG_K, LEG_MOST, LOW, SAND_STAND, STAND } from './legs.js';
 import { letGoOfCrouch, lookForLip } from './lip.js';
-import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, HELP, LIMITS } from './numbers.js';
+import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, HELP, legsOf, popOf } from './numbers.js';
+import { PRESS_TURN, pressEnds, snowButter } from './press.js';
 import { onSand } from './sand.js';
+import { hurry } from './rush.js';
 import { comeRound, setUp, windUp } from './setup.js';
 import { railsOnSnow } from './rail.js';
 import { linesUp } from './railside.js';
@@ -30,6 +32,7 @@ const HEAVE = 1; // m/s more to get skis moving that stand in sand: one push has
 const SHOVE = 0.34; // seconds from the press until the last of it has arrived
 export const STROKE = 0.62; // seconds between strokes when you keep pushing
 
+const HOP = 2.6; // m/s: with nothing ahead a hop is a hop, a quarter of a meter and half a second, on every setting
 const TIP_OVER = 5; // rad/s: how fast you can follow ground that bends. A crease takes a moment
 
 const _v = vec();
@@ -40,6 +43,7 @@ export function groundStep(s, h, dt) {
   const { p, v, n, f, r, base, out } = s;
   const help = HELP[s.help];
   if (overWater(s, dt)) return;
+  pressEnds(s, h, dt);
   const letGo = setUp(s, h, dt);
   windUp(s, h, dt);
   settleFeet(s, dt);
@@ -96,6 +100,8 @@ export function groundStep(s, h, dt) {
     }
   }
 
+  hurry(s, out, dt);
+
   // Hands on the snow: squeeze one trigger while leaning that way (p.44).
   const low = Math.abs(s.lean);
   const back = h.sitBack && s.speed > 2 && s.lipIn > 0.9; // p.55, a layback
@@ -115,12 +121,14 @@ export function groundStep(s, h, dt) {
   if (comb > 0) out.swing *= 1 + 0.16 * comb * Math.min(1, low * 2);
 
   // Turn the skis, tip the body.
-  const spinning = brinkButter(s, h, dt);
+  const spinning = s.sand ? brinkButter(s, h, dt) : snowButter(s, dt);
   if (s.mode !== GROUND) return;
   if (spinning) s.setting = 0;
   else if (s.pivot !== 0) {
-    const go = Math.min(Math.abs(s.pivot), (s.sand ? 4.2 : 7.5) * dt) * Math.sign(s.pivot);
+    const go = Math.min(Math.abs(s.pivot), (s.sand ? 4.2 : s.pressed > 0 ? PRESS_TURN : 7.5) * dt) * Math.sign(s.pivot);
     s.pivot -= go;
+    s.pivotWay = Math.sign(go);
+    s.pivotAt = s.time;
     s.swing = go / dt;
     if (Math.abs(s.pivot) < 1e-4) s.pivot = s.swing = 0;
   } else s.swing += (out.swing * (1 - 0.5 * s.shaky) - s.swing) * share(dt, out.swingTime);
@@ -146,7 +154,7 @@ export function groundStep(s, h, dt) {
   s.legGoal = toward(s.legGoal, want, dt * (want < s.legGoal ? 2.4 : long ? 4 : 1.15));
   if (s.legGoal > s.leg + 0.06) s.legGoal = Math.max(FOLDED, s.leg + 0.06);
   const rise = dot(v, n);
-  const strong = LEG_MOST * LIMITS[s.limit].legs;
+  const strong = LEG_MOST * legsOf(s);
   s.press = clamp(GRAVITY * n.y + LEG_K * (s.legGoal - s.leg) - LEG_B * rise, 0, strong);
 
   // Pop. Near a lip it waits for the lip; anywhere else it happens now.
@@ -180,7 +188,8 @@ export function groundStep(s, h, dt) {
 
   if (popped > 0) {
     // Away from a lip you push straight off the snow. Pushing straight up would brake you downhill.
-    addScaled(v, n, LIMITS[s.limit].pop * popped);
+    const pop = popOf(s);
+    addScaled(v, n, mix(pop, Math.max(pop, s.sand ? 0 : HOP), ramp(s.lipIn, 0.9, 1.3)) * popped);
     addScaled(p, v, dt);
     leave(s, popped);
     return;
@@ -430,5 +439,6 @@ export function hitTree(s, tree) {
   const back = into > hurts ? 1.25 : 1;
   v.x += (dx / l) * into * back;
   v.z += (dz / l) * into * back;
+  s.met = tree.name;
   if (into > hurts) fall(s, 'tree');
 }

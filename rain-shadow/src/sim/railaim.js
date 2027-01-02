@@ -37,6 +37,9 @@ const _was = makePlace();
 
 export const away = (r, x, z, room) => x < r.x0 - room || x > r.x1 + room || z < r.z0 - room || z > r.z1 + room;
 
+/** A rail that has just run into the snow under you doesn't take you back at once, or you would get on and off ten times. */
+export const underSnow = (s, r) => r === s.slide.buried && s.time - s.slide.buriedAt < 0.3;
+
 let over = null; // the rail that this look ahead has come over, high enough, and...
 let under = null; // ...one that it ran into too low
 let held = null; // the one the flight was heading for the last time somebody looked
@@ -67,7 +70,7 @@ export function meetsRail(s, a, p, v, dt) {
   let part = -1;
   for (let i = 0; i < list.length; i++) {
     const r = list[i];
-    if (r === a.leaves || r === under || (only !== null && r !== only) || away(r, p.x, p.z, 1.5)) continue;
+    if (r === a.leaves || r === under || underSnow(s, r) || (only !== null && r !== only) || away(r, p.x, p.z, 1.5)) continue;
     nearestOn(r, p.x, p.z, _now);
     const off = Math.abs(_now.t);
     if (_now.past !== 0 || off >= nearest || off > (wide + r.wide / 2) * (r === held ? 1.3 : 1)) continue;

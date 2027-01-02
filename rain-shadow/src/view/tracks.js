@@ -43,7 +43,7 @@ const KEEPS = { snow: true, sand: true, salt: true };
 
 // How a track looks on sand, and how long the wind takes to fill it: never on snow.
 const SNOW = { banks: 0.3 };
-const SAND = { floor: 0x473e36, bank: 0xa0968a, banks: 0.8, fill: 1 / 32 }; // `banks` is how much a straight line pushes up on both sides
+const SAND = { floor: 0x94795c, bank: 0xc4ab8d, saltFloor: 0xa39c92, saltBank: 0xd8d1c6, banks: 0.8, fill: 1 / 32 }; // `banks` is how much a straight line pushes up on both sides
 
 /** `renderer` works out the real grooves around the skier (real/snowdig.js). */
 export function makeTracks(scene, renderer) {
@@ -433,7 +433,8 @@ function trackLook({ clock, oldest }) {
   const pushed = min(up, 1).mul(depth.mul(0.7).add(0.2)).mul(in_.oneMinus());
   const edge = smoothstep(wide.add(RIM), wide.add(RIM - 0.025), at); // nothing left at the ribbon's edge
   const going = smoothstep(oldest, oldest.add(4), laid.x); // the oldest meters fade before they go
-  const plain = mix(color(SAND.floor), color(SAND.bank), saturate(pushed.div(max(dug.add(pushed), 0.001))));
+  const salt = step(made.x, (KIND.salt + KIND.sand) / 2);
+  const plain = mix(mix(color(SAND.floor), color(SAND.saltFloor), salt), mix(color(SAND.bank), color(SAND.saltBank), salt), saturate(pushed.div(max(dug.add(pushed), 0.001))));
   const m = snowLook(vec4(plain, made.x.div(127)), plain, shape);
   sinks(m);
   const there = mix(saturate(max(in_, up.mul(1.6))).mul(smoothstep(0, 0.12, depth)), saturate(dug.add(pushed)), sand);

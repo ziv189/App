@@ -8,9 +8,13 @@ import { makeCover } from './cover.js';
 import { FINER, netLook, ORIGIN, ringLook } from './look.js';
 import { makeNets, netMesh } from './nets.js';
 import { CELLS, HOLE, makeRings, RINGS, stepOf } from './rings.js';
+import { loadSand } from './real/sand.js';
 import { loadKicker } from './real/snowkicker.js';
 import { makeLumps } from './real/snowlumps.js';
 import { loadTiles } from './real/snowtiles.js';
+import { makeMarks } from './real/snowmarks.js';
+import { makeWalls } from './real/snowwalls.js';
+import { drawWays } from './real/snowways.js';
 
 const AWAY = 1e7; // nobody is there
 
@@ -30,6 +34,7 @@ export function makeGround(scene) {
   const netPaint = netLook(skier);
   const built = []; // one mesh for every square of nets
   const lumps = makeLumps(group);
+  const walls = makeWalls(group);
 
   /** Work on everything that was built for about this many milliseconds. True when it stands. */
   function grow(ms) {
@@ -75,7 +80,7 @@ export function makeGround(scene) {
       at[n].x = 2 * Math.round((x / step - CELLS / 2) / 2);
       at[n].y = 2 * Math.round((z / step - CELLS / 2) / 2);
     }
-    const from = skip === 0 ? 0 : skip + FINER;
+    const from = skip === 0 ? ground.coarser : skip + FINER;
     first.value = from;
     // Only the finest rings can show soft things themselves. Without them the nets have to stay.
     if (skip === 0) skier.value.set(x, z);
@@ -92,12 +97,14 @@ export function makeGround(scene) {
     }
   }
 
-  return {
+  const ground = {
     group,
     rings,
     grow,
+    /** How many of the finest nets to leave out around the skier, to save time: 0 to FINER. */
+    coarser: 0,
     /** Everything that was made in Blender and as pictures (art/snow*.py): what the snow looks like from close up. */
-    load: () => Promise.all([loadTiles(), loadKicker(group), lumps.load()]),
+    load: () => Promise.all([loadTiles(), drawWays(), walls.load(), makeMarks(group).load(), loadKicker(group), lumps.load(), loadSand()]),
     /** Leave out what is too small to be seen from where this camera is. */
     update(camera) {
       const { x, y, z } = camera.position;
@@ -106,12 +113,14 @@ export function makeGround(scene) {
         built[i].visible = (ball.x - x) ** 2 + (ball.y - y) ** 2 + (ball.z - z) ** 2 < reach * reach;
       }
       lumps.update(camera.position);
+      walls.update(camera.position);
     },
     /** While you ski: the finest net is always under your feet. */
     follow: (p) => center(p.x, p.z, 0),
     /** For a camera far above: `far` is how many meters it is from this place. Nobody sees centimeters from up there. */
     look: (x, z, far) => center(x, z, Math.min(6, Math.max(0, Math.round(Math.log2(far / 130))))),
   };
+  return ground;
 }
 
 function put(group, geometry, material) {

@@ -3,6 +3,7 @@
 import { GROUND } from './legs.js';
 import { popWindow } from './lip.js';
 import { HELP, LIMITS, RAD, WIND_FULL } from './numbers.js';
+import { butterUp, pressHeld } from './press.js';
 import { ramp, toward, turn } from './vec.js';
 
 export const COME_ROUND = 90 * RAD; // how far a full wind-up brings the skis round before they leave
@@ -10,6 +11,9 @@ export const COME_ROUND = 90 * RAD; // how far a full wind-up brings the skis ro
 const GO = 0.8; // seconds of leaning forward that can still be the beginning of a trick
 const GOING = 1.2; // and more than this counts for nothing more
 const TAP = 0.6; // how good a pop a tap at the edge is
+const AGAIN = 0.2; // seconds: a bumper tapped for less than that while the skis come round sends them half a turn further...
+const AFTER = 0.15; // ...and for this long after they have come round
+const HALVES = 4; // and no further than that: twice round
 
 /** With help on, nobody flips or trips from holding the key that gets them going. */
 export const justGoing = (s) => s.goes > GO && HELP[s.help].landing > 0;
@@ -74,9 +78,10 @@ export function setUp(s, h, dt) {
   // meant. Sideways only counts with a wind-up, or held hard with both sticks, and never on Cruise.
   // Forward that has been held all the way in means "go", not "flip": only the last moments throw (p.44, step 3).
   // Lift the key for a moment and it still means go: it fades, it doesn't start again.
-  s.goes = h.leanY > 0.35 ? Math.min(GOING, s.goes + dt) : Math.max(0, s.goes - dt * 0.35);
-  let x = h.leanX;
-  const y = Math.abs(h.leanY) < 0.35 || (h.leanY > 0 && justGoing(s)) ? 0 : h.leanY;
+  const held = pressHeld(s, h); // up on the tips or the tails both sticks mean that, until you let go of them
+  s.goes = h.leanY > 0.35 && !held ? Math.min(GOING, s.goes + dt) : Math.max(0, s.goes - dt * 0.35);
+  let x = held ? 0 : h.leanX;
+  const y = held || Math.abs(h.leanY) < 0.35 || (h.leanY > 0 && justGoing(s)) ? 0 : h.leanY;
   s.aside = y === 0 && h.wind === 0 && h.both && Math.abs(x) > 0.8 ? s.aside + dt : 0;
   if (y === 0 && h.wind === 0) {
     if (HELP[s.help].pickGrab || s.aside < 0.2) x = 0;
@@ -104,12 +109,24 @@ export function windUp(s, h, dt) {
     s.windTime += dt;
     s.windHeld = s.time;
   } else if (s.time - s.windHeld > 0.085 + s.lag) {
+    // A tap in the middle of a half turn and it goes on into the next one: a 360 on the snow, and on.
+    const turning = s.pivot !== 0 ? Math.sign(s.pivot) : s.time - s.pivotAt < AFTER ? s.pivotWay : 0;
+    if (s.windTime > 0 && s.windTime < AGAIN && turning === s.windDir && s.halves < HALVES && s.butter === 0 && s.lipIn > 0.9) {
+      s.pivot += s.windDir * Math.PI;
+      s.halves++;
+      s.wind = s.windTime = 0;
+      s.on('pivot');
+      return;
+    }
     // Let go with no jump coming and the skis swing round under you: a half turn on the snow.
     // Let go early before a jump and it unwinds into nothing: a safe straight air (p.53).
     if (s.wind > 0.35 && s.pivot === 0 && s.butter === 0 && !(s.primed && s.byHand) && s.lipIn > 0.9 && s.speed > 1) {
-      s.pivot = s.windDir * Math.PI;
+      if (s.wind < 0.85 || !butterUp(s)) {
+        s.pivot = s.windDir * Math.PI;
+        s.halves = 1;
+        s.on('pivot');
+      }
       s.wind = 0;
-      s.on('pivot');
     }
     s.wind = Math.max(0, s.wind - dt * 4);
     s.windTime = 0;

@@ -11,11 +11,13 @@ import { makeScreens } from './ui/screens.js';
 import { loadSettings, saveSettings } from './ui/settings.js';
 import { makeHints } from './ui/hints.js';
 import { makeNumbers } from './ui/numbers.js';
+import { makePoints } from './ui/points.js';
 import { makePace } from './perf/pace.js';
 import { makeSpeedTest } from './perf/speedtest.js';
 import { makeSound } from './audio/sound.js';
 import { copyPad } from './sim/hands.js';
 import { PLACES } from './sim/world.js';
+import { arrived, fetchAll } from './view/real/files.js';
 
 const lab = location.hash.startsWith('#lab'); // the filming tool drives the game itself
 const settings = loadSettings();
@@ -36,7 +38,7 @@ let asked = false; // you picked the next one on the map
 
 boot().catch((e) => {
   console.error(e);
-  screens.sorry('The graphics chip didn’t start. Close a few tabs, reload the page and try again.');
+  screens.sorry(e.missing ? 'A part of the mountain didn’t arrive. Check the connection and reload the page.' : 'The graphics chip didn’t start. Close a few tabs, reload the page and try again.');
 });
 
 async function boot() {
@@ -44,9 +46,16 @@ async function boot() {
     screens.sorry('This needs WebGPU, so open it in Chrome, Edge, Safari 26 or a new Firefox.');
     return;
   }
+  // The word on the photo fills up with all there is to wait for: files that come in, the mountain being built at the same
+  // time, and the graphics chip getting ready.
+  let built = 0;
+  let drawn = 0;
+  const say = () => screens.progress(arrived() * 0.3 + built * 0.45 + drawn * 0.25);
+  const saying = setInterval(say, 100);
+  fetchAll();
   const stage = await makeStage(document.querySelector('#game'), lost);
   const made = makePlay(stage);
-  await made.build((part) => screens.progress(part));
+  await made.build((part) => say((built = part)));
   play = made;
   sky = makeAbove({ stage, show: play.from, root: document.querySelector('#names'), pick: place });
   play.place('pour');
@@ -62,7 +71,8 @@ async function boot() {
 
   // "Draw everything once before the first run" (p.22), behind the photo, and wait for it.
   play.show(0);
-  await stage.warmUp();
+  await stage.warmUp((part) => say((drawn = part)));
+  clearInterval(saying);
 
   if (lab) {
     window.lab = Object.assign(play, { screens, ready: true });
@@ -71,11 +81,16 @@ async function boot() {
   }
 
   const numbers = makeNumbers(play.skier);
+  const points = makePoints(document.querySelector('#points'));
+  play.count((type, item, score) => {
+    if (speed) return;
+    points.tell(type, item, score, sound.points(type, item, score));
+  });
   const hints = makeHints(play.skier, devices);
   const pace = makePace((smaller) => {
     play.scale = smaller;
     play.fit();
-  });
+  }, play.calm);
   play.watch((type, a, b, c) => {
     devices.controller.tell(type, a, b, c);
     sound.tell(type, a, b, c, play.now);
@@ -127,6 +142,7 @@ async function boot() {
     screens.update(dt, play.now.veil);
     screens.say(hints.text(dt), 4);
     screens.setNumbers(settings.numbers ? numbers.text(dt) : '');
+    points.update(dt, play.score);
   });
   screens.ready();
 }
@@ -268,6 +284,7 @@ function obey() {
   play.skier.autoCrouch = settings.autoCrouch;
   play.glide.steady = settings.steady;
   sound.setVolume(settings.sound ? 1 : 0);
+  document.querySelector('#points').hidden = !settings.points;
 }
 
 /** Until you pick a help level yourself, it goes by what is in your hands (p.45). */

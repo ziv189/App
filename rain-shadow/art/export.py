@@ -1,5 +1,5 @@
 # From Blender into the game. The page the game lives on only takes pictures and JSON, so a model is one JSON file with its
-# numbers packed tightly inside, and its pictures lie beside it as WebP. src/view/real/model.js is the other half.
+# numbers packed tightly inside (tight.py), and its pictures lie beside it as WebP. src/view/real/files.js is the other half.
 #
 #   from export import save_model, save_picture
 #   save_model('hut', [obj, ...], folder)      every object with its modifiers applied, one part for each material
@@ -7,9 +7,11 @@
 #
 # Blender's x, y, z becomes x, z, -y in the game: z up there, y up here. Meters stay meters.
 
-import base64, json, os
+import json, os, sys
 import numpy as np
 import bpy
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tight import Numbers, tight
 
 
 def _parts(objects):
@@ -56,10 +58,6 @@ def _parts(objects):
     return parts
 
 
-def _pack(list_, kind):
-    return base64.b64encode(np.ascontiguousarray(list_).astype(kind).tobytes()).decode()
-
-
 def save_model(name, objects, folder, extra=None):
     """Writes <folder>/<name>.json and says how much is in it."""
     out = {'parts': []}
@@ -84,15 +82,15 @@ def save_model(name, objects, folder, extra=None):
         order = np.argsort(first); rank = np.empty(len(order), np.int64); rank[order] = np.arange(len(order))
         keep = first[order]; index = rank[back.ravel()]
         part = {'material': mat, 'corners': int(len(keep)), 'faces': int(len(index) // 3), 'low': lo.tolist(), 'size': size,
-                'place': _pack(q[keep], '<u2'), 'normal': _pack(nn[keep], 'i1'), 'index': _pack(index, '<u4' if len(keep) > 65535 else '<u2')}
+                'place': Numbers(q[keep], 'u2', 3), 'normal': Numbers(nn[keep], 'i1', 3), 'index': Numbers(index, 'u4' if len(keep) > 65535 else 'u2', 3)}
         k = 2
-        if uv is not None: part['uv'] = _pack(keys[k][keep], '<u2'); part['uvRange'] = uvr; k += 1
-        if uv2 is not None: part['uv2'] = _pack(keys[k][keep], '<u2'); k += 1
-        if col is not None: part['color'] = _pack(keys[k][keep], 'u1')
+        if uv is not None: part['uv'] = Numbers(keys[k][keep], 'u2', 2); part['uvRange'] = uvr; k += 1
+        if uv2 is not None: part['uv2'] = Numbers(keys[k][keep], 'u2', 2); k += 1
+        if col is not None: part['color'] = Numbers(keys[k][keep], 'u1', 4)
         out['parts'].append(part); total += part['faces']
     os.makedirs(folder, exist_ok=True)
     path = os.path.join(folder, name + '.json')
-    json.dump(out, open(path, 'w'), separators=(',', ':'))
+    tight(out, path)
     print(f"{name}: {total} triangles in {len(out['parts'])} materials, {os.path.getsize(path) // 1024} kB")
     return out
 
@@ -114,5 +112,4 @@ def save_numbers(name, a, folder, extra=None):
     """Any list of numbers as half floats, for what needs more than 256 steps: light, heights."""
     a = np.asarray(a)
     path = os.path.join(folder, name + '.json')
-    json.dump({'shape': list(a.shape), 'half': _pack(a, '<f2'), **(extra or {})}, open(path, 'w'), separators=(',', ':'))
-    print(f'{name}: {a.shape}, {os.path.getsize(path) // 1024} kB')
+    tight({'shape': list(a.shape), 'half': Numbers(a, 'f2', a.shape[-1]), **(extra or {})}, path)
