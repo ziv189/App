@@ -5,13 +5,19 @@
 //   score.tell(type, a, b, c);      everything the skier says (skier.on)
 //   score.step();                   after every step of the skiing
 //   score.by = 3;                   everything counts three times for a while (secrets.js)
-//   score.on = (type, item) => {}   'scored', 'bank', 'lost', 'flow', 'flowend'
+//   score.on = (type, item) => {}   'scored', 'bank', 'lost', 'flow' with the new level, 'flowend'
 //
 // What you do one after another is a combination. Everything new in it raises the number that all of it is multiplied
 // with. On the snow a clock runs, and what you do down there (links.js) winds it up again. Fall and it is gone. Let the
 // clock run out and it is yours.
 //
-// A combination that gets big enough puts you in flow: three times the points, and skier.rush, which makes you faster.
+// A combination that gets big enough puts you in flow, and flow piles up: four levels, each with more points, and more
+// skier.rush, which makes you faster. What counts for them is the combination as it is before flow multiplies it.
+//
+//   score.flow.level    0 to 4, 0 is no flow
+//   score.flow.times    what everything is multiplied with at this level
+//   score.flow.next     what the running combination needs for the next one, or 0 at the top
+//
 // This only watches. It makes nothing new while you ski but the names of tricks.
 
 import { AIR, DOWN, GROUND } from './legs.js';
@@ -19,11 +25,14 @@ import { makeLinks } from './links.js';
 import { STEP } from './numbers.js';
 
 export const CLOCK = 5; // seconds on the snow until a combination is over
-export const FLOW_AT = 25000; // points in one combination
-export const FLOW_TIMES = 3;
+export const FLOW_AT = [0, 50000, 150000, 400000, 1000000]; // points in one combination, for every level. Set by the owner
+export const FLOW_TIMES = [1, 3, 5, 10, 20];
+const FLOW_RUSH = [0, 1, 1.5, 2, 2.5]; // a tenth faster each (numbers.js)
+export const TOP = 4;
 const PROUD = 20000; // points in one combination after which both hands go to the helmet
-export const FLOW_LASTS = 24; // seconds, if nothing else happens
-const FLOW_MORE = 0.3; // how much of that a landed trick gives back
+export const FLOW_LASTS = 24; // seconds on the snow, if nothing else happens
+const FLOW_MORE = 0.3; // how much of that a landed trick gives back...
+const FLOW_ASKS = [0, 600, 900, 1300, 2000]; // ...if it is worth so much by itself. Less gives less, so nobody stays up there with little things
 const RUSH_IN = 2.5; // seconds until you have all of the speed
 const RUSH_OUT = 4;
 const SEEN = 48; // things of one combination that are remembered by name
@@ -53,13 +62,13 @@ export function makeScore(s) {
   const links = makeLinks(s);
   const items = Array.from({ length: SEEN }, makeItem);
   const combo = {
-    on: false, sum: 0, kinds: 0, times: 1, points: 0, // points is what it would bring right now
+    on: false, sum: 0, kinds: 0, times: 1, raw: 0, points: 0, // raw is what it is worth before flow, and points what it would bring right now
     left: 0, // of the clock, 1 to 0
     count: 0, began: 0, items,
   };
   const known = new Map(); // how often you have done each thing since you came here, and which one it was when you did it last
   let told = 0;
-  const flow = { on: false, waits: false, left: 0, began: -9, due: FLOW_AT, times: 1, level: 0 }; // waits: the dive is still to come (view/flow/flow.js)
+  const flow = { on: false, waits: false, left: 0, began: -9, level: 0, times: 1, next: FLOW_AT[1] }; // waits: the dive is still to come (view/flow/flow.js)
   let held = 0; // seconds of this flight with a hand on a ski...
   let tweaked = 0; // ...and with the feet somewhere they have to be held
   let hand = false; // over one hand
@@ -112,8 +121,8 @@ export function makeScore(s) {
     item.times = combo.times * flow.times;
     item.points = item.base * item.times;
     score.on('scored', item);
-    if (flow.on) flow.left = Math.min(1, flow.left + FLOW_MORE * (kind === 'link' ? 0.25 : 1) * old); // ...and keeps you in flow half as long
-    else if (combo.sum * combo.times >= flow.due) begin();
+    if (flow.on) flow.left = Math.min(1, flow.left + FLOW_MORE * Math.min(1, item.base / FLOW_ASKS[flow.level])); // ...and keeps you in flow half as long
+    climb();
     return item;
   }
 
@@ -122,29 +131,41 @@ export function makeScore(s) {
     if (!combo.on) return;
     combo.sum += Math.round((points * score.by) / 10) * 10;
     count();
+    climb();
   }
 
   function count() {
     combo.times = Math.max(1, Math.floor(combo.kinds));
-    combo.points = combo.sum * combo.times * flow.times;
+    combo.raw = combo.sum * combo.times;
+    combo.points = combo.raw * flow.times;
   }
 
-  function begin() {
+  function reach(level) {
+    flow.level = level;
+    flow.times = FLOW_TIMES[level];
+    flow.next = level < TOP ? FLOW_AT[level + 1] : 0;
+    count();
+  }
+
+  /** Is the combination big enough for the next level? One big jump may take two at once, and then only the higher one is told. */
+  function climb() {
+    let level = flow.level;
+    while (level < TOP && combo.raw >= FLOW_AT[level + 1]) level++;
+    if (level === flow.level) return;
+    if (!flow.on) flow.began = s.time;
     flow.on = true;
     flow.left = 1;
-    flow.began = s.time;
-    flow.times = FLOW_TIMES;
-    count();
-    score.on('flow', null);
+    reach(level);
+    score.on('flow', level);
   }
 
-  function end() {
+  /** All of it is over. What it was worth until now is yours, and the next combination has to earn flow again. */
+  function end(keep = true) {
     if (!flow.on) return;
+    if (keep) bank();
     flow.on = false;
     flow.left = 0;
-    flow.times = 1;
-    flow.due = combo.on ? combo.sum * combo.times * 2 + FLOW_AT : FLOW_AT; // the same combination has to earn it again
-    count();
+    reach(0);
     score.on('flowend', null);
   }
 
@@ -160,9 +181,8 @@ export function makeScore(s) {
     combo.points = points;
     links.fresh();
     score.on('bank', combo);
-    combo.sum = combo.kinds = combo.points = 0;
+    combo.sum = combo.kinds = combo.raw = combo.points = 0;
     combo.times = 1;
-    if (!flow.on) flow.due = FLOW_AT;
     return points;
   }
 
@@ -171,23 +191,21 @@ export function makeScore(s) {
     if (combo.on) {
       combo.on = false;
       score.on('lost', combo);
-      combo.sum = combo.kinds = combo.points = combo.left = 0;
+      combo.sum = combo.kinds = combo.raw = combo.points = combo.left = 0;
       combo.times = 1;
     }
-    end();
-    flow.due = FLOW_AT;
+    end(false);
   }
 
   /** A new run: nothing left of the last one. */
   function reset() {
     links.clear();
     combo.on = false;
-    combo.sum = combo.kinds = combo.count = combo.points = combo.left = score.total = 0;
+    combo.sum = combo.kinds = combo.count = combo.raw = combo.points = combo.left = score.total = 0;
     combo.times = 1;
     known.clear();
     told = 0;
-    end();
-    flow.due = FLOW_AT;
+    end(false);
     s.rush = 0;
   }
 
@@ -259,12 +277,11 @@ export function makeScore(s) {
       if (combo.left <= 0) bank();
     }
     if (flow.on) {
-      if (mode === GROUND) flow.left -= dt / FLOW_LASTS;
+      if (mode === GROUND || (mode === AIR && links.little)) flow.left -= dt / FLOW_LASTS; // hopping about on the flat is no flight
       if (flow.left <= 0) end();
     }
-    flow.level += ((flow.on ? 1 : 0) - flow.level) * Math.min(1, dt * 3);
     // It never goes away in the air: the throw at the lip has counted on those legs.
-    if (flow.on && mode !== DOWN) s.rush = Math.min(1, s.rush + dt / RUSH_IN);
+    if (flow.on && mode !== DOWN) s.rush = Math.min(FLOW_RUSH[flow.level], s.rush + dt / RUSH_IN);
     else if (mode === GROUND) s.rush = Math.max(0, s.rush - dt / RUSH_OUT);
   }
 

@@ -21,6 +21,7 @@ const STANDS = 0.97; // meters from the skis to your middle as they touch down
 const ROOM = 0.55; // seconds of air it takes before leaning means a flip. Less is just a hop
 const ONE_UP = 0.56; // how upright the axis of a cork with a single dip stands
 const ONE_ROOM = 2.4; // and how many seconds of air it takes
+const FASTER = 1.3; // and no more than that is added to a spin that somebody has thrown
 const LONG = 0.7; // seconds on the way to a rail. With more than that there is time to go over, and to steer the spin with your size
 
 const UP = vec(0, 1, 0);
@@ -45,7 +46,7 @@ export function makeFlight() {
     shoulder: 0, // how far a shoulder is dropped, signed
     loose: false, // the bumper has been let go since the lip
     helped: 0, // radians of landing help used up
-    drift: 0, tip: 0, // a badly timed pop tips you slowly back or forward: how fast, how far
+    drift: 0, tip: 0, slowly: 1, // a badly timed pop tips you slowly back or forward: how fast, how far, and slower in flow, where there is more time for it
     smallAt: -1, dropAt: -1, // when you were last small, and last dropped a shoulder
     waiting: false, // no room for a trick yet, but the pop is still to come
     ahead: 0, snap: 0, since: 0, // the skis' head start, what is left to unwind, and since when
@@ -58,7 +59,7 @@ export function makeFlight() {
     dir: 1, wind: 0, leanX: 0, leanY: 0,
     bailed: false, trip: false, vault: false, flat: false, half: false, butter: 0, tips: 0, plant: 0, hand: 0, switched: false,
     from: 0, over: 0, slant: 1, held: false, lean: quat(), // on one hand: how high it began, how far round you are, how steep the snow is, and how you stood before
-    came: vec(), lofted: false, // how you came over the edge, and whether flow has turned that upward (rush.js)
+    came: vec(), quick: 1, lofted: false, // how you came over the edge, how much of that was flow, and whether it has been turned upward (rush.js)
     popError: 0, popped: false, lipSpeed: 0, x: 0, z: 0, high: 0,
     // Rails (railaim.js, railoff.js). The one this flight comes down on, where, which way along it, how far off its line it
     // would be, and how long the legs may be as they get there.
@@ -324,7 +325,8 @@ function throwTrick(s, a) {
   cross(_b, UP, up);
   const sin = length(_b);
   if (sin > 1e-4) {
-    qaxis(_q, _b.x / sin, _b.y / sin, _b.z / sin, Math.atan2(sin, up.y));
+    // The same bend taken faster lays you further over. That is flow, and no reason to come down crooked.
+    qaxis(_q, _b.x / sin, _b.y / sin, _b.z / sin, Math.atan2(sin, up.y) / (a.quick * a.quick));
     qrotate(a.L, _q, a.L);
   }
 }
@@ -340,5 +342,19 @@ export function lateThrow(s, a) {
   }
   if (!a.fromRail) softLip(s, a);
   if (a.waiting) throwTrick(s, a);
+  else if (HELP[s.help].pickGrab && a.thrown && !a.leant && !a.half && !a.planned && !a.wall && !a.butter && !a.plant && a.rail === null) comesOut(s, a);
   else if (a.rail !== null && a.thrown && !a.planned && !a.leant && HELP[s.help].landing > 0) planTurn(s, a, a.wind, a.dir, false, a.turns * RAD);
+}
+
+/** On Cruise a spin ends on a half turn by itself. If the pop has made the jump longer, in flow by a whole second, it has to be another one. */
+function comesOut(s, a) {
+  const time = Math.max(0.1, a.lands - s.airTime);
+  const turning = SLIM * (time + ((TUCK - 1) * s.tuck * s.tuck) / (2 * UNFOLD));
+  const own = Math.abs(a.turns) * RAD + Math.abs(a.snap); // has come round already, or will without a throw
+  const spins = Math.abs(a.L.y) * turning;
+  if (spins < 0.1) return;
+  let goal = Math.max(1, Math.round((own + spins) / Math.PI)) * Math.PI;
+  if (goal - own > spins * FASTER) goal -= Math.PI;
+  const k = Math.max(0, goal - own) / spins;
+  set(a.L, a.L.x * k, a.L.y * k, a.L.z * k);
 }

@@ -301,10 +301,16 @@ export function pipeAt(x, z, out) {
   return false;
 }
 
+let lips = []; // all the pieces that have one...
+let counted = 0; // ...out of so many
 /** The jump whose lip this is, give or take two meters, or null. */
 export function jumpAt(x, z) {
-  for (const p of pieces) {
-    if (!p.lip) continue;
+  if (counted !== pieces.length) {
+    counted = pieces.length;
+    lips = pieces.filter((p) => p.lip);
+  }
+  for (let i = 0; i < lips.length; i++) {
+    const p = lips[i];
     const s = (x - p.lip.x) * p.frame.fx + (z - p.lip.z) * p.frame.fz;
     const t = (z - p.lip.z) * p.frame.fx - (x - p.lip.x) * p.frame.fz;
     if (s > -14 && s < 2 && Math.abs(t) < 9) return p;

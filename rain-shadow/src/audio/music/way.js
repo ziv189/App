@@ -41,6 +41,6 @@ export function highOf(chord, low, count) {
 
 /** What somebody who plays a piece has to know about it: plain things that can be sent from a worker. */
 export const aboutOf = (piece) => ({
-  name: piece.name, bpm: piece.bpm, seconds: secondsOf(piece), layers: piece.layers, way: wayOf(piece),
+  name: piece.name, bpm: piece.bpm, swing: piece.swing ?? 0.5, seconds: secondsOf(piece), layers: piece.layers, way: wayOf(piece),
   drops: piece.drops.map((bar) => (bar * 240) / piece.bpm),
 });

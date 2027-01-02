@@ -9,6 +9,7 @@
 import { registerHooks } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { Ears, makeHand, Sound } from './ears.js';
+import { LONG, SHORT } from '../src/view/flow/when.js';
 
 const nothing = () => {};
 
@@ -102,6 +103,7 @@ function grow(html, root) {
 
 const page = {
   written: 0, // how often a word on the page was set
+  dives: [], diving: 9, // where the camera flew before each of them
   clock: 1000, loop: null, play: null, drawn: 0, warned: [], stage: null, sound: null, pads: [], shaken: [],
   hands: null, // (pad, skier) => {}
   store: new Map(),
@@ -114,7 +116,7 @@ const made = {
     const value = () => ({ value: 0 });
     return (page.stage = {
       scene, camera: new PerspectiveCamera(88, 1.6, 0.08, 12000), also: [], shadows: { every: 1 }, cover: null, mood: 0,
-      film: { threads: value(), shutter: { off: false }, flow: { on: value(), beat: value(), threads: value(), jolt: value(), seed: value(), broken: value(), dark: value() } },
+      film: { threads: value(), shutter: { off: false }, flow: { on: value(), level: value(), time: value(), beat: value(), threads: value(), jolt: value(), seed: value(), broken: value(), dark: value() } },
       renderer: {
         domElement: canvas, info: { render: { drawCalls: 1, triangles: 1 }, memory: { total: 1 } }, backend: { device: { adapterInfo: {} } },
         setAnimationLoop: (fn) => { page.loop = fn; }, setDrawingBufferSize: nothing, hasFeature: () => false, compute: nothing,
@@ -134,11 +136,14 @@ const made = {
   makeFloods: nothing,
   makeBody: () => ({
     group: { position: { x: 0, y: 0, z: 0 } }, all: [], pose: { bones: new Float64Array(16 * 40).map((_, i) => (i % 16 % 5 === 0 ? 1 : 0)) }, load: async () => {}, setPoles(on) { page.poles = on; },
-    echo: { beat: { value: 0 }, left: 0, clear() { this.left = 0; }, leave: nothing, update(...a) { if (a[4]) this.left++; }, hide: nothing, warmUp: nothing },
+    echo: { beat: { value: 0 }, level: { value: 1 }, left: 0, clear() { this.left = 0; }, leave: nothing, update(...a) { if (a[4]) this.left++; }, hide: nothing, warmUp: nothing },
     update(shot) { Object.assign(this.group.position, shot.p); },
   }),
-  makeBlocks: () => ({ mesh: {}, clear: nothing, land: nothing, update: nothing }),
-  makeDive: () => ({ fan: null, hides: (t, shots) => t > shots.iris && t < shots.out, draw: () => { page.dived = (page.dived || 0) + 1; }, load: async () => {}, warmUp: nothing }),
+  makeBlocks: () => ({ mesh: {}, level: { value: 1 }, clear: nothing, land: nothing, update: nothing }),
+  makeDives: () => {
+    const dive = (into) => ({ into, LONG, SHORT, hides: (t, shots) => t > shots.iris && t < shots.out, draw: (t) => { if (t < page.diving) page.dives.push(into); page.diving = t; } });
+    return { fan: null, of: [null, null, dive('goggles'), dive('star'), dive('crown')], load: async () => {}, warmUp: nothing };
+  },
   makeAbove: ({ show, pick }) => (page.above = { on: false, pick, whole: nothing, fit: nothing, start() { this.on = true; }, stop() { this.on = false; }, update() { show(0, 0, 900); } }),
   makeSheet: ({ go, skier, found, best }) => (page.sheet = { go, open: () => { page.home = skier()?.home; found('sleeve'); best('lanes'); }, prepare: () => skier(), step: nothing, other: nothing, back: nothing, move: () => true, type: nothing }),
   makeChip: () => ({ tells: false, waiting: 0, answers: () => true, time: (draw) => draw() }),
@@ -150,7 +155,7 @@ const STANDS = {
   'view/stage.js': ['makeStage'], 'view/ground.js': ['makeGround'], 'view/forest.js': ['makeForest'], 'view/things.js': ['makeThings'], 'view/movers.js': ['makeMovers'],
   'view/tracks.js': ['makeTracks'], 'view/spray.js': ['makeSpray'], 'view/marker.js': ['makeMarker'], 'view/body.js': ['makeBody'], 'view/above.js': ['makeAbove'],
   'view/real/air.js': ['makeWeather'], 'view/real/floods.js': ['makeFloods'], 'view/real/files.js': ['arrived', 'fetchAll'], 'view/flow/blocks.js': ['makeBlocks'],
-  'view/flow/dive.js': ['makeDive'], 'ui/sheet.js': ['makeSheet'], 'perf/stills.js': ['makeChip', 'makeStills'], 'perf/machine.js': ['meetMachine', 'askChipName'],
+  'view/flow/dives.js': ['makeDives'], 'ui/sheet.js': ['makeSheet'], 'perf/stills.js': ['makeChip', 'makeStills'], 'perf/machine.js': ['meetMachine', 'askChipName'],
 };
 
 /** What a few of our own files would tell nobody else. */

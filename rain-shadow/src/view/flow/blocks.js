@@ -3,17 +3,18 @@
 // place where you are going to come down. All of it is one draw of a few dozen squares.
 
 import * as THREE from 'three/webgpu';
-import { Fn, If, abs, floor, instanceIndex, max, min, mix, positionGeometry, screenCoordinate, screenSize, select, smoothstep, uniform, uniformArray, uv, varying, vec3 } from 'three/tsl';
+import { Fn, If, abs, float, floor, instanceIndex, max, min, mix, positionGeometry, screenCoordinate, screenSize, select, smoothstep, uniform, uniformArray, uv, varying, vec3 } from 'three/tsl';
 import * as W from '../../sim/world.js';
 import { makeRandom } from '../../sim/random.js';
 import { chance2 } from './dots.js';
-import { EDGE } from './eye.js';
+import { EDGE, EMBER, rainbow } from './eye.js';
 
 const BLOCKS = 12;
 const MARKS = 12;
 const ALL = BLOCKS + MARKS;
 const LASTS = 0.42; // seconds, the longest
 const MANY = { stomped: 12, clean: 9, 'hand drag': 6, sketchy: 4 };
+const FEW = 0.6; // of them in the first level
 const TINY = 0.022; // the size of a mark, as a share of the height of the picture
 const CORNERS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
 
@@ -24,9 +25,11 @@ export function makeBlocks(scene) {
   const look = uniformArray(lists.look, 'vec4'); // 0 net, 1 cross, 2 corner, 3 T, then whether it is there, how cold, how wide
   const right = uniform(new THREE.Vector3(1, 0, 0));
   const up = uniform(new THREE.Vector3(0, 1, 0));
+  const level = uniform(1); // of flow, 1 to 4
 
   const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
   const mine = varying(look.element(instanceIndex), 'blockLook');
+  const own = varying(float(instanceIndex), 'blockOwn');
   m.positionNode = Fn(() => {
     const a = at.element(instanceIndex);
     const q = positionGeometry.xy.mul(a.w).toVar();
@@ -49,7 +52,11 @@ export function makeBlocks(scene) {
       const post = select(l.x.lessThan(1.5).or(l.x.greaterThan(2.5)), abs(q.x), abs(q.x.add(edge)));
       min(level, post).greaterThan(thin).discard();
     });
-    return mix(vec3(1.7, 1.85, 2.2), EDGE.mul(2), l.z);
+    // White and gray, then white and blue, then some of them glow like embers, and in the end each has a color of its own.
+    const other = floor(own.add(0.5)).mul(0.618).fract().toVar();
+    const cold = mix(EDGE.mul(2), vec3(1, 1.05, 1.15), smoothstep(2, 1, level));
+    const c = mix(mix(vec3(1.7, 1.85, 2.2), cold, l.z), EMBER.mul(2.4), smoothstep(2, 3, level).mul(other.greaterThan(0.6).select(0.85, 0)));
+    return mix(c, rainbow(other).mul(1.9).add(0.15), smoothstep(3, 4, level).mul(0.85));
   })();
   m.userData.sharp = 0.5; // no blur, like the skiers who stay behind
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m);
@@ -65,12 +72,11 @@ export function makeBlocks(scene) {
   const spot = new THREE.Vector3();
 
   return {
-    mesh,
-    off: false,
+    mesh, level,
 
     /** You are down, this well. `s` is the skier. */
     land(s, grade) {
-      const many = MANY[grade] ?? 4;
+      const many = Math.round((MANY[grade] ?? 4) * Math.min(1, FEW + (1 - FEW) * (level.value - 1)));
       const l = Math.hypot(s.v.x, s.v.z) || 1;
       const fx = s.v.x / l;
       const fz = s.v.z / l;

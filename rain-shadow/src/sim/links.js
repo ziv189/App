@@ -103,6 +103,8 @@ export function makeLinks(s) {
       allNew();
       slides = 0;
     },
+    /** Is this flight one of these, a hop, over a hand, off the tips, and no jump? */
+    get little() { return off !== ''; },
     /** Was the flight that just ended one of these, and no jump? */
     small: () => off !== '' && (off !== 'hop' || s.last.air < SMALL),
 

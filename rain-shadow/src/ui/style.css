@@ -16,6 +16,9 @@
   --sand: #e7d8b8; /* the same paper on the side where somebody spilled the tea */
   --pencil: #3c4650;
   --flow: #0f43c9; /* nothing else is blue */
+  --gray: #4b5763; /* the first level of flow, before there is any color in it... */
+  --hot: #c8360a; /* ...the third... */
+  --all: #d32a3c, #cf7a00, #2f9a3a, #0f7fc9, #6a3fd0, #c42f9a; /* ...and the fourth has every color there is */
 }
 
 * { box-sizing: border-box; min-width: 0; }
@@ -39,26 +42,48 @@ body[data-side='sand'] { --haze: rgb(196 188 181); }
 body[data-side='sand'] #numbers { color: var(--snow); } /* the dune is dark down there */
 #numbers { position: fixed; left: 5vw; bottom: 5vh; margin: 0; font-variant-numeric: tabular-nums; white-space: pre; pointer-events: none; }
 
-/* The points (points.js), under the line. */
-#points { --run: clamp(21px, 2.8vw, 52px); position: relative; font-variant-numeric: tabular-nums; text-shadow: 0 0 2px var(--haze), 0 0 4px var(--haze), 0 0 6px var(--haze), 0 0 9px var(--haze), 0 0 9px var(--haze), 0 0 14px var(--haze); }
+/* The points (points.js), under the line. Every level of flow has its color, and --next is the one the thin line leads to. */
+#points { --run: clamp(21px, 2.8vw, 52px); --now: currentColor; --next: var(--gray); position: relative; font-variant-numeric: tabular-nums; text-shadow: 0 0 2px var(--haze), 0 0 4px var(--haze), 0 0 6px var(--haze), 0 0 9px var(--haze), 0 0 9px var(--haze), 0 0 14px var(--haze); }
+#points[data-level='1'] { --now: var(--gray); --next: var(--flow); }
+#points[data-level='2'] { --now: var(--flow); --next: var(--hot); }
+#points[data-level='3'] { --now: var(--hot); --next: linear-gradient(90deg, var(--all)); }
+#points[data-level='4'] { --now: linear-gradient(90deg, var(--all)); }
 #points p { margin: 0; white-space: pre; transition: opacity 0.15s; }
 #points :is(.did, .total) { min-height: 1.3em; line-height: 1.3; font-size: clamp(13px, 1.2vw, 23px); }
+#points .did b { display: inline-block; font-weight: 800; transform-origin: 30% 70%; }
 #points .run { min-height: 1.15em; font-weight: 800; font-size: var(--run); line-height: 1.15; }
-#points .run b { display: inline-block; font-weight: 800; white-space: pre; }
-#points .times { margin-left: 0.32em; transform-origin: 0 70%; }
+#points .run b { display: inline-block; font-weight: 800; white-space: pre; transition: color 0.3s; }
+#points .times { margin-left: 0.28em; transform-origin: 0 70%; }
 #points .times:empty { display: none; }
-#points > i { display: block; width: calc(var(--run) * 5.6); height: 2px; margin-top: 4px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; }
-#points > .fill { height: 2px; margin-top: 3px; background: var(--flow); }
-#points > .clock.low, #points.flow > .clock.low { background: var(--orange); }
-#points .flowing { position: absolute; left: calc(var(--run) * 5.6 + 0.5em); margin-top: -0.95em; opacity: 0; color: var(--flow); font-weight: 800; font-size: clamp(14px, 1.3vw, 20px); line-height: 1; }
+#points > i { display: block; width: calc(var(--run) * 5.6); height: 2px; margin-top: 4px; background: var(--now); transform: scaleX(0); transform-origin: 0 50%; }
+#points > .fill { height: 3px; margin-top: 3px; background: var(--next); }
+#points > .clock { background: currentColor; }
+#points.flow > .clock { background: var(--now); }
+#points > .clock.low { background: var(--orange); }
+#points[data-level='3'] > .clock.low { background: var(--ink); } /* orange on orange says nothing */
+/* Flow, and a stroke for every level, one beside the other. Under them the time that is left. */
+#points .flowing { position: absolute; left: calc(var(--run) * 5.6 + 0.6em); margin-top: -0.74em; opacity: 0; display: flex; align-items: baseline; gap: 0.16em; color: var(--ink); font-weight: 800; font-size: clamp(14px, 1.3vw, 22px); line-height: 1; }
+#points .flowing span { margin-right: 0.16em; }
+#points .flowing b { width: 0.22em; height: 0.72em; background: var(--gray); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.25s cubic-bezier(0.3, 1.7, 0.6, 1); }
+#points .flowing .l2 { background: var(--flow); }
+#points .flowing .l3 { background: var(--hot); }
+#points .flowing .l4 { background: linear-gradient(0deg, var(--all)); }
+#points:is([data-level='1'], [data-level='2'], [data-level='3'], [data-level='4']) .l1,
+#points:is([data-level='2'], [data-level='3'], [data-level='4']) .l2,
+#points:is([data-level='3'], [data-level='4']) .l3,
+#points[data-level='4'] .l4 { transform: none; }
+#points .rest { position: absolute; left: 0; bottom: -0.3em; width: 100%; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; }
 #points .total { margin-top: 0.55em; }
 #points .top { font-size: clamp(12px, 0.98vw, 19px); opacity: 0.72; }
 #points.flow .flowing { opacity: 1; }
-#points.flow :is(.run, .clock) { color: var(--flow); }
-#points.flow > .fill { height: 4px; }
+#points.lost .flowing { opacity: 0; }
+#points[data-level='1'] .run { color: var(--gray); }
+#points[data-level='2'] .run { color: var(--flow); }
+#points[data-level='3'] .run { color: var(--hot); }
+#points[data-level='4'] .run b { color: oklch(0.56 0.21 calc(var(--n, 9) * 38 + 20)); } /* every figure another color */
 #points.record .top { opacity: 1; font-weight: 800; }
 #points .did.new { animation: come 0.14s ease-out; }
-#points .times.up { animation: up 0.24s ease-out; }
+#points :is(.times, .by).up { animation: up 0.24s ease-out; }
 #points.yours .run { animation: yours 0.3s ease-out; }
 /* A lost combination falls apart, letter by letter. */
 #points.lost .run b { animation: down 0.85s cubic-bezier(0.5, 0, 0.9, 0.6) both; animation-delay: calc(var(--n, 9) * 18ms); }

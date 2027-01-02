@@ -30,6 +30,7 @@ export function shape(k) {
 }
 
 export function build(k) {
+  k.narrow({ x0: 1100, x1: 1335, z0: ARENA.z - 45, z1: ARENA.z + 45 }); // the stands, the tower and the arch
   kicker(k, { name: 'The Cherry', x: CHERRY.x, z: CHERRY.z, faces: ARENA.faces, gap: 22, lip: 25, r: 18, half: 4.5, deck: 5, land: 7, flat: 9, round: 24, down: DOWN, fade: 34, side: 3 });
   // Whoever holds his course straight through the finish and over the road finds a gap in the trees.
   k.clear({ path: [[1096, 3303], [1000, 3302], [900, 3290], [806, 3277], [740, 3270]], half: 7 });

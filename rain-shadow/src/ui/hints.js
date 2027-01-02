@@ -25,7 +25,8 @@ const WORDS = {
   rail: { keys: 'A rail: ski straight at it, hold Space, let go just before it.', pad: 'A rail: ski straight at it, squeeze, let go just before it.' },
   links: { keys: 'The black line is your time. Turn, hop or slash, and it fills up.', pad: 'The black line is your time. Turn, hop or slash, and it fills up.' },
   press: { keys: 'S and Down together: up on your tails.', pad: 'Both sticks back: up on your tails.' },
-  flow: { keys: 'Fill the blue line: in flow, everything counts three times.', pad: 'Fill the blue line: in flow, everything counts three times.' },
+  flow: { keys: 'Fill the gray line: in flow, everything counts three times.', pad: 'Fill the gray line: in flow, everything counts three times.' },
+  higher: { keys: 'Now the blue line: flow piles up. Next is five times.', pad: 'Now the blue line: flow piles up. Next is five times.' },
 };
 /** What is taught before a lip, one thing for every jump. */
 const JUMPS = ['pop', 'spin', 'grab', 'flip'];
@@ -108,10 +109,11 @@ export function makeHints(skier, devices, { score = null, known = new Set(), lea
     if (!has('rail') && skier.v && railAhead()) return say('rail');
     if (!score || !has('pop')) return ''; // one thing after another
     const { combo, flow } = score;
+    if (combo.on && flow.level === 1 && !has('higher') && skier.time - flow.began > 3) return say('higher');
     if (combo.on && !flow.on) {
       if (!has('links')) return combo.left < 0.75 ? say('links') : '';
       if (!has('press') && combo.left < 0.8) return say('press');
-      if (!has('flow') && combo.sum * combo.times > flow.due * 0.2) return say('flow');
+      if (!has('flow') && combo.raw > flow.next * 0.2) return say('flow');
     }
     return '';
   }
@@ -139,6 +141,7 @@ export function makeHints(skier, devices, { score = null, known = new Set(), lea
     text(dt) {
       if (skier.pressed > 0.5) done('press');
       if (score?.flow.on) done('flow');
+      if (score?.flow.level > 1) done('higher');
       // Without this one key a jump takes half a minute, with it eight seconds. So it is said once, as soon as
       // you roll out for a while or are taken back without asking.
       if (out >= 0) out += dt;

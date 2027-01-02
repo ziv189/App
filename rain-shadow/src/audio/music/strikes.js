@@ -145,3 +145,100 @@ export function sag() {
   }
   return finish(x);
 }
+
+// ------------------------------------------------------------------------- what only the higher levels of flow have
+
+/** A filter with memory, set as it goes: what it lets through, for noise that has to move. */
+function band() {
+  let s1 = 0;
+  let s2 = 0;
+  return (x, hz, q) => {
+    const g = Math.tan((Math.PI * hz) / RATE);
+    const a = 1 / (1 + g * (g + 1 / q));
+    const v1 = a * (s1 + g * (x - s2));
+    const v2 = s2 + g * v1;
+    s1 = 2 * v1 - s1;
+    s2 = 2 * v2 - s2;
+    return v1 / q;
+  };
+}
+
+/** Blood, as a doctor hears it through the skin: one push of it past your ear, up at once and slowly down, and a smaller one behind it. */
+export function blood(random) {
+  const x = blank(0.72);
+  const near = band();
+  const far = band();
+  let turn = 0;
+  for (let i = 0; i < x.length; i++) {
+    const t = i / RATE;
+    const push = Math.min(1, t / 0.07) * Math.exp(-Math.max(0, t - 0.07) / 0.13);
+    const after = t < 0.3 ? 0 : 0.42 * Math.min(1, (t - 0.3) / 0.05) * Math.exp(-Math.max(0, t - 0.35) / 0.12);
+    const goes = push + after; // how fast it runs, and so how high it sounds and how loud
+    const noise = random() * 2 - 1;
+    turn += (TAU * (52 + 26 * goes)) / RATE;
+    x[i] = goes * (near(noise, 170 + 520 * goes, 2.2) + 0.5 * far(noise, 420 + 1250 * goes, 1.6) + 0.55 * Math.sin(turn));
+  }
+  return finish(x, 0.2);
+}
+
+/** One breath in, through an open mouth: two rings of a throat that get higher as the lungs fill up. */
+export function breath(random) {
+  const x = blank(1.1);
+  const throat = band();
+  const teeth = band();
+  const air = band();
+  for (let i = 0; i < x.length; i++) {
+    const p = i / x.length;
+    const loud = Math.sin(Math.PI * p ** 1.5) ** 1.3 * (1 + 0.12 * Math.sin(TAU * 23 * p) * (1 - p)); // it shakes a little as it begins
+    const noise = random() * 2 - 1;
+    x[i] = loud * (throat(noise, 520 + 520 * p, 3) + 0.8 * teeth(noise, 1500 + 900 * p, 2.6) + 0.35 * air(noise, 4200 + 1800 * p, 0.9));
+  }
+  return finish(x, 0.06);
+}
+
+/** One thread of light: a string that is hardly there and then grows and grows. The higher rings come in last. */
+function thread(note, random) {
+  const x = blank(2.5);
+  const w = (TAU * 440 * 2 ** ((note - 69) / 12)) / RATE;
+  for (const k of [1, 2, 3, 4, 5, 6, 8]) {
+    // Two of every ring, a hair apart, so that they drift into each other and out again.
+    for (const apart of [-0.0009, 0.0011]) {
+      const turn = w * k * (1 + apart * (0.5 + random()));
+      const c = 2 * Math.cos(turn);
+      const from = random() * TAU;
+      let y0 = Math.sin(from - turn);
+      let y1 = Math.sin(from);
+      let v = 0;
+      let step = 0;
+      const curve = (i) => ((i / x.length) ** (0.35 * (k - 1)) * (0.25 + 0.75 * (i / x.length) ** 1.2) * Math.min(1, i / (0.06 * RATE))) / k ** 1.15;
+      for (let i = 0; i < x.length; i++) {
+        if ((i & 255) === 0) step = (curve(i + 256) - (v = curve(i))) / 256; // how loud it is, worked out now and then
+        x[i] += y1 * v;
+        v += step;
+        const y = c * y1 - y0;
+        y0 = y1;
+        y1 = y;
+      }
+    }
+  }
+  return finish(x, 0.02);
+}
+export const THREADS = { threadLow: 48, threadMid: 62, threadHigh: 76 }; // the notes they are drawn at
+export const threadLow = (random) => thread(THREADS.threadLow, random);
+export const threadMid = (random) => thread(THREADS.threadMid, random);
+export const threadHigh = (random) => thread(THREADS.threadHigh, random);
+
+export const THROB = 45; // the note of it, the A two octaves under the one everybody tunes to
+
+/** A short low string that is plucked and dulled at once: what drives you on the third level. */
+export function throb() {
+  const x = blank(0.34);
+  const w = (TAU * 440 * 2 ** ((THROB - 69) / 12)) / RATE;
+  for (let i = 0; i < x.length; i++) {
+    const t = i / RATE;
+    let y = 0;
+    for (let k = 1; k <= 9; k++) y += (Math.sin(w * k * i) * Math.exp(-t * (7 + 5 * k))) / k ** 0.8;
+    x[i] = Math.tanh(1.6 * y);
+  }
+  return finish(x);
+}

@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ride } from '../tools/try.mjs';
-import { CLOCK, FLOW_AT, FLOW_TIMES, makeScore, worth, difficulty } from '../src/sim/score.js';
+import { CLOCK, FLOW_AT, FLOW_LASTS, FLOW_TIMES, makeScore, worth, difficulty } from '../src/sim/score.js';
 
 function paper() {
   const hand = () => ({ hold: 0 });
@@ -18,7 +18,7 @@ function run() {
   const s = paper();
   const score = makeScore(s);
   const heard = [];
-  score.on = (type, item) => heard.push([type, type === 'scored' ? { ...item } : type === 'flow' || type === 'flowend' ? null : item.points]);
+  score.on = (type, item) => heard.push([type, type === 'scored' ? { ...item } : type === 'flow' ? item : type === 'flowend' ? null : item.points]);
   const wait = (seconds) => {
     for (let i = 0; i < seconds * 240; i++) {
       s.time += 1 / 240;
@@ -41,7 +41,13 @@ function run() {
     Object.assign(s.last, { air, degrees, popError: pop });
     score.tell('land', 1, grade, name);
   };
-  return { s, score, heard, wait, jump };
+  /** Double corks, every one with another name, until the combination has come this far. */
+  let corks = 0;
+  const until = (level) => {
+    for (let i = 0; score.flow.level < level && i < 60; i++) jump(`Double cork ${corks++}`, { degrees: 1080, flips: 2, dir: i % 2 ? -1 : 1, air: 2.4 });
+    assert.equal(score.flow.level, level);
+  };
+  return { s, score, heard, wait, jump, until };
 }
 
 test('p.57 difficulty: 10 for every 180, 25, 35, 45 for the flips, 10 for switch', () => {
@@ -100,14 +106,13 @@ test('on the snow the clock runs, and links wind it up again', () => {
 });
 
 test('a fall takes the combination and the flow, but not what is already yours', () => {
-  const { jump, wait, score, s } = run();
+  const { jump, wait, score, s, until } = run();
   jump('Left 360', { degrees: 360 });
   wait(CLOCK + 1);
   const mine = score.total;
-  for (const [i, dir] of [1, -1, 1].entries()) jump(`Double cork ${i}`, { degrees: 1080, flips: 2, dir, air: 2.4 });
-  assert.ok(score.flow.on);
-  wait(3);
-  assert.equal(s.rush, 1);
+  until(2);
+  wait(4);
+  assert.ok(score.flow.on && s.rush === 1.5);
   score.tell('fall', 3, 'heading', 0);
   assert.equal(score.total, mine);
   assert.equal(score.flow.on, false);
@@ -116,30 +121,76 @@ test('a fall takes the combination and the flow, but not what is already yours',
   assert.equal(score.total, mine);
 });
 
-test('flow: past the limit, three times the points, and it ends by itself', () => {
-  const { jump, wait, score, heard, s } = run();
-  const names = ['Left 540', 'Right 720', 'Back flip', 'Left cork 720'];
-  for (const [i, name] of names.entries()) jump(name, { degrees: [540, 720, 360, 720][i], flips: [0, 0, 1, 1][i], dir: i % 2 ? -1 : 1, air: 2 });
-  assert.ok(score.combo.sum * score.combo.times > FLOW_AT);
-  assert.equal(heard.filter(([t]) => t === 'flow').length, 1);
-  assert.equal(score.combo.points, score.combo.sum * score.combo.times * FLOW_TIMES);
-  wait(40);
+test('flow piles up: 50,000, 150,000, 400,000 and a million before flow, three, five, ten and twenty times, and everything a tenth faster each', () => {
+  const { score, heard, wait, until, s } = run();
+  assert.deepEqual([score.flow.level, score.flow.times, score.flow.next], [0, 1, 50000]);
+  for (const [level, [from, times, next, rush]] of [[50000, 3, 150000, 1], [150000, 5, 400000, 1.5], [400000, 10, 1000000, 2], [1000000, 20, 0, 2.5]].entries()) {
+    until(level + 1);
+    const { combo, flow } = score;
+    assert.deepEqual([flow.times, flow.next, flow.on, flow.left], [times, next, true, 1]);
+    assert.ok(combo.raw >= from && combo.raw === combo.sum * combo.times, `${combo.raw} at level ${level + 1}`);
+    assert.equal(combo.points, combo.raw * times);
+    wait(2.6);
+    assert.equal(s.rush, rush);
+  }
+  assert.deepEqual(heard.filter(([t]) => t === 'flow').map(([, level]) => level), [1, 2, 3, 4]);
+});
+
+test('two levels at once are told once, and only the higher one', () => {
+  const { score, heard, jump } = run();
+  score.by = 60;
+  jump('Double cork', { degrees: 1080, flips: 2, air: 2.4 });
+  assert.ok(score.flow.level >= 2);
+  assert.deepEqual(heard.filter(([t]) => t === 'flow'), [['flow', score.flow.level]]);
+});
+
+test('flow runs out: what is running is yours with it, and then all of it is over', () => {
+  const { score, heard, wait, until, s, jump } = run();
+  until(2);
+  const { raw } = score.combo;
+  s.switched = true; // something that keeps the combination alive, and not flow
+  for (let i = 0; i < 60 && score.flow.on; i++) {
+    s.dragL = i % 2;
+    wait(1);
+  }
   assert.equal(score.flow.on, false);
+  assert.ok(score.total >= raw * 5, `${score.total} from ${raw}`);
+  assert.deepEqual([score.flow.level, score.flow.times, score.flow.next], [0, 1, FLOW_AT[1]]);
   assert.equal(heard.filter(([t]) => t === 'flowend').length, 1);
-  wait(5);
+  jump('Left 360', { degrees: 360 });
+  assert.equal(score.combo.points, score.combo.raw, 'and the next one begins without it');
+  s.switched = false;
+  s.dragL = 0;
+  wait(10);
   assert.equal(s.rush, 0);
 });
 
-test('flow does not live on one easy jump and the marker', () => {
-  const { jump, wait, score } = run();
-  for (const [i, dir] of [1, -1, 1].entries()) jump(`Double cork ${i}`, { degrees: 1080, flips: 2, dir, air: 2.4 });
-  assert.ok(score.flow.on);
-  for (let lap = 0; lap < 30 && score.flow.on; lap++) {
-    wait(5);
-    score.tell('back', 0);
-    jump('Left 360', { degrees: 360 });
+test('no level lives on one easy jump and the marker, or on all the small things in turn', () => {
+  for (const level of [1, 2, 3, 4]) {
+    const { jump, wait, score, until } = run();
+    until(level);
+    for (let lap = 0; lap < 30 && score.flow.on; lap++) {
+      wait(5);
+      score.tell('back', 0);
+      jump('Left 360', { degrees: 360 });
+    }
+    assert.equal(score.flow.on, false, `the marker, level ${level}`);
+
+    const small = run();
+    small.until(level);
+    const { s } = small;
+    const things = [{ pressed: 1, pressing: -1 }, { dragL: 1 }, { pressed: 1, pressing: 1 }, { dragL: 1, dragR: 1 }, { switched: true }, { hard: 1 }];
+    let seconds = 0;
+    for (; seconds < 200 && small.score.flow.on; seconds++) {
+      const thing = things[seconds % things.length];
+      const before = Object.fromEntries(Object.keys(thing).map((k) => [k, s[k]]));
+      Object.assign(s, thing);
+      small.wait(0.8);
+      Object.assign(s, before);
+      small.wait(0.2);
+    }
+    assert.ok(seconds < FLOW_LASTS * 2.2, `the small things, level ${level}: ${seconds} s`);
   }
-  assert.equal(score.flow.on, false);
 });
 
 test('nobody flies into the gorge with a combination and keeps it', () => {

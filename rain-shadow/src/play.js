@@ -86,7 +86,7 @@ export function makePlay(stage) {
 
   score.on = (type, item) => {
     cheer.tell(type, item);
-    flow.tell(type);
+    flow.tell(type, item);
     for (let i = 0; i < counters.length; i++) counters[i](type, item, score);
   };
 
@@ -261,7 +261,7 @@ export function makePlay(stage) {
       most.near = level >= 2 ? NEAR * 0.6 : NEAR;
       most.fine = level >= 2 ? FINE * 0.5 : FINE;
       stage.film.shutter.off = level >= 3;
-      if (body.echo) body.echo.most = [10, 8, 5, 0][level];
+      if (body.echo) body.echo.share = [1, 0.8, 0.5, 0][level];
       flow.fewer = level >= 2;
     },
 

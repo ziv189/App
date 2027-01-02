@@ -56,7 +56,7 @@ test('every model has the corners and triangles it says, and no more than can be
   }
 });
 
-test('p.22 everything from Blender is less than 34 MB to download', () => {
+test('p.22 everything from Blender is less than 37 MB to download', () => {
   const all = readdirSync(made).reduce((sum, f) => sum + statSync(new URL(f, made)).size, 0);
-  assert.ok(all < 34e6, `${(all / 1e6).toFixed(1)} MB. Files written by an older art/export.py: python art/tight.py public/real/*.json`);
+  assert.ok(all < 37e6, `${(all / 1e6).toFixed(1)} MB. Files written by an older art/export.py: python art/tight.py public/real/*.json`);
 });

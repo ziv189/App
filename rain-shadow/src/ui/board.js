@@ -12,6 +12,7 @@ import { nice } from './points.js';
 import { mark, nth, tableOf } from './runs.js';
 
 export const ROWS = 8;
+const running = (points, times) => (times > 1 ? `${nice(points)} ×${times}` : nice(points));
 const WAIT = 200; // ms
 const STAYS = 60000;
 
@@ -46,22 +47,24 @@ export function makeBoard(score, event, { name = 'The Bake-Off', now = () => per
       if (t - looked < WAIT) return board;
       looked = t;
       const e = event.now;
-      const points = Math.round(score.combo.on ? score.combo.points : 0);
+      // What is running is written as on the screen: before flow, and beside it what flow makes of it.
+      const points = Math.round(score.combo.on ? score.combo.raw : 0);
+      const times = points > 0 ? score.flow.times : 1;
       if (e) {
-        const key = `${e.key} ${e.run} ${e.going} ${e.marks} ${e.going ? points : ''}`;
+        const key = `${e.key} ${e.run} ${e.going} ${e.marks} ${e.going ? points : ''} ${times}`;
         if (key === was) return board;
         const done = e.marks[e.run - 1] !== null && e.marks[e.run - 1] !== undefined;
         const rows = e.marks.map((m, i) => [`Run ${i + 1}`, mark(m), i === e.run - 1]);
         if (done) rows.push(['The judges', e.parts.judges.join('  '), false]);
         if (e.marks[0] !== null) rows.push(['Best', `${mark(e.best)}, ${nth(e.place)}`, false]);
-        put(key, `${e.name}, run ${e.run} of 3`, e.going ? nice(points) : done ? mark(e.marks[e.run - 1]) : 'The judges think', rows);
+        put(key, `${e.name}, run ${e.run} of 3`, e.going ? running(points, times) : done ? mark(e.marks[e.run - 1]) : 'The judges think', rows);
       } else if (t - endedAt < STAYS) {
         const { last } = event;
         const key = `end ${last.key} ${endedAt}`;
         if (key !== was) put(key, last.name, last.place === 1 ? 'You won it' : `${nth(last.place)} of eight`, tableOf(last).map((r) => [`${r.place}  ${r.name}`, mark(r.best), r.you]));
       } else {
-        const key = `free ${points} ${score.total} ${score.best}`;
-        if (key !== was) put(key, name, nice(points || score.total), [['Your best combination', nice(score.best), false]]);
+        const key = `free ${points} ${times} ${score.total} ${score.best}`;
+        if (key !== was) put(key, name, running(points || score.total, times), [['Your best combination', nice(score.best), false]]);
       }
       return board;
     },

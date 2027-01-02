@@ -19,14 +19,15 @@ export const LIMITS = {
   unreal: { name: 'Unreal', pop: 5.5, spin: 950, save: 35, legs: 3.2 },
 };
 
-// In flow (score.js) everything on the snow goes a fifth faster, and the legs push harder and take more.
+// In flow (score.js) everything on the snow goes a fifth faster, and the legs push harder and take more. That is the first
+// level, and on the next ones it is one and a half times, twice and two and a half times as much of all three.
 export const FLOW = { speed: 1.2, pop: 1.5, legs: 2.4 };
 
-/** What legs take and push now, next to what they do on Real. `s.rush` is how much of the flow you have, 0 to 1. */
+/** What legs take and push now, next to what they do on Real. `s.rush` is how much of the flow you have, 0 to 2.5. */
 export const legsOf = (s) => LIMITS[s.limit].legs * (1 + (FLOW.legs - 1) * s.rush);
 
-/** How many m/s the best pop is worth now. */
-export const popOf = (s) => LIMITS[s.limit].pop + FLOW.pop * s.rush;
+/** How many m/s the best pop is worth now. Nearly standing still there is no flow in it, or you would go straight up and come down crooked. */
+export const popOf = (s) => LIMITS[s.limit].pop + FLOW.pop * s.rush * Math.min(1, Math.max(0, (s.speed - 2) / 4));
 
 // p.45, "Control help". About thumbs, separate from the physics limit.
 export const HELP = {

@@ -8,6 +8,7 @@
 
 import { makeFilter } from '../knobs.js';
 import { makeNeedles } from '../shorts.js';
+import { PING } from './strikes.js';
 import { TRACKS } from './way.js';
 import { makePlayer } from './player.js';
 import { gain } from './tone.js';
@@ -15,6 +16,9 @@ import { gain } from './tone.js';
 const EXTRAS = {
   heart: { of: 3, side: 0 }, sub: { of: 2, side: 0 }, boot: { of: 2, side: 0 }, boom: { of: 1, side: 0 },
   crackle: { of: 2, side: 0.4 }, climb: { of: 1, side: 0 }, crash: { of: 2, side: 0.15 },
+  // only for the higher levels of flow
+  blood: { of: 3, side: 0.12 }, breath: { of: 1, side: 0 }, throb: { of: 3, side: 0.08 }, ping: { of: 8, side: 0.62 },
+  threadLow: { of: 4, side: 0.3 }, threadMid: { of: 6, side: 0.55 }, threadHigh: { of: 6, side: 0.75 },
 };
 export const OPEN = 18000;
 
@@ -79,6 +83,8 @@ export function makeMixer(ctx, drawings, to) {
     },
     /** One of the extras. `db` is its peak before the limiter. */
     hit: (name, when, db, speed = 1, bright = OPEN) => needles.play(needles[name], when, gain(db), speed, bright, -1),
+    /** A small bell on a note, in the left ear (0) or in the right one (1). */
+    glass: (when, db, note, side) => needles.play(needles.ping, when, gain(db), 2 ** ((note - PING) / 12), 9000, side),
     quiet: (name, when) => needles.stop(needles[name], when),
   };
   return mixer;

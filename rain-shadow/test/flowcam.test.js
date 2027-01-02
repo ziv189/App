@@ -6,15 +6,17 @@ import assert from 'node:assert/strict';
 import { ride } from '../tools/try.mjs';
 import { makeShot, takeShot } from '../src/sim/shot.js';
 import { fitLens, makeGlide } from '../src/view/glide.js';
+import { WIDER } from '../src/view/flow/flow.js';
 import { height, treeAt } from '../src/sim/world.js';
 import { inPicture, hidden, triple } from './lens.js';
 
 const LINES = { pour: 9, starters: 20, mains: 17, flambe: 24, potluck: 28 };
 
 /** Every jump over a second: how near the lens comes to things, and from when on the landing is in the picture. */
-function film(place, seconds, steady) {
+function film(place, seconds, level, steady) {
   const camera = { fov: 60, aspect: 1, position: triple(), rotation: triple(), updateMatrixWorld() {}, updateProjectionMatrix() {} };
   fitLens(camera, 1600, 1000);
+  if (!steady) camera.fov = (Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (1 + WIDER[level])) * 360) / Math.PI;
   const glide = makeGlide(camera);
   glide.steady = steady;
   const shot = makeShot();
@@ -24,7 +26,7 @@ function film(place, seconds, steady) {
   ride({
     place, seconds, pop: true, help: 'session',
     hands(pad, s) {
-      s.rush = 1;
+      s.rush = 0.5 + level / 2;
       glide.flow = 1;
       if (step++ % 4) return;
       takeShot(shot, s);
@@ -57,10 +59,10 @@ function film(place, seconds, steady) {
   return jumps;
 }
 
-for (const place in LINES) {
-  test(`${place}, in flow: you, the landing and nothing in the way`, (t) => {
+for (const level of [1, 2, 3, 4]) for (const place in LINES) {
+  test(`${place}, in flow, level ${level}: you, the landing and nothing in the way`, (t) => {
     for (const steady of [false, true]) {
-      const jumps = film(place, LINES[place], steady);
+      const jumps = film(place, LINES[place], level, steady);
       assert.ok(jumps.length > 0, 'there are jumps');
       for (const j of jumps) {
         t.diagnostic(`${steady ? 'steady, ' : ''}${j.air.toFixed(2)} s in the air, ${j.aside.toFixed(1)} m aside, landing in sight from ${j.seen.toFixed(2)} s before, you ${(j.out * 100).toFixed(0)}% from the middle, turning ${j.pan.toFixed(0)} degrees a second, ${j.low.toFixed(1)} m over the snow${j.lost ? `, lost ${j.lost} times` : ''}${j.hid ? `, hidden ${j.hid}` : ''}`);
@@ -68,7 +70,7 @@ for (const place in LINES) {
         assert.ok(j.low > 0.3, 'over the snow');
         assert.equal(j.tree, false, 'not in a tree');
         assert.equal(j.hid, 0, 'nothing between you and the lens');
-        assert.ok(j.seen > (steady ? 0.45 : 0.5), 'the landing is in the picture half a second before');
+        assert.ok(j.seen > (steady ? 0.45 : 0.5), `the landing is in the picture half a second before: ${j.seen.toFixed(2)}`);
         if (steady) assert.ok(j.aside < 1.5, 'steady: it stays behind you');
       }
       if (!steady) assert.ok(jumps.filter((j) => j.air > 1.8).every((j) => j.aside > 3), 'on a long jump it steps aside');

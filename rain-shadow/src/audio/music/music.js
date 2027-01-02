@@ -1,8 +1,10 @@
 // The music follows the skiing. This file knows what it should sound like at every moment, and mixer.js makes it so.
 //
-//   music.step(n)              0 no combination, 1 the first trick, 2 x2, 3 x3 and x4, 4 x5 and up, 5 flow
-//   music.dive(seconds, drop)  into the eye: everything goes under, a heart beats, and after `drop` seconds (the whole of it if
-//                              you don't say) the bass comes in and flow begins
+//   music.step(n)              0 no combination, 1 the first trick, 2 x2, 3 x3 and x4, 4 x5 and up, and 5 to 8 the four levels of
+//                              flow. The first of them comes with one heartbeat and one breath, and then the floor
+//   music.dive(seconds, level, shots)  into the eye (level 2), the blood (3) or the fibers (4): everything goes under, a heart
+//                              beats, and after so many seconds the bass comes in and that level begins. `shots` are the
+//                              times of the pictures (view/flow), so that both go by the same clock
 //   music.surface()            out of it right now. Later on, while flow lasts, it ends flow
 //   music.heart()              0 to 1, the heart as it beats at this moment: for the picture and for the controller
 //   music.fall()               the tape sags, goes dark and comes back quietly
@@ -16,12 +18,16 @@
 // beats, and you just don't hear it. Time is the time of the game: it stands still while the game does.
 
 import { chordAt, highOf } from './way.js';
+import { makeDeeper } from './deeper.js';
 import { OPEN } from './mixer.js';
+import { THREADS } from './strikes.js';
 
 const BASE = [3200, 6000, 9000, 12000, 15000, OPEN]; // the whole music opens with the combination, Hz
 const SONG = [4500, 7500, 10000, 13000, 16000, OPEN]; // people want to hear their song, so that starts milder
 const OURS_DB = [0, 0, 0, 0, 0, 1.5];
 const SONG_DB = [-4, -2.5, -1.5, -0.5, 0, 1.5]; // a song has no tracks that could come in, so all of it gets louder
+const FLOW = 5; // the step that is the first level of flow. Louder than that it doesn't get, there is only more of it
+const BREATH = 0.95; // seconds from the first beat of the heart to the floor, when flow begins without a dive
 // In the air: how far everything steps back (dB), how dark it gets (Hz), and how much further the bass and the beat go (dB).
 const AIR = [[-6, 900, -9], [-5, 1300, -7], [-4, 2000, -6], [-4, 3000, -4], [-3, 5000, -3], [0, OPEN, 0]];
 const SHORT = 0.45; // seconds of flight that change nothing, or small hops would make the music flutter...
@@ -32,6 +38,8 @@ const HUSH = 0.14; // seconds of nothing before the floor comes back
 const LUB = 0.27; // seconds from the first half of a heartbeat to the second...
 const DUB = 0.62; // ...which is smaller
 const DIVE = 2.4; // seconds
+const THREADED = 14; // strings in the chord of the fibers
+const ENDS = ['climb', 'breath', 'threadLow', 'threadMid', 'threadHigh']; // what goes on until the silence, and no further
 const LOST = 2.2; // seconds until a lost combination is forgiven
 const SOON = 0.12; // sounds are handed over this long before they are due
 const AWAY = 2500; // Hz, on the map, and...
@@ -45,8 +53,9 @@ export function makeMusic({ random = Math.random } = {}) {
   let leaving = null; // what is on its way out: { program, until }
   let step = 0;
   let flow = false; // the floor has come in
-  let dive = null; // { end, at: where the music goes on, met: how often it was helped to get there }
-  let due = 0; // flow was asked for without a dive: it begins then, unless somebody dives after all
+  let dive = null; // { end, level, at: where the music goes on, met: how often it was helped to get there }
+  let due = 0; // flow was asked for without a dive: it begins then, unless somebody dives after all...
+  let wants = 1; // ...and on this level
   let dropped = -99;
   let fallen = -99;
   let dark = { until: -99, hz: OPEN };
@@ -73,18 +82,20 @@ export function makeMusic({ random = Math.random } = {}) {
   function settle(glide = 0.1, at = mixer ? now() : 0) {
     if (!mixer) return;
     const song = program !== null && !program.tracks;
-    let hz = (song ? SONG : BASE)[step];
-    let db = (song ? SONG_DB : OURS_DB)[step];
+    const open = Math.min(step, FLOW);
+    let hz = (song ? SONG : BASE)[open];
+    let db = (song ? SONG_DB : OURS_DB)[open];
     let low = 0;
     if (dive) {
-      hz = UNDER;
-      db = -8;
-      low = -20;
+      const deep = dive.level > 1; // the first level has no dive. There the music only holds its breath
+      hz = deep ? UNDER : 620;
+      db = deep ? -8 : -5;
+      low = deep ? -20 : -14;
     } else {
       if (t - fallen < LOST) hz = 420;
       else if (t < dark.until) hz = Math.min(hz, dark.hz);
       if (air > 0 && !flow) {
-        const [less, to, floor] = AIR[step];
+        const [less, to, floor] = AIR[open];
         db += less * air;
         low = floor * air;
         hz = Math.min(hz, hz * (Math.min(hz, to) / hz) ** air);
@@ -144,11 +155,12 @@ export function makeMusic({ random = Math.random } = {}) {
 
   /** The floor comes in. `at` is a moment of the game. */
   function drop(at) {
+    const { level } = dive;
     dive = null;
-    due = 0;
+    if (due < at) due = 0;
     later = [];
     flow = true;
-    step = 5;
+    step = FLOW - 1 + level;
     lip = 0;
     dropped = at;
     fallen = -99;
@@ -161,13 +173,15 @@ export function makeMusic({ random = Math.random } = {}) {
     program?.cut(go);
     mixer.all.to(dbs(3), go + 0.001, 0.002); // the first half second is a little too much, and is meant to be
     do_(at + 0.5, () => settle(0.4));
-    mixer.hit('sub', go, -7);
-    mixer.hit('crash', go, -17);
+    mixer.hit('sub', go, level > 1 ? -7 : -9);
+    mixer.hit('crash', go, -19 + level);
+    // And out of the fibers all of it goes up once more, like a hand over a harp.
+    if (level > 3) notesAt(go, 60, 14).forEach((note, i) => mixer.glass(go + 0.03 + i * 0.032, -21 + i * 0.35, note, i & 1));
   }
 
   /** Where on its tape the music goes on after a dive: the next place that is worth it. */
   function goal(at) {
-    if (!program.drops.length) return null;
+    if (!program?.drops.length) return null;
     const p = program.place(at);
     if (program.song && !program.waiting) {
       const loud = program.song.loud.find(([from, to]) => p >= from && p < to - 15);
@@ -176,12 +190,19 @@ export function makeMusic({ random = Math.random } = {}) {
     return program.drops.find((d) => d > p + 0.5) ?? program.drops[0];
   }
 
-  function dives(until) {
+  /** Notes that fit what will be on the tape at a moment of the sound machine, from `from` up. */
+  function notesAt(at, from, count) {
+    if (program?.way) return highOf(chordAt(program.way, (program.place(at) / program.beat) * 4), from, count);
+    return fits(program?.notes, from, count);
+  }
+
+  function dives(until, level, shots) {
     later = [];
     due = 0;
     flow = false;
     lip = 0;
-    dive = { end: t + until, at: null, met: 0 };
+    dive = { end: t + until, level, at: null, met: 0 };
+    deeper.forget();
     mixer?.quiet('climb', now());
     settle(0.08);
     if (program?.seek) {
@@ -189,20 +210,66 @@ export function makeMusic({ random = Math.random } = {}) {
       dive.at = goal(now());
       if (dive.at !== null) program.seek(dive.at - until);
     }
-    // The heart is counted back from the drop, so that there is always one just before it.
-    for (let back = 0.85; back < until - 0.1; back += 1) beat(t + until - back, 1);
+    if (level === 1) return arrives(until);
+    // The heart is counted back from the drop, so that there is always one just before it. Or the pictures say when it beats.
+    if (shots?.beats) for (const at of shots.beats) beat(t + at, 1);
+    else for (let back = 0.85; back < until - 0.1; back += 1) beat(t + until - back, 1);
+    (level === 3 ? throughBlood : level === 4 ? throughFibers : throughEye)(until, shots);
+    do_(t + until - HUSH, hush);
+  }
+
+  /** The first level: one beat, one breath, and the floor. */
+  function arrives(until) {
+    beat(t + 0.02, 1);
+    const from = 0.24;
+    do_(t + from, () => mixer?.hit('breath', now(), -13, 1.1 / (until - HUSH * 0.6 - from)));
+    do_(t + until - HUSH * 0.6, hush);
+  }
+
+  function throughEye(until) {
     const k = until / DIVE;
     do_(t + 0.55 * k, () => mixer?.hit('crackle', now(), -15));
     do_(t + 0.72 * k, () => mixer?.hit('crackle', now(), -12, 1.2));
     do_(t + 0.95 * k, () => mixer?.hit('boom', now(), -7));
     if (until > 1.5) do_(t + until - HUSH - 1.1, () => mixer?.hit('climb', now(), -19));
-    do_(t + until - HUSH, hush);
+  }
+
+  /** With every beat the blood goes past your ears, and in the lungs there is one breath. */
+  function throughBlood(until, shots) {
+    const k = until / DIVE;
+    const { iris = 0.4 * k, lungs = 1.46 * k, out = until - 0.35 * k, beats: list = [until - 0.85] } = shots || {};
+    do_(t + iris, () => mixer?.hit('boom', now(), -9));
+    const start = t;
+    list.forEach((at, i) => do_(t + at + 0.03 - SOON, () => mixer?.hit('blood', when(start + at + 0.03), -9 + i, 0.94 + 0.07 * i)));
+    const ends = Math.min(out + 0.12, until - HUSH); // full when the picture is
+    do_(t + lungs, () => mixer?.hit('breath', now(), -10, 1.1 / Math.max(0.25, ends - lungs)));
+  }
+
+  /**
+   * One string after the other begins to sound, from the lowest up and outward, and all of them grow until the last moment. It is
+   * the chord that the floor comes in on.
+   */
+  function throughFibers(until, shots) {
+    const k = until / DIVE;
+    const { iris = 0.4 * k, out = until - 0.35 * k } = shots || {};
+    do_(t + iris, () => mixer?.hit('boom', now(), -9));
+    if (!mixer) return;
+    const place = goal(now() + until - 0.3);
+    const notes = program?.way && place !== null ? highOf(chordAt(program.way, (place / program.beat) * 4), 43, THREADED) : fits(program?.notes, 43, THREADED);
+    const grows = out - iris;
+    notes.forEach((note, i) => {
+      const u = i / (THREADED - 1);
+      const name = note < 55 ? 'threadLow' : note < 69 ? 'threadMid' : 'threadHigh';
+      const speed = 2 ** ((note - THREADS[name]) / 12);
+      // They come in waves, closer and closer together. Each of them is as long as there is time, or gone before the others.
+      do_(t + iris + grows * (1 - (1 - u) ** 1.35) * 0.92, () => mixer?.hit(name, now(), -12 + 4 * u, speed, 1600 + 7400 * u));
+    });
   }
 
   /** The last moment before the floor comes in is silent. That is most of what makes it big. */
   function hush() {
     if (!mixer) return;
-    mixer.quiet('climb', now());
+    for (const name of ENDS) mixer.quiet(name, now());
     lip = 2;
     settle(0.008);
   }
@@ -233,17 +300,33 @@ export function makeMusic({ random = Math.random } = {}) {
     }
     nextBeat = at;
     if (at > t + SOON * 2) return;
-    beat(at, flying ? 0.42 : 0.24);
+    beat(at, (flying ? 0.42 : 0.24) + 0.03 * (step - FLOW)); // and a little more on every level
     nextBeat = at + every;
   }
 
+  const fits = (pcs, from, count) => {
+    const out = [];
+    for (let n = from; out.length < count; n++) if ((pcs?.length ? pcs : [9, 0, 4]).includes(n % 12)) out.push(n);
+    return out;
+  };
+  const sixteenth = (n) => n % ((program.way.at(-1).at + program.way.at(-1).long) || 1);
+  const deeper = makeDeeper(
+    (n) => (program.way ? chordAt(program.way, sixteenth(n)).low : program.notes?.[0] ?? 9),
+    (n, from, count) => (program.way ? highOf(chordAt(program.way, sixteenth(n)), from, count) : fits(program.notes, from, count)),
+  );
+
   const music = {
     step(n) {
-      n = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
-      if (n === step && !(n === 5 && !flow)) return;
+      n = Math.max(0, Math.min(FLOW + 3, Math.round(Number(n) || 0)));
+      if (n === step && !(n >= FLOW && !flow)) return;
       const up = n > step;
-      if (n === 5) {
-        if (!dive && !flow && due === 0) due = t + 0.05; // the next frame will know whether somebody dives
+      if (n >= FLOW) {
+        if (flow && n < step) return; // that is an old story
+        // The next frame will know whether somebody dives.
+        if (!dive) due = due || t + 0.05;
+        else if (dive.level > 1 || n === FLOW) return;
+        else due = dive.end + 0.3; // one after the other
+        wants = Math.max(1, n - FLOW + 1);
         return;
       }
       if (flow || dive || due) endFlow();
@@ -253,8 +336,8 @@ export function makeMusic({ random = Math.random } = {}) {
       if (mixer) levels(up ? 0.09 : 0.35);
     },
 
-    dive(seconds = DIVE, until = seconds) {
-      dives(Math.max(0.3, Math.min(20, Number(until) || Number(seconds) || DIVE)));
+    dive(seconds = DIVE, level = 2, shots = null) {
+      dives(Math.max(0.3, Math.min(20, Number(seconds) || DIVE)), Math.max(1, Math.min(4, Math.round(Number(level) || 2))), shots);
     },
 
     surface() {
@@ -387,7 +470,7 @@ export function makeMusic({ random = Math.random } = {}) {
         fn();
       }
       if (due && t >= due) {
-        dives(DIVE * 0.5); // nobody dives, so the music does, and not for long
+        dives(wants > 1 ? DIVE * 0.5 : BREATH, wants); // nobody dives, so the music does, and not for long
       }
       if (dive) {
         const left = dive.end - t;
@@ -409,6 +492,7 @@ export function makeMusic({ random = Math.random } = {}) {
         leaving = null;
       }
       if (flow) pulse();
+      if (flow && mixer && !dive && !away && lip === 0) deeper.play(mixer, program, step - FLOW + 1, now());
       if (!s) return;
       if (mixer && lip === 0 && !dive && t - dropped > 0.5 && !(s.mode === 1 && s.landIn < 0.4)) program?.stock();
 
@@ -449,10 +533,7 @@ export function makeMusic({ random = Math.random } = {}) {
         const s = (program.place(now()) / program.beat) * 4;
         return highOf(chordAt(program.way, s), low, count);
       }
-      const pcs = program?.notes || [9, 0, 4];
-      const out = [];
-      for (let n = low; out.length < count; n++) if (pcs.includes(n % 12)) out.push(n);
-      return out;
+      return fits(program?.notes, low, count);
     },
 
     /** Set by the radio. */
@@ -463,7 +544,7 @@ export function makeMusic({ random = Math.random } = {}) {
       seen.t = t;
       seen.step = step;
       seen.flow = flow;
-      seen.dive = dive !== null;
+      seen.dive = dive !== null && dive.level > 1; // the first level keeps the sound of the skis
       seen.air = air;
       seen.lip = lip;
       seen.away = away;

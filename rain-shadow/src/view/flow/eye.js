@@ -8,8 +8,11 @@ import * as THREE from 'three/webgpu';
 import { Fn, If, Loop, abs, atan, cos, exp, float, floor, fract, int, length, mix, round, saturate, sin, smoothstep, step, texture, uv, vec2, vec3, vec4 } from 'three/tsl';
 import { chance, hills, ring } from './dots.js';
 
-export const COLD = vec3(0.05, 0.3, 1); // the one color of flow
+export const COLD = vec3(0.05, 0.3, 1); // the first color of flow
 export const EDGE = vec3(0.35, 0.85, 1); // where it is brightest
+export const EMBER = vec3(1, 0.42, 0.07); // and the second, from the third level on
+/** Every color of the fourth, one after the other and back to the first, `k` from 0 to 1. None is much lighter than another. */
+export const rainbow = (k) => cos(vec3(0, 0.36, 0.67).add(k).mul(Math.PI * 2)).mul(vec3(0.5, 0.42, 0.55)).add(0.55);
 export const BLACK = 0.0008;
 const TURN = Math.PI * 2;
 

@@ -28,6 +28,7 @@ const FEEL = {
   // In flow you leave yourself behind in the air (flow/echo.js). From right behind you they would fly into the lens, so there the
   // camera steps out to the side and back. For the landing it comes most of the way home.
   flowAside: 6.4, flowBack: 1, flowLong: -1.9, flowUp: 0.4, flowHome: 1.4, // on a long flight it comes nearly beside you
+  flowOver: 2.4, // and out of the highest jumps you fall so steeply that it has to look down past you, from so much higher up
   rides: 0.52, // share of the jump the camera goes up with you
   // Where your middle sits in the picture: 0 is the top edge, 1 the bottom.
   flat: 0.53, slope: 0.62, rising: 0.45, falling: 0.38,
@@ -300,7 +301,8 @@ export function makeGlide(camera) {
       yT = Math.max(yT, mix(yT, s.p.y, FEEL.rides * big)) + FEEL.flowUp * wide;
       if (sees > 0) {
         const need = clears(landing.x, landing.y - 0.8, landing.z, cx, cz, 0.55);
-        yT = mix(yT, clamp(need, yT, Math.max(yT, s.p.y + 0.5)), sees);
+        const over = FEEL.flowOver * glide.flow * ramp(-s.v.y, 11, 20);
+        yT = mix(yT, clamp(Math.max(need, s.p.y + over), yT, Math.max(yT, s.p.y + 0.5 + over)), sees);
       }
     } else {
       // Never lose your feet behind a knuckle or the crest of a dune.

@@ -72,5 +72,5 @@ test('no more than the shot may cost: 160,000 triangles, 14 MB on the chip, 1.6 
 });
 
 test('whoever scanned the body is named in the game', () => {
-  assert.match(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /Bones and heart in the dive: BodyParts3D, © The Database Center for Life Science, CC BY 4\.0/);
+  assert.match(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /Bones, heart, airways and brain in the dives: BodyParts3D, © The Database Center for Life Science, CC BY 4\.0/);
 });

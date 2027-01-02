@@ -2,11 +2,11 @@
 
 All of it is free of any conditions (CC0), apart from the body in the dive, whose makers want to be named.
 
-## The bones and the heart in the dive
+## The bones, the heart and the airways in the dives
 
 **BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International** (https://creativecommons.org/licenses/by/4.0/). The scan of a real body, cut into its parts: https://lifesciencedb.jp/bp3d/ and https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html. It may be used and changed, also in something that is sold, as long as they are named. The game does that at the foot of the page with the keys, on the back of the map.
 
-What we changed: parts put together, gaps closed, far fewer triangles, finer arteries added, and a second shape of the heart for when it beats. `art/chest.py` and `art/heart.py` do that and say at the top which files they need. The files themselves are not in here.
+What we changed: parts put together, gaps closed, far fewer triangles, finer arteries added, and a second shape of the heart for when it beats. Of the airways the first forks are from the scan (95 pieces), and the thousands of thin ones behind them have grown in our own script. `art/chest.py`, `art/heart.py` and `art/blood_lungs.py` do that and say at the top which files they need. The files themselves are not in here.
 
 ## Everything else
 
@@ -31,3 +31,9 @@ Downloaded at 1K. `art/things_textures.py` turns them into the two pictures the 
 | stone | Rock 08 (`rock_08`) | polyhaven.com |
 | snow | lumps from `Snow010A`, grains our own | ambientcg.com |
 | zinc, plastic | our own | |
+
+## The nerve fibers in the last dive
+
+**BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International** (https://creativecommons.org/licenses/by/4.0/). The scan of a real body, cut into its parts: https://lifesciencedb.jp/bp3d/ and https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html. It may be used and changed as long as they are named.
+
+What we took from it: the white matter, the chambers, the stem, the cerebellum and where each fold lies. What we made: every thread. `art/fibers.py` works out how something would flow through that white matter from the crowns of the folds to the stem, to the other half and to each other, and follows it. It is no measurement of anybody's fibers. Pictures of real ones (diffusion MRI) were only looked at.

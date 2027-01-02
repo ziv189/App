@@ -13,6 +13,8 @@ import { gain } from './tone.js';
 const WHOLE = 'all'; // a song has only one track, and this is its name
 const SPARE = 3; // sets of sources that wait
 const SWITCH = 0.0013; // a third of the time it takes to go from one deck to the other
+const FULL = 5; // the step at which everything is there. More than that are the levels of flow...
+const FIRST = -6; // ...and on the first of them, which is that step, what only flow has still holds back, dB
 const AHEAD = 0.008; // the sound machine works this far ahead of its own clock
 
 /** `names` are the tracks there can be. */
@@ -169,7 +171,7 @@ export function makePlayer(ctx, names, to) {
     /** How loud each track is for a step of the combination, in `glide` seconds. */
     levels(layers, step, when, glide) {
       for (const name of names) {
-        const db = layers[name][step];
+        const db = layers[name][Math.min(step, FULL)] + (name === 'flow' && step === FULL ? FIRST : 0);
         loud[name].gain.cancelScheduledValues(when);
         loud[name].gain.setTargetAtTime(db <= -90 ? 0 : gain(db), when, glide);
       }

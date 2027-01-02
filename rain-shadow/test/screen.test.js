@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import '../src/sim/world.js';
 import { makeBest } from '../src/ui/best.js';
 import { makeBoard } from '../src/ui/board.js';
-import { nice } from '../src/ui/points.js';
+import { makePoints, nice } from '../src/ui/points.js';
 import { makeRuns, mark, nth, tableOf } from '../src/ui/runs.js';
 import { after, long } from '../src/ui/radio.js';
 import { inPark, whereAt, ZONES, zoneOf } from '../src/ui/sheet/zones.js';
@@ -15,12 +15,66 @@ import { gatherPark } from '../src/ui/sheet/park.js';
 
 describe('Numbers', () => {
   test('a comma for every thousand, and never more than there is room for', () => {
-    assert.deepEqual([0, 90, 1000, 24800, 1234567, 9999999, 2e9].map(nice), ['0', '90', '1,000', '24,800', '1,234,567', '9,999,999', '9,999,999']);
+    assert.deepEqual([0, 90, 1000, 24800, 1234567, 99999999, 2e9].map(nice), ['0', '90', '1,000', '24,800', '1,234,567', '99,999,999', '99,999,999']);
   });
   test('places, marks and minutes', () => {
     assert.deepEqual([1, 2, 3, 4, 8, 11, 21].map(nth), ['1st', '2nd', '3rd', '4th', '8th', '11th', '21st']);
     assert.deepEqual([88.25, null, undefined, 12400].map(mark), ['88.3', '–', '–', '12,400']);
     assert.equal(long(187), '3:07');
+  });
+});
+
+describe('The points while you ski', () => {
+  /** As much of a page as they need. */
+  function stand() {
+    const make = () => {
+      const names = new Set();
+      return {
+        names, children: [], dataset: {}, style: { setProperty() {} }, textContent: '',
+        classList: { add: (n) => names.add(n), remove: (...list) => list.forEach((n) => names.delete(n)), toggle: (n, on) => (on ? names.add(n) : names.delete(n)) },
+        appendChild(child) { this.children.push(child); return child; },
+      };
+    };
+    const doc = globalThis.document;
+    globalThis.document = { createElement: make };
+    const root = make();
+    const points = makePoints(root);
+    globalThis.document = doc;
+    const run = root.children.find((c) => c.className === 'run').children;
+    const score = { total: 0, combo: { on: true, raw: 262800, points: 1314000, times: 9, left: 0.7 }, flow: { on: true, level: 2, times: 5, next: 400000, left: 1 } };
+    return { root, points, score, big: () => run.slice(0, -1).map((b) => b.textContent).join(''), beside: () => run.at(-1).textContent };
+  }
+
+  test('the big number is the one before flow, and what flow makes of it stands beside it in the color of the level', () => {
+    const { root, points, score, big, beside } = stand();
+    points.tell('flow', 2, score);
+    points.update(1 / 60, score);
+    assert.deepEqual([big(), beside(), root.dataset.level, root.names.has('flow')], ['262,800', '×5', 2, true]);
+    Object.assign(score.combo, { raw: 99999999 });
+    Object.assign(score.flow, { level: 4, times: 20, next: 0 });
+    points.tell('flow', 4, score);
+    points.update(1 / 60, score);
+    assert.deepEqual([big(), beside(), root.dataset.level], ['99,999,999', '×20', 4]);
+  });
+
+  test('when it is yours it shoots up to what flow makes of it, and then it is over', () => {
+    const { root, points, score, big, beside } = stand();
+    points.update(1 / 60, score);
+    score.combo.on = false;
+    score.total = 1314000;
+    points.tell('bank', score.combo, score, 0.8);
+    assert.deepEqual([big(), beside()], ['+262,800', '']);
+    Object.assign(score.flow, { on: false, level: 0, times: 1, next: 50000, left: 0 }); // and flow was over with it
+    const seen = [];
+    for (let t = 0; t < 1.2; t += 1 / 60) {
+      points.update(1 / 60, score);
+      seen.push(Number(big().replace(/[+,]/g, '')));
+    }
+    for (let i = 1; i < seen.length; i++) assert.ok(seen[i] >= seen[i - 1]);
+    assert.ok(new Set(seen).size > 6 && seen[0] < 400000, 'step by step');
+    assert.deepEqual([big(), root.dataset.level], ['+1,314,000', 2], 'it keeps its color');
+    for (let t = 0; t < 2; t += 1 / 60) points.update(1 / 60, score);
+    assert.deepEqual([big(), root.dataset.level, root.names.has('flow')], ['', 0, false]);
   });
 });
 
@@ -68,7 +122,7 @@ describe('Competitions', () => {
   });
   test('the board writes only when there is something new', () => {
     let t = 0;
-    const score = { combo: { on: false, points: 0 }, total: 1200, best: 800 };
+    const score = { combo: { on: false, raw: 0 }, flow: { times: 1 }, total: 1200, best: 800 };
     const event = { now: null, last: null };
     const board = makeBoard(score, event, { now: () => (t += 1000) });
     assert.equal(board.read().big, '1,200');
@@ -76,8 +130,10 @@ describe('Competitions', () => {
     board.read();
     assert.equal(board.read().turn, turn);
     event.now = { ...first };
-    Object.assign(score.combo, { on: true, points: 4500 });
+    Object.assign(score.combo, { on: true, raw: 4500 });
     assert.equal(board.read().big, '4,500');
+    score.flow.times = 5;
+    assert.equal(board.read().big, '4,500 ×5', 'as on the screen: before flow, and what flow makes of it');
     assert.equal(board.read().title, 'The Pipe, run 1 of 3');
     event.now = now;
     assert.equal(board.read().big, '88.4');

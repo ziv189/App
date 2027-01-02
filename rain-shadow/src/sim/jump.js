@@ -44,6 +44,7 @@ export function leave(s, popped) {
   a.popped = popped > 0;
   a.popError = a.popped && s.popError < 0 ? s.popError : NaN;
   a.drift = 0;
+  a.slowly = 1;
   a.rail = a.leaves = null;
   a.planned = a.beside = a.fromRail = a.quiet = false;
   a.wall = overTheEdge(s);
@@ -69,6 +70,7 @@ export function leave(s, popped) {
   s.popReady = s.popError = 0;
   if (a.wall) higher(s);
   copy(a.came, v);
+  a.quick = s.quick;
   a.lofted = lofts(s, a) && (s.popped || !a.popped) && !s.butter && !a.trip;
   if (a.lofted) loft(s, a, s.popped ? popped : 0);
 

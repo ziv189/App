@@ -261,7 +261,7 @@ function drift(s, a, dt) {
     a.drift = toward(a.drift, 0, against * 60 * RAD * dt);
     a.tip = toward(a.tip, 0, against * 24 * RAD * dt);
   }
-  a.tip += a.drift * dt;
+  a.tip += a.drift * a.slowly * dt;
 }
 
 /** p.46: "Dropping a shoulder in the middle of a flip starts a twist." No new momentum. */

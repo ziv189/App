@@ -1,9 +1,11 @@
-// In flow your body stays behind: along the arc of a jump hang up to ten of you, solid, in all their clothes, each frozen in the
-// moment it was left there. The oldest break into tiles and are gone.
+// In flow your body stays behind: along the arc of a jump hang up to fourteen of you, solid, in all their clothes, each frozen in
+// the moment it was left there. The oldest break into tiles and are gone. They are there in every level. In the first they are
+// gray, in the second as you are, in the third blue light and orange light lie on their edges, and in the fourth they run
+// through all colors from the newest to the oldest, like light through a prism.
 //
 // Nobody is posed twice. Where every point of the clothes is has just been worked out for the picture (real/skiercloth.js), so
-// that list is only copied, thinned out, into a shelf with ten places. Helmet, gloves and skis are carried there by their bones
-// once. All ten are drawn in one go.
+// that list is only copied, thinned out, into a shelf with fourteen places. Helmet, gloves and skis are carried there by their bones
+// once. All of them are drawn in one go.
 
 import * as THREE from 'three/webgpu';
 import {
@@ -14,13 +16,14 @@ import { reaches } from '../real/light.js';
 import { calmed, unfilm } from '../real/skierlight.js';
 import { skyFrom, SUNLIT, TOWARD } from '../spray/light.js';
 import { chance2 } from './dots.js';
-import { COLD, EDGE } from './eye.js';
+import { COLD, EDGE, EMBER, rainbow } from './eye.js';
 import { thinCloth, thinGear } from './thin.js';
+import { between } from './when.js';
 
-export const MOST = 10;
+export const MOST = 14;
 const EVERY = 0.11; // seconds of the mountain from one to the next
-const WHOLE = 0.7; // so old they are still in one piece...
-const GONE = 1.15; // ...and so old nothing is left
+const WHOLE = [0, 0.55, 0.7, 0.85, 1.05]; // so old they are still in one piece, by level...
+const GONE = [1, 0.95, 1.15, 1.35, 1.55]; // ...and so old nothing is left
 const QUICK = 0.16; // seconds to break up after a landing
 const DRIFT = 0.62; // they go along with this much of your speed, so that more of the arc is in the picture
 const TILE = 0.24; // meters
@@ -145,6 +148,7 @@ export function makeEcho(scene, renderer, { cloth, gear, hang, places, sewn, wor
   const right = uniformArray(lists.right, 'vec4'); // the net its tiles lie in: across...
   const up = uniformArray(lists.up, 'vec4'); // ...and up
   const beat = uniform(0);
+  const level = uniform(1); // of flow, 1 to 4
 
   const read = storage(shelf, 'vec4').toReadOnly();
   const spot = Fn(() => read.element(uint(at.element(instanceIndex).w).mul(uint(n)).add(attribute('which', 'uint'))))().toVar('echoSpot');
@@ -189,12 +193,24 @@ export function makeEcho(scene, renderer, { cloth, gear, hang, places, sewn, wor
     o.assign(select(dot(o, eye).lessThan(0), o.negate(), o));
     const sun = max(dot(o, TOWARD), 0).mul(reaches(real).x);
     const light = calmed(skyFrom(normalize(o.add(vec3(0, 0.3, 0))))).add(calmed(SUNLIT.mul(sun), 0.13)).add(0.1).toVar();
-    c.assign(unfilm(c.mul(light).min(1.05)));
+    c.mulAssign(light);
+    // What level it is. Light and dark stay as they are, so that the jersey can be read in every color.
+    const pale = smoothstep(2, 1, level);
+    const warm = smoothstep(2, 3, level);
+    const all = smoothstep(3, 4, level).toVar();
+    const hue = rainbow(l.y.mul(0.68).add(0.22).min(1)).pow(1.6).mul(1.1).toVar('echoHue'); // violet beside you, and red at the far end
+    const gray = dot(c, vec3(0.3, 0.6, 0.1)).toVar();
+    c.assign(mix(c, vec3(0.94, 1, 1.07).mul(gray), pale.mul(0.9)));
+    c.assign(mix(c, hue.mul(gray.mul(1.5).add(0.05)), all.mul(0.76)));
+    c.assign(unfilm(c.min(1.05)));
     // A little of the evening air over all of it, and more the older it is: you are the one that stands out.
     c.assign(mix(c, skyFrom(vec3(0, 1, 0)).mul(0.62), smoothstep(0, 1.2, l.y).mul(0.3).add(0.06)));
-    const rim = pow(dot(o, eye).oneMinus().max(0), 3);
-    c.addAssign(COLD.mul(rim).mul(beat.mul(0.6).add(0.7)));
-    c.addAssign(EDGE.mul(0.5).mul(exp(l.y.div(-0.05)))); // born in cold light
+    const rim = pow(dot(o, eye).oneMinus().max(0), warm.mul(-0.9).add(3));
+    const side = smoothstep(-0.35, 0.35, o.x.mul(eye.z).sub(o.z.mul(eye.x))); // from one edge of the body to the other
+    const edge = mix(mix(COLD, vec3(0.34, 0.38, 0.44), pale), EMBER, warm.mul(side)).toVar();
+    edge.assign(mix(edge, hue.mul(1.2), all));
+    c.addAssign(edge.mul(rim).mul(beat.mul(0.6).add(0.7)).mul(warm.mul(1.3).sub(all.mul(0.5)).add(1)));
+    c.addAssign(mix(EDGE, vec3(0.8), pale).mul(0.5).mul(exp(l.y.div(-0.05)))); // born in cold light
     return select(net, vec3(0.9, 1.1, 1.5), c);
   })();
   m.userData.sharp = 0.5; // the film leaves them as sharp as you are, and still knows who is who
@@ -212,8 +228,8 @@ export function makeEcho(scene, renderer, { cloth, gear, hang, places, sewn, wor
 
   const echo = {
     mesh, count: { points: n, triangles: geometry.index.count / 3 },
-    most: MOST, // perf/pace.js may take some away
-    beat,
+    share: 1, // perf/pace.js may take some away
+    beat, level,
 
     /** Leave one of you here. `all` are the bones, `s` the skier. */
     keep(all, s, camera) {
@@ -254,7 +270,9 @@ export function makeEcho(scene, renderer, { cloth, gear, hang, places, sewn, wor
     /** `flying`: in flow and on a jump that is long enough. `dt` is the time of the mountain. */
     update(all, s, camera, dt, flying) {
       last += dt;
-      if (flying && echo.most > 0 && last > (EVERY * MOST) / Math.max(1, echo.most)) echo.keep(all, s, camera);
+      if (flying && echo.share > 0 && last > EVERY / echo.share) echo.keep(all, s, camera);
+      const whole = between(WHOLE, level.value);
+      const gone = between(GONE, level.value);
       let any = 0;
       order.sort(newest);
       const { position: eye } = camera;
@@ -268,7 +286,7 @@ export function makeEcho(scene, renderer, { cloth, gear, hang, places, sewn, wor
         o.x += o.vx * dt;
         o.y += o.vy * dt;
         o.z += o.vz * dt;
-        o.fade = Math.max(o.ends < 0 ? Math.min(1, o.fade + dt / QUICK) : 0, o.age < 0.3 ? 0 : 0.05 * clamp((o.age - 0.3) / 0.2, 0, 1) + 0.95 * clamp((o.age - WHOLE) / (GONE - WHOLE), 0, 1));
+        o.fade = Math.max(o.ends < 0 ? Math.min(1, o.fade + dt / QUICK) : 0, o.age < 0.3 ? 0 : 0.05 * clamp((o.age - 0.3) / 0.2, 0, 1) + 0.95 * clamp((o.age - whole) / (gone - whole), 0, 1));
         const far = Math.hypot(o.x - eye.x, o.y + 0.9 - eye.y, o.z - eye.z);
         if (o.fade >= 1) {
           o.on = false;

@@ -1,7 +1,7 @@
 // Riders who never stop doing something: tricks over the jumps, and presses, butters, slashes and hands on the snow between
 // them. How long does one combination live, how far does its number climb, and who falls?
 //
-//   node tools/links.mjs <place> [--tries 30] [--help cruise] [--limit real] [--dice 5] [--meters 800] [--seconds 60] [--aside 10] [--without] [--tell] [--who good] [--way "x,z x,z ..."]
+//   node tools/links.mjs <place> [--tries 30] [--help cruise] [--limit real] [--dice 5] [--meters 800] [--seconds 60] [--aside 10] [--without] [--tell] [--who good] [--rush 2.5] [--way "x,z x,z ..."]
 //
 // --without leaves out everything between the jumps, so the two can be compared. --tell writes down the best run. --who first, good or superb: everybody is
 // one of those. --aside
@@ -77,7 +77,7 @@ function jumpsOf(place, help, limit, meters, way, seconds) {
   return list;
 }
 
-export function rider({ place, help, limit, random, skill, seconds, meters, aside = 0, links = true, who = null, way = null }) {
+export function rider({ place, help, limit, random, skill, seconds, meters, aside = 0, links = true, who = null, way = null, rush = null, keep = null }) {
   const P = W.PLACES[place];
   const pick = (list) => list[Math.floor(random() * list.length)];
   const me = who ? PEOPLE[who] : null;
@@ -101,7 +101,7 @@ export function rider({ place, help, limit, random, skill, seconds, meters, asid
     if (air < 1.05 && kind === 'flip') kind = 'spin';
     return { kind, hold: kind === 'straight' || kind === 'flip' ? 0 : (me ? me.hold : [0.25, 0.45, 0.75][skill]) * (0.7 + random() * 0.5), pops: !me || random() < me.pops, dir: pick([1, -1]), y: kind === 'flip' ? pick([-1, -1, 1]) : kind === 'cork' ? -0.55 : 0, grab: me ? (random() < me.grabs ? pick(['lt', 'rt']) : null) : pick(['lt', 'rt', null]), late: (random() - 0.5) * 2 * slop, off: (random() - 0.5) * 2 * slop };
   };
-  const out = { combos: [], log: [], falls: [], done: {}, jumps: 0 };
+  const out = { combos: [], log: [], falls: [], done: {}, jumps: 0, level: 0, raw: 0, inFlow: 0 };
   let score = null;
   let plan = next(null);
   let air = false, goal = 0, chosen = false;
@@ -110,7 +110,7 @@ export function rider({ place, help, limit, random, skill, seconds, meters, asid
   const X = P.x + 2140 - P.fz * aside; // so many meters to the right of the middle
   const Z = P.z + 3240 + P.fx * aside;
   const r = ride({
-    ...(aside ? { from: [X, Z, (Math.atan2(P.fx, -P.fz) * 180) / Math.PI, P.speed] } : { place }), help, limit, seconds,
+    ...(aside ? { from: [X, Z, (Math.atan2(P.fx, -P.fz) * 180) / Math.PI, P.speed] } : { place }), help, limit, seconds, keep,
     way: way || [[X + P.fx * 40, Z + P.fz * 40], ...(BENDS[place] ?? [[X + P.fx * 1500, Z + P.fz * 1500]])],
     hands(pad, s, t) {
       if (!score) {
@@ -125,10 +125,16 @@ export function rider({ place, help, limit, random, skill, seconds, meters, asid
           } else if (type === 'bank' || type === 'lost') {
             out.combos.push({ long: s.time - item.began, times: item.times, count: item.count, points: type === 'bank' ? item.points : 0, type });
             out.log.push(`${s.time.toFixed(1)} == ${type} ${Math.round(item.points)} after ${(s.time - item.began).toFixed(1)} s`);
-          } else out.log.push(`${s.time.toFixed(1)} ** ${type}`);
+          } else {
+            if (type === 'flow') out.level = Math.max(out.level, item);
+            out.log.push(`${s.time.toFixed(1)} ** ${type}${type === 'flow' ? ` ${item}` : ''}`);
+          }
         };
       }
       score.step();
+      if (score.combo.on) out.raw = Math.max(out.raw, score.combo.sum * score.combo.times);
+      if (score.flow.on) out.inFlow += 1 / 240;
+      if (rush !== null) s.rush = rush; // as fast and as high as at some level of flow, all the way down
       const f = s.flight;
       if (s.mode === 0 || s.mode === 3) {
         if (air) {
@@ -220,9 +226,10 @@ if (process.argv[1]?.endsWith('links.mjs')) {
   const who = take('who', null);
   const way = take('way', null)?.trim().split(/\s+/).map((p) => p.split(',').map(Number)) ?? null;
   const aside = Number(take('aside', 0));
+  const rush = take('rush', null);
   for (const place of args) for (const help of only ? [only] : ['cruise', 'session', 'feet']) {
     const runs = [];
-    for (let n = 0; n < tries; n++) runs.push({ skill: n % 3, ...rider({ place, help, limit, who, random: makeRandom(dice * 1000 + n), skill: who ? Object.keys(PEOPLE).indexOf(who) : n % 3, seconds, meters: meters || (way ? 1e9 : ENDS[place] || 500), aside, way, links: !without }) });
+    for (let n = 0; n < tries; n++) runs.push({ skill: n % 3, ...rider({ place, help, limit, who, random: makeRandom(dice * 1000 + n), skill: who ? Object.keys(PEOPLE).indexOf(who) : n % 3, seconds, meters: meters || (way ? 1e9 : ENDS[place] || 500), aside, way, links: !without, rush: rush === null ? null : Number(rush) }) });
     const longest = runs.map((r) => Math.max(0, ...r.combos.map((c) => c.long)));
     const times = runs.map((r) => Math.max(1, ...r.combos.map((c) => c.times)));
     const whys = {};

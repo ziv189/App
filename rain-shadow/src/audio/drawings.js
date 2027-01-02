@@ -14,7 +14,8 @@ const HITS = ['thump', 'slap', 'crisp', 'dull', 'clack', 'ring', 'knock', 'tick'
 const HARD = ['steel', 'plastic', 'timber', 'tin', 'stone', 'clang', 'thunk']; // rails, roofs and roads
 const STRIKES = ['heart', 'sub', 'boot', 'boom', 'crackle', 'climb', 'crash', 'ping', 'sag']; // what belongs to the music
 const CROWD = ['murmur', 'roar', 'claps', 'ooh', 'bell']; // the people at the Bake-Off
-const NAMES = [...LOOPS, ...HITS, ...HARD, ...STRIKES, ...CROWD];
+const FLOW = ['blood', 'breath', 'threadLow', 'threadMid', 'threadHigh', 'throb']; // and only to the higher levels of flow
+const NAMES = [...LOOPS, ...HITS, ...HARD, ...STRIKES, ...CROWD, ...FLOW];
 
 export function makeDrawings(ahead) {
   const done = {};

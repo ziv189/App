@@ -115,6 +115,7 @@ export function popLate(s) {
   if (a.lofted) {
     // Count again from how you came over the edge, now that the legs have pushed after all.
     copy(s.v, a.came);
+    s.quick = a.quick;
     s.v.y -= GRAVITY * s.airTime;
     loft(s, a, strength);
   } else s.v.y += ((a.wall ? LIMITS[s.limit].pop : popOf(s)) + (a.fromRail ? PUSH : 0)) * strength;

@@ -1,4 +1,4 @@
-// A skier that stays behind in the air is small in the picture, and there are up to ten of them. So they get by with a third of
+// A skier that stays behind in the air is small in the picture, and there are up to fourteen of them. So they get by with a third of
 // the points: all that lie within a few centimeters of each other, on the same piece of cloth and facing the same way, become
 // one. It is worked out once, behind the opening photo.
 

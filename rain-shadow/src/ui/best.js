@@ -2,7 +2,7 @@
 // also works without that, until the page is closed.
 
 const KEY = 'rain-shadow-best';
-export const MOST = 9999999; // what the screen has room for
+export const MOST = 99999999; // what the screen has room for
 
 const fine = (n) => Number.isFinite(n) && n > 0;
 

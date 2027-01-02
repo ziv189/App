@@ -12,3 +12,17 @@ export function braveAt(x, z) {
   }
   return false;
 }
+
+// And where flow goes no faster than on its first level (rush.js), because on both sides there is something you would hit before
+// you are round the bend. You still go higher there.
+const narrow = [];
+
+export const beNarrow = (box) => narrow.push(box);
+
+export function narrowAt(x, z) {
+  for (let i = 0; i < narrow.length; i++) {
+    const b = narrow[i];
+    if (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) return true;
+  }
+  return false;
+}

@@ -53,7 +53,7 @@ export class Skier {
     this.brushed = -9; // when you last touched the branches of a tree
     this.gust = 0; // how hard the wind blows, 0 to 1
     this.wonAt = -9; // when you last banked a combination to be proud of (score.js)
-    this.rush = 0; // in flow (score.js): everything goes a fifth faster, 0 to 1...
+    this.rush = 0; // in flow (score.js): everything goes a fifth faster at 1, the first level, and half as fast again at 2.5, the fourth...
     this.quick = 1; // ...and how much faster you are going because of it right now (rush.js)
     this.ski = SKIS.no4;
 

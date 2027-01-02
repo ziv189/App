@@ -21,6 +21,7 @@ import { makeRuns } from './ui/runs.js';
 import { whereAt } from './ui/sheet/zones.js';
 import { makePace } from './perf/pace.js';
 import { makeSpeedTest } from './perf/speedtest.js';
+import { stepOf } from './audio/points.js';
 import { makeSound } from './audio/sound.js';
 import { copyPad, makePad, PAD_FIELDS } from './sim/hands.js';
 import { PLACES } from './sim/world.js';
@@ -149,7 +150,7 @@ async function boot() {
 
   let last = performance.now();
   play.flow.sound = sound.music;
-  play.flow.late = () => sound.music.step(5); // no good moment for the dive: flow begins all the same
+  play.flow.late = () => sound.music.step(stepOf(play.score)); // no good moment for the dive: that level begins all the same
   const held = makePad();
   const spent = makePad();
   let skipped = false;

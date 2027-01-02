@@ -36,7 +36,7 @@ Click **Ski**. You are already rolling at Pour.
 
 **Getting around.** The map is two drawings on one sheet: the park from close up, with its seven parts as headings, and the whole mountain behind it. Point at a place and the margin says what there is to do, click it and you are there. `From above` shows the same places on the mountain itself. Q and E lead through the parts of the park first, then through the rest of the snow, then the sand. A secret way gets its star when you have skied into it.
 
-**Points.** On the left, under the name of the trick: what the last thing brought, what is running and what it is multiplied with, and a black line that is your time. The blue line under it fills up. When it is full you are in flow. Then come what is already yours and the best combination anybody made in this part of the park on this computer. A new player is told ten things in the first minutes, each once and a moment before it can be used.
+**Points.** On the left, under the name of the trick: what the last thing brought and what everything in this combination is multiplied with, then the big number, which is all of it together, and a black line that is your time. The line under it fills up, in the color of what comes next. When it is full you are in flow, or on its next level, and beside the big number stands what flow makes of it. When it is yours, the number shoots up to that. Then come what is already yours and the best combination anybody made in this part of the park on this computer. A new player is told eleven things in the first minutes, each once and a moment before it can be used.
 
 **Radio.** On the back of the map. Hollis AM plays our own six pieces, Yours plays files from your computer: bring them with the button, or drop them anywhere on the page, also while you ski. They are kept in this browser and go nowhere else.
 
@@ -46,7 +46,18 @@ Click **Ski**. You are already rolling at Pour.
 
 **When to let go.** Get small to turn faster. At some point the head of the skier snaps round to the snow and stays on it: that is where letting go lands the trick. The body does the rest. On Cruise a spin you threw ends on a half turn even if you never get small at all.
 
-**Points.** From 100 for a half turn to over a million. What you do is worth how hard it is, times how well you held it, times how you came down, and everything new in a combination raises the number that all of it is multiplied with: hard things by one, easy ones and what you do on the snow by less. 25,000 in one combination is flow: three times the points, a fifth faster, and every jump throws you higher, rails and pipes as well. A fall takes the combination, and so does going back to the marker in the air. The same trick again pays half, and it stays tired for about a dozen other tricks, so the same jump from the marker twenty times is worth next to nothing. About this much is in one run down one line: 500 to 7,000 for somebody who has never done it, 10,000 to 120,000 for a good one, and more than a million for two lines in a row with something between all the jumps, which the best of our bots does in one run out of six (`node tools/links.mjs starters --who good`).
+**Points.** From 100 for a half turn to over a million. What you do is worth how hard it is, times how well you held it, times how you came down, and everything new in a combination raises the number that all of it is multiplied with: hard things by one, easy ones and what you do on the snow by less. A big enough combination is flow (see below). A fall takes the combination, and so does going back to the marker in the air. The same trick again pays half, and it stays tired for about a dozen other tricks, so the same jump from the marker twenty times is worth next to nothing. About this much is in one run down one short line: 500 to 7,000 for somebody who has never done it, and 10,000 to 200,000 for a good one, who sees the first level there now and then. All of Seven Courses without a pause is two to four million for a good one, and up to forty for the best of our bots, who reaches the fourth level there in every second run and on a short line never (`node tools/links.mjs seven --who superb`).
+
+**Flow** piles up, and what counts for it is the combination before flow multiplies it (`FLOW_AT` in `src/sim/score.js`). In every level you stay behind in the air, and every one throws you higher than the one before, rails and pipes as well. Flow runs out if you do nothing hard enough for the level you are on, and then what is running is yours.
+
+| Level | From | Points | Faster | How it comes | What you see |
+|---|---|---|---|---|---|
+| 1 | 50,000 | x3 | 20% | at once | the world turns gray, and only you keep your color |
+| 2 | 150,000 | x5 | 30% | a dive into your goggles: eye, brain, heart | the colors come back, and blue threads stand around the edge |
+| 3 | 400,000 | x10 | 40% | a dive into the star on your chest: blood and lungs | embers beside the blue |
+| 4 | 1,000,000 | x20 | 50% | a dive into the top of your head: the fibers of the brain | everything in all colors, and those who stay behind are a rainbow |
+
+A dive waits for a calm moment and costs nothing: the mountain nearly stands still meanwhile. The first one of each level in a run is long, after that it is short, and any key ends it. Two levels at once are one dive, the higher one. With a steady horizon (back of the map) all of them are short and calm.
 
 **Walls and pipes.** Hold one side to carve up that wall, hold the other to come back down.
 
@@ -77,7 +88,7 @@ src/sim/                   the skiing. No three.js, no browser: it runs in Node 
   tumble.js, marker.js     falling over, being back for another try, or getting up where you fell
   tricks.js, fall.js       names for what you did, reasons for what went wrong
   press.js, brink.js, handplant.js   up on one end of the skis and round on it, a dune's crest, and over one hand
-  score.js, rush.js        points, combinations and flow, and what flow does to your speed and to a lip
+  score.js, rush.js        points, combinations and the four levels of flow, and what flow does to your speed and to a lip
   links.js                 what you do between two jumps and on steel, and what it is worth to a combination (score.js)
   event.js                 the Bake-Off: three runs, judges and seven others. Where it begins and ends is in regions/park-contests.js
   lift.js, traffic.js      holding on to a lift, and meeting something that moves
@@ -96,6 +107,9 @@ src/view/                  everything you see
   forest.js, woods.js      near, middle and far trees. things.js and things/: rails, lamps, signs, huts, lifts
   glide.js, above.js       the camera behind you, and the one in the sky
   spray.js, tracks.js      what the skis throw and leave
+  flow/                    what flow looks like. flow.js flies the camera and sets the numbers, when.js knows when, dives.js says what a dive has
+                           to answer (dive.js into the eye, blood.js, fibers.js), plate.js is what they are drawn with, echo.js are those
+                           who stay behind, blocks.js the landing. The edge of the picture is in real/film.js
   body.js, body/           the skier. poses.js holds every pose, most of them measured joint by joint in the clips;
                            layers.js says when each one is used, and springs take the body there
 src/audio/                 every sound, made on the spot from noise and waves
@@ -108,11 +122,13 @@ src/ui/                    the few words, the points (points.js, best.js), the r
 src/perf/                  the 60-second run, its four numbers, and what happens when frames run late: a smaller picture, then
                            fewer things (`calm` in play.js)
 test/                      the bible as tests, one file for each topic, and one for each region (land.*.test.js).
-                           coach.js tells the skier what to do, bots.js plays. page.js opens the whole game without a browser, and
-                           play.test.js and bare.test.js play stories in it
+                           coach.js tells the skier what to do, bots.js plays. page.js opens the whole game without a browser.
+                           play.test.js and bare.test.js play stories in it, and levels.test.js skis Seven Courses through
+                           all four levels of flow
 tools/                     chart.mjs    a gray picture of any place from above, in a second, without a browser
                            try.mjs      a test rider skis any line and says what happened
                            links.mjs    riders who never stop doing something: how long does a combination live, and who falls
+                           flow.mjs     any moment of any dive, and a jump in every level of flow, without the mountain
                            check.mjs    every start, every rail, and tourists all over the mountain
                            see.mjs      a picture from any camera. shoot.mjs films a bot, speed.mjs runs the speed test
 ```
@@ -124,7 +140,7 @@ tools/                     chart.mjs    a gray picture of any place from above, 
 
 ## How it looks, and how to make it again
 
-It is the last light of the day. The sun stands still, so most of the light is worked out ahead of time. Everything in `public/real/` comes out of a script in `art/`, run with Blender as a Python module (`pip install bpy`): the sky and the light (`sky.py`, `light_up.py`, `light.py`), the color of the film (`grade.py`), the snow (`snow*.py`), the spruces (`spruce*.py`), the park (`things_*.py`), the skier (`skier*.py`) the clouds of snow (`powder*.py`), and the bones and the heart you dive through (`chest.py`, `heart.py`, from the scan of a real body whose makers want to be named: `art/SOURCES.md`). The first lines of each file say what it needs. `art/SOURCES.md` lists the free photos and the scan behind it. What the game does with them is in `src/view/real/`. Their numbers are packed (`tight.py`), and `python art/tight.py public/real/*.json` does that for files written by an older script. Everything in the folder is fetched as soon as the page is open, while the mountain is being built (`files.js`), and large pictures are packed once more on the graphics chip, to a quarter of their size there (`press.js`).
+It is the last light of the day. The sun stands still, so most of the light is worked out ahead of time. Everything in `public/real/` comes out of a script in `art/`, run with Blender as a Python module (`pip install bpy`): the sky and the light (`sky.py`, `light_up.py`, `light.py`), the color of the film (`grade.py`), the snow (`snow*.py`), the spruces (`spruce*.py`), the park (`things_*.py`), the skier (`skier*.py`) the clouds of snow (`powder*.py`), and the bones, the heart, the lungs and the fibers of the brain you dive through (`chest.py`, `heart.py`, `blood_lungs.py`, `fibers.py`, from the scan of a real body whose makers want to be named: `art/SOURCES.md`) and the artery between them (`blood_vessel.py`). The first lines of each file say what it needs. `art/SOURCES.md` lists the free photos and the scan behind it. What the game does with them is in `src/view/real/`. Their numbers are packed (`tight.py`), and `python art/tight.py public/real/*.json` does that for files written by an older script. Everything in the folder is fetched as soon as the page is open, while the mountain is being built (`files.js`), and large pictures are packed once more on the graphics chip, to a quarter of their size there (`press.js`).
 
 The skier wears what is on the owner's sheet: blue hockey jersey, white hoodie, wide jeans, silver chain. `skier_cut.py` and `skier_fit.py` are the patterns, `skier_hang.py` hangs them on the body in three poses (a quarter of an hour, and only needed after the patterns or the skeleton have changed), `skier_sew.py` draws everything on them, and `skier.py` puts it all together in three minutes. The number on the jersey is `NUMBER` in `skier_marks.py`. The colors of the cloth are at the top of `src/view/real/skierlook.js`, those of helmet, gloves and skis at the top of `skier_gear_*.py`. What isn't cloth has files of its own: `skier_gear_make.py` writes them in a minute, `node tools/gear.mjs` shows them from near. `node tools/skier.mjs` makes close pictures in seconds. `node tools/sheet.mjs` puts the skier beside the sheet: same pose, same cameras, same size, with a table of what differs. The shapes of the sheet, traced and in meters, are in `art/sheet_shapes.json`. There are no poles unless you ask for them on the back of the map.
 The big things of the seven zones, the stadium, the giant tap, The Kitchen, the marten and the rest, come out of `things_arena.py`, `things_marks.py`, `things_street.py` and `things_wood.py`. `src/view/things/zones.js` finds their places by the names they have in the simulation. What has a model for every distance is marked `unseen` there, so the ground does not draw it a second time. The people on the stands are eight bodies from `crowd.py`; `src/sim/cheer.js` says how excited they are, and both `src/view/things/crowd.js` and `src/audio/crowd.js` listen to it. The light of the four towers is `src/view/real/floods.js`. The big board asks `play.board.read()` what to say (`src/view/things/screen.js`).

@@ -18,9 +18,10 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const MODES = ['rides', 'flies', 'fell', 'rail'];
 
 /**
- * `way` are map points. `hands(pad, s, t)` can press more, after the rider has decided. Returns { s, events, run, seconds }.
+ * `way` are map points. `hands(pad, s, t)` can press more, after the rider has decided. `keep` is a list that gets what was pressed
+ * in every step, for somebody who wants to ski exactly the same once more. Returns { s, events, run, seconds }.
  */
-export function ride({ place = null, from = null, way = null, speed = Infinity, pop = false, hold = 0, dir = 1, help = 'session', limit = 'real', seconds = 30, hands = null, stop = null, tour = false }) {
+export function ride({ place = null, from = null, way = null, speed = Infinity, pop = false, hold = 0, dir = 1, help = 'session', limit = 'real', seconds = 30, hands = null, keep = null, stop = null, tour = false }) {
   const s = new Skier();
   s.help = help;
   s.limit = limit;
@@ -76,6 +77,7 @@ export function ride({ place = null, from = null, way = null, speed = Infinity, 
       if (hold && s.lipIn < hold) pad[dir > 0 ? 'lb' : 'rb'] = 1;
     } else if (s.mode === 1 && s.landIn < 0.2) pad.lt = pad.rt = 0.4;
     hands?.(pad, s, t);
+    keep?.push({ ...pad });
     s.step(pad);
     t += 1 / 240;
     if (i % 12 === 0) run.push([s.p.x, s.p.z, s.mode]);

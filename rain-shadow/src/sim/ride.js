@@ -8,10 +8,10 @@ import { settleFeet } from './feet.js';
 import { leave } from './jump.js';
 import { FOLDED, GROUND, LANDED, LEG_B, LEG_K, LEG_MOST, LOW, SAND_STAND, STAND } from './legs.js';
 import { letGoOfCrouch, lookForLip } from './lip.js';
-import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, HELP, legsOf, popOf } from './numbers.js';
+import { DRAG_CROUCHED, DRAG_STANDING, GRAVITY, HELP, legsOf } from './numbers.js';
 import { PRESS_TURN, pressEnds, snowButter } from './press.js';
 import { onSand } from './sand.js';
-import { hurry } from './rush.js';
+import { hurry, pushes } from './rush.js';
 import { comeRound, setUp, windUp } from './setup.js';
 import { railsOnSnow } from './rail.js';
 import { linesUp } from './railside.js';
@@ -189,7 +189,7 @@ export function groundStep(s, h, dt) {
 
   if (popped > 0) {
     // Away from a lip you push straight off the snow. Pushing straight up would brake you downhill.
-    const pop = popOf(s);
+    const pop = pushes(s, v, n);
     addScaled(v, n, mix(pop, Math.max(pop, s.sand ? 0 : HOP), ramp(s.lipIn, 0.9, 1.3)) * popped);
     addScaled(p, v, dt);
     leave(s, popped);

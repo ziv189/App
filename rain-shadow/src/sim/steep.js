@@ -18,6 +18,7 @@ import * as W from './world.js';
 export const STEEP = 0.77; // steeper than 40 degrees: it begins to feel like a wall
 export const WALL = 0.5; // steeper than 60 degrees: it is one
 
+const LONGER = 0.25;
 const LINE = 62 * RAD; // as steep as one stick takes you up, seen from the way along the pipe
 const SLIDE = 26 * RAD; // the skis never point further up than this from where you are really going
 const OUT = 25 * RAD; // and at the end of a pipe they come down from its walls like this
@@ -134,7 +135,8 @@ export function aimUp(s, h) {
   let ends = false;
   if (s.piped && !idle) {
     // No more airs where there is no pipe left to come back to. From there on the way is down and out.
-    const room = ramp(pipeLeft(s), 26, 38);
+    const long = 1 + LONGER * s.rush; // in flow an air takes longer, and goes further along the pipe
+    const room = ramp(pipeLeft(s), 26 * long, 38 * long);
     ends = room < 1 && goes * goal > 0;
     goal *= mix(0.3, 1, Math.min(room, ramp(s.flow.tall, 0.2, 0.9)));
     goal = mix(goal, -Math.sign(_left.y) * OUT, s.steep * (1 - room));

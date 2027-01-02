@@ -82,6 +82,28 @@ describe('Lessons', () => {
     assert.deepEqual((toward(['pop', 'spin', 'grab', 'flip', 'rail'])).said, []);
   });
 
+  test('flow is taught before it is there, and that it piles up once you are on the first level', () => {
+    const before = ['pop', 'spin', 'grab', 'flip', 'rail', 'links', 'press'];
+    const skier = { speed: 9, time: 0, mode: 0, lipIn: Infinity, p: { x: -500, z: -1500 }, v: { x: -9, y: 0, z: 0 }, marker: { x: 0, z: 0 }, pressed: 0 };
+    const score = { combo: { on: true, raw: 2000, left: 1 }, flow: { on: false, level: 0, next: 50000, began: -9 } };
+    const hints = makeHints(skier, { using: 'keys' }, { score, known: new Set(before) });
+    const said = (seconds) => {
+      let all = '';
+      for (let t = 0; t < seconds; t += 0.1) {
+        skier.time += 0.1;
+        all += hints.text(0.1);
+      }
+      return all;
+    };
+    assert.equal(said(10), '', 'far from it, nobody talks about it');
+    score.combo.raw = 12000;
+    assert.match(said(10), /gray line/);
+    Object.assign(score.flow, { on: true, level: 1, next: 150000, began: skier.time });
+    assert.equal(said(2), '');
+    assert.match(said(10), /^Now the blue line[^.]*\. Next is five times\.$/);
+    assert.equal(said(30), '', 'and once');
+  });
+
   test('nobody is taught what they have done by themselves', () => {
     const known = new Set();
     const skier = { speed: 9, mode: 0, lipIn: Infinity, p: { x: -400, z: 0 }, marker: { x: 0, z: 0 }, last: { degrees: 360 }, flight: { dipsSeen: 1 } };

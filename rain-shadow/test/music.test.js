@@ -280,15 +280,134 @@ test('a fall: dark, back to the first step, open again after two seconds', async
   assert.ok(mixer.hz > 3000);
 });
 
-test('nobody dives: flow comes by itself after a short one', async () => {
-  const { music, go } = await stand();
+test('the first level has no dive: one beat of the heart, one breath, and the floor within a second', async () => {
+  const { music, mixer, go, loud } = await stand();
+  const hits = listenTo(mixer);
+  music.step(4);
+  go(2);
+  const was = loud('bass');
   music.step(5);
+  let most = 0;
+  for (let i = 0; i < 15; i++) {
+    go(1 / 60);
+    most = Math.max(most, music.heart());
+    assert.ok(!music.state.dive, 'the skis are still to be heard');
+  }
+  assert.ok(most > 0.9, `within a quarter of a second the heart beats: ${most}`);
+  go(0.5);
+  assert.ok(hits.breath === 1 && !hits.boom && !hits.crackle, 'a breath, and nothing of a dive');
+  assert.ok(loud('bass') < was * 0.6, 'the music holds its own');
+  go(0.45);
+  assert.ok(music.state.flow && music.state.step === 5);
+  go(1);
+  assert.ok(loud('bass') >= was * 0.95);
+  music.step(2);
+  assert.ok(!music.state.flow);
+});
+
+/** How often each of the extras is played from now on. */
+function listenTo(mixer) {
+  const hits = {};
+  const { hit, glass } = mixer;
+  mixer.hit = (name, when, db, speed, bright) => {
+    assert.ok(Number.isFinite(when) && Number.isFinite(db) && (speed === undefined || (speed > 0.3 && speed < 4)), `${name}: ${when}, ${db}, ${speed}`);
+    hits[name] = (hits[name] ?? 0) + 1;
+    hit(name, when, db, speed, bright);
+  };
+  mixer.glass = (when, db, note, side) => {
+    assert.ok(Number.isFinite(when + db + note) && note > 50 && note < 110, `glass ${note}`);
+    hits.glass = (hits.glass ?? 0) + 1;
+    glass(when, db, note, side);
+  };
+  return hits;
+}
+
+test('every level has more music than the one before, and every dive its own sound', async () => {
+  const { music, mixer, go, loud, fly } = await stand();
+  const hits = listenTo(mixer);
+  const clear = () => { for (const name in hits) delete hits[name]; };
+  music.step(4);
+  go(2);
+  music.step(5);
+  go(4);
+  const first = loud('flow');
+  assert.ok(first > 0.02, 'something that only flow has');
+  clear();
+  go(4);
+  assert.ok(!hits.throb && !hits.glass);
+
+  music.dive(2.4, 2);
+  go(2.3);
+  assert.ok(hits.crackle === 2 && hits.climb === 1 && !hits.blood && !hits.threadLow, `the eye: ${JSON.stringify(hits)}`);
+  go(3);
+  assert.equal(music.state.step, 6);
+  assert.ok(loud('flow') > first * 1.6, 'all of it on the second level');
+  music.step(5); // somebody is late
+  assert.equal(music.state.step, 6);
+
+  clear();
+  const shots = { iris: 0.4, artery: 0.56, lungs: 1.42, out: 2.05, end: 2.4, beats: [0.7, 1.12, 1.55] };
+  music.dive(2.4, 3, shots);
+  const beats = [];
+  let last = 0;
+  for (let i = 0; i < 138; i++) {
+    go(1 / 60);
+    const h = music.heart();
+    if (h > 0.85 && last <= 0.85) beats.push(i / 60);
+    last = h;
+  }
+  assert.equal(beats.length, 3);
+  beats.forEach((at, i) => assert.ok(Math.abs(at - 0.05 - shots.beats[i]) < 0.03, `the heart beats with the picture: ${at} and ${shots.beats[i]}`));
+  assert.ok(hits.blood === 3 && hits.breath === 1 && !hits.crackle && !hits.climb, `the blood: ${JSON.stringify(hits)}`);
+  go(3);
+  assert.equal(music.state.step, 7);
+  clear();
+  go(4);
+  assert.ok(hits.throb >= 12 && !hits.glass, `the third level drives: ${JSON.stringify(hits)}`);
+
+  clear();
+  music.dive(2.4, 4, { iris: 0.4, out: 2.05, end: 2.4 });
+  go(2.3);
+  const strings = hits.threadLow + hits.threadMid + hits.threadHigh;
+  assert.ok(strings === 14 && !hits.throb, `the fibers: ${JSON.stringify(hits)}`);
+  go(0.2);
+  assert.ok(hits.glass >= 14, 'a hand over the harp');
+  go(3);
+  assert.equal(music.state.step, 8);
+  clear();
+  go(4);
+  assert.ok(hits.throb >= 12 && hits.glass >= 24, `and the fourth shines: ${JSON.stringify(hits)}`);
+  clear();
+  music.away(true);
+  go(2);
+  assert.ok(!hits.throb && !hits.glass, 'not on the map');
+  music.away(false);
+  fly(1.4);
+  music.fall();
+  clear();
+  go(3);
+  assert.ok(!hits.throb && !hits.glass && !music.state.flow, 'and all of it is over with a fall');
+});
+
+test('nobody dives: a higher level comes by itself after a short one', async () => {
+  const { music, go } = await stand();
+  music.step(7);
   go(0.3);
   assert.ok(music.state.dive);
   go(1.3);
-  assert.ok(music.state.flow);
-  music.step(2);
-  assert.ok(!music.state.flow);
+  assert.ok(music.state.flow && music.state.step === 7);
+  music.step(8);
+  go(2);
+  assert.ok(music.state.flow && music.state.step === 8);
+  // While the first level still draws its breath, the next one waits for it.
+  music.step(0);
+  music.step(5);
+  go(0.5);
+  music.step(6);
+  go(0.5);
+  assert.equal(music.state.step, 5);
+  go(2);
+  assert.equal(music.state.step, 6);
 });
 
 test('nothing new is made on a landing, and nothing piles up', async () => {

@@ -61,6 +61,43 @@ test('all the cheap things in turn are no way into flow either', (t) => {
   assert.ok(r.points < 20000, `${r.points} points`);
 });
 
+test('whoever is on a level of flow does not stay there with cheap things', (t) => {
+  const list = Object.values(CHEAP);
+  const all = { ...CHEAP, 'all of them in turn': (p, s, now) => list[Math.floor(now / 2.5) % list.length](p, s, now % 2.5) };
+  for (const level of [1, 4]) {
+    const took = {};
+    for (const name in all) {
+      let score = null;
+      let ended = 0;
+      ride({
+        at: HILL, speed: 14, help: 'cruise', seconds: 70,
+        hands(pad, s, now) {
+          if (!score) {
+            score = makeScore(s);
+            const { on } = s;
+            s.on = (type, a, b, c) => {
+              on(type, a, b, c);
+              if (type !== 'fall') score.tell(type, a, b, c);
+            };
+            for (let i = 0; score.flow.level < level; i++) { // double corks, without skiing them
+              Object.assign(s.last, { air: 2, degrees: 1080, popError: 0 });
+              Object.assign(s.flight, { dipsSeen: 2, turns: 360, fromRail: false });
+              score.tell('land', 1, 'stomped', `Cork number ${i}`);
+            }
+          }
+          score.step();
+          if (!score.flow.on && ended === 0) ended = now;
+          all[name](pad, s, now);
+        },
+        until: () => ended > 0,
+      });
+      took[name] = ended;
+      assert.ok(ended > 0 && ended < 60, `level ${level}, ${name}: still on it after ${ended || 70} s`);
+    }
+    t.diagnostic(`level ${level} is over after ${Object.entries(took).map(([name, s]) => `${s.toFixed(0)} s, ${name}`).join('; ')}`);
+  }
+});
+
 test('round and round on the spot is nothing', () => {
   assert.equal(worth({ speed: 0, seconds: 20, at: undefined, hands: (p, s, t) => { if (t < 0.5) p.push = 1; if (t % 0.9 < 0.4) p.lb = 1; } }).points, 0);
 });

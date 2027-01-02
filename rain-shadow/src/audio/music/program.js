@@ -24,7 +24,7 @@ export function onPlayer(player, tape, about, song = null) {
   const loop = song?.loop;
   const program = {
     name: tape.name, tape, tracks: !song, song, way: about?.way || null, layers: about?.layers || null,
-    beat: sure ? 60 / (song || about).bpm : 0,
+    beat: sure ? 60 / (song || about).bpm : 0, swing: about?.swing ?? 0.5,
     first: song ? (loop ? loop.from : song.first) : 0,
     drops: about ? about.drops : loop ? [loop.from] : song.drop !== null ? [song.drop] : [],
     notes: song?.notes || null,

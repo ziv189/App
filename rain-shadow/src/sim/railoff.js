@@ -4,10 +4,11 @@
 import { clearHands } from './feet.js';
 import { AIR } from './legs.js';
 import { popWindow } from './lip.js';
-import { LIMITS, popOf, RAD } from './numbers.js';
+import { LIMITS, RAD } from './numbers.js';
 import { placeAt, wayAt } from './railline.js';
 import { forecast, takeOff } from './throw.js';
 import { pressHeld } from './press.js';
+import { offSteel } from './rush.js';
 import { justGoing } from './setup.js';
 import { addScaled, clamp, copy, qaxis, qconj, qmul, qnormalize, qslerp, quat, scale, set, share, vec } from './vec.js';
 
@@ -40,7 +41,8 @@ export const wide = (r) => r.kind === 'box' || r.wide >= 0.4;
 export function leaveRail(s, h, popped) {
   const o = s.slide;
   const wound = s.time - o.windAt <= 0.12 + s.lag ? s.wind : 0;
-  const lift = popped * (popOf(s) + PUSH);
+  set(_v, o.dir.x * o.speed, o.dir.y * o.speed, o.dir.z * o.speed);
+  const lift = popped > 0 ? popped * (offSteel(s, _v, s.n, PUSH) + PUSH) : 0;
   const aside = popped > 0 && Math.abs(h.leanX) > 0.55 ? Math.sign(h.leanX) : 0;
   flyOff(s, h, popped, lift, aside * ASIDE, wound);
 }
@@ -71,6 +73,7 @@ function flyOff(s, h, popped, lift, aside, wound, tapped = 0) {
   a.popError = NaN;
   a.drift = a.butter = a.plant = a.hand = a.ahead = 0;
   a.trip = a.vault = a.flat = false;
+  a.slowly = a.quick = 1;
   a.switched = s.switched;
   a.throw.wind = a.throw.x = a.throw.y = a.throw.set = a.throw.time = 0;
   a.stands = Math.min(0.97, s.leg + 0.01);
